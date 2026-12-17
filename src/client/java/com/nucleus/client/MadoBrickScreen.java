@@ -830,7 +830,7 @@ public class MadoBrickScreen extends Screen {
 			NucleusMod.CONFIG.save();
 			rebuildWidgets();
 		}).pos(cx - 150, y).size(300, 20).build();
-		tip(modeButton, "Automatic finds both Door Guardians and places\nthe waypoints itself. Manual uses the hotkey.\nSwitching clears temple waypoints.");
+		tip(modeButton, "Automatic finds both Door Guardians and places\nthe waypoints itself. Manual uses the hotkey\n(recommended, rule-safe).\nSwitching clears temple waypoints.");
 		addRenderableWidget(modeButton);
 		y += rowH;
 
@@ -1089,7 +1089,7 @@ public class MadoBrickScreen extends Screen {
 				}
 				NucleusMod.CONFIG.save();
 			}).build();
-		tip(divanChestBox, "Does math to find the position\nof MoD treasure chests!");
+		tip(divanChestBox, "Does math to find the position\nof MoD treasure chests!\nNo tracer, hides behind blocks (rule-safe).");
 		addRenderableWidget(divanChestBox);
 		y += rowH;
 
@@ -1228,7 +1228,7 @@ public class MadoBrickScreen extends Screen {
 				NucleusMod.CONFIG.mobHighlightEnabled = val;
 				NucleusMod.CONFIG.save();
 			}).build();
-		tip(mobBox, "Highlights NPC's u give stuff to in Nucleus Runs");
+		tip(mobBox, "Highlights NPC's u give stuff to in Nucleus Runs.\nBoxes hide behind blocks (rule-safe).");
 		addRenderableWidget(mobBox);
 		y += rowH;
 
