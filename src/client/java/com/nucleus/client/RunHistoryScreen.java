@@ -345,7 +345,7 @@ public class RunHistoryScreen extends Screen {
 
 	@Override
 	public void extractBackground(GuiGraphicsExtractor gfx, int mouseX, int mouseY, float partialTick) {
-		NucleusUi.backdrop(gfx, this.width, this.height, this.minecraft != null && this.minecraft.level != null);
+		NucleusBackdrop.backdrop(gfx, this.width, this.height, this.minecraft != null && this.minecraft.level != null);
 		int accent = selected >= 0 ? 0xFFD34A : mode.accent;
 		NucleusUi.panel(gfx, panelX1(), 30, panelX2(), this.height - 32, accent);
 	}
@@ -354,7 +354,7 @@ public class RunHistoryScreen extends Screen {
 	public void extractRenderState(GuiGraphicsExtractor gfx, int mouseX, int mouseY, float partialTick) {
 		super.extractRenderState(gfx, mouseX, mouseY, partialTick);
 		int cx = this.width / 2;
-		NucleusUi.shimmer(gfx, this.font, "RUN HISTORY", cx, 10f, 1.6f);
+		NucleusTitle.shimmer(gfx, this.font, "RUN HISTORY", cx, 10f, 1.6f);
 		if (selected >= 0 && selected < view.size()) {
 			drawDetail(gfx, view.get(selected), cx);
 			return;

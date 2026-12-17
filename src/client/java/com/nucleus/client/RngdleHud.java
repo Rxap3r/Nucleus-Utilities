@@ -48,21 +48,21 @@ public final class RngdleHud implements HudElement {
 		boolean showDesc = NucleusMod.CONFIG.rngdleShowDescriptions;
 		List<Row> rows = new ArrayList<>();
 		for (RngdleGame.Shown s : RngdleGame.visibleShown()) {
-			int tier = RngdleGame.badgeTier(s.hit().badge().ep());
-			int rgb = RngdleGame.TIER_COLORS[tier] & 0xFFFFFF;
+			int tier = RngdleBadges.badgeTier(s.hit().badge().ep());
+			int rgb = RngdleBadges.TIER_COLORS[tier] & 0xFFFFFF;
 			String sub = "";
 			int subRgb = 0;
 			if (showDesc) {
-				sub = RngdleGame.descOf(s.hit().badge().id());
+				sub = RngdleBadges.descOf(s.hit().badge().id());
 				subRgb = RngdleGame.darken(rgb, 0.6f);
 			}
 			rows.add(new Row("- " + s.hit().badge().name() + "  +" + RngdleGame.fmtEp(s.hit().badge().ep()),
 				rgb, sub, subRgb, s.ageMs()));
 		}
 		long shownEp = RngdleGame.visibleEp();
-		int shownTier = RngdleGame.tierOf(shownEp);
-		int shownRgb = RngdleGame.TIER_COLORS[shownTier] & 0xFFFFFF;
-		String tierLine = RngdleGame.TIERS[shownTier] + "  " + RngdleGame.fmtEp(shownEp) + " EP";
+		int shownTier = RngdleBadges.tierOf(shownEp);
+		int shownRgb = RngdleBadges.TIER_COLORS[shownTier] & 0xFFFFFF;
+		String tierLine = RngdleBadges.TIERS[shownTier] + "  " + RngdleGame.fmtEp(shownEp) + " EP";
 		String rank = RngdleGame.rankLine(shownEp);
 		String numCore = RngdleGame.displayNumber();
 		// Direct RGB through the color param (no hex codes): white until the

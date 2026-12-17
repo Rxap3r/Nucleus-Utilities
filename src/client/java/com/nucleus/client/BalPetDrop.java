@@ -49,7 +49,7 @@ public final class BalPetDrop implements HudElement {
 		} catch (Exception ignored) {
 		}
 		try {
-			JackpotAnimation.playJackpot(client, SoundEvents.PLAYER_LEVELUP, 0.5f, 1.0f);
+			JackpotSounds.playJackpot(client, SoundEvents.PLAYER_LEVELUP, 0.5f, 1.0f);
 		} catch (Exception ignored) {
 		}
 	}

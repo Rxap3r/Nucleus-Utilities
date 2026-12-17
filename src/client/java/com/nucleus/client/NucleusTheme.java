@@ -94,12 +94,12 @@ public final class NucleusTheme {
 
 	/** Whole-number share of achievements unlocked (0-100). */
 	public static int achievementPct() {
-		int total = Achievements.ENTRIES.length;
+		int total = AchievementList.ENTRIES.length;
 		if (total == 0) {
 			return 0;
 		}
 		int have = 0;
-		for (Achievements.Entry e : Achievements.ENTRIES) {
+		for (AchievementList.Entry e : AchievementList.ENTRIES) {
 			if (NucleusMod.SPEEDRUN.unlockedFun.contains(e.id())) {
 				have++;
 			}

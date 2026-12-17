@@ -111,7 +111,7 @@ public final class MadoBrickCommands {
 	/** /mado syncRuns: adopt the official run total, or say how. */
 	private static int syncRuns(CommandContext<FabricClientCommandSource> ctx) {
 		try {
-			if (Achievements.syncRunsFromOpenMenu()) {
+			if (AchievementScanner.syncRunsFromOpenMenu()) {
 				return 1;
 			}
 		} catch (Exception ignored) {

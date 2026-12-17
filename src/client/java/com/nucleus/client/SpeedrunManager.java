@@ -313,7 +313,7 @@ public final class SpeedrunManager {
 				tip.append("\n").append(NucleusMod.SPEEDRUN.displayName("place"))
 					.append(": ").append(SpeedrunStore.fmt(place));
 			}
-			bestLine = Achievements.hoverable(bestLine, tip.toString());
+			bestLine = AchievementText.hoverable(bestLine, tip.toString());
 		}
 		MadoChat.chat(client, bestLine);
 		MadoChat.chat(client, Component.literal(

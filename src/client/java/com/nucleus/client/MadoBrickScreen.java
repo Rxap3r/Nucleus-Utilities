@@ -125,7 +125,7 @@ public class MadoBrickScreen extends Screen {
 		super(Component.literal(MOD_NAME));
 		this.currentTab = tab == null ? Tab.FEATURES : tab;
 		this.currentSection = this.currentTab == lastTab ? lastSection : 0;
-		NucleusUi.onTitleScreenOpened();
+		NucleusTitle.onTitleScreenOpened();
 		Achievements.onMenuOpened();
 		// A new tip each time the menu is opened (not when moving between its own screens).
 		var prev = Minecraft.getInstance().screen;
@@ -476,9 +476,9 @@ public class MadoBrickScreen extends Screen {
 	@Override
 	public boolean mouseClicked(net.minecraft.client.input.MouseButtonEvent event, boolean doubled) {
 		if (event.button() == 0) {
-			int[] tb = NucleusUi.titleBounds(this.font, TITLE_TEXT, SIDE_X + 2, TITLE_Y);
+			int[] tb = NucleusTitle.titleBounds(this.font, TITLE_TEXT, SIDE_X + 2, TITLE_Y);
 			if (event.x() >= tb[0] && event.x() < tb[2] && event.y() >= tb[1] && event.y() < tb[3]) {
-				int result = NucleusUi.titleClicked();
+				int result = NucleusTitle.titleClicked();
 				if (result >= 0) {
 					Achievements.onLogoClick(result == 1);
 				}
@@ -554,7 +554,7 @@ public class MadoBrickScreen extends Screen {
 
 	@Override
 	public void extractBackground(GuiGraphicsExtractor gfx, int mouseX, int mouseY, float partialTick) {
-		NucleusUi.backdrop(gfx, this.width, this.height, this.minecraft != null && this.minecraft.level != null);
+		NucleusBackdrop.backdrop(gfx, this.width, this.height, this.minecraft != null && this.minecraft.level != null);
 		int accent = tabAccent(currentTab);
 		if (sidebar) {
 			NucleusUi.panel(gfx, SIDE_X - 2, CONTENT_PANEL_TOP - 4, SIDE_X + SIDE_W + 2, this.height - 46, 0xB8B8C8);
@@ -1946,7 +1946,7 @@ public class MadoBrickScreen extends Screen {
 			super.extractRenderState(gfx, mouseX, mouseY, partialTick);
 			return null;
 		});
-		NucleusUi.title(gfx, this.font, TITLE_TEXT, SIDE_X + 2, TITLE_Y, 1.5f);
+		NucleusTitle.title(gfx, this.font, TITLE_TEXT, SIDE_X + 2, TITLE_Y, 1.5f);
 		if (sidebar) {
 			Section sec = currentSectionInfo();
 			gfx.centeredText(this.font, "§7" + sec.title() + " §8• §7" + sec.desc(),
@@ -2104,12 +2104,12 @@ public class MadoBrickScreen extends Screen {
 		"Runs", "Speed", "Loot", "Wheel", "Streaks", "Bal", "RNGdle", "Mines", "Secrets"
 	};
 
-	private static int achCategory(Achievements.Entry e) {
+	private static int achCategory(AchievementList.Entry e) {
 		String id = e.id();
-		if (e.kind() == Achievements.Kind.COUNT) {
+		if (e.kind() == AchievementList.Kind.COUNT) {
 			return 0;
 		}
-		if (e.kind() == Achievements.Kind.TIME || id.equals("slow") || id.equals("cheater")) {
+		if (e.kind() == AchievementList.Kind.TIME || id.equals("slow") || id.equals("cheater")) {
 			return 1;
 		}
 		if (id.equals("nightshift")) {
@@ -2198,12 +2198,12 @@ public class MadoBrickScreen extends Screen {
 	}
 
 	/** Icon for one achievement: the actual item it is about wherever there is one. */
-	private static net.minecraft.world.item.ItemStack achIcon(Achievements.Entry e) {
+	private static net.minecraft.world.item.ItemStack achIcon(AchievementList.Entry e) {
 		String id = e.id();
-		if (e.kind() == Achievements.Kind.COUNT) {
+		if (e.kind() == AchievementList.Kind.COUNT) {
 			return vanilla(net.minecraft.world.item.Items.GOLDEN_BOOTS);
 		}
-		if (e.kind() == Achievements.Kind.TIME) {
+		if (e.kind() == AchievementList.Kind.TIME) {
 			return vanilla(net.minecraft.world.item.Items.CLOCK);
 		}
 		return switch (id) {
@@ -2269,17 +2269,17 @@ public class MadoBrickScreen extends Screen {
 		};
 	}
 
-	private static boolean achDone(Achievements.Entry e) {
+	private static boolean achDone(AchievementList.Entry e) {
 		return NucleusMod.SPEEDRUN.unlockedFun.contains(e.id());
 	}
 
 	/** Event achievements stay a mystery until unlocked or hinted; run/time ones show their goal. */
-	private static boolean achHidden(Achievements.Entry e) {
-		return e.kind() == Achievements.Kind.EVENT && !Achievements.isLogoEntry(e) && !achDone(e)
+	private static boolean achHidden(AchievementList.Entry e) {
+		return e.kind() == AchievementList.Kind.EVENT && !Achievements.isLogoEntry(e) && !achDone(e)
 			&& !NucleusMod.SPEEDRUN.revealedHints.contains(e.id());
 	}
 
-	private static boolean achPasses(Achievements.Entry e) {
+	private static boolean achPasses(AchievementList.Entry e) {
 		boolean done = achDone(e);
 		return switch (achFilter) {
 			case -1 -> true;
@@ -2290,7 +2290,7 @@ public class MadoBrickScreen extends Screen {
 	}
 
 	/** 0..1 progress for run-count / best-time goals (-1 for one-off events). */
-	private static float achProgress(Achievements.Entry e) {
+	private static float achProgress(AchievementList.Entry e) {
 		if (achDone(e)) {
 			return 1f;
 		}
@@ -2298,10 +2298,10 @@ public class MadoBrickScreen extends Screen {
 		if (counter >= 0) {
 			return Math.min(1f, counter / (float) Math.max(1L, e.threshold()));
 		}
-		if (e.kind() == Achievements.Kind.COUNT) {
+		if (e.kind() == AchievementList.Kind.COUNT) {
 			return Math.min(1f, NucleusMod.SPEEDRUN.completedRuns / (float) Math.max(1L, e.threshold()));
 		}
-		if (e.kind() == Achievements.Kind.TIME) {
+		if (e.kind() == AchievementList.Kind.TIME) {
 			long best = NucleusMod.SPEEDRUN.bestTotalMs;
 			if (best <= 0L) {
 				return 0f;
@@ -2318,7 +2318,7 @@ public class MadoBrickScreen extends Screen {
 	}
 
 	/** Card rect in content space (y before scrolling). */
-	private record AchCard(Achievements.Entry e, int x1, int y1, int x2, int y2) {
+	private record AchCard(AchievementList.Entry e, int x1, int y1, int x2, int y2) {
 	}
 
 	private record AchLayout(java.util.List<AchChip> chips, int barX1, int barX2, int barY, int viewTop,
@@ -2360,7 +2360,7 @@ public class MadoBrickScreen extends Screen {
 				rgb = 0xB0B0C0;
 			} else {
 				label = ACH_TIER_SHORT[f];
-				rgb = f == Achievements.IMPOSSIBLE ? 0x9A9AAA : Achievements.TIER_COLORS[f] & 0xFFFFFF;
+				rgb = f == AchievementList.IMPOSSIBLE ? 0x9A9AAA : AchievementList.TIER_COLORS[f] & 0xFFFFFF;
 			}
 			labels.add(label);
 			colors.add(rgb);
@@ -2387,10 +2387,10 @@ public class MadoBrickScreen extends Screen {
 		java.util.List<AchCard> cards = new java.util.ArrayList<>();
 		int cy = 0;
 		for (int cat = 0; cat < ACH_CATS.length; cat++) {
-			java.util.List<Achievements.Entry> in = new java.util.ArrayList<>();
+			java.util.List<AchievementList.Entry> in = new java.util.ArrayList<>();
 			int done = 0;
 			int total = 0;
-			for (Achievements.Entry e : Achievements.ENTRIES) {
+			for (AchievementList.Entry e : AchievementList.ENTRIES) {
 				if (achCategory(e) != cat) {
 					continue;
 				}
@@ -2405,7 +2405,7 @@ public class MadoBrickScreen extends Screen {
 			if (in.isEmpty()) {
 				continue;
 			}
-			in.sort(java.util.Comparator.comparingInt(Achievements.Entry::tier));
+			in.sort(java.util.Comparator.comparingInt(AchievementList.Entry::tier));
 			sections.add(new AchSection(cat, cy, done, total));
 			cy += ACH_SECTION_H;
 			for (int i = 0; i < in.size(); i++) {
@@ -2434,9 +2434,9 @@ public class MadoBrickScreen extends Screen {
 		AchLayout l = achLayout();
 		int accent = tabAccent(currentTab);
 		int cx = contentCx();
-		int total = Achievements.ENTRIES.length;
+		int total = AchievementList.ENTRIES.length;
 		int doneCount = 0;
-		for (Achievements.Entry e : Achievements.ENTRIES) {
+		for (AchievementList.Entry e : AchievementList.ENTRIES) {
 			if (achDone(e)) {
 				doneCount++;
 			}
@@ -2469,13 +2469,13 @@ public class MadoBrickScreen extends Screen {
 			if (c.filter() >= 0 && mouseX >= c.x1() && mouseX < c.x2() && mouseY >= c.y1() && mouseY < c.y2()) {
 				int all = 0;
 				int got = 0;
-				for (Achievements.Entry e : Achievements.ENTRIES) {
+				for (AchievementList.Entry e : AchievementList.ENTRIES) {
 					if (e.tier() == c.filter()) {
 						all++;
 						got += achDone(e) ? 1 : 0;
 					}
 				}
-				gfx.setTooltipForNextFrame(this.font, Component.literal(Achievements.TIER_NAMES[c.filter()] + ": "
+				gfx.setTooltipForNextFrame(this.font, Component.literal(AchievementList.TIER_NAMES[c.filter()] + ": "
 					+ got + "/" + all + " unlocked").withColor(c.rgb()), mouseX, mouseY);
 			}
 		}
@@ -2548,11 +2548,11 @@ public class MadoBrickScreen extends Screen {
 	 * plain ARGB colour each (a multi-part styled Component could come out
 	 * with an odd letter here and there).
 	 */
-	private void drawGradientName(GuiGraphicsExtractor gfx, Achievements.Entry e, boolean done, int x, int y) {
+	private void drawGradientName(GuiGraphicsExtractor gfx, AchievementList.Entry e, boolean done, int x, int y) {
 		String text = e.name();
-		int[] cols = Achievements.nameColors(e, done);
-		boolean edges = done && Achievements.hasGlitchEdges(e);
-		int edgeCol = 0xFF000000 | (Achievements.TIER_COLORS[e.tier()] & 0xFFFFFF);
+		int[] cols = AchievementText.nameColors(e, done);
+		boolean edges = done && AchievementText.hasGlitchEdges(e);
+		int edgeCol = 0xFF000000 | (AchievementList.TIER_COLORS[e.tier()] & 0xFFFFFF);
 		Component glitch = Component.literal("#").withStyle(net.minecraft.ChatFormatting.OBFUSCATED);
 		int px = x;
 		if (edges) {
@@ -2570,12 +2570,12 @@ public class MadoBrickScreen extends Screen {
 		}
 	}
 
-	private void drawAchCard(GuiGraphicsExtractor gfx, Achievements.Entry e, int x1, int y1, int x2, int y2,
+	private void drawAchCard(GuiGraphicsExtractor gfx, AchievementList.Entry e, int x1, int y1, int x2, int y2,
 		boolean hover, int mouseX, int mouseY) {
 		boolean done = achDone(e);
 		boolean hidden = achHidden(e);
 		int tier = e.tier();
-		int tierRgb = tier == Achievements.IMPOSSIBLE ? 0xB070FF : Achievements.TIER_COLORS[tier] & 0xFFFFFF;
+		int tierRgb = tier == AchievementList.IMPOSSIBLE ? 0xB070FF : AchievementList.TIER_COLORS[tier] & 0xFFFFFF;
 
 		// Card body: tier-tinted glass when unlocked, flat dark when locked.
 		if (done) {
@@ -2603,7 +2603,7 @@ public class MadoBrickScreen extends Screen {
 		int right = x2 - 6;
 
 		// Tier tag, top right.
-		String tag = Achievements.TIER_NAMES[tier].toUpperCase(java.util.Locale.ROOT);
+		String tag = AchievementList.TIER_NAMES[tier].toUpperCase(java.util.Locale.ROOT);
 		int tagW = this.font.width(tag);
 		var pose = gfx.pose();
 		pose.pushMatrix();
@@ -2617,7 +2617,7 @@ public class MadoBrickScreen extends Screen {
 		int nameMax = right - (int) (tagW * 0.75f) - 6 - tx;
 
 		// Name: tier gradient when unlocked, dim when locked; plain text if it won't fit.
-		Component name = done ? Achievements.titleComponent(e, false) : Achievements.lockedTitleComponent(e);
+		Component name = done ? AchievementText.titleComponent(e, false) : AchievementText.lockedTitleComponent(e);
 		if (this.font.width(name) <= nameMax) {
 			drawGradientName(gfx, e, done, tx, y1 + 4);
 		} else {
@@ -2669,12 +2669,12 @@ public class MadoBrickScreen extends Screen {
 		gfx.fill(x + 7, y + 10, x + 9, y + 13, 0xFF101018);
 	}
 
-	private java.util.List<Component> achTooltip(Achievements.Entry e) {
+	private java.util.List<Component> achTooltip(AchievementList.Entry e) {
 		java.util.List<Component> out = new java.util.ArrayList<>();
 		boolean done = achDone(e);
-		out.add(done ? Achievements.titleComponent(e, false) : Component.literal(e.name()).withColor(0xC0C0D0));
-		int tierRgb = e.tier() == Achievements.IMPOSSIBLE ? 0xB070FF : Achievements.TIER_COLORS[e.tier()] & 0xFFFFFF;
-		out.add(Component.literal(Achievements.TIER_NAMES[e.tier()]).withColor(tierRgb)
+		out.add(done ? AchievementText.titleComponent(e, false) : Component.literal(e.name()).withColor(0xC0C0D0));
+		int tierRgb = e.tier() == AchievementList.IMPOSSIBLE ? 0xB070FF : AchievementList.TIER_COLORS[e.tier()] & 0xFFFFFF;
+		out.add(Component.literal(AchievementList.TIER_NAMES[e.tier()]).withColor(tierRgb)
 			.append(Component.literal("  ·  " + ACH_CATS[achCategory(e)]).withColor(0x8A8AA0)));
 		if (achHidden(e)) {
 			out.add(Component.literal("Hidden until you unlock it or reveal a hint.").withColor(0x8A8AA0));
@@ -2683,7 +2683,7 @@ public class MadoBrickScreen extends Screen {
 		} else {
 			out.add(Component.literal(e.desc()).withColor(0xD0D0E0));
 		}
-		if (e.kind() != Achievements.Kind.EVENT || Achievements.counterValue(e) >= 0) {
+		if (e.kind() != AchievementList.Kind.EVENT || Achievements.counterValue(e) >= 0) {
 			out.add(Component.literal(Achievements.progressText(e)).withColor(0xA0A0B4));
 		}
 		out.add(done ? Component.literal("✔ Unlocked").withColor(0x62E06A)

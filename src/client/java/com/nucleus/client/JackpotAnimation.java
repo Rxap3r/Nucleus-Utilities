@@ -14,6 +14,9 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
 import com.nucleus.NucleusMod;
+import static com.nucleus.client.JackpotSounds.*;
+import static com.nucleus.client.JackpotWheel.*;
+import static com.nucleus.client.JackpotItems.*;
 
 /**
  * Casino jackpot sequence with a predetermined outcome (the detected drop):
@@ -85,149 +88,6 @@ public final class JackpotAnimation {
 		}
 	}
 
-	private static ItemStack alloyStack;
-	private static ItemStack clawStack;
-	private static ItemStack jadeStack;
-	private static ItemStack jaderaldStack;
-	private static ItemStack fragmentStack;
-	private static ItemStack mixtureStack;
-	private static ItemStack flawlessStack;
-	private static ItemStack pearlStack;
-
-	private static synchronized ItemStack pearlStack() {
-		if (pearlStack == null) {
-			// NEU PRECIOUS_PEARL: paper base wearing Hypixel's own pearl
-			// model (real look with the server pack on).
-			ItemStack s = new ItemStack(Items.PAPER);
-			s.set(DataComponents.CUSTOM_NAME, Component.literal("§5Precious Pearl"));
-			try {
-				s.set(DataComponents.ITEM_MODEL, net.minecraft.resources.Identifier.fromNamespaceAndPath(
-					"hypixel_skyblock", "item/power_stones/precious_pearl"));
-			} catch (Exception ignored) {
-			}
-			pearlStack = s;
-		}
-		return pearlStack;
-	}
-
-	/** Specific gem for the flawless totem (parsed from the loot line). */
-	private static String flawlessName = "Flawless Gemstone";
-	private static String flawlessGem = "ruby";
-
-	public static void setFlawless(String name, String gemId) {
-		if (name != null && !name.isBlank()) {
-			flawlessName = name;
-		}
-		if (gemId != null && gemId.matches("[a-z]+")) {
-			flawlessGem = gemId;
-		}
-	}
-
-	private static synchronized ItemStack alloyStack() {
-		if (alloyStack == null) {
-			// NEU DIVAN_ALLOY: paper base wearing Hypixel's own alloy
-			// model. With the server pack on Hypixel this renders as the
-			// actual Divan's Alloy; without it, plain paper (same as the
-			// real item behaves).
-			ItemStack s = new ItemStack(Items.PAPER);
-			s.set(DataComponents.CUSTOM_NAME, Component.literal("§6Divan's Alloy"));
-			try {
-				s.set(DataComponents.ITEM_MODEL, net.minecraft.resources.Identifier.fromNamespaceAndPath(
-					"hypixel_skyblock", "item/uncategorized/divans_alloy"));
-			} catch (Exception ignored) {
-			}
-			alloyStack = s;
-		}
-		return alloyStack;
-	}
-
-	private static synchronized ItemStack clawStack() {
-		if (clawStack == null) {
-			// NEU PET_ITEM_QUICK_CLAW, skull, no slim metadata on its skin.
-			clawStack = DyeCelebration.head(
-				"6312a5a12ecb24d6852db388e6a34721cc67f522ccde7e824b9f75e95036ac93",
-				"490f6025-7f41-322a-9c7a-9d1cf91ee0ae", "§6Quick Claw", false);
-		}
-		return clawStack;
-	}
-
-	private static synchronized ItemStack jadeStack() {
-		if (jadeStack == null) {
-			// NEU DYE_JADE, skull with slim skin metadata.
-			jadeStack = DyeCelebration.head(
-				"8b215ff671f111e98d17a473fda8e5e9d0425ccd6e79426654ccb55f3f0cc652",
-				"166f868f-8eee-3af1-8a93-9b94b06ec041", "§2Jade Dye", true);
-		}
-		return jadeStack;
-	}
-
-	private static synchronized ItemStack jaderaldStack() {
-		if (jaderaldStack == null) {
-			// NEU JADERALD: paper base wearing Hypixel's own jaderald
-			// model (real look with the server pack on).
-			ItemStack s = new ItemStack(Items.PAPER);
-			s.set(DataComponents.CUSTOM_NAME, Component.literal("§9Jaderald"));
-			try {
-				s.set(DataComponents.ITEM_MODEL, net.minecraft.resources.Identifier.fromNamespaceAndPath(
-					"hypixel_skyblock", "item/reforge_stones/jaderald"));
-			} catch (Exception ignored) {
-			}
-			jaderaldStack = s;
-		}
-		return jaderaldStack;
-	}
-
-	private static synchronized ItemStack fragmentStack() {
-		if (fragmentStack == null) {
-			// NEU DIVAN_FRAGMENT: paper base wearing Hypixel's own
-			// fragment model (real look with the server pack on).
-			ItemStack s = new ItemStack(Items.PAPER);
-			s.set(DataComponents.CUSTOM_NAME, Component.literal("§5Divan Fragment"));
-			try {
-				s.set(DataComponents.ITEM_MODEL, net.minecraft.resources.Identifier.fromNamespaceAndPath(
-					"hypixel_skyblock", "item/uncategorized/divan_fragment"));
-			} catch (Exception ignored) {
-			}
-			fragmentStack = s;
-		}
-		return fragmentStack;
-	}
-
-	private static synchronized ItemStack mixtureStack() {
-		if (mixtureStack == null) {
-			// NEU GEMSTONE_MIXTURE: paper base wearing Hypixel's own
-			// mixture model (real look with the server pack on).
-			ItemStack s = new ItemStack(Items.PAPER);
-			s.set(DataComponents.CUSTOM_NAME, Component.literal("§9Gemstone Mixture"));
-			try {
-				s.set(DataComponents.ITEM_MODEL, net.minecraft.resources.Identifier.fromNamespaceAndPath(
-					"hypixel_skyblock", "item/uncategorized/gemstone_mixture"));
-			} catch (Exception ignored) {
-			}
-			mixtureStack = s;
-		}
-		return mixtureStack;
-	}
-
-	private static ItemStack flawlessStack() {
-		String name;
-		String gem;
-		synchronized (JackpotAnimation.class) {
-			name = flawlessName;
-			gem = flawlessGem;
-		}
-		// NEU FLAWLESS_<GEM>_GEM form: paper base wearing Hypixel's own
-		// per-gem model (real look with the server pack on).
-		ItemStack s = new ItemStack(Items.PAPER);
-		s.set(DataComponents.CUSTOM_NAME, Component.literal("§5" + name + " Gemstone"));
-		try {
-			s.set(DataComponents.ITEM_MODEL, net.minecraft.resources.Identifier.fromNamespaceAndPath(
-				"hypixel_skyblock", "item/collections/gemstone/" + gem + "/flawless_" + gem + "_gem"));
-		} catch (Exception ignored) {
-		}
-		return s;
-	}
-
 	/**
 	 * Wheel slices, clockwise degrees from the top pointer. Slice k runs
 	 * from peg k to peg k+1, with the pegs measured off the wheel bake
@@ -238,7 +98,7 @@ public final class JackpotAnimation {
 	public record Slice(DropType type, double start, double end, int color) {
 	}
 
-	private static final DropType[] SLICE_TYPES = {
+	static final DropType[] SLICE_TYPES = {
 		// Slices 3 and 10 are the Precious Pearls (wheel.png was rebaked to match).
 		DropType.GEMSTONE_MIXTURE, DropType.JADERALD, DropType.DIVAN_FRAGMENT, DropType.PRECIOUS_PEARL,
 		DropType.FLAWLESS_GEMSTONE, DropType.DIVANS_ALLOY, DropType.JADERALD, DropType.DIVAN_FRAGMENT,
@@ -246,9 +106,9 @@ public final class JackpotAnimation {
 		DropType.QUICK_CLAW, DropType.JADE_DYE
 	};
 
-	private static final Slice[] SLICES = buildSlices();
+	static final Slice[] SLICES = buildSlices();
 
-	private static Slice[] buildSlices() {
+	static Slice[] buildSlices() {
 		double[] peg = FlapperPhysics.PEG_ANG;
 		Slice[] out = new Slice[SLICE_TYPES.length];
 		for (int k = 0; k < out.length; k++) {
@@ -277,32 +137,32 @@ public final class JackpotAnimation {
 		public int color;
 	}
 
-	private static final long INTRO_MS = 1600L;
-	private static final long POWER_MS = 2700L;
-	private static final long LUCK_MS = 2700L;
+	static final long INTRO_MS = 1600L;
+	static final long POWER_MS = 2700L;
+	static final long LUCK_MS = 2700L;
 	/** Weak spins run short, hypersonic runs long (7s to 15s pre-speed). */
-	private static final long WHEEL_BASE_MS = 7000L;
-	private static final long WHEEL_POWER_MS = 80L;
-	private static final int MAX_COINS = 400;
+	static final long WHEEL_BASE_MS = 7000L;
+	static final long WHEEL_POWER_MS = 80L;
+	static final int MAX_COINS = 400;
 	/** Mini-gamble lock point: numbers freeze this far through the stage. */
-	private static final float MINI_LOCK_AT = 0.55f;
+	static final float MINI_LOCK_AT = 0.55f;
 	/** Wheel speed (rpm at 100% wheel speed) where the rim catches fire / burns at full blast. */
-	private static final double FIRE_RPM_MIN = 100.0;
-	private static final double FIRE_RPM_MAX = 125.0;
+	static final double FIRE_RPM_MIN = 100.0;
+	static final double FIRE_RPM_MAX = 125.0;
 	/** Wheel speed (rpm at 100% wheel speed) where motion blur fades in / reaches full smear. */
-	private static final double BLUR_RPM_MIN = 60.0;
-	private static final double BLUR_RPM_MAX = 100.0;
+	static final double BLUR_RPM_MIN = 60.0;
+	static final double BLUR_RPM_MAX = 100.0;
 	/** Luck roll where the rare slices start to sparkle. */
-	private static final int SPARKLE_LUCK_MIN = 60;
+	static final int SPARKLE_LUCK_MIN = 60;
 	/** Edge runs: stress kicks in with this many degrees left to travel. */
-	private static final double STRESS_DEG = 90.0;
+	static final double STRESS_DEG = 90.0;
 	/** Intro lettering: first letter lands here, then one every step (intro ms, pre-speed). */
 	public static final long INTRO_LETTER_AT = 120L;
 	public static final long INTRO_LETTER_STEP = 55L;
 	/** Letters of "WHEEL FEATURE!" without the space, in slam order. */
 	public static final int INTRO_LETTERS = 13;
 	/** Rare drops worth edging: landing (or almost landing) on these is the sweat. */
-	private static boolean isEdgyRare(DropType d) {
+	static boolean isEdgyRare(DropType d) {
 		return d == DropType.DIVANS_ALLOY || d == DropType.QUICK_CLAW || d == DropType.JADE_DYE;
 	}
 
@@ -311,7 +171,7 @@ public final class JackpotAnimation {
 	 * start, 2 = near end). A rare slice can edge both knobs; a common slice
 	 * can only edge toward a rare neighbour (the near-miss side).
 	 */
-	private static int edgySides(int i) {
+	static int edgySides(int i) {
 		if (isEdgyRare(SLICES[i].type())) {
 			return 3;
 		}
@@ -327,51 +187,39 @@ public final class JackpotAnimation {
 	}
 
 	/** Width of slice {@code i} as the wheel reads it (between its two boundaries). */
-	private static double readWidth(int i) {
+	static double readWidth(int i) {
 		int n = SLICES.length;
 		return ((bounds[(i + 1) % n] - bounds[i]) % 360.0 + 360.0) % 360.0;
 	}
 
-	/** Generated-audio loudness: the jackpot slider, plus Minecraft's master unless bypassed. */
-	static double synthVolume() {
-		double v = NucleusMod.CONFIG.jackpotVolume / 100.0;
-		if (!NucleusMod.CONFIG.bypassMinecraftVolume) {
-			try {
-				v *= Minecraft.getInstance().options.getSoundSourceVolume(net.minecraft.sounds.SoundSource.MASTER);
-			} catch (Exception ignored) {
-			}
-		}
-		return v;
-	}
-
-	private static boolean active = false;
-	private static DropType type = DropType.DIVANS_ALLOY;
-	private static long seqStart = 0L;
-	private static long introEnd = 0L;
-	private static long powerEnd = 0L;
-	private static long luckEnd = 0L;
-	private static long wheelEnd = 0L;
-	private static long seqEnd = 0L;
+	static boolean active = false;
+	static DropType type = DropType.DIVANS_ALLOY;
+	static long seqStart = 0L;
+	static long introEnd = 0L;
+	static long powerEnd = 0L;
+	static long luckEnd = 0L;
+	static long wheelEnd = 0L;
+	static long seqEnd = 0L;
 	/** Hidden 0-100 spin-power roll (uniform). Drives wheel revolutions. */
-	private static int powerRoll = 50;
+	static int powerRoll = 50;
 	/** Hidden 0-100 luck roll (rarity-weighted). Boosts the win shower. */
-	private static int luckRoll = 50;
-	private static double luckMult = 1.0;
-	private static boolean powerDinged = false;
-	private static boolean luckDinged = false;
-	private static long nextMiniAt = 0L;
-	private static double wheelStartAngle = 0;
-	private static double wheelTotal = 0;
+	static int luckRoll = 50;
+	static double luckMult = 1.0;
+	static boolean powerDinged = false;
+	static boolean luckDinged = false;
+	static long nextMiniAt = 0L;
+	static double wheelStartAngle = 0;
+	static double wheelTotal = 0;
 	/** The wheel stops here; edge runs then hold still until {@link #wheelEnd}. */
-	private static long wheelMotionEnd = 0L;
+	static long wheelMotionEnd = 0L;
 	/** Slow-down ease exponent: 3 normally, 4 on edge runs for a longer crawl. */
-	private static double wheelEase = 3.0;
+	static double wheelEase = 3.0;
 	/** This spin edges a rare boundary: the teeter finale (stress bed + vignette). */
-	private static boolean edgeRun = false;
+	static boolean edgeRun = false;
 	/** The edge run's script (null otherwise). */
-	private static EdgeFinale finale = null;
+	static EdgeFinale finale = null;
 	/** Wheel rotation where the crawl parks on the peg (edge runs). */
-	private static double wheelParkAngle = 0;
+	static double wheelParkAngle = 0;
 	/**
 	 * Where the reading flips across each peg, as the rest-angle under the
 	 * pointer: the peg's angle minus its own slip point (see
@@ -379,41 +227,41 @@ public final class JackpotAnimation {
 	 * from, so the result flips exactly when that peg lets go. Locked per
 	 * spin so a window resize can't change the outcome.
 	 */
-	private static double[] bounds = FlapperPhysics.PEG_ANG.clone();
+	static double[] bounds = FlapperPhysics.PEG_ANG.clone();
 	/** Last render frame, for frame-accurate intro/roll-up sounds. */
-	private static long lastFrameAt = 0L;
+	static long lastFrameAt = 0L;
 	/** 0..1 rim fire: tracks live wheel speed (fast up, fast down, no long linger). */
-	private static double wheelHeat = 0;
+	static double wheelHeat = 0;
 	/** 0..1 motion-blur fade: snaps in with speed, drifts out slowly. */
-	private static double wheelBlurSmooth = 0;
+	static double wheelBlurSmooth = 0;
 	/** True while the running sequence is a config-screen preview/test spin (no achievements). */
-	private static boolean previewRun = false;
+	static boolean previewRun = false;
 	/** Coins the reveal pays out (the whole bundle on real spins). */
-	private static long plannedCoins = 0L;
+	static long plannedCoins = 0L;
 	/** The sad trombone only plays for payouts under this. */
-	private static final long LOSE_BELOW_COINS = 1_000_000L;
+	static final long LOSE_BELOW_COINS = 1_000_000L;
 	/** Quick-spin leaves this much of the wheel's motion to play. */
-	private static final long QUICK_SPIN_LEFT_MS = 1000L;
+	static final long QUICK_SPIN_LEFT_MS = 1000L;
 	/** Slice the current spin comes to rest in (for the Ouch achievement). */
-	private static int landedSlice = -1;
-	private static Stage lastStage = null;
+	static int landedSlice = -1;
+	static Stage lastStage = null;
 	// Classic spring flapper for the main spin; the deterministic curve
 	// takes over for the finale only (see flapperAngle).
-	private static double flapperAngle = 0;
-	private static double flapperVel = 0;
-	private static int lastPegIdx = -1;
-	private static long lastKickSoundAt = 0L;
-	private static final List<Coin> COINS = new ArrayList<>();
-	private static double spawnAcc = 0;
-	private static long lastTickMillis = 0L;
-	private static long nextHeartAt = 0L;
-	private static volatile int screenW = 854;
-	private static volatile int screenH = 480;
+	static double flapperAngle = 0;
+	static double flapperVel = 0;
+	static int lastPegIdx = -1;
+	static long lastKickSoundAt = 0L;
+	static final List<Coin> COINS = new ArrayList<>();
+	static double spawnAcc = 0;
+	static long lastTickMillis = 0L;
+	static long nextHeartAt = 0L;
+	static volatile int screenW = 854;
+	static volatile int screenH = 480;
 
 	private JackpotAnimation() {
 	}
 
-	private static float clampSpeed(int pct) {
+	static float clampSpeed(int pct) {
 		float s = pct / 100f;
 		if (s < 0.5f) {
 			return 0.5f;
@@ -425,17 +273,17 @@ public final class JackpotAnimation {
 	}
 
 	/** First part: feature text, spin-power and luck stages. */
-	private static float speedEarly() {
+	static float speedEarly() {
 		return clampSpeed(NucleusMod.CONFIG.jackpotSpeedEarlyPct);
 	}
 
 	/** Second part: the wheel spin. */
-	private static float speedWheel() {
+	static float speedWheel() {
 		return clampSpeed(NucleusMod.CONFIG.jackpotSpeedWheelPct);
 	}
 
 	/** Third part: the celebration screen. */
-	private static float speedCeleb() {
+	static float speedCeleb() {
 		return clampSpeed(NucleusMod.CONFIG.jackpotSpeedCelebPct);
 	}
 
@@ -497,7 +345,7 @@ public final class JackpotAnimation {
 		}
 		bounds = FlapperPhysics.effectiveBoundaries();
 		FlapperPhysics.reset();
-		Synth.jackpotVolume = JackpotAnimation::synthVolume;
+		Synth.jackpotVolume = JackpotSounds::synthVolume;
 		SynthMixer.prepare();
 
 		// Predetermined landing spot inside one of the outcome's slices.
@@ -623,73 +471,8 @@ public final class JackpotAnimation {
 	}
 
 	/** True when this spin's flapper clicks were queued on the audio clock. */
-	private static volatile boolean clicksScheduled = false;
-	private static Synth.ScoreTrack clickTrack;
-
-	/**
-	 * The wheel's motion is a known curve, so every moment a peg slides
-	 * off the flapper tip (its slip angle, per peg) is known in advance.
-	 * Queue each click on the mixer clock at that exact moment: it lands
-	 * on the frame the flap snaps, with the output latency already paid,
-	 * instead of being fired a frame late and then delayed again by the
-	 * sound engine. Falls back to the frame-detected click if the line
-	 * isn't up or the sound can't be decoded.
-	 */
-	private static synchronized void scheduleClicks() {
-		clicksScheduled = false;
-		if (clickTrack != null) {
-			clickTrack.stop();
-			SynthMixer.remove(clickTrack);
-			clickTrack = null;
-		}
-		if (!FlapperPhysics.reaches() || !SynthMixer.ready()) {
-			return;
-		}
-		NucleusSoundPack.Pack pack = NucleusSoundPack.current();
-		float[][] pcm = SystemAudio.floatPcm(pack.click());
-		if (pcm == null || pcm.length < 2) {
-			return;
-		}
-		float[] data = pcm[0];
-		int rate = (int) pcm[1][0];
-		double d = Math.max(1L, wheelMotionEnd - luckEnd);
-		java.util.List<Double> times = new java.util.ArrayList<>();
-		for (int i = 0; i < FlapperPhysics.PEGS; i++) {
-			double base = FlapperPhysics.slipDeg(i) - FlapperPhysics.PEG_ANG[i];
-			double kMin = Math.ceil((wheelStartAngle - base) / 360.0);
-			double kMax = Math.floor((wheelStartAngle + wheelTotal - base) / 360.0);
-			for (double k = kMin; k <= kMax; k++) {
-				double target = base + 360.0 * k;
-				double frac = (target - wheelStartAngle) / wheelTotal;
-				if (frac <= 0.0 || frac >= 1.0) {
-					continue;
-				}
-				double u = 1.0 - Math.pow(1.0 - frac, 1.0 / wheelEase);
-				times.add(luckEnd + u * d);
-			}
-		}
-		if (edgeRun && finale != null && finale.flip) {
-			times.add(finale.decisionAt);
-		}
-		java.util.Collections.sort(times);
-		Synth.ScoreTrack st = new Synth.ScoreTrack(0.2);
-		double last = -1e9;
-		double span = Math.max(1.0, wheelEnd - luckEnd);
-		long nowMs = System.currentTimeMillis();
-		for (double t : times) {
-			if (t - last < 38.0 || t < nowMs) {
-				continue;
-			}
-			last = t;
-			float pitch = (float) (1.0 + 0.5 * Math.min(1.0, (t - luckEnd) / span)) * pack.clickPitch();
-			st.add(new Synth.SampleVoice(data, rate, pitch).at(t).gain(0.4 * pack.clickGain()).send(0.0));
-		}
-		st.sort();
-		st.volume = Synth.jackpotVolume;
-		clickTrack = st;
-		SynthMixer.addScheduled(st);
-		clicksScheduled = true;
-	}
+	static volatile boolean clicksScheduled = false;
+	static Synth.ScoreTrack clickTrack;
 
 	/** This spin pays out under {@link #LOSE_BELOW_COINS}: a MAX LOSE (sad trombone, grey banner). */
 	public static synchronized boolean isLoss() {
@@ -721,7 +504,7 @@ public final class JackpotAnimation {
 	 * run's teeter still plays in full after it), then re-queues the
 	 * clicks, the stress bed and the win music on the new times.
 	 */
-	private static synchronized void applyQuickSpin() {
+	static synchronized void applyQuickSpin() {
 		long now = System.currentTimeMillis();
 		if (!active || stage() != Stage.WHEEL) {
 			return;
@@ -753,19 +536,8 @@ public final class JackpotAnimation {
 		NucleusMod.LOGGER.info("Quick-spin: skipped {} ms of the wheel", delta);
 	}
 
-	/** Queues the MAXWIN score on the roll-up plan (reveal = wheelEnd). */
-	private static synchronized void scheduleMusic() {
-		try {
-			WinMusic.schedule(wheelEnd, speedCeleb(), WinRollup.segStarts(), WinRollup.segEnds(),
-				WinRollup.crawlFracs(), WinRollup.totalMs(), plannedCoins < LOSE_BELOW_COINS, !edgeRun,
-				type == DropType.JADE_DYE);
-		} catch (Exception e) {
-			NucleusMod.LOGGER.warn("Win music failed to plan: {}", e.toString());
-		}
-	}
-
 	/** A bundle this old (or older) at wheel start isn't the one that fired the spin. */
-	private static final long BUNDLE_MAX_AGE_MS = 60_000L;
+	static final long BUNDLE_MAX_AGE_MS = 60_000L;
 
 	/**
 	 * Locks the payout into the roll-up and sizes MAXWIN to fit it. Real
@@ -774,7 +546,7 @@ public final class JackpotAnimation {
 	 * this once all of the bundle's chat lines are in. Previews (and a
 	 * bundle that can't be priced) fall back to the drop's own price.
 	 */
-	private static synchronized void planRollup() {
+	static synchronized void planRollup() {
 		long coins = DropPrices.price(type, flawlessGem);
 		if (!previewRun) {
 			long bundle = DropPrices.bundleValue(JackpotDetector.recentBundleLines(BUNDLE_MAX_AGE_MS));
@@ -873,7 +645,7 @@ public final class JackpotAnimation {
 		return t;
 	}
 
-	private static final String[] FLAWLESS_GEMS = {
+	static final String[] FLAWLESS_GEMS = {
 		"ruby", "sapphire", "jade", "amber", "amethyst", "topaz", "jasper"
 	};
 
@@ -1085,157 +857,6 @@ public final class JackpotAnimation {
 		return stageProgress(Stage.MAXWIN);
 	}
 
-	/** 0..1 progress of the wheel's motion (reaches 1 at the stop, before any edge hold). */
-	private static synchronized double wheelMotionProgress() {
-		long now = System.currentTimeMillis();
-		if (wheelMotionEnd <= luckEnd) {
-			return 1.0;
-		}
-		return Mth.clamp((now - luckEnd) / (double) (wheelMotionEnd - luckEnd), 0.0, 1.0);
-	}
-
-	/** Current wheel rotation in degrees (clockwise): cubic ease keeps a
-	 * visible creep through the finale; edge runs use quartic for a longer
-	 * crawl onto the boundary. */
-	public static synchronized double wheelAngle() {
-		long now = System.currentTimeMillis();
-		if (edgeRun && finale != null && now >= wheelMotionEnd) {
-			// Teeter: creeping toward the slip point / shoved back, then the call.
-			return wheelParkAngle + (finale.m0 - finale.margin(now));
-		}
-		double u = 1.0 - wheelMotionProgress();
-		return wheelStartAngle + wheelTotal * (1.0 - Math.pow(u, wheelEase));
-	}
-
-	/** 0..1 progress of the wheel's actual spin (1 once it has stopped/parked). */
-	public static double motionProgress() {
-		return active ? wheelMotionProgress() : 0.0;
-	}
-
-	/** 0..1 how close the teetering flap is to going over (0 off the teeter). */
-	public static synchronized float edgeCloseness(long now) {
-		return active && edgeRun ? EdgeStress.closeness(now) : 0f;
-	}
-
-	/** Ms since the edge call was made (the snap or the roll-back), or -1. */
-	public static synchronized double edgeDecisionAge(long now) {
-		if (!active || !edgeRun || finale == null || now < finale.decisionAt) {
-			return -1.0;
-		}
-		return now - finale.decisionAt;
-	}
-
-	/** True when this edge run's call is a flip (snap over), false for a stay. */
-	public static synchronized boolean edgeFlip() {
-		return finale != null && finale.flip;
-	}
-
-	/** True while the flap is balanced on the tip, before the call. */
-	public static synchronized boolean edgeTeetering(long now) {
-		return active && edgeRun && finale != null && finale.teetering(now);
-	}
-
-	/** True when this spin edges a rare boundary (stress bed + vignette). */
-	public static synchronized boolean edgeRun() {
-		return active && edgeRun;
-	}
-
-	/**
-	 * Live wheel speed in revolutions per minute (derivative of the ease in
-	 * {@link #wheelAngle()}). Measured at 100% wheel speed, so the speed
-	 * slider never decides whether the wheel burns — only spin power does.
-	 * Always the cubic-ease speed: an edge run's quartic crawl starts a
-	 * third faster, and that must not light up fire/blur the same spin
-	 * power wouldn't otherwise earn.
-	 */
-	public static synchronized double wheelRpm() {
-		if (!active || stage() != Stage.WHEEL) {
-			return 0.0;
-		}
-		float s = speedWheel();
-		if (s <= 0f) {
-			return 0.0;
-		}
-		double u = 1.0 - wheelMotionProgress();
-		double durSec = Math.max(1L, wheelMotionEnd - luckEnd) / 1000.0;
-		return 3.0 * wheelTotal * u * u / durSec / s / 6.0;
-	}
-
-	/** Motion-blur strength 0..1: snaps in with RPM, fades out slowly (see tickHeat). */
-	public static synchronized double wheelBlur() {
-		if (!active) {
-			return 0.0;
-		}
-		return Mth.clamp(wheelBlurSmooth, 0.0, 1.0);
-	}
-
-	/** Wheel speed as it really moves on screen, in degrees per second (for motion blur). */
-	public static synchronized double wheelDegPerSec() {
-		if (!active || stage() != Stage.WHEEL) {
-			return 0.0;
-		}
-		double u = 1.0 - wheelMotionProgress();
-		if (u <= 0.0) {
-			return 0.0;
-		}
-		double durSec = Math.max(1L, wheelMotionEnd - luckEnd) / 1000.0;
-		return wheelEase * wheelTotal * Math.pow(u, wheelEase - 1.0) / durSec;
-	}
-
-	/** Rim fire intensity 0..1 (0 = no fire). */
-	public static synchronized double wheelHeat() {
-		return wheelHeat;
-	}
-
-	/** Rare-slice sparkle intensity 0..1 from the luck roll (0 below "Lucky"). */
-	public static synchronized float luckSparkle() {
-		if (luckRoll < SPARKLE_LUCK_MIN) {
-			return 0f;
-		}
-		return 0.2f + 0.8f * (luckRoll - SPARKLE_LUCK_MIN) / (100f - SPARKLE_LUCK_MIN);
-	}
-
-	/**
-	 * Heat tracks live speed both ways (smooth fade, no multi-second linger);
-	 * blur snaps in just as fast but drifts out slower for a soft landing.
-	 */
-	private static synchronized void tickHeat(Stage stage, double dt) {
-		double heatTarget = 0.0;
-		double blurTarget = 0.0;
-		if (stage == Stage.WHEEL) {
-			heatTarget = Mth.clamp((wheelRpm() - FIRE_RPM_MIN) / (FIRE_RPM_MAX - FIRE_RPM_MIN), 0.0, 1.0);
-			blurTarget = Mth.clamp((wheelRpm() - BLUR_RPM_MIN) / (BLUR_RPM_MAX - BLUR_RPM_MIN), 0.0, 1.0);
-		}
-		if (heatTarget > wheelHeat) {
-			wheelHeat = Math.min(heatTarget, wheelHeat + 2.5 * dt);
-		} else {
-			wheelHeat = Math.max(heatTarget, wheelHeat - 1.8 * dt);
-		}
-		if (blurTarget > wheelBlurSmooth) {
-			wheelBlurSmooth = Math.min(blurTarget, wheelBlurSmooth + 3.0 * dt);
-		} else {
-			wheelBlurSmooth = Math.max(blurTarget, wheelBlurSmooth - 0.9 * dt);
-		}
-	}
-
-	/** Rest-angle (clockwise from top) currently under the pointer. */
-	private static double pointerRestAngle(double theta) {
-		return ((-theta % 360.0) + 360.0) % 360.0;
-	}
-
-	/** Slice the flapper is reading at wheel rotation {@code theta}. */
-	private static synchronized int readSlice(double theta) {
-		double rho = pointerRestAngle(theta);
-		double b0 = bounds[0];
-		double x = ((rho - b0) % 360.0 + 360.0) % 360.0;
-		for (int k = bounds.length - 1; k >= 0; k--) {
-			if (x >= ((bounds[k] - b0) % 360.0 + 360.0) % 360.0) {
-				return k;
-			}
-		}
-		return 0;
-	}
-
 	public static DropType leaderType() {
 		return leaderType(wheelAngle());
 	}
@@ -1356,41 +977,6 @@ public final class JackpotAnimation {
 		}
 	}
 
-	/**
-	 * Mini-gamble rollover: rapid ticks while the number flickers, then a
-	 * verdict chord the moment it locks — dragon roar for the top rolls,
-	 * bright ding for good ones, sad low tones for the bad ones.
-	 */
-	private static void tickMiniSounds(Minecraft client, long now, float s, Stage stage) {
-		tickFlapperDecay(0.05f);
-		if (client.player == null) {
-			return;
-		}
-		float p = stageProgress(stage);
-		boolean locked = p > MINI_LOCK_AT;
-		boolean wasDinged = stage == Stage.POWER ? powerDinged : luckDinged;
-		if (locked && !wasDinged) {
-			if (stage == Stage.POWER) {
-				powerDinged = true;
-			} else {
-				luckDinged = true;
-			}
-			// Config-screen previews are just for show: never unlock achievements.
-			if (!previewRun) {
-				Achievements.onGambleRoll(stage == Stage.POWER, stage == Stage.POWER ? powerRoll() : luckRoll());
-			}
-			miniLockSound(client, stage);
-			return;
-		}
-		if (!locked && now >= nextMiniAt) {
-			nextMiniAt = now + (long) (90 / s);
-			try {
-				playJackpot(client, NucleusSoundPack.current().tick(), 0.4f, 0.8f + p * 0.6f);
-			} catch (Exception ignored) {
-			}
-		}
-	}
-
 	/** Raw hidden rolls for the lock verdict (0-100). */
 	public static synchronized int powerRoll() {
 		return powerRoll;
@@ -1401,74 +987,7 @@ public final class JackpotAnimation {
 		return luckRoll;
 	}
 
-	/** Lock verdict: dragon roar above 60, ding for good, thud for bad. */
-	private static void miniLockSound(Minecraft client, Stage stage) {
-		NucleusSoundPack.Pack pack = NucleusSoundPack.current();
-		try {
-			if (stage == Stage.POWER) {
-				if (powerRoll() > 60) {
-					playJackpot(client, pack.big(), 0.9f, 1.0f);
-					playJackpot(client, pack.good(), 0.7f, verdictPitch(pack, 1.6f));
-					return;
-				}
-				String label = powerLabel();
-				if (label.equals("Powerful")) {
-					playJackpot(client, pack.good(), 0.7f, verdictPitch(pack, 1.5f));
-				} else if (label.equals("Decent")) {
-					playJackpot(client, pack.good(), 0.6f, verdictPitch(pack, 1.2f));
-				} else {
-					playJackpot(client, pack.bad(), 0.5f, verdictPitch(pack, 0.45f));
-				}
-				return;
-			}
-			if (luckRoll() > 60) {
-				playJackpot(client, pack.big(), 0.9f, 1.1f);
-				playJackpot(client, pack.good(), 0.7f, verdictPitch(pack, 1.7f));
-				return;
-			}
-			String label = luckLabel();
-			if (label.equals("Lucky")) {
-				playJackpot(client, pack.good(), 0.7f, verdictPitch(pack, 1.5f));
-			} else if (label.equals("Average")) {
-				playJackpot(client, pack.good(), 0.6f, verdictPitch(pack, 1.0f));
-			} else if (label.equals("Unlucky")) {
-				playJackpot(client, pack.bad(), 0.5f, verdictPitch(pack, 0.6f));
-			} else {
-				playJackpot(client, pack.bad(), 0.5f, verdictPitch(pack, 0.4f));
-				playJackpot(client, pack.bad(), 0.4f, verdictPitch(pack, 0.3f));
-			}
-		} catch (Exception ignored) {
-		}
-	}
-
-	/** Classic pitches its one sound up and down to tell verdicts apart; other packs have their own sounds, so stay nearer their real pitch. */
-	private static float verdictPitch(NucleusSoundPack.Pack pack, float pitch) {
-		if (pack.id().equals("classic")) {
-			return pitch;
-		}
-		return Math.max(0.5f, Math.min(2.0f, 1.0f + (pitch - 1.0f) * 0.4f));
-	}
-
-	/**
-	 * Jackpot chime via the OS mixer (ignores Minecraft's volume sliders),
-	 * scaled by the mod's own "Jackpot volume" slider. Falls back to the
-	 * normal mixer path if decoding ever fails.
-	 */
-	static void playJackpot(Minecraft client, SoundEvent event, float baseVolume, float pitch) {
-		try {
-			if (client == null || client.player == null) {
-				return;
-			}
-			float vol = baseVolume * NucleusMod.CONFIG.jackpotVolume / 100f;
-			if (NucleusMod.CONFIG.bypassMinecraftVolume && SystemAudio.play(event, vol, pitch)) {
-				return;
-			}
-			client.player.playSound(event, vol, pitch);
-		} catch (Exception ignored) {
-		}
-	}
-
-	private static void onEnterStage(Stage stage, Minecraft client) {
+	static void onEnterStage(Stage stage, Minecraft client) {
 		long now = System.currentTimeMillis();
 		if (stage == Stage.INTRO) {
 			// Intro sounds are all frame-timed (see frame()).
@@ -1534,7 +1053,7 @@ public final class JackpotAnimation {
 		}
 	}
 
-	private static void tickFlapperDecay(float dt) {
+	static void tickFlapperDecay(float dt) {
 		flapperVel += (-170.0 * flapperAngle - 8.5 * flapperVel) * dt;
 		flapperAngle += flapperVel * dt;
 		if (flapperAngle > 0.6) {
@@ -1546,61 +1065,8 @@ public final class JackpotAnimation {
 		}
 	}
 
-	private static void tickWheelSounds(Minecraft client, long now, float s, float dt) {
-		float p = stageProgress(Stage.WHEEL);
-		// Fallback only (layouts where the flap can't reach the pegs, e.g.
-		// 4:3): pegs flick a free spring as they pass the pointer. Normally
-		// FlapperPhysics does the real contact, per frame (flapperAngle).
-		double rel = pointerRestAngle(wheelAngle());
-		int idx = pegIndexAt(rel);
-		boolean physical = FlapperPhysics.reaches();
-		if (lastPegIdx >= 0 && !physical) {
-			int crossed = (lastPegIdx - idx + FlapperPhysics.PEGS) % FlapperPhysics.PEGS;
-			if (crossed > 0 && crossed < 8) {
-				// Pegs strike the tip in their direction of travel: the tip
-				// hangs below the pivot, so a clockwise push is NEGATIVE in
-				// pose space (positive rotation swings a downward tip left).
-				flapperVel -= crossed * 7.0;
-				if (client.player != null
-					&& now - lastKickSoundAt > (long) (45 / s)) {
-					lastKickSoundAt = now;
-					try {
-						playJackpot(client, NucleusSoundPack.current().click(),
-							0.4f * NucleusSoundPack.current().clickGain(), (1.0f + 0.5f * p) * NucleusSoundPack.current().clickPitch());
-					} catch (Exception ignored) {
-					}
-				}
-			}
-		}
-		lastPegIdx = idx;
-
-		if (!physical) {
-			tickFlapperDecay(dt);
-		}
-		EdgeStress.tick(now);
-		if (client.player == null) {
-			return;
-		}
-		// Heartbeat blasts near the landing (edge runs have the stress bed's own heart).
-		if (!edgeRun && p > 0.75f && now >= nextHeartAt) {
-			nextHeartAt = now + (long) (600 / s);
-			try {
-				NucleusSoundPack.Pack pk = NucleusSoundPack.current();
-				net.minecraft.sounds.SoundEvent beat = NucleusSoundPack.drum(pk);
-				if (beat != null) {
-					playJackpot(client, beat, 0.35f, 0.7f);
-				} else if (pk.id().equals("classic")) {
-					playJackpot(client, NucleusSoundPack.current().id().equals("classic") ? SoundEvents.FIREWORK_ROCKET_BLAST : NucleusSoundPack.current().coin(), 0.22f, 0.5f);
-				} else {
-					playJackpot(client, pk.tick(), 0.25f, 0.5f);
-				}
-			} catch (Exception ignored) {
-			}
-		}
-	}
-
 	/** One Totem-style pop for the drop, stretched across its whole phase. */
-	private static void fireTotem(DropType t) {
+	static void fireTotem(DropType t) {
 		try {
 			if (t == null) {
 				return;
@@ -1670,7 +1136,7 @@ public final class JackpotAnimation {
 	}
 
 	/** Roll-up clock: MAXWIN wall time scaled by the celebration speed. */
-	private static synchronized double rollupTime(long now) {
+	static synchronized double rollupTime(long now) {
 		return Math.max(0L, now - wheelEnd) * (double) speedCeleb();
 	}
 
@@ -1767,7 +1233,7 @@ public final class JackpotAnimation {
 	}
 
 	/** Index of the greatest peg angle at or below the pointer's rest-angle. */
-	private static int pegIndexAt(double relAngle) {
+	static int pegIndexAt(double relAngle) {
 		double a = ((relAngle % 360.0) + 360.0) % 360.0;
 		int best = 0;
 		for (int i = 0; i < FlapperPhysics.PEGS; i++) {
@@ -1778,7 +1244,7 @@ public final class JackpotAnimation {
 		return best;
 	}
 
-	private static Coin randomCoin(int w, DropType t, boolean neutral) {
+	static Coin randomCoin(int w, DropType t, boolean neutral) {
 		Coin c = new Coin();
 		c.x = Math.random() * Math.max(1, w);
 		c.y = -12 - Math.random() * 30;
