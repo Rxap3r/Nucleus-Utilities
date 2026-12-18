@@ -2,21 +2,21 @@
 	"schemaVersion": 1,
 	"id": "nucleus",
 	"version": "${version}",
-	"name": "Mado's Nucleus Utilities",
-	"description": "Mado's Nucleus Utilities: Temple waypoints (through-wall highlights), Bal timer, jackpot celebrations, speedrun timer.",
+	"name": "Reap3r's Nucleus Utilities",
+	"description": "Reap3r's Nucleus Utilities: gambling wheel for rare drops, profit tracking, speedrun timer, Temple waypoints and Bal timer for Crystal Nucleus runs.",
 	"authors": [
-		"Nucleus"
+		"Reap3r"
 	],
 	"contact": {
-		"homepage": "https://hypixel.net/",
-		"sources": "https://hypixel.net/"
+		"homepage": "https://github.com/Rxap3r/Nucleus-Utility-mod",
+		"sources": "https://github.com/Rxap3r/Nucleus-Utility-mod"
 	},
-	"license": "CC0-1.0",
+	"license": "LGPL-3.0-or-later",
 	"mixins": [
 		"nucleus.mixins.json"
 	],
 	"icon": "assets/nucleus/icon.png",
-	"environment": "*",
+	"environment": "client",
 	"entrypoints": {
 		"main": [
 			"com.nucleus.NucleusMod"
@@ -27,7 +27,7 @@
 	},
 	"depends": {
 		"fabricloader": ">=0.19.5",
-		"minecraft": "~26.1",
+		"minecraft": "~26.2",
 		"java": ">=25",
 		"fabric-api": "*"
 	}

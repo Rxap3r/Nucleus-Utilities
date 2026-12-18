@@ -20,7 +20,7 @@ public class RngdleBestScreen extends Screen {
 	private final Screen parent;
 	private List<String> board = new ArrayList<>();
 	private int selected = -1;
-	private List<RngdleGame.Hit> detail = new ArrayList<>();
+	private List<RngdleBadges.Hit> detail = new ArrayList<>();
 	private long detailEp = 0;
 	private double scroll = 0;
 
@@ -31,7 +31,7 @@ public class RngdleBestScreen extends Screen {
 
 	public static void open(Screen parent) {
 		Minecraft client = Minecraft.getInstance();
-		client.execute(() -> client.setScreen(new RngdleBestScreen(parent)));
+		client.execute(() -> client.gui.setScreen(new RngdleBestScreen(parent)));
 	}
 
 	@Override
@@ -54,7 +54,7 @@ public class RngdleBestScreen extends Screen {
 					rebuildWidgets();
 				} else {
 					Minecraft client = Minecraft.getInstance();
-					client.setScreen(parent instanceof MadoBrickScreen ? new MadoBrickScreen() : parent);
+					client.gui.setScreen(parent instanceof Reap3rScreen ? new Reap3rScreen() : parent);
 				}
 			}).pos(cx - 75, this.height - 28).size(150, 20).build());
 	}
@@ -109,7 +109,7 @@ public class RngdleBestScreen extends Screen {
 		int num = RngdleGame.entryNum(board.get(selected));
 		try {
 			// Best-first for reading; analyze() returns worst-first.
-			List<RngdleGame.Hit> hits = RngdleGame.analyze(num);
+			List<RngdleBadges.Hit> hits = RngdleAnalyzer.analyze(num);
 			for (int i = hits.size() - 1; i >= 0; i--) {
 				detail.add(hits.get(i));
 				detailEp += hits.get(i).badge().ep();
@@ -120,7 +120,7 @@ public class RngdleBestScreen extends Screen {
 
 	@Override
 	public void extractBackground(GuiGraphicsExtractor gfx, int mouseX, int mouseY, float partialTick) {
-		NucleusUi.backdrop(gfx, this.width, this.height, this.minecraft != null && this.minecraft.level != null);
+		NucleusBackdrop.backdrop(gfx, this.width, this.height, this.minecraft != null && this.minecraft.level != null);
 		NucleusUi.panel(gfx, Math.max(6, this.width / 2 - 180), 6, Math.min(this.width - 6, this.width / 2 + 180),
 			this.height - 6, 0xFFD34A);
 	}
@@ -155,25 +155,25 @@ public class RngdleBestScreen extends Screen {
 		String entry = board.get(selected);
 		int num = RngdleGame.entryNum(entry);
 		long ep = RngdleGame.entryEp(entry);
-		int tier = RngdleGame.tierOf(ep);
-		int rgb = RngdleGame.TIER_COLORS[tier] & 0xFFFFFF;
+		int tier = RngdleBadges.tierOf(ep);
+		int rgb = RngdleBadges.TIER_COLORS[tier] & 0xFFFFFF;
 		gfx.centeredText(this.font,
 			String.format(java.util.Locale.ROOT, "%,d", num), cx, 26, 0xFF000000 | rgb);
 		gfx.centeredText(this.font,
-			RngdleGame.TIERS[tier] + "  " + RngdleGame.fmtEp(detailEp) + " EP", cx, 38, 0xFF000000 | rgb);
+			RngdleBadges.TIERS[tier] + "  " + RngdleGame.fmtEp(detailEp) + " EP", cx, 38, 0xFF000000 | rgb);
 		String rank = RngdleGame.rankLine(ep);
 		if (!rank.isEmpty()) {
 			gfx.centeredText(this.font, rank, cx, 49, 0xFFAAAAAA);
 		}
 		int y = (int) (viewTop() - scroll);
-		for (RngdleGame.Hit h : detail) {
+		for (RngdleBadges.Hit h : detail) {
 			if (y + 20 >= viewTop() - 2 && y <= viewBottom()) {
-				int bt = RngdleGame.badgeTier(h.badge().ep());
-				int brgb = RngdleGame.TIER_COLORS[bt] & 0xFFFFFF;
+				int bt = RngdleBadges.badgeTier(h.badge().ep());
+				int brgb = RngdleBadges.TIER_COLORS[bt] & 0xFFFFFF;
 				gfx.centeredText(this.font,
 					"- " + h.badge().name() + "  +" + RngdleGame.fmtEp(h.badge().ep()),
 					cx, y, 0xFF000000 | brgb);
-				String hint = RngdleGame.descOf(h.badge().id());
+				String hint = RngdleBadges.descOf(h.badge().id());
 				if (!hint.isEmpty()) {
 					gfx.centeredText(this.font, "  " + hint, cx, y + 11,
 						0xFF000000 | RngdleGame.darken(brgb, 0.6f));
@@ -186,11 +186,11 @@ public class RngdleBestScreen extends Screen {
 	private void drawRow(GuiGraphicsExtractor gfx, int i, String entry, int cx, int ry) {
 		int num = RngdleGame.entryNum(entry);
 		long ep = RngdleGame.entryEp(entry);
-		int tier = RngdleGame.tierOf(ep);
-		int rgb = RngdleGame.TIER_COLORS[tier] & 0xFFFFFF;
+		int tier = RngdleBadges.tierOf(ep);
+		int rgb = RngdleBadges.TIER_COLORS[tier] & 0xFFFFFF;
 		String pre = (i + 1) + ". ";
 		String numStr = String.format(java.util.Locale.ROOT, "%,d", num);
-		String suf = " (" + RngdleGame.TIERS[tier] + ")";
+		String suf = " (" + RngdleBadges.TIERS[tier] + ")";
 		int total = this.font.width(pre + numStr + suf);
 		int x = cx - total / 2;
 		gfx.text(this.font, pre, x, ry, 0xFFAAAAAA, false);

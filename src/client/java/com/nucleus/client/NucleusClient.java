@@ -19,7 +19,7 @@ import com.nucleus.NucleusMod;
 public class NucleusClient implements ClientModInitializer {
 	@Override
 	public void onInitializeClient() {
-		MadoBrickKeybinds.register();
+		Reap3rKeybinds.register();
 
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
 			SkyBlockDetector.reset();
@@ -27,8 +27,8 @@ public class NucleusClient implements ClientModInitializer {
 			if (NucleusMod.CONFIG.safeMode) {
 				NucleusMod.CONFIG.safeMode = false;
 				NucleusMod.CONFIG.save();
-				MadoChat.chat(client, net.minecraft.network.chat.Component.literal(
-					"§b[MNU] §7Safe mode §cOFF §7(left lobby)."));
+				Reap3rChat.chat(client, net.minecraft.network.chat.Component.literal(
+					"§b[RNU] §7Safe mode §cOFF §7(left lobby)."));
 			}
 		});
 		ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> {
@@ -104,12 +104,12 @@ public class NucleusClient implements ClientModInitializer {
 		HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(NucleusMod.MOD_ID, "dye"), DyeHud.INSTANCE);
 		HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(NucleusMod.MOD_ID, "bal-pet"), BalPetDrop.INSTANCE);
 
-		MadoBrickWaypointRenderer.register();
+		Reap3rWaypointRenderer.register();
 		HideBundleBox.register();
 		MobHighlightRenderer.register();
 		DivanChestRenderer.register();
 
-		MadoBrickCommands.register();
+		Reap3rCommands.register();
 	}
 
 	/** Per-lobby state: wiped on both join and disconnect. */
@@ -117,8 +117,8 @@ public class NucleusClient implements ClientModInitializer {
 		HollowsDetector.reset();
 		BadLobbyAlert.onLeaveLobby();
 		LobbyDay.reset();
-		MadoBrickWaypoints.clear();
-		MadoBrickIslandWatcher.onLeave();
+		Reap3rWaypoints.clear();
+		Reap3rIslandWatcher.onLeave();
 		JackpotDetector.reset();
 		JackpotAnimation.stop();
 		TerrorStacks.reset();
@@ -184,8 +184,8 @@ public class NucleusClient implements ClientModInitializer {
 		HollowsDetector.tick(client);
 		LobbyDay.tick(client);
 		BadLobbyAlert.tick(client);
-		MadoBrickKeybinds.tick(client);
-		MadoBrickIslandWatcher.tick(client);
+		Reap3rKeybinds.tick(client);
+		Reap3rIslandWatcher.tick(client);
 		BalTimer.tick(client);
 		BalWatch.tick(client);
 		JackpotAnimation.tick(client);

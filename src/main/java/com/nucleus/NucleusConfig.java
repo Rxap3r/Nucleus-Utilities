@@ -10,6 +10,7 @@ import java.nio.file.Path;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
+import com.google.gson.annotations.SerializedName;
 import com.google.gson.JsonParseException;
 
 import net.fabricmc.loader.api.FabricLoader;
@@ -27,10 +28,13 @@ public class NucleusConfig {
 		.resolve("nucleus")
 		.resolve("nucleus.json");
 
-	// --- MadoBrick waypoints ---
-	public boolean madoBrickEnabled = true;
+	// --- Reap3r waypoints ---
+	// Old configs stored this as "madoBrickEnabled"; still read so the setting carries over.
+	@SerializedName(value = "reap3rEnabled", alternate = {"madoBrickEnabled"})
+	public boolean reap3rEnabled = true;
 	/** Automatic temple waypoints (from both Door Guardians) vs manual hotkey. */
-	public boolean templeAutoPlace = true;
+	/** Off by default (rule-safe): auto mode places waypoints from NPC detection. */
+	public boolean templeAutoPlace = false;
 	public boolean waypointsThroughWalls = true;
 	public boolean waypointText = false;
 	/** Link lines WP1 -> WP2 -> WP3 (jungle temple waypoints only). */
@@ -218,6 +222,9 @@ public class NucleusConfig {
 	public boolean soundPlace = true;
 	public boolean soundChest = true;
 
+	/** One-time migration: switches the rule-risky automatic features off once. */
+	public boolean ruleSafeDefaultsApplied = false;
+
 	/** Restores every setting to defaults (records like run history live elsewhere). */
 	public void reset() {
 		copyFrom(new NucleusConfig());
@@ -265,6 +272,10 @@ public class NucleusConfig {
 		lobbyDayScale = scale(lobbyDayScale);
 		scavengerScale = scale(scavengerScale);
 		terrorStacksScale = scale(terrorStacksScale);
+		if (!ruleSafeDefaultsApplied) {
+			templeAutoPlace = false;
+			ruleSafeDefaultsApplied = true;
+		}
 		if (!terrorStacksScaleBumped) {
 			terrorStacksScale = d.terrorStacksScale;
 			terrorStacksScaleBumped = true;

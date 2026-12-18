@@ -16,11 +16,11 @@ import net.minecraft.network.chat.Component;
  * level instance (plus JOIN/DISCONNECT events), so instance comparison
  * plus the Hollows exit edge is both sufficient and false-positive-free.
  */
-public final class MadoBrickIslandWatcher {
+public final class Reap3rIslandWatcher {
 	private static ClientLevel lastLevel = null;
 	private static boolean wasInHollows = false;
 
-	private MadoBrickIslandWatcher() {
+	private Reap3rIslandWatcher() {
 	}
 
 	public static void onCapture() {
@@ -38,21 +38,21 @@ public final class MadoBrickIslandWatcher {
 	public static void tick(Minecraft client) {
 		ClientLevel level = client.level;
 		if (level != lastLevel) {
-			if (MadoBrickWaypoints.hasWaypoints() || MadoBrickWaypoints.hasCustom()) {
-				MadoBrickWaypoints.clear();
+			if (Reap3rWaypoints.hasWaypoints() || Reap3rWaypoints.hasCustom()) {
+				Reap3rWaypoints.clear();
 				com.nucleus.NucleusMod.LOGGER.info("Temple waypoints cleared (world change)");
-				MadoChat.chat(client,
-					Component.literal("§b[MNU] §7Waypoints cleared (island switch)."));
+				Reap3rChat.chat(client,
+					Component.literal("§b[RNU] §7Waypoints cleared (island switch)."));
 			}
 			lastLevel = level;
 		}
 		boolean inHollows = level != null && HollowsDetector.isInCrystalHollows();
 		if (wasInHollows && !inHollows) {
-			if (MadoBrickWaypoints.hasWaypoints() || MadoBrickWaypoints.hasCustom()) {
-				MadoBrickWaypoints.clear();
+			if (Reap3rWaypoints.hasWaypoints() || Reap3rWaypoints.hasCustom()) {
+				Reap3rWaypoints.clear();
 				com.nucleus.NucleusMod.LOGGER.info("Temple waypoints cleared (left Crystal Hollows)");
-				MadoChat.chat(client,
-					Component.literal("§b[MNU] §7Waypoints cleared (left Crystal Hollows)."));
+				Reap3rChat.chat(client,
+					Component.literal("§b[RNU] §7Waypoints cleared (left Crystal Hollows)."));
 			}
 		}
 		wasInHollows = inHollows;

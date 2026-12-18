@@ -126,7 +126,7 @@ public final class BadLobbyAlert {
 		reason = revisit && old ? "Already visited, and day " + day
 			: revisit ? "You've already been in this lobby" : "Lobby is day " + day + " (over 2 weeks old)";
 		alertAt = now;
-		MadoChat.chat(client, Component.literal("§b[MNU] §cBad lobby: §f" + reason
+		Reap3rChat.chat(client, Component.literal("§b[RNU] §cBad lobby: §f" + reason
 			+ " §8(" + server + ")"));
 		try {
 			if (client.player != null) {
@@ -158,7 +158,7 @@ public final class BadLobbyAlert {
 					return true;
 				}
 			});
-			String text = MadoBrickWaypoints.saveText();
+			String text = Reap3rWaypoints.saveText();
 			if (text.isEmpty()) {
 				saved.remove(leaving);
 			} else {
@@ -190,10 +190,10 @@ public final class BadLobbyAlert {
 				NucleusMod.SPEEDRUN.save();
 				return;
 			}
-			int n = MadoBrickWaypoints.restoreText(parts[2]);
+			int n = Reap3rWaypoints.restoreText(parts[2]);
 			if (n > 0) {
-				MadoBrickIslandWatcher.onCapture();
-				MadoChat.chat(client, Component.literal("§b[MNU] §7Waypoints restored: §f" + n
+				Reap3rIslandWatcher.onCapture();
+				Reap3rChat.chat(client, Component.literal("§b[RNU] §7Waypoints restored: §f" + n
 					+ " §7from your last visit to this lobby."));
 			}
 		} catch (Exception ignored) {

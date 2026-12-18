@@ -4,7 +4,6 @@ import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.network.protocol.game.ClientboundContainerSetContentPacket;
 import net.minecraft.network.protocol.game.ClientboundContainerSetSlotPacket;
 import net.minecraft.network.protocol.game.ClientboundSetActionBarTextPacket;
-import net.minecraft.network.protocol.game.ClientboundSoundPacket;
 import net.minecraft.network.protocol.game.ClientboundSetEquipmentPacket;
 import net.minecraft.network.protocol.game.ClientboundSetSubtitleTextPacket;
 import net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket;
@@ -66,36 +65,6 @@ public class ClientPacketMixin {
 			String text = packet.text().getString();
 			DivanDetectorSolver.onActionBar(text);
 			TerrorStacks.onActionBar(text);
-		} catch (Exception ignored) {
-		}
-	}
-
-	// Metal-detector mute (SkyHanni-style): drops the harp ding packet while
-	// the detector is held in the Mines, so ears survive long hunts.
-	@Inject(method = "handleSoundEvent", at = @At("HEAD"), cancellable = true)
-	private void nucleus$onSound(ClientboundSoundPacket packet, CallbackInfo ci) {
-		try {
-			if (!com.nucleus.NucleusMod.CONFIG.divanMuteDetector) {
-				return;
-			}
-			String name;
-			try {
-				name = packet.getSound().value().location().toString();
-			} catch (Exception ignored) {
-				return;
-			}
-			if (name == null || !(name.contains("harp") || name.contains("note_block"))) {
-				return;
-			}
-			net.minecraft.client.Minecraft client = net.minecraft.client.Minecraft.getInstance();
-			if (client == null || client.player == null) {
-				return;
-			}
-			if (!com.nucleus.client.HollowsDetector.inMinesOfDivan(client)
-				|| !DivanDetectorSolver.isHoldingDetector(client)) {
-				return;
-			}
-			ci.cancel();
 		} catch (Exception ignored) {
 		}
 	}

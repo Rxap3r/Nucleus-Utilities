@@ -226,7 +226,7 @@ public final class WinRollup {
 	}
 
 	private static void play(Minecraft client, SoundEvent e, float vol, float pitch) {
-		JackpotAnimation.playJackpot(client, e, vol, pitch);
+		JackpotSounds.playJackpot(client, e, vol, pitch);
 	}
 
 	/** Tiers the whole count will break (0-6): how big the payoff gets. */

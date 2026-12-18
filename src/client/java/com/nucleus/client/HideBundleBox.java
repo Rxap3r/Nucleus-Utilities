@@ -28,7 +28,7 @@ public final class HideBundleBox {
 		if (client.level == null || client.player == null) {
 			return;
 		}
-		if (!NucleusMod.CONFIG.madoBrickEnabled || !NucleusMod.CONFIG.hideBundle) {
+		if (!NucleusMod.CONFIG.reap3rEnabled || !NucleusMod.CONFIG.hideBundle) {
 			return;
 		}
 		if (!HollowsDetector.isInCrystalHollows()) {

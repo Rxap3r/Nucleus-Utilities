@@ -45,7 +45,7 @@ public class ConfirmResetScreen extends Screen {
 
 	public static void open(Screen parent, Mode mode) {
 		Minecraft client = Minecraft.getInstance();
-		client.execute(() -> client.setScreen(new ConfirmResetScreen(parent, mode)));
+		client.execute(() -> client.gui.setScreen(new ConfirmResetScreen(parent, mode)));
 	}
 
 	@Override
@@ -60,19 +60,19 @@ public class ConfirmResetScreen extends Screen {
 				NucleusMod.SPEEDRUN.resetSettings();
 			}
 			Minecraft client = Minecraft.getInstance();
-			client.setScreen(parent instanceof MadoBrickScreen ? new MadoBrickScreen() : parent);
-			MadoChat.chat(client, Component.literal(mode == Mode.ACHIEVEMENTS
-				? "§b[MNU] §7All achievements reset."
-				: "§b[MNU] §7All settings reset to defaults."));
+			client.gui.setScreen(parent instanceof Reap3rScreen ? new Reap3rScreen() : parent);
+			Reap3rChat.chat(client, Component.literal(mode == Mode.ACHIEVEMENTS
+				? "§b[RNU] §7All achievements reset."
+				: "§b[RNU] §7All settings reset to defaults."));
 		}).pos(cx - 155, y).size(150, 20).build());
 		addRenderableWidget(NucleusUi.NButton.create(Component.literal("No, keep mine"), btn -> {
-			Minecraft.getInstance().setScreen(parent instanceof MadoBrickScreen ? new MadoBrickScreen() : parent);
+			Minecraft.getInstance().gui.setScreen(parent instanceof Reap3rScreen ? new Reap3rScreen() : parent);
 		}).pos(cx + 5, y).size(150, 20).build());
 	}
 
 	@Override
 	public void extractBackground(GuiGraphicsExtractor gfx, int mouseX, int mouseY, float partialTick) {
-		NucleusUi.backdrop(gfx, this.width, this.height, this.minecraft != null && this.minecraft.level != null);
+		NucleusBackdrop.backdrop(gfx, this.width, this.height, this.minecraft != null && this.minecraft.level != null);
 		NucleusUi.panel(gfx, Math.max(6, this.width / 2 - 180), 6, Math.min(this.width - 6, this.width / 2 + 180),
 			this.height - 6, 0xFF5A5A);
 	}

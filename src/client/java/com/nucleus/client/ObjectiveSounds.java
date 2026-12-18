@@ -199,8 +199,8 @@ public final class ObjectiveSounds {
 			loc = null;
 		}
 		if (loc == null) {
-			MadoChat.chat(client, Component.literal(
-				"§b[MNU] §cUnknown sound: §f" + rawId));
+			Reap3rChat.chat(client, Component.literal(
+				"§b[RNU] §cUnknown sound: §f" + rawId));
 			return;
 		}
 		// Bypass on: straight to the OS mixer, ignoring every MC slider.
@@ -216,8 +216,8 @@ public final class ObjectiveSounds {
 		// Fallback: normal mixer (respects sliders, but at least it plays).
 		SoundEvent event = resolve(rawId);
 		if (event == null) {
-			MadoChat.chat(client, Component.literal(
-				"§b[MNU] §cUnknown sound: §f" + rawId));
+			Reap3rChat.chat(client, Component.literal(
+				"§b[RNU] §cUnknown sound: §f" + rawId));
 			return;
 		}
 		try {
@@ -283,24 +283,23 @@ public final class ObjectiveSounds {
 		return true;
 	}
 
-	/** Opens a native file picker rooted at the Desktop (.wav only). */
+	/**
+	 * Opens a native file picker rooted at the Desktop (.wav only). Uses
+	 * LWJGL's TinyFileDialogs (shipped with Minecraft) instead of AWT, which
+	 * can freeze or crash inside the game window, especially on macOS.
+	 */
 	public static String browseWav() {
-		try {
-			java.awt.FileDialog dialog = new java.awt.FileDialog(
-				(java.awt.Frame) null, "Choose objective sound (.wav)", java.awt.FileDialog.LOAD);
+		try (org.lwjgl.system.MemoryStack stack = org.lwjgl.system.MemoryStack.stackPush()) {
 			File desktop = new File(System.getProperty("user.home"), "Desktop");
-			if (desktop.isDirectory()) {
-				dialog.setDirectory(desktop.getAbsolutePath());
-			}
-			dialog.setFile("*.wav");
-			dialog.setVisible(true);
-			String dir = dialog.getDirectory();
-			String name = dialog.getFile();
-			if (dir == null || name == null) {
-				return null;
-			}
-			return new File(dir, name).getAbsolutePath();
-		} catch (Exception e) {
+			String start = (desktop.isDirectory() ? desktop : new File(System.getProperty("user.home")))
+				.getAbsolutePath() + File.separator;
+			org.lwjgl.PointerBuffer filters = stack.mallocPointer(1);
+			filters.put(stack.UTF8("*.wav"));
+			filters.flip();
+			String picked = org.lwjgl.util.tinyfd.TinyFileDialogs.tinyfd_openFileDialog(
+				"Choose objective sound (.wav)", start, filters, "WAV sound", false);
+			return picked == null || picked.isBlank() ? null : picked;
+		} catch (Throwable e) {
 			NucleusMod.LOGGER.warn("Sound browser failed: {}", e.getMessage());
 			return null;
 		}

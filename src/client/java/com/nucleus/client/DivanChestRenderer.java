@@ -13,7 +13,8 @@ import com.nucleus.NucleusMod;
 
 /**
  * Mines of Divan treasure renderer, same gizmo style as temple waypoints.
- * Box + crosshair tracer + distance through walls, solver spots only.
+ * Box + distance label, solver spots only. Rule-safe: no tracer line and
+ * no through-wall drawing, so boxes are depth-tested like normal blocks.
  */
 public final class DivanChestRenderer {
 	private DivanChestRenderer() {
@@ -28,7 +29,7 @@ public final class DivanChestRenderer {
 		if (client.level == null || client.player == null) {
 			return;
 		}
-		if (!NucleusMod.CONFIG.madoBrickEnabled) {
+		if (!NucleusMod.CONFIG.reap3rEnabled) {
 			return;
 		}
 		if (!NucleusMod.CONFIG.divanChestEnabled) {
@@ -55,25 +56,11 @@ public final class DivanChestRenderer {
 		int fill = (0x55 << 24) | (color & 0x00FFFFFF);
 
 		Vec3 eye = client.player.getEyePosition();
-		// SkyHanni-style tracer: waypoint -> crosshair (a point just in front
-		// of the camera). Starting exactly at the camera gets near-plane
-		// culled, which is why the old eye/camera-anchored line vanished.
-		Vec3 crosshair = eye;
-		try {
-			var cam = client.gameRenderer.getMainCamera();
-			Vec3 camPos = cam.position();
-			org.joml.Vector3fc fwd = cam.forwardVector();
-			crosshair = new Vec3(
-				camPos.x + fwd.x() * 2.0,
-				camPos.y + fwd.y() * 2.0,
-				camPos.z + fwd.z() * 2.0);
-		} catch (Exception ignored) {
-		}
 		// Near waypoints without a real chest close by are already filtered
 		// out (the ghost marker below remembers the last real one instead).
 		if (!allowed.isEmpty()) {
-			// Primary = nearest: full box + tracer + text. The rest render
-			// dimmed (box only, tracer only within 5m) so a wide set stays
+			// Primary = nearest: full box + text. The rest render
+			// dimmed (box only) so a wide set stays
 			// readable while walking it down.
 			BlockPos primary = null;
 			double bestDist = Double.MAX_VALUE;
@@ -84,32 +71,22 @@ public final class DivanChestRenderer {
 					primary = pos;
 				}
 			}
-			int dimOutline = MadoBrickWaypointRenderer.dimColor(color, 0.35f);
-			int dimFill = (0x22 << 24) | (MadoBrickWaypointRenderer.dimColor(color, 0.35f) & 0x00FFFFFF);
+			int dimOutline = Reap3rWaypointRenderer.dimColor(color, 0.35f);
+			int dimFill = (0x22 << 24) | (Reap3rWaypointRenderer.dimColor(color, 0.35f) & 0x00FFFFFF);
 			for (BlockPos pos : allowed) {
 				try {
 					Vec3 center = Vec3.atCenterOf(pos);
 					if (pos.equals(primary)) {
 						AABB box = new AABB(pos).inflate(0.02);
-						Gizmos.cuboid(box, GizmoStyle.strokeAndFill(color, outlineWidth, fill)).setAlwaysOnTop();
-						try {
-							Gizmos.line(center, crosshair, color).setAlwaysOnTop();
-						} catch (Exception ignored) {
-						}
+						Gizmos.cuboid(box, GizmoStyle.strokeAndFill(color, outlineWidth, fill));
 						if (text) {
 							double dist = eye.distanceTo(center);
 							String label = "Treasure §7(" + (int) dist + "m)";
-							Gizmos.billboardTextOverBlock(label, pos, 1, color, 1.0f).setAlwaysOnTop();
+							Gizmos.billboardTextOverBlock(label, pos, 1, color, 1.0f);
 						}
 					} else {
 						AABB box = new AABB(pos).inflate(0.02);
-						Gizmos.cuboid(box, GizmoStyle.strokeAndFill(dimOutline, outlineWidth, dimFill)).setAlwaysOnTop();
-						if (eye.distanceTo(center) <= 5.0) {
-							try {
-								Gizmos.line(center, crosshair, dimOutline).setAlwaysOnTop();
-							} catch (Exception ignored) {
-							}
-						}
+						Gizmos.cuboid(box, GizmoStyle.strokeAndFill(dimOutline, outlineWidth, dimFill));
 					}
 				} catch (Exception e) {
 					NucleusMod.LOGGER.debug("Divan predict gizmo failed: {}", e.getMessage());
@@ -133,13 +110,7 @@ public final class DivanChestRenderer {
 						AABB box = new AABB(
 							mid.x - 0.5, mid.y - 0.5, mid.z - 0.5,
 							mid.x + 0.5, mid.y + 0.5, mid.z + 0.5);
-						Gizmos.cuboid(box, GizmoStyle.strokeAndFill(dimOutline, outlineWidth, dimFill)).setAlwaysOnTop();
-						if (eye.distanceTo(mid) <= 5.0) {
-							try {
-								Gizmos.line(mid, crosshair, dimOutline).setAlwaysOnTop();
-							} catch (Exception ignored) {
-							}
-						}
+						Gizmos.cuboid(box, GizmoStyle.strokeAndFill(dimOutline, outlineWidth, dimFill));
 					}
 				} catch (Exception ignored) {
 				}
@@ -147,24 +118,17 @@ public final class DivanChestRenderer {
 			return;
 		}
 		// Burner ghost: nothing real rendered — one dim box where the last
-		// real waypoint was, tracer within 5m, no text, until a real one
+		// real waypoint was, no text, until a real one
 		// appears. Also covers the emptied set (walked-up clear), so the
 		// marker is never wiped just for getting close.
 		{
 			BlockPos ghost = DivanDetectorSolver.lastRealSpot();
 			if (ghost != null) {
 				try {
-					int dimOutline = MadoBrickWaypointRenderer.dimColor(color, 0.35f);
-					int dimFill = (0x22 << 24) | (MadoBrickWaypointRenderer.dimColor(color, 0.35f) & 0x00FFFFFF);
+					int dimOutline = Reap3rWaypointRenderer.dimColor(color, 0.35f);
+					int dimFill = (0x22 << 24) | (Reap3rWaypointRenderer.dimColor(color, 0.35f) & 0x00FFFFFF);
 					AABB box = new AABB(ghost).inflate(0.02);
-					Gizmos.cuboid(box, GizmoStyle.strokeAndFill(dimOutline, outlineWidth, dimFill)).setAlwaysOnTop();
-					Vec3 gc = Vec3.atCenterOf(ghost);
-					if (eye.distanceTo(gc) <= 5.0) {
-						try {
-							Gizmos.line(gc, crosshair, dimOutline).setAlwaysOnTop();
-						} catch (Exception ignored) {
-						}
-					}
+					Gizmos.cuboid(box, GizmoStyle.strokeAndFill(dimOutline, outlineWidth, dimFill));
 				} catch (Exception ignored) {
 				}
 			}

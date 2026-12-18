@@ -1,13 +1,89 @@
-# Mado's Nucleus Utilities
+# Reap3r's Nucleus Utilities
 
-- Preset waypoints for jungle etherwarp + cheese
-- Custom waypoints that reset per lobby that you can set with a click of a button!
-- Bal timer that tracks when bal is able to respawn again!
-- Speedrun timer with splits with tons and tons of customizibility features! Track your best runs!
-- Gambling animation for when you get a rare drop!
-- For fun achievements to keep you on the grind!
-- Tells you the lobby day!
-- Wrong pet/Low on tools alerts!
-- Tools/hr tracker
-- More!
-- And even more to come!
+A Fabric client mod for Hypixel SkyBlock Crystal Nucleus runs. The main
+attraction is the **gambling wheel**: when your Nucleus loot bundle contains a
+rare drop, a wheel spins and reveals what you got, with the real coin value of
+the whole bundle.
+
+## Features
+
+- **Gambling wheel** for rare drops (Divan's Alloy, Quick Claw, Jade Dye),
+  plus a chance to spin on common bundle loot. Odds, speed, sound packs and
+  themes are all adjustable, and you can preview it any time.
+- **Profit tracking**: every bundle is priced from the Bazaar and auction BIN
+  prices, and Run History shows your most profitable runs and bundle loot.
+- **Speedrun timer** with automatic splits, a splits HUD and full run history.
+- **Temple waypoints** (hotkey) for the jungle etherwarp and cheese, and
+  custom waypoints per lobby that come back when you rejoin.
+- **Bal timer**: tracks when Bal can respawn.
+- **Lobby day** display and a warning for old or already-visited lobbies.
+- **Alerts** for the wrong pet or running low on tools, and a tools/hour
+  tracker.
+- Fun **achievements** to keep you on the grind.
+
+## Install
+
+1. Install [Fabric Loader](https://fabricmc.net/use/) 0.19.5 or newer for
+   **Minecraft 26.2**.
+2. Put [Fabric API](https://modrinth.com/mod/fabric-api) for 26.2 in your
+   `mods` folder.
+3. Put `Reap3rNucUtilities-mc26.2-<version>.jar` in your `mods` folder. Get it
+   from the Releases page, or from the "Artifacts" of a build in the Actions
+   tab for test builds.
+4. Needs Java 25 (the Minecraft launcher ships it).
+
+## Commands
+
+| Command | What it does |
+|---|---|
+| `/reap3r` | Open the settings |
+| `/reap3r help` | List the commands in chat |
+| `/reap3r runs` | Run History (every run, sortable) |
+| `/reap3r stats` (or `times`) | All-time, recent and today's run stats in chat |
+| `/reap3r lobbyStats` | Runs in this lobby so far |
+| `/reap3r stop` | Cancel the current run |
+| `/reap3r safe` | Toggle safe mode (blocks every `/warp` except `/warp nucleus`) |
+| `/reap3r syncRuns` | Take your run count from Hypixel's achievement menu |
+| `/reap3rdebug` | What the mod sees right now (for bug reports) |
+| `/reap3rdebug unlockThemes` | Testing: open every menu theme until the game closes |
+| `/reap3rdebug season <name\|auto>` | Testing: preview a seasonal look |
+
+Hotkeys (rebind them in Controls, under "Reap3r's Nucleus Utilities"): **G**
+places the temple waypoints, **H** sets a custom waypoint. "Remove last custom
+waypoint" and "Quick-spin gambling wheel" are unbound by default.
+
+## Development
+
+- `dev` is where work happens; every push builds a test jar in the Actions
+  tab. `main` only gets tested versions.
+- Release: set `version=` in `gradle.properties`, merge into `main`, then tag
+  that commit with the same version (e.g. `3.0.0`). The release workflow
+  builds the jar and attaches it to a GitHub Release.
+- Build locally with `./gradlew build` (Java 25). The jar lands in
+  `build/libs/`.
+- Ideas and planned changes: see [ROADMAP.md](ROADMAP.md).
+
+## Hypixel rules
+
+This mod only shows information and plays sounds. It never clicks, moves,
+aims, sends chat or commands for you, and it doesn't change how your client
+talks to the server. Features that could look like ESP are built to stay
+inside the rules:
+
+- NPC highlights and the Divan chest locator are off by default, have no
+  tracer lines, and are hidden behind blocks like normal blocks.
+- Temple waypoints are placed by hotkey by default. The automatic mode
+  (detecting the Door Guardians) is off by default.
+- "Mute metal detector" only stops the ding from playing in your own sound
+  engine; server packets are handled normally.
+
+Using any mod on Hypixel is at your own risk. See Hypixel's
+[Allowed Modifications](https://support.hypixel.net/hc/en-us/articles/6472550754962/).
+
+## License
+
+Licensed under the GNU Lesser General Public License v3.0 or later (see
+`LICENSE`). The original fork was released under CC0. The Mines of Divan
+metal-detector solver is ported from [SkyHanni](https://github.com/hannibal002/SkyHanni)
+(LGPL) and [NotEnoughUpdates](https://github.com/NotEnoughUpdates/NotEnoughUpdates)
+(LGPL-3.0), which is why the mod as a whole is LGPL.

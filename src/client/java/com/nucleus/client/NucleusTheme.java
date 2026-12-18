@@ -8,7 +8,7 @@ import com.nucleus.NucleusMod;
  * backdrop (gradient, light bands, particle style), the glass panels and
  * the title. Section accents stay as they are so tabs keep their colours.
  *
- * <p>{@link #unlockAllForSession()} (the temporary /madounlock command)
+ * <p>{@link #unlockAllForSession()} (/reap3rdebug unlockThemes)
  * opens them all until the game closes; nothing about it is saved.
  */
 public final class NucleusTheme {
@@ -87,20 +87,20 @@ public final class NucleusTheme {
 
 	private static boolean sessionUnlockAll = false;
 
-	/** /madounlock: every theme open until the game closes (never saved). */
+	/** /reap3rdebug unlockThemes: every theme open until the game closes (never saved). */
 	public static void unlockAllForSession() {
 		sessionUnlockAll = true;
 	}
 
 	/** Whole-number share of achievements unlocked (0-100). */
 	public static int achievementPct() {
-		int total = Achievements.ENTRIES.length;
+		int total = Achievements.shownCount();
 		if (total == 0) {
 			return 0;
 		}
 		int have = 0;
-		for (Achievements.Entry e : Achievements.ENTRIES) {
-			if (NucleusMod.SPEEDRUN.unlockedFun.contains(e.id())) {
+		for (AchievementList.Entry e : AchievementList.ENTRIES) {
+			if (Achievements.shown(e) && NucleusMod.SPEEDRUN.unlockedFun.contains(e.id())) {
 				have++;
 			}
 		}

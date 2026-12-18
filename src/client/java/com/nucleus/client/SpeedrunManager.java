@@ -126,7 +126,7 @@ public final class SpeedrunManager {
 				Long p = RunHistoryScreen.profit(lastFinished);
 				if (p != null) {
 					long[] st = RunHistoryScreen.profitStats(NucleusMod.SPEEDRUN.runHistory);
-					MadoChat.chat(Minecraft.getInstance(), Component.literal("§b[MNU] §7Run profit: "
+					Reap3rChat.chat(Minecraft.getInstance(), Component.literal("§b[RNU] §7Run profit: "
 						+ (p < 0 ? "§c" : "§a") + RunHistoryScreen.coins(p, true)
 						+ " §8| §7avg/run " + (st[0] < 0 ? "§c" : "§a") + RunHistoryScreen.coins(st[0], true)));
 				}
@@ -241,9 +241,9 @@ public final class SpeedrunManager {
 			return;
 		}
 		Minecraft client = Minecraft.getInstance();
-		MadoChat.chat(client, Component.literal(
-			"§b[MNU] §6§lLobby summary §7(§e" + lobbyTotals.size() + " §7runs)"));
-		MadoChat.chat(client, Component.literal("§7" + lobbyStatsLine()));
+		Reap3rChat.chat(client, Component.literal(
+			"§b[RNU] §6§lLobby summary §7(§e" + lobbyTotals.size() + " §7runs)"));
+		Reap3rChat.chat(client, Component.literal("§7" + lobbyStatsLine()));
 	}
 
 	private static String lobbyStatsLine() {
@@ -261,17 +261,17 @@ public final class SpeedrunManager {
 			+ " §7| Runs: §e" + lobbyTotals.size();
 	}
 
-	/** /mado lobbyStats: current lobby totals without leaving. */
+	/** /reap3r lobbyStats: current lobby totals without leaving. */
 	public static void printLobbyStats() {
 		Minecraft client = Minecraft.getInstance();
 		if (lobbyTotals.isEmpty()) {
-			MadoChat.chat(client, Component.literal("§b[MNU] §7No runs this lobby yet."));
+			Reap3rChat.chat(client, Component.literal("§b[RNU] §7No runs this lobby yet."));
 			return;
 		}
-		MadoChat.chat(client, Component.literal(
-			"§b[MNU] §6§lLobby stats §7(§e" + lobbyTotals.size() + " §7run"
+		Reap3rChat.chat(client, Component.literal(
+			"§b[RNU] §6§lLobby stats §7(§e" + lobbyTotals.size() + " §7run"
 				+ (lobbyTotals.size() == 1 ? "" : "s") + ")"));
-		MadoChat.chat(client, Component.literal("§7" + lobbyStatsLine()));
+		Reap3rChat.chat(client, Component.literal("§7" + lobbyStatsLine()));
 	}
 
 	public static void resetRun() {
@@ -289,13 +289,13 @@ public final class SpeedrunManager {
 		placedCrystals.clear();
 		AFK.reset();
 		wasInBox = client.player != null && inBox(client.player.blockPosition());
-		MadoChat.chat(client, Component.literal("§b[MNU] §7Speedrun reset."));
+		Reap3rChat.chat(client, Component.literal("§b[RNU] §7Speedrun reset."));
 	}
 
 	public static void printHistory() {
 		Minecraft client = Minecraft.getInstance();
 		int runs = NucleusMod.SPEEDRUN.runTotals.size();
-		MadoChat.chat(client, Component.literal("§b[MNU] §6§lRun stats §7(§e"
+		Reap3rChat.chat(client, Component.literal("§b[RNU] §6§lRun stats §7(§e"
 			+ String.format(java.util.Locale.ROOT, "%,d", runs) + " §7runs all-time)"));
 		Component bestLine = Component.literal(
 			"§7Best total: §e" + SpeedrunStore.fmt(NucleusMod.SPEEDRUN.bestTotalMs));
@@ -313,10 +313,10 @@ public final class SpeedrunManager {
 				tip.append("\n").append(NucleusMod.SPEEDRUN.displayName("place"))
 					.append(": ").append(SpeedrunStore.fmt(place));
 			}
-			bestLine = Achievements.hoverable(bestLine, tip.toString());
+			bestLine = AchievementText.hoverable(bestLine, tip.toString());
 		}
-		MadoChat.chat(client, bestLine);
-		MadoChat.chat(client, Component.literal(
+		Reap3rChat.chat(client, bestLine);
+		Reap3rChat.chat(client, Component.literal(
 			"§7Average (trimmed): §e" + SpeedrunStore.fmt(NucleusMod.SPEEDRUN.trimmedAverageMs())));
 		// Recent form and today, from the full history.
 		List<Long> totals = NucleusMod.SPEEDRUN.runTotals;
@@ -326,7 +326,7 @@ public final class SpeedrunManager {
 			for (int i = totals.size() - k; i < totals.size(); i++) {
 				sum += totals.get(i);
 			}
-			MadoChat.chat(client, Component.literal("§7Last " + k + " runs avg: §e" + SpeedrunStore.fmt(sum / k)));
+			Reap3rChat.chat(client, Component.literal("§7Last " + k + " runs avg: §e" + SpeedrunStore.fmt(sum / k)));
 		}
 		long dayStart = java.time.LocalDate.now().atStartOfDay(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli();
 		List<SpeedrunStore.RunRecord> today = new ArrayList<>();
@@ -343,25 +343,25 @@ public final class SpeedrunManager {
 				fastest = Math.min(fastest, r.totalMs);
 			}
 			long[] tp = RunHistoryScreen.profitStats(today);
-			MadoChat.chat(client, Component.literal("§7Today: §e" + today.size() + " §7runs §8| §7avg §e"
+			Reap3rChat.chat(client, Component.literal("§7Today: §e" + today.size() + " §7runs §8| §7avg §e"
 				+ SpeedrunStore.fmt(sum / today.size()) + " §8| §7fastest §e" + SpeedrunStore.fmt(fastest)
 				+ (tp[3] > 0 ? " §8| §7profit " + (tp[2] < 0 ? "§c" : "§a") + RunHistoryScreen.coins(tp[2], true) : "")));
 		}
 		long[] profit = RunHistoryScreen.profitStats(NucleusMod.SPEEDRUN.runHistory);
 		if (profit[3] > 0) {
-			MadoChat.chat(client, Component.literal("§7Avg profit/run: " + (profit[0] < 0 ? "§c" : "§a")
+			Reap3rChat.chat(client, Component.literal("§7Avg profit/run: " + (profit[0] < 0 ? "§c" : "§a")
 				+ RunHistoryScreen.coins(profit[0], true) + " §8(" + profit[3] + " runs, total "
 				+ RunHistoryScreen.coins(profit[2], true) + ")"));
 			Long perHour = RunHistoryScreen.coinsPerHour(profit[0], NucleusMod.SPEEDRUN.trimmedAverageMs());
 			if (perHour != null) {
-				MadoChat.chat(client, Component.literal("§7Coins/hour: " + (perHour < 0 ? "§c" : "§a")
+				Reap3rChat.chat(client, Component.literal("§7Coins/hour: " + (perHour < 0 ? "§c" : "§a")
 					+ RunHistoryScreen.coins(perHour, true) + " §8(1h / avg time x avg profit)"));
 			}
 		}
 		for (String id : NucleusMod.SPEEDRUN.order) {
 			Long segBest = NucleusMod.SPEEDRUN.bestSegments.get(id);
 			long segAvg = NucleusMod.SPEEDRUN.segmentAverageMs(id);
-			MadoChat.chat(client, Component.literal("§7- ")
+			Reap3rChat.chat(client, Component.literal("§7- ")
 				.append(Component.literal(NucleusMod.SPEEDRUN.displayName(id))
 					.withColor(SpeedrunStore.colorOf(id)))
 				.append(Component.literal(": §e" + SpeedrunStore.fmt(segBest == null ? -1 : segBest)
@@ -370,7 +370,7 @@ public final class SpeedrunManager {
 		Long placeSeg = NucleusMod.SPEEDRUN.bestSegments.get("place");
 		if (placeSeg != null) {
 			long placeAvg = NucleusMod.SPEEDRUN.segmentAverageMs("place");
-			MadoChat.chat(client, Component.literal("§7- ")
+			Reap3rChat.chat(client, Component.literal("§7- ")
 				.append(Component.literal(NucleusMod.SPEEDRUN.displayName("place"))
 					.withColor(SpeedrunStore.colorOf("place")))
 				.append(Component.literal(": §e" + SpeedrunStore.fmt(placeSeg)
@@ -389,8 +389,8 @@ public final class SpeedrunManager {
 		recordSegment(elapsed);
 		splitIdx++;
 		NucleusMod.LOGGER.info("Speedrun split skipped: {} at {}", id, SpeedrunStore.fmt(elapsed));
-		MadoChat.chat(client, Component.literal(
-			"§b[MNU] §7Split skipped: §f" + NucleusMod.SPEEDRUN.displayName(id)
+		Reap3rChat.chat(client, Component.literal(
+			"§b[RNU] §7Split skipped: §f" + NucleusMod.SPEEDRUN.displayName(id)
 				+ " §7(" + splitIdx + "/" + runOrder.size() + ")"));
 		if (splitIdx >= runOrder.size()) {
 			finishRun(client);
@@ -424,11 +424,11 @@ public final class SpeedrunManager {
 					: new AfkWatch.Event();
 				if (afk.deducted) {
 					runStartMs += AFK.deductMs();
-					MadoChat.chat(client, Component.literal(
-						"§b[MNU] §eAFK 60s+ during run: §c-60s §eand timer paused until you move."));
+					Reap3rChat.chat(client, Component.literal(
+						"§b[RNU] §eAFK 60s+ during run: §c-60s §eand timer paused until you move."));
 					NucleusMod.LOGGER.info("Speedrun AFK: -60s and paused");
 				} else if (afk.resumed) {
-					MadoChat.chat(client, Component.literal("§b[MNU] §aWelcome back — timer resumed."));
+					Reap3rChat.chat(client, Component.literal("§b[RNU] §aWelcome back — timer resumed."));
 				}
 			}
 			case FINISHED -> {
@@ -476,7 +476,7 @@ public final class SpeedrunManager {
 		}
 		if (norm.contains("you placed the") && norm.contains("crystal") && runOrder.contains("place")
 			&& (splitIdx == runOrder.size() - 1 || NucleusMod.CONFIG.autoSplits)) {
-			MadoChat.chat(client, Component.literal("§b[MNU] §7Crystals placed: §e"
+			Reap3rChat.chat(client, Component.literal("§b[RNU] §7Crystals placed: §e"
 				+ Math.min(placeCount, 5) + "§7/§e5"));
 		}
 		if (NucleusMod.CONFIG.autoSplits) {
@@ -538,8 +538,8 @@ public final class SpeedrunManager {
 		finishedTotalMs = -1;
 		state = State.RUNNING;
 		NucleusMod.LOGGER.info("Speedrun started ({} splits)", runOrder.size());
-		MadoChat.chat(client, Component.literal(
-			"§b[MNU] §fSpeedrun started! §7(" + runOrder.size() + " splits)"));
+		Reap3rChat.chat(client, Component.literal(
+			"§b[RNU] §fSpeedrun started! §7(" + runOrder.size() + " splits)"));
 	}
 
 	private static void completeHead(Minecraft client, boolean skipped) {
@@ -552,8 +552,8 @@ public final class SpeedrunManager {
 		recordSegment(elapsed);
 		splitIdx++;
 		NucleusMod.LOGGER.info("Speedrun split {}: {} at {}", skipped ? "skipped" : "complete", id, SpeedrunStore.fmt(elapsed));
-		MadoChat.chat(client, Component.literal(
-			"§b[MNU] §7Split §f" + NucleusMod.SPEEDRUN.displayName(id)
+		Reap3rChat.chat(client, Component.literal(
+			"§b[RNU] §7Split §f" + NucleusMod.SPEEDRUN.displayName(id)
 				+ " §7– " + SpeedrunStore.fmt(elapsed)
 				+ " §8(" + splitIdx + "/" + runOrder.size() + ")"));
 		// The run ends with the final split (5th crystal placed) — no box
@@ -606,13 +606,13 @@ public final class SpeedrunManager {
 		lastFinished = record;
 		lastFinishedAt = System.currentTimeMillis();
 		if (NucleusMod.CONFIG.autoSplits && NucleusMod.SPEEDRUN.adoptRouteOrder(doneOrder)) {
-			MadoChat.chat(client, Component.literal(
-				"§b[MNU] §7Split order updated to this run's route for next time."));
+			Reap3rChat.chat(client, Component.literal(
+				"§b[RNU] §7Split order updated to this run's route for next time."));
 		}
 		Achievements.onRunFinished(total);
 		NucleusMod.LOGGER.info("Speedrun finished: {} (best {})", SpeedrunStore.fmt(total), SpeedrunStore.fmt(NucleusMod.SPEEDRUN.bestTotalMs));
-		MadoChat.chat(client, Component.literal(
-			"§b[MNU] §fRun finished: §e" + SpeedrunStore.fmt(total)
+		Reap3rChat.chat(client, Component.literal(
+			"§b[RNU] §fRun finished: §e" + SpeedrunStore.fmt(total)
 				+ (newBest ? " §6§lNEW BEST!" : " §7(Best: " + SpeedrunStore.fmt(NucleusMod.SPEEDRUN.bestTotalMs) + ")")));
 		lobbyRuns++;
 		lobbyTotals.add(total);
@@ -621,7 +621,7 @@ public final class SpeedrunManager {
 			if (lobbyRuns >= need) {
 				NucleusMod.CONFIG.safeMode = true;
 				NucleusMod.CONFIG.save();
-				MadoChat.chat(client, Component.literal("§b[MNU] §eAuto safe mode: §aON §7("
+				Reap3rChat.chat(client, Component.literal("§b[RNU] §eAuto safe mode: §aON §7("
 					+ lobbyRuns + " run" + (lobbyRuns == 1 ? "" : "s") + " this lobby)"));
 			}
 		}

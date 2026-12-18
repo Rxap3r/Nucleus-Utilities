@@ -211,7 +211,7 @@ public final class JackpotDetector {
 			}
 			if (n.contains("flawless")) {
 				String[] parsed = flawlessParts(n);
-				JackpotAnimation.setFlawless(parsed[0], parsed[1]);
+				JackpotItems.setFlawless(parsed[0], parsed[1]);
 				if (rollOdds(NucleusMod.CONFIG.jackpotOddsFlawless)) {
 					JackpotAnimation.start(DropType.FLAWLESS_GEMSTONE);
 				}

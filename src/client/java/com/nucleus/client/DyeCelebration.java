@@ -71,7 +71,7 @@ public final class DyeCelebration {
 		if (textureHash == null || !textureHash.matches("[0-9a-f]{64}")) {
 			NucleusMod.LOGGER.warn("Bad head texture hash '{}' for '{}', dye fallback in use",
 				textureHash, displayName);
-			return new ItemStack(Items.CYAN_DYE);
+			return new ItemStack(Items.DYE.cyan());
 		}
 		try {
 			String json = "{\"textures\":{\"SKIN\":{\"url\":\"http://textures.minecraft.net/texture/"
@@ -97,7 +97,7 @@ public final class DyeCelebration {
 			stack.set(DataComponents.CUSTOM_NAME, Component.literal(displayName));
 			return stack;
 		} catch (Exception ignored) {
-			return new ItemStack(Items.CYAN_DYE);
+			return new ItemStack(Items.DYE.cyan());
 		}
 	}
 
@@ -137,10 +137,10 @@ public final class DyeCelebration {
 		if (who == null) {
 			who = Component.literal("§f" + name);
 		}
-		MadoChat.chat(client, Component.literal("§d§lWOW! ").append(who)
+		Reap3rChat.chat(client, Component.literal("§d§lWOW! ").append(who)
 			.append(Component.literal(" §ffound a §6Tool Dye§f!")));
-		MadoChat.chat(client, Component.literal("§7A miniscule §a1§8/§a25k §8(0.004%) §7chance! §b(+0✯ Magic Find)"));
-		MadoChat.chat(client, Component.literal(
+		Reap3rChat.chat(client, Component.literal("§7A miniscule §a1§8/§a25k §8(0.004%) §7chance! §b(+0✯ Magic Find)"));
+		Reap3rChat.chat(client, Component.literal(
 			"§eTalk to Vincent in the Artist's Abode to learn more about this dye!"));
 		startAt = System.currentTimeMillis();
 		NucleusMod.LOGGER.info("Dye preview (winner={}, item={})", name, fakeDye().getItem());
