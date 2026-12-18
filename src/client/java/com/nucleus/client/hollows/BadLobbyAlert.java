@@ -35,7 +35,7 @@ import com.nucleus.client.waypoints.WorldChangeWatcher;
  * <p>The same lobby check brings waypoints back: when you leave a lobby
  * (warp out or disconnect) its waypoints are saved under that lobby, and
  * if you come back to it (same server, matching day clock) within a day
- * they are put back (Waypoints tab: "Keep waypoints when rejoining").
+ * they are put back (Custom waypoints: "Keep waypoints when rejoining").
  */
 public final class BadLobbyAlert {
 	private BadLobbyAlert() {

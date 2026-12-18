@@ -27,17 +27,26 @@ public abstract class SettingsTabs extends AchievementsTab {
 	boolean listeningForKey = false;
 	boolean listeningForRemoveLastKey = false;
 	int catWaypointsCustomY = -1;
-	int catTriggersY = -1;
 	int catThemesY = -1;
 	int catTempleY = -1;
-	int catSafeY = -1;
 	int catPlaybackY = -1;
-	int catMobsY = -1;
 	int catMiscY = -1;
 	int catMinesY = -1;
 	int catGamblingY = -1;
 	int catBalY = -1;
 	int catAlertsY = -1;
+	int catRunY = -1;
+
+	/** A small label over a group of settings inside a section (base Y in the tab, text). */
+	record SubLabel(int y, String text) {
+	}
+
+	/** This build's sub-labels, drawn by the screen over the content. */
+	final java.util.List<SubLabel> subLabels = new java.util.ArrayList<>();
+
+	void subLabel(int y, String text) {
+		subLabels.add(new SubLabel(y, text));
+	}
 	EditBox customPathBox;
 	EditBox oddsFlawlessBox;
 	EditBox oddsFragmentBox;
@@ -311,10 +320,10 @@ public abstract class SettingsTabs extends AchievementsTab {
 	/** Section header Ys of a tab, in sidebar order (filled while the tab builds). */
 	int[] sectionHeaders(Tab tab) {
 		return switch (tab) {
-			case FEATURES -> new int[] { catMinesY, catAlertsY, catMobsY, catBalY, catSafeY, catMiscY, catThemesY };
-			case WAYPOINTS -> new int[] { catTempleY, catWaypointsCustomY };
-			case GAMBLING -> new int[] { catGamblingY };
-			case SOUNDS -> new int[] { catPlaybackY, catTriggersY };
+			case RUN -> new int[] { catRunY, catBalY, catAlertsY };
+			case HOLLOWS -> new int[] { catMinesY, catTempleY, catWaypointsCustomY };
+			case WHEEL -> new int[] { catGamblingY, catPlaybackY };
+			case LOOK -> new int[] { catThemesY, catMiscY };
 			default -> new int[0];
 		};
 	}
@@ -337,8 +346,7 @@ public abstract class SettingsTabs extends AchievementsTab {
 	}
 
 	static boolean scrollable(Tab tab) {
-		return tab == Tab.FEATURES || tab == Tab.WAYPOINTS || tab == Tab.GAMBLING || tab == Tab.SOUNDS
-			|| tab == Tab.SPEEDRUNS;
+		return tab != Tab.ACHIEVEMENTS;
 	}
 
 }

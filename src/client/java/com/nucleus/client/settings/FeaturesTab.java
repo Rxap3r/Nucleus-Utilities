@@ -26,7 +26,8 @@ import com.nucleus.client.ui.MenuSeason;
 import com.nucleus.client.ui.UiKit;
 
 /**
- * Features tab of the config menu. One layer of the {@link SettingsScreen}
+ * Section builders for HUD, Alerts &amp; SAFE MODE, Mines &amp; NPCs, Themes and
+ * Extras. One layer of the {@link SettingsScreen}
  * chain: SettingsTabs (shared helpers) &lt;- Speedrun &lt;- Waypoints &lt;- Features
  * &lt;- Gambling &lt;- Sounds &lt;- SettingsScreen (navigation, input, saving).
  */
@@ -40,11 +41,9 @@ public abstract class FeaturesTab extends WaypointsTab {
 		super(title);
 	}
 
-	void buildFeaturesTab(int cx, int startY) {
-		int y = startY;
+	/** Hollows tab, "Mines & NPCs": the Divan chest and tool tracker, then the quest NPC boxes. */
+	int buildMinesSection(int cx, int y) {
 		int rowH = 22;
-
-		// --- Mines of Divan (tool solver + tools tracker) ---
 		catMinesY = y;
 		y += 14;
 
@@ -101,49 +100,6 @@ public abstract class FeaturesTab extends WaypointsTab {
 		addRenderableWidget(trackRateButton);
 		y += rowH;
 
-		UiKit.NToggle rngdleBox = UiKit.NToggle.builder(Component.literal("Lucky roll mini-game"), this.font)
-			.pos(cx - 150, y).selected(NucleusMod.CONFIG.rngdleEnabled)
-			.onValueChange((box, val) -> {
-				NucleusMod.CONFIG.rngdleEnabled = val;
-				NucleusMod.CONFIG.save();
-				rebuildWidgets();
-			}).build();
-		tip(rngdleBox, "Every 3 full sets of Scavenged tools rolls a random\nnumber from 0 to 1,000,000. Patterns in it (repeats,\nsequences, palindromes...) earn badges and a rarity,\nfrom Trash to Mythic. Just for fun, like rngdle.com\n(that's why it's called RNGdle).");
-		addRenderableWidget(rngdleBox);
-		y += rowH;
-
-		if (NucleusMod.CONFIG.rngdleEnabled) {
-			UiKit.NToggle rngdleDescBox = UiKit.NToggle.builder(Component.literal("Roll: badge descriptions"), this.font)
-				.pos(cx - 150, y).selected(NucleusMod.CONFIG.rngdleShowDescriptions)
-				.onValueChange((box, val) -> {
-					NucleusMod.CONFIG.rngdleShowDescriptions = val;
-					NucleusMod.CONFIG.save();
-				}).build();
-			tip(rngdleDescBox, "Explains each badge on the roll card\n(why your number earned it).");
-			addRenderableWidget(rngdleDescBox);
-			y += rowH;
-
-			UiKit.NToggle rngdleShotBox = UiKit.NToggle.builder(Component.literal("Roll: screenshot Mythics"), this.font)
-				.pos(cx - 150, y).selected(NucleusMod.CONFIG.rngdleAutoScreenshot)
-				.onValueChange((box, val) -> {
-					NucleusMod.CONFIG.rngdleAutoScreenshot = val;
-					NucleusMod.CONFIG.save();
-				}).build();
-			tip(rngdleShotBox, "Takes a screenshot automatically when\na roll lands Mythic (the top 1%).");
-			addRenderableWidget(rngdleShotBox);
-			y += rowH;
-		}
-
-		// Best-rolls board, opened from here (only when enabled).
-		if (NucleusMod.CONFIG.rngdleEnabled) {
-			Button rngdleBestButton = UiKit.NButton.create(Component.literal("Best rolls..."),
-				btn -> RngdleBestScreen.open(this))
-				.pos(cx - 150, y).size(300, 20).build();
-			tip(rngdleBestButton, "Your top 100 lucky rolls,\nwith the badges each one earned.");
-			addRenderableWidget(rngdleBestButton);
-			y += rowH;
-		}
-
 		divanChestColorButton = UiKit.NButton.create(divanChestColorLabel(NucleusMod.CONFIG.divanChestColor),
 			btn -> cycleDivanChestColor())
 			.pos(cx - 150, y).size(300, 20).build();
@@ -151,7 +107,32 @@ public abstract class FeaturesTab extends WaypointsTab {
 		addRenderableWidget(divanChestColorButton);
 		y += rowH;
 
-		// --- Alerts ---
+		subLabel(y, "Quest NPCs");
+		y += 13;
+		UiKit.NToggle mobBox = UiKit.NToggle.builder(Component.literal("Highlight quest NPCs"), this.font)
+			.pos(cx - 150, y).selected(NucleusMod.CONFIG.mobHighlightEnabled)
+			.onValueChange((box, val) -> {
+				NucleusMod.CONFIG.mobHighlightEnabled = val;
+				NucleusMod.CONFIG.save();
+			}).build();
+		tip(mobBox, "Boxes around the NPCs you hand items to:\nKing Yolkar, Professor Robot, the Keepers\nand the Door Guardians. Remembered per lobby.\nBoxes hide behind blocks (rule-safe).");
+		addRenderableWidget(mobBox);
+		y += rowH;
+
+		Button mobClearButton = UiKit.NButton.create(Component.literal("Forget NPC spots"), btn -> {
+			NpcMarkers.clear();
+			ModChat.chat(Minecraft.getInstance(), Component.literal("§b[NUT] §7Mob markers cleared."));
+		}).pos(cx - 150, y).size(300, 20).build();
+		tip(mobClearButton, "Clears the NPC positions remembered\nfor this lobby.");
+		addRenderableWidget(mobClearButton);
+		y += rowH;
+
+		return y;
+	}
+
+	/** Run tab, "Alerts & safety": the alerts, then SAFE MODE. */
+	int buildAlertsSection(int cx, int y) {
+		int rowH = 22;
 		catAlertsY = y;
 		y += 14;
 
@@ -186,29 +167,40 @@ public abstract class FeaturesTab extends WaypointsTab {
 		addRenderableWidget(badLobbyBox);
 		y += rowH;
 
-		// --- NPC highlights ---
-		catMobsY = y;
-		y += 14;
-
-		UiKit.NToggle mobBox = UiKit.NToggle.builder(Component.literal("Highlight quest NPCs"), this.font)
-			.pos(cx - 150, y).selected(NucleusMod.CONFIG.mobHighlightEnabled)
+		subLabel(y, "Warp blocking");
+		y += 13;
+		UiKit.NToggle safeBox = UiKit.NToggle.builder(Component.literal("SAFE MODE"), this.font)
+			.pos(cx - 150, y).selected(NucleusMod.CONFIG.safeMode)
 			.onValueChange((box, val) -> {
-				NucleusMod.CONFIG.mobHighlightEnabled = val;
+				NucleusMod.CONFIG.safeMode = val;
 				NucleusMod.CONFIG.save();
 			}).build();
-		tip(mobBox, "Boxes around the NPCs you hand items to:\nKing Yolkar, Professor Robot, the Keepers\nand the Door Guardians. Remembered per lobby.\nBoxes hide behind blocks (rule-safe).");
-		addRenderableWidget(mobBox);
+		tip(safeBox, "Blocks every /warp except /warp nucleus, so a\nstray keybind can't pull you out mid-run.\nToggle with /nut safe.");
+		addRenderableWidget(safeBox);
 		y += rowH;
 
-		Button mobClearButton = UiKit.NButton.create(Component.literal("Forget NPC spots"), btn -> {
-			NpcMarkers.clear();
-			ModChat.chat(Minecraft.getInstance(), Component.literal("§b[NUT] §7Mob markers cleared."));
-		}).pos(cx - 150, y).size(300, 20).build();
-		tip(mobClearButton, "Clears the NPC positions remembered\nfor this lobby.");
-		addRenderableWidget(mobClearButton);
+		UiKit.NToggle autoSafeBox = UiKit.NToggle.builder(Component.literal("Auto SAFE MODE"), this.font)
+			.pos(cx - 150, y).selected(NucleusMod.CONFIG.autoSafeMode)
+			.onValueChange((box, val) -> {
+				NucleusMod.CONFIG.autoSafeMode = val;
+				NucleusMod.CONFIG.save();
+			}).build();
+		tip(autoSafeBox, "Turns SAFE MODE on by itself once you've\nfinished a few runs in the same lobby.");
+		addRenderableWidget(autoSafeBox);
 		y += rowH;
 
-		// --- Trackers and texts ---
+		IntSlider safeRunsSlider = new IntSlider(cx - 150, y, 300, "Runs in lobby",
+			1, 20, NucleusMod.CONFIG.autoSafeModeRuns, v -> NucleusMod.CONFIG.autoSafeModeRuns = v);
+		tip(safeRunsSlider, "How many finished runs in one lobby\nbefore SAFE MODE switches itself on.");
+		addRenderableWidget(safeRunsSlider);
+		y += rowH;
+
+		return y;
+	}
+
+	/** Run tab, "HUD": everything drawn on screen during a run. */
+	int buildHudSection(int cx, int y) {
+		int rowH = 22;
 		catBalY = y;
 		y += 14;
 
@@ -252,6 +244,28 @@ public abstract class FeaturesTab extends WaypointsTab {
 		addRenderableWidget(balDetectorBox);
 		y += rowH;
 
+		UiKit.NToggle terrorStacksBox = UiKit.NToggle.builder(Component.literal("Terror stacks HUD"), this.font)
+			.pos(cx - 150, y).selected(NucleusMod.CONFIG.terrorStacksEnabled)
+			.onValueChange((box, val) -> {
+				NucleusMod.CONFIG.terrorStacksEnabled = val;
+				NucleusMod.CONFIG.save();
+			}).build();
+		tip(terrorStacksBox, "Shows your Terror armor's Hydra Strike stacks\nbig on screen. Useful for timing Wither Cloak on Bal.");
+		addRenderableWidget(terrorStacksBox);
+		y += rowH;
+
+		IntSlider timerBgSlider = new IntSlider(cx - 150, y, 300, "HUD background", 0, 100,
+			NucleusMod.CONFIG.timerBg, "%", v -> NucleusMod.CONFIG.timerBg = v);
+		tip(timerBgSlider, "How dark the box behind the HUD text is.");
+		addRenderableWidget(timerBgSlider);
+		y += rowH;
+
+		return y;
+	}
+
+	/** The Bal pet pop-up row (in the Jackpot wheel section, with the other drop animations). */
+	int buildBalPetRow(int cx, int y) {
+		int rowH = 22;
 		UiKit.NToggle balPetBox = UiKit.NToggle.builder(Component.literal("Bal pet drop animation"), this.font)
 			.pos(cx - 150, y).selected(NucleusMod.CONFIG.balPetAnimEnabled)
 			.onValueChange((box, val) -> {
@@ -269,53 +283,12 @@ public abstract class FeaturesTab extends WaypointsTab {
 		addRenderableWidget(balPetTest);
 		y += rowH;
 
-		UiKit.NToggle terrorStacksBox = UiKit.NToggle.builder(Component.literal("Terror stacks HUD"), this.font)
-			.pos(cx - 150, y).selected(NucleusMod.CONFIG.terrorStacksEnabled)
-			.onValueChange((box, val) -> {
-				NucleusMod.CONFIG.terrorStacksEnabled = val;
-				NucleusMod.CONFIG.save();
-			}).build();
-		tip(terrorStacksBox, "Shows your Terror armor's Hydra Strike stacks\nbig on screen. Useful for timing Wither Cloak on Bal.");
-		addRenderableWidget(terrorStacksBox);
-		y += rowH;
+		return y;
+	}
 
-		IntSlider timerBgSlider = new IntSlider(cx - 150, y, 300, "HUD background", 0, 100,
-			NucleusMod.CONFIG.timerBg, "%", v -> NucleusMod.CONFIG.timerBg = v);
-		tip(timerBgSlider, "How dark the box behind the HUD text is.");
-		addRenderableWidget(timerBgSlider);
-		y += rowH;
-
-		// --- Safe mode ---
-		catSafeY = y;
-		y += 14;
-
-		UiKit.NToggle safeBox = UiKit.NToggle.builder(Component.literal("SAFE MODE"), this.font)
-			.pos(cx - 150, y).selected(NucleusMod.CONFIG.safeMode)
-			.onValueChange((box, val) -> {
-				NucleusMod.CONFIG.safeMode = val;
-				NucleusMod.CONFIG.save();
-			}).build();
-		tip(safeBox, "Blocks every /warp except /warp nucleus, so a\nstray keybind can't pull you out mid-run.\nToggle with /nut safe.");
-		addRenderableWidget(safeBox);
-		y += rowH;
-
-		UiKit.NToggle autoSafeBox = UiKit.NToggle.builder(Component.literal("Auto SAFE MODE"), this.font)
-			.pos(cx - 150, y).selected(NucleusMod.CONFIG.autoSafeMode)
-			.onValueChange((box, val) -> {
-				NucleusMod.CONFIG.autoSafeMode = val;
-				NucleusMod.CONFIG.save();
-			}).build();
-		tip(autoSafeBox, "Turns SAFE MODE on by itself once you've\nfinished a few runs in the same lobby.");
-		addRenderableWidget(autoSafeBox);
-		y += rowH;
-
-		IntSlider safeRunsSlider = new IntSlider(cx - 150, y, 300, "Runs in lobby",
-			1, 20, NucleusMod.CONFIG.autoSafeModeRuns, v -> NucleusMod.CONFIG.autoSafeModeRuns = v);
-		tip(safeRunsSlider, "How many finished runs in one lobby\nbefore SAFE MODE switches itself on.");
-		addRenderableWidget(safeRunsSlider);
-		y += rowH;
-
-		// --- Misc ---
+	/** Look tab, "Extras": master switch, chat, tips, the lucky roll mini-game and the resets. */
+	int buildExtrasSection(int cx, int y) {
+		int rowH = 22;
 		catMiscY = y;
 		y += 14;
 
@@ -349,6 +322,52 @@ public abstract class FeaturesTab extends WaypointsTab {
 		addRenderableWidget(tipsBox);
 		y += rowH;
 
+		subLabel(y, "Mini-game");
+		y += 13;
+		UiKit.NToggle rngdleBox = UiKit.NToggle.builder(Component.literal("Lucky roll mini-game"), this.font)
+			.pos(cx - 150, y).selected(NucleusMod.CONFIG.rngdleEnabled)
+			.onValueChange((box, val) -> {
+				NucleusMod.CONFIG.rngdleEnabled = val;
+				NucleusMod.CONFIG.save();
+				rebuildWidgets();
+			}).build();
+		tip(rngdleBox, "Every 3 full sets of Scavenged tools rolls a random\nnumber from 0 to 1,000,000. Patterns in it (repeats,\nsequences, palindromes...) earn badges and a rarity,\nfrom Trash to Mythic. Just for fun, like rngdle.com\n(that's why it's called RNGdle).");
+		addRenderableWidget(rngdleBox);
+		y += rowH;
+
+		if (NucleusMod.CONFIG.rngdleEnabled) {
+			UiKit.NToggle rngdleDescBox = UiKit.NToggle.builder(Component.literal("Roll: badge descriptions"), this.font)
+				.pos(cx - 150, y).selected(NucleusMod.CONFIG.rngdleShowDescriptions)
+				.onValueChange((box, val) -> {
+					NucleusMod.CONFIG.rngdleShowDescriptions = val;
+					NucleusMod.CONFIG.save();
+				}).build();
+			tip(rngdleDescBox, "Explains each badge on the roll card\n(why your number earned it).");
+			addRenderableWidget(rngdleDescBox);
+			y += rowH;
+
+			UiKit.NToggle rngdleShotBox = UiKit.NToggle.builder(Component.literal("Roll: screenshot Mythics"), this.font)
+				.pos(cx - 150, y).selected(NucleusMod.CONFIG.rngdleAutoScreenshot)
+				.onValueChange((box, val) -> {
+					NucleusMod.CONFIG.rngdleAutoScreenshot = val;
+					NucleusMod.CONFIG.save();
+				}).build();
+			tip(rngdleShotBox, "Takes a screenshot automatically when\na roll lands Mythic (the top 1%).");
+			addRenderableWidget(rngdleShotBox);
+			y += rowH;
+		}
+
+		// Best-rolls board, opened from here (only when enabled).
+		if (NucleusMod.CONFIG.rngdleEnabled) {
+			Button rngdleBestButton = UiKit.NButton.create(Component.literal("Best rolls..."),
+				btn -> RngdleBestScreen.open(this))
+				.pos(cx - 150, y).size(300, 20).build();
+			tip(rngdleBestButton, "Your top 100 lucky rolls,\nwith the badges each one earned.");
+			addRenderableWidget(rngdleBestButton);
+			y += rowH;
+		}
+
+		y += 4;
 		Button resetButton = UiKit.NButton.create(Component.literal("Reset to defaults"), btn ->
 			ConfirmResetScreen.open(this)).pos(cx - 155, y).size(150, 20).build();
 		tip(resetButton, "Puts every setting back to its default.\nRuns, stats and achievements are kept.");
@@ -359,7 +378,12 @@ public abstract class FeaturesTab extends WaypointsTab {
 		addRenderableWidget(resetAchButton);
 		y += rowH + 4;
 
-		// --- Themes (its own sidebar tab): unlocked by the share of achievements you have ---
+		return y;
+	}
+
+	/** Look tab, "Themes": menu themes, holiday effects and wheel sound packs. */
+	int buildThemesSection(int cx, int y) {
+		int rowH = 22;
 		catThemesY = y;
 		y += 14;
 		themesLabelY = y;
@@ -435,11 +459,11 @@ public abstract class FeaturesTab extends WaypointsTab {
 		// The pack in use gets its own volume, since some packs are louder than others.
 		IntSlider packVolume = new IntSlider(cx - 150, y, 300, activePack.name() + " volume", 0, 200,
 			SoundPack.volumePct(activePack), "%", v -> SoundPack.setVolumePct(activePack, v));
-		tip(packVolume, "How loud the wheel plays with this pack, on top\nof the Jackpot wheel volume (Sounds tab).\nEach pack remembers its own. Press \u25B6 to hear it.");
+		tip(packVolume, "How loud the wheel plays with this pack, on top\nof the Jackpot wheel volume (Sounds).\nEach pack remembers its own. Press \u25B6 to hear it.");
 		addRenderableWidget(packVolume);
 		y += rowH;
 
-		finishScrollable(Tab.FEATURES, cx, y);
+		return y;
 	}
 
 	void cycleDivanChestColor() {

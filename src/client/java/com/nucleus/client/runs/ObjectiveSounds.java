@@ -39,7 +39,7 @@ public final class ObjectiveSounds {
 	private ObjectiveSounds() {
 	}
 
-	/** Every sound trigger, toggleable one by one in the Sounds tab. */
+	/** Every sound trigger, toggleable one by one in the Sounds settings. */
 	public enum Trigger {
 		YOLKAR, CRYSTAL, APPARATUS, TOOL, KEY, BAL, PLACE, CHEST
 	}

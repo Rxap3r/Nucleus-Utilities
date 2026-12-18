@@ -75,7 +75,7 @@ public final class MenuBackdrop {
 	}
 
 	/**
-	 * The theme dressing the gambling animation (Customization toggle): the
+	 * The theme dressing the gambling animation (Themes toggle): the
 	 * drifting light bands, coloured side glows and the theme's particles
 	 * over the see-through backdrop, faded by {@code strength} 0..1.
 	 */

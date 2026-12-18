@@ -18,7 +18,7 @@ import com.nucleus.client.ui.IntSlider;
 import com.nucleus.client.ui.UiKit;
 
 /**
- * Sounds tab of the config menu. One layer of the {@link SettingsScreen}
+ * Section builder for Sounds. One layer of the {@link SettingsScreen}
  * chain: SettingsTabs (shared helpers) &lt;- Speedrun &lt;- Waypoints &lt;- Features
  * &lt;- Gambling &lt;- Sounds &lt;- SettingsScreen (navigation, input, saving).
  */
@@ -28,8 +28,8 @@ public abstract class SoundsTab extends GamblingTab {
 		super(title);
 	}
 
-	void buildSoundsTab(int cx, int startY) {
-		int y = startY;
+	/** Wheel & Sounds tab, "Sounds": volumes first, then which run steps play one. */
+	int buildSoundsSection(int cx, int y) {
 		int rowH = 22;
 
 		// --- Playback ---
@@ -123,9 +123,10 @@ public abstract class SoundsTab extends GamblingTab {
 		addRenderableWidget(browseButton);
 		y += rowH;
 
-		// --- Triggers (each one gateable, like the Speedruns tab) ---
-		catTriggersY = y;
-		y += 14;
+		// --- Triggers (each one gateable, like the run splits) ---
+		y += 4;
+		subLabel(y, "Sound triggers");
+		y += 13;
 
 		y = addTriggerRow(cx, y, "King's Scent received", "yolkar",
 			NucleusMod.CONFIG.soundYolkar,
@@ -152,7 +153,7 @@ public abstract class SoundsTab extends GamblingTab {
 			NucleusMod.CONFIG.soundChest,
 			"Sound for opening a Mines of Divan treasure chest.");
 
-		finishScrollable(Tab.SOUNDS, cx, y);
+		return y;
 	}
 
 	/** One trigger row: a plain checkbox, one per sound element. */

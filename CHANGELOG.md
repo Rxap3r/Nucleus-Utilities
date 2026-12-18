@@ -3,6 +3,15 @@
 ## 3.1.0 (not released yet)
 
 ### For players
+- **Tidier settings**: 15 sections became 12, grouped by what you're doing
+  and coloured by group. Run (Run timer, Run History, HUD, Alerts &
+  safety), Hollows (Mines & NPCs, Jungle Temple, Custom waypoints), Wheel &
+  Sounds (Jackpot wheel, Sounds), Look & Extras (Themes, Extras) and
+  Achievements. SAFE MODE now sits with the alerts, quest NPC boxes with
+  the Mines, the Bal pet pop-up with the Jackpot wheel, the sound triggers
+  under the volumes, and the lucky roll mini-game in Extras. Nothing was
+  removed and your settings are kept. The shortcut commands open the new
+  sections.
 - **Run timer fixed: it starts at your first crystal.** The timer used to
   start when you walked out of the `/warp nucleus` spot, but only once the
   mod knew it was in the Crystal Hollows, which can lag a second behind the
@@ -88,6 +97,10 @@
   bazaar (and when), saved from an earlier day, or the built-in estimates.
 
 ### Under the hood
+- Settings tabs are now RUN, HOLLOWS, WHEEL, LOOK and ACHIEVEMENTS. Every
+  section has its own builder method, and `SettingsScreen.init` puts them
+  together per tab, so moving a section is one line. New `subLabel` for
+  group labels inside a section.
 - `RunStart` holds the start rule (which lines are a crystal pickup) and the
   incomplete-run check, with tests (`RunStartTest`, also covering the split
   lines). Titles reach `SpeedrunManager.onTitleText` too, so the "CRYSTAL

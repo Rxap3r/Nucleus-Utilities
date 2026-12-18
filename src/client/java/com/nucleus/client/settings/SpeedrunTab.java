@@ -17,7 +17,7 @@ import com.nucleus.client.ui.UiKit;
 import com.nucleus.client.runs.RunHistoryScreen;
 
 /**
- * Speedrun tab of the config menu. One layer of the {@link SettingsScreen}
+ * Section builder for the Run timer. One layer of the {@link SettingsScreen}
  * chain: SettingsTabs (shared helpers) &lt;- Speedrun &lt;- Waypoints &lt;- Features
  * &lt;- Gambling &lt;- Sounds &lt;- SettingsScreen (navigation, input, saving).
  */
@@ -27,9 +27,11 @@ public abstract class SpeedrunTab extends SettingsTabs {
 		super(title);
 	}
 
-	void buildSpeedrunTab(int cx, int startY) {
-		int y = startY;
+	/** Run tab, "Run timer". */
+	int buildRunTimerSection(int cx, int y) {
 		int rowH = 22;
+		catRunY = y;
+		y += 14;
 
 		UiKit.NToggle timerBox = UiKit.NToggle.builder(Component.literal("Run timer"), this.font)
 			.pos(cx - 150, y).selected(NucleusMod.CONFIG.speedrunEnabled)
@@ -40,7 +42,7 @@ public abstract class SpeedrunTab extends SettingsTabs {
 				}
 				NucleusMod.CONFIG.save();
 			}).build();
-		tip(timerBox, "Times every Nucleus run, with a split per step\n(egg, crystals, tools...). Switch splits on or off\nbelow; the final \"Place\" split always stays on.");
+		tip(timerBox, "Times every Nucleus run from your first crystal\npickup to the 5th placement, with a split per step\n(egg, crystals, tools...). Switch splits on or off\nbelow; the final \"Place\" split always stays on.");
 		addRenderableWidget(timerBox);
 		y += rowH;
 
@@ -100,7 +102,7 @@ public abstract class SpeedrunTab extends SettingsTabs {
 		addRenderableWidget(historyButton);
 		y += rowH + 4;
 
-		finishScrollable(Tab.SPEEDRUNS, cx, y);
+		return y;
 	}
 
 	/** Split row: rename box (25 chars) + ON/OFF toggle + optional move arrows. */

@@ -118,19 +118,12 @@ quick start was missed and the timer started later, often while placing.
 - The "under 30 seconds" joke achievement still unlocks from such a run
   (it's the only way to get it); nothing else does.
 
-## Last, after the features above: tidy the settings screen
+## Done: tidy the settings screen
 
-The look stays (same style, themes and polish), but 14 sections across
-Features, Waypoints, Gambling, Sounds, Speedruns and Achievements feel
-like a lot, and some groupings are random (e.g. "Bal & HUD", "Misc",
-Run History under Speedruns while profit lives in a HUD section).
-
-- Regroup into fewer, clearly named sections by what the player is doing
-  (e.g. Run, Mining & Hollows, HUD, Waypoints, Sounds & Wheel, Extras).
-- Propose the new layout to the owner as a screenshot mock-up before
-  building it; keep every setting reachable and the saved config keys.
-- Fit the new shortcut commands (`/nut waypoints`, `/nut alerts`,
-  `/nut hud`) to the new sections.
+- [x] Regrouped into 12 sections across 5 colour-coded tabs (Run, Hollows,
+  Wheel & Sounds, Look & Extras, Achievements), from the mock-up the owner
+  approved. Every setting kept, config keys unchanged.
+- [x] Shortcut commands point at the new sections (`SettingsShortcuts`).
 
 ## Reliability and code quality
 

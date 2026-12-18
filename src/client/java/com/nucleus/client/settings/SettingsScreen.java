@@ -48,7 +48,7 @@ public class SettingsScreen extends SoundsTab {
 
 	public SettingsScreen(Tab tab) {
 		super(Component.literal(MOD_NAME + " - Nucleus Utilities"));
-		this.currentTab = tab == null ? Tab.FEATURES : tab;
+		this.currentTab = tab == null ? Tab.RUN : tab;
 		this.currentSection = this.currentTab == lastTab ? lastSection : 0;
 		MenuTitle.onTitleScreenOpened();
 		Achievements.onMenuOpened();
@@ -69,7 +69,7 @@ public class SettingsScreen extends SoundsTab {
 	static String lastTipLine = null;
 
 	public static void open() {
-		open(Tab.FEATURES);
+		open(Tab.RUN);
 	}
 
 	public static void open(Tab tab) {
@@ -116,42 +116,41 @@ public class SettingsScreen extends SoundsTab {
 
 	/** Sidebar order. Indexes follow the section headers' order inside each tab builder. */
 	/** Sidebar entry that opens the Run History screen instead of a page. */
-	static final Section RUN_HISTORY = new Section(Tab.SPEEDRUNS, 31, "Run History",
+	static final Section RUN_HISTORY = new Section(Tab.RUN, 31, "Run History",
 		"Every run you've finished: times, splits, loot and profit.", net.minecraft.world.item.Items.WRITABLE_BOOK);
 
+	/**
+	 * Sidebar order, grouped by tab (each tab has its own colour). Indexes
+	 * follow the section headers' order in the tab's builder (see
+	 * {@link #sectionHeaders}); Run History opens its own screen.
+	 */
 	static final Section[] SECTIONS = {
-		new Section(Tab.FEATURES, 0, "Mines of Divan", "Chest locator, tool tracker, lucky roll.",
-			net.minecraft.world.item.Items.GOLDEN_PICKAXE),
-		new Section(Tab.FEATURES, 1, "Alerts", "Wrong pet, low tools and bad lobby alerts.",
-			net.minecraft.world.item.Items.BELL),
-		new Section(Tab.FEATURES, 2, "NPC highlights", "Boxes around the NPCs you hand items to.",
-			net.minecraft.world.item.Items.SPYGLASS),
-		new Section(Tab.FEATURES, 3, "Bal & HUD", "Bal timer, profit HUD, lobby age, Terror stacks.",
-			net.minecraft.world.item.Items.MAGMA_CREAM),
-		new Section(Tab.FEATURES, 4, "SAFE MODE", "Blocks stray warps during a run.",
-			net.minecraft.world.item.Items.SHIELD),
-		new Section(Tab.WAYPOINTS, 0, "Jungle Temple", "Preset temple waypoints and their look.",
-			net.minecraft.world.item.Items.COMPASS),
-		new Section(Tab.WAYPOINTS, 1, "Custom waypoints", "Your own per-lobby waypoints.",
-			net.minecraft.world.item.Items.MAP),
-		new Section(Tab.GAMBLING, 0, "Jackpot wheel", "The wheel for rare drops: speeds, odds, test spins.",
-			net.minecraft.world.item.Items.GOLD_INGOT),
-		new Section(Tab.SOUNDS, 0, "Sound volumes", "How loud each kind of mod sound plays.",
-			net.minecraft.world.item.Items.JUKEBOX),
-		new Section(Tab.SOUNDS, 1, "Sound triggers", "Which run steps play a sound.",
-			net.minecraft.world.item.Items.NOTE_BLOCK),
-		new Section(Tab.SPEEDRUNS, 0, "Run timer", "Nucleus run timer and splits.",
+		new Section(Tab.RUN, 0, "Run timer", "The run timer and its splits.",
 			net.minecraft.world.item.Items.CLOCK),
 		RUN_HISTORY,
+		new Section(Tab.RUN, 1, "HUD", "Lobby age, profit, Bal timer and Terror stacks on screen.",
+			net.minecraft.world.item.Items.ITEM_FRAME),
+		new Section(Tab.RUN, 2, "Alerts & safety", "Wrong pet, low tools, bad lobby alerts and SAFE MODE.",
+			net.minecraft.world.item.Items.BELL),
+		new Section(Tab.HOLLOWS, 0, "Mines & NPCs", "Divan chest locator, tool tracker, quest NPC boxes.",
+			net.minecraft.world.item.Items.GOLDEN_PICKAXE),
+		new Section(Tab.HOLLOWS, 1, "Jungle Temple", "Preset temple waypoints and their look.",
+			net.minecraft.world.item.Items.COMPASS),
+		new Section(Tab.HOLLOWS, 2, "Custom waypoints", "Your own per-lobby waypoints.",
+			net.minecraft.world.item.Items.MAP),
+		new Section(Tab.WHEEL, 0, "Jackpot wheel", "The wheel for rare drops: speeds, odds, test spins.",
+			net.minecraft.world.item.Items.GOLD_INGOT),
+		new Section(Tab.WHEEL, 1, "Sounds", "Volumes, run-step sounds and your own sound file.",
+			net.minecraft.world.item.Items.JUKEBOX),
+		new Section(Tab.LOOK, 0, "Themes", "Menu themes, wheel sound packs, holiday effects.",
+			net.minecraft.world.item.Items.PAINTING),
+		new Section(Tab.LOOK, 1, "Extras", "Master switch, chat lines, tips, lucky roll, resets.",
+			net.minecraft.world.item.Items.COMPARATOR),
 		new Section(Tab.ACHIEVEMENTS, 0, "Achievements", "Every achievement and your progress.",
 			net.minecraft.world.item.Items.NETHER_STAR),
-		new Section(Tab.FEATURES, 6, "Customization", "Menu themes, wheel sound packs, holiday effects.",
-			net.minecraft.world.item.Items.PAINTING),
-		new Section(Tab.FEATURES, 5, "Misc", "Master switch, chat lines, tips, resets.",
-			net.minecraft.world.item.Items.COMPARATOR),
 	};
 
-	static Tab lastTab = Tab.FEATURES;
+	static Tab lastTab = Tab.RUN;
 	static int lastSection = 0;
 
 	Section currentSectionInfo() {
@@ -349,7 +348,6 @@ public class SettingsScreen extends SoundsTab {
 		catGamblingY = -1;
 		catMinesY = -1;
 		catAlertsY = -1;
-		catMobsY = -1;
 		catMiscY = -1;
 		catThemesY = -1;
 		moreCustomNoteY = -1;
@@ -358,8 +356,12 @@ public class SettingsScreen extends SoundsTab {
 		catTempleY = -1;
 		catWaypointsCustomY = -1;
 		catPlaybackY = -1;
-		catTriggersY = -1;
-		catSafeY = -1;
+		catRunY = -1;
+		subLabels.clear();
+		themeSwatches.clear();
+		color1Button = null;
+		color2Button = null;
+		color3Button = null;
 		moreBaseY.clear();
 		tips.clear();
 
@@ -407,20 +409,32 @@ public class SettingsScreen extends SoundsTab {
 		}
 
 		int contentY = contentTop;
-		if (currentTab == Tab.FEATURES) {
-			buildFeaturesTab(cx, contentY);
-		} else if (currentTab == Tab.WAYPOINTS) {
-			buildWaypointsTab(cx, contentY);
-		} else if (currentTab == Tab.GAMBLING) {
-			buildGamblingTab(cx, contentY);
-		} else if (currentTab == Tab.SOUNDS) {
-			buildSoundsTab(cx, contentY);
-		} else if (currentTab == Tab.SPEEDRUNS) {
-			buildSpeedrunTab(cx, contentY);
-		} else if (currentTab == Tab.ACHIEVEMENTS) {
-			buildAchievementsTab(cx, contentY);
-		} else {
-			buildWaypointsTab(cx, contentY);
+		// Each tab builds all its sections top to bottom; finishScrollable
+		// then keeps only the open one (see sectionHeaders).
+		int y = contentY;
+		switch (currentTab) {
+			case RUN -> {
+				y = buildRunTimerSection(cx, y);
+				y = buildHudSection(cx, y);
+				y = buildAlertsSection(cx, y);
+			}
+			case HOLLOWS -> {
+				y = buildMinesSection(cx, y);
+				y = buildTempleSection(cx, y);
+				y = buildCustomWaypointsSection(cx, y);
+			}
+			case WHEEL -> {
+				y = buildWheelSection(cx, y);
+				y = buildSoundsSection(cx, y);
+			}
+			case LOOK -> {
+				y = buildThemesSection(cx, y);
+				y = buildExtrasSection(cx, y);
+			}
+			case ACHIEVEMENTS -> buildAchievementsTab(cx, y);
+		}
+		if (currentTab != Tab.ACHIEVEMENTS) {
+			finishScrollable(currentTab, cx, y);
 		}
 		// Sliders wear the tab's color, like the rest of the page.
 		int accent = tabAccent(currentTab);
@@ -651,7 +665,13 @@ public class SettingsScreen extends SoundsTab {
 	void drawTabOverlay(GuiGraphicsExtractor gfx) {
 		// Section headers are the sidebar tabs now; only the labels and
 		// colour swatches that belong to widgets of the shown section draw.
-		if (currentTab == Tab.WAYPOINTS) {
+		for (SubLabel l : subLabels) {
+			if (l.y() >= sectionStart && l.y() < sectionEnd) {
+				gfx.text(this.font, l.text(), contentCx() - 150, l.y() - sectionShift - moreScroll,
+					0xFF000000 | UiKit.lighten(tabAccent(currentTab), 0.25f), true);
+			}
+		}
+		{
 			if (outlineBox != null && outlineBox.visible) {
 				gfx.text(this.font, "Outline thickness", outlineBox.getX(), outlineBox.getY() - 12, 0xFFFFFFFF, true);
 			}
@@ -666,7 +686,8 @@ public class SettingsScreen extends SoundsTab {
 				}
 			}
 			drawButtonPreview(gfx, customColorButton, NucleusMod.CONFIG.customWaypointColor);
-		} else if (currentTab == Tab.FEATURES) {
+		}
+		{
 			drawButtonPreview(gfx, divanChestColorButton, NucleusMod.CONFIG.divanChestColor);
 			if (themesLabelY >= sectionStart && themesLabelY < sectionEnd) {
 				int ly = themesLabelY - sectionShift - moreScroll;
@@ -693,7 +714,8 @@ public class SettingsScreen extends SoundsTab {
 					gfx.fill(x1, b.getY() + 6, x1 + 6, b.getY() + 14, (b.active ? 0xFF000000 : 0x60000000) | c);
 				}
 			}
-		} else if (currentTab == Tab.GAMBLING) {
+		}
+		{
 			oddsLabel(gfx, oddsJaderaldBox, "Jaderald 1 in");
 			oddsLabel(gfx, oddsFragmentBox, "Fragment 1 in");
 			oddsLabel(gfx, oddsMixtureBox, "Mixture 1 in");

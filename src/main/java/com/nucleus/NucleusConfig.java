@@ -236,7 +236,7 @@ public class NucleusConfig {
 	/** Warns when the tab Info widget can't be found (dismissable in chat). */
 	public boolean tabWarnEnabled = true;
 
-	// --- Objective sound triggers (Sounds tab; all on by default) ---
+	// --- Objective sound triggers (Sounds settings; all on by default) ---
 	public boolean soundYolkar = true;
 	public boolean soundCrystal = true;
 	public boolean soundApparatus = true;

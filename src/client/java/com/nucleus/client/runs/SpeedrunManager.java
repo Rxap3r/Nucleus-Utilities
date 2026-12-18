@@ -53,14 +53,14 @@ import com.nucleus.client.hollows.PetAlert;
  * PLACED (x/5) title counter; the 5th one ends the run.</li>
  * </ul>
  *
- * <p>Automatic splits (Speedruns tab, on by default): any open split can
+ * <p>Automatic splits (Run timer settings, on by default): any open split can
  * fire, in whatever order you actually do them; the run's split list
  * follows that order, and the saved order is rewritten to it at the end of
  * the run, so the next run expects the same route. Off: only the current
  * split can fire, in the fixed order.
  *
  * <p>Caveat: if Hypixel grants a crystal with no chat line at all, that
- * split stalls — use "Skip split" in the Speedruns tab.
+ * split stalls — use "Skip split" in the Run timer settings.
  */
 public final class SpeedrunManager {
 	public enum State {

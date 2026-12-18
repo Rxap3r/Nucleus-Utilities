@@ -13,7 +13,7 @@ the whole bundle.
   presets (default, rare drops only, every drop), a short-reveal option, and
   the quick-spin key skips the wheel or the reveal.
 - **Wheel stats**: every real spin is saved: total won, biggest win, spins
-  per drop and the latest 200 spins (Jackpot wheel tab, or `/nut wheelstats`).
+  per drop and the latest 200 spins (Jackpot wheel settings, or `/nut wheelstats`).
 - **Profit tracking**: every bundle is priced from the Bazaar and auction BIN
   prices, and Run History shows your most profitable runs and bundle loot,
   total loot minus costs, a profit-per-day chart and weekly totals, and can
@@ -116,7 +116,8 @@ jumps the wheel to its last second, and during the reveal it skips the rest.
   MODE), `runs` (run timer, Run History, profit and prices, checklist and
   guide), `bal`, `divan`, `waypoints`, `jackpot` (the wheel), `sound` (synth
   and audio output), `rngdle`, `achievements`, `settings` (the settings
-  screen, one class per tab on `SettingsTabs`), `ui` (shared widgets, menu
+  screen: section builders layered on `SettingsTabs`, put together per tab
+  in `SettingsScreen`), `ui` (shared widgets, menu
   theme and title) and `mixin`. The entry point, commands, keybinds and chat
   helpers sit at the top. Saved settings and runs are in `com.nucleus`.
 - Changes per version: [CHANGELOG.md](CHANGELOG.md). Ideas and planned

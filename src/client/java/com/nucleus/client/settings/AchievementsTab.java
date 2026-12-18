@@ -73,11 +73,10 @@ public abstract class AchievementsTab extends Screen {
 	static final String[] ACH_TIER_SHORT = { "Easy", "Medium", "Chall.", "Hard", "V.Hard", "Imposs." };
 
 	public enum Tab {
-		FEATURES("Features"),
-		WAYPOINTS("Waypoints"),
-		GAMBLING("Gambling"),
-		SOUNDS("Sounds"),
-		SPEEDRUNS("Speedruns"),
+		RUN("Run"),
+		HOLLOWS("Hollows"),
+		WHEEL("Wheel & Sounds"),
+		LOOK("Look & Extras"),
 		ACHIEVEMENTS("Achievements");
 
 		public final String title;
@@ -860,11 +859,10 @@ public abstract class AchievementsTab extends Screen {
 
 	static int tabAccent(Tab t) {
 		return switch (t) {
-			case FEATURES -> 0x5AA9FF;
-			case WAYPOINTS -> 0x4FD6C8;
-			case GAMBLING -> 0xFFD34A;
-			case SOUNDS -> 0xC77DFF;
-			case SPEEDRUNS -> 0x62E06A;
+			case RUN -> 0x62E06A;
+			case HOLLOWS -> 0x4FD6C8;
+			case WHEEL -> 0xFFD34A;
+			case LOOK -> 0xC77DFF;
 			case ACHIEVEMENTS -> 0xFF66CC;
 		};
 	}

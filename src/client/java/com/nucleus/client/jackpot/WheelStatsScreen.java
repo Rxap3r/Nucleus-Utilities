@@ -20,7 +20,7 @@ import com.nucleus.client.ui.UiKit;
 
 /**
  * Wheel stats: totals, the biggest win, spins per drop and the latest
- * spins, from {@link WheelStats}. Opened from the Gambling tab or with
+ * spins, from {@link WheelStats}. Opened from the Jackpot wheel settings or with
  * {@code /nut wheelstats}.
  */
 public class WheelStatsScreen extends Screen {

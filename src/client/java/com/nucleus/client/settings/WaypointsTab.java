@@ -18,7 +18,7 @@ import com.nucleus.client.ui.UiKit;
 import com.nucleus.client.waypoints.Waypoints;
 
 /**
- * Waypoints tab of the config menu. One layer of the {@link SettingsScreen}
+ * Section builders for Jungle Temple and Custom waypoints. One layer of the {@link SettingsScreen}
  * chain: SettingsTabs (shared helpers) &lt;- Speedrun &lt;- Waypoints &lt;- Features
  * &lt;- Gambling &lt;- Sounds &lt;- SettingsScreen (navigation, input, saving).
  */
@@ -34,8 +34,8 @@ public abstract class WaypointsTab extends SpeedrunTab {
 		super(title);
 	}
 
-	void buildWaypointsTab(int cx, int startY) {
-		int y = startY;
+	/** Hollows tab, "Jungle Temple". */
+	int buildTempleSection(int cx, int y) {
 		int rowH = 22;
 
 		// --- Jungle Temple ---
@@ -176,7 +176,12 @@ public abstract class WaypointsTab extends SpeedrunTab {
 		addRenderableWidget(color3Button);
 		y += rowH;
 
-		// --- Custom waypoints (same line settings as above) ---
+		return y;
+	}
+
+	/** Hollows tab, "Custom waypoints" (same line settings as Jungle Temple). */
+	int buildCustomWaypointsSection(int cx, int y) {
+		int rowH = 22;
 		catWaypointsCustomY = y;
 		y += 14;
 
@@ -291,8 +296,7 @@ public abstract class WaypointsTab extends SpeedrunTab {
 		tip(keepWpBox, "Leaving a Hollows lobby saves its waypoints. Come\nback to the same lobby within a day (same server,\nmatching day clock) and they're put back.");
 		addRenderableWidget(keepWpBox);
 		y += rowH + 4;
-
-		finishScrollable(Tab.WAYPOINTS, cx, y);
+		return y;
 	}
 
 	Component customKeybindLabel() {

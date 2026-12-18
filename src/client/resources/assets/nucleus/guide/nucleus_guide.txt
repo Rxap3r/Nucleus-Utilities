@@ -37,7 +37,7 @@
 - Hand everything in at once on the way out, not item by item.
 
 # Amethyst
-- Temple waypoints (Waypoints tab): press G where the higher-X Door Guardian stands, or use Automatic mode. Then go WP1, WP2, WP3 straight to the crystal room.
+- Temple waypoints (settings: Jungle Temple): press G where the higher-X Door Guardian stands, or use Automatic mode. Then go WP1, WP2, WP3 straight to the crystal room.
 - You still have to give a Jungle Key, otherwise the crystal is locked. The door then stays open until you claim it.
 - Speed and jump boosts don't work inside, so the parkour is all about safe, clean jumps. Lava sends you back to the door.
 - Wither Cloak blocks the arrow traps while you go through.

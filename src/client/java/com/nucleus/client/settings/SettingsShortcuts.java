@@ -14,12 +14,12 @@ public final class SettingsShortcuts {
 	public record Shortcut(Tab tab, int section) {
 	}
 
-	public static final Shortcut WAYPOINTS = new Shortcut(Tab.WAYPOINTS, 0);
-	public static final Shortcut ALERTS = new Shortcut(Tab.FEATURES, 1);
-	public static final Shortcut WHEEL = new Shortcut(Tab.GAMBLING, 0);
-	public static final Shortcut SOUNDS = new Shortcut(Tab.SOUNDS, 0);
-	public static final Shortcut TIMER = new Shortcut(Tab.SPEEDRUNS, 0);
-	public static final Shortcut THEMES = new Shortcut(Tab.FEATURES, 6);
+	public static final Shortcut WAYPOINTS = new Shortcut(Tab.HOLLOWS, 1);
+	public static final Shortcut ALERTS = new Shortcut(Tab.RUN, 2);
+	public static final Shortcut WHEEL = new Shortcut(Tab.WHEEL, 0);
+	public static final Shortcut SOUNDS = new Shortcut(Tab.WHEEL, 1);
+	public static final Shortcut TIMER = new Shortcut(Tab.RUN, 0);
+	public static final Shortcut THEMES = new Shortcut(Tab.LOOK, 0);
 	public static final Shortcut ACHIEVEMENTS = new Shortcut(Tab.ACHIEVEMENTS, 0);
 
 	public static void open(Shortcut s) {

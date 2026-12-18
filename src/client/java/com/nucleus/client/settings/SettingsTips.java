@@ -4,7 +4,7 @@ import java.util.concurrent.ThreadLocalRandom;
 
 /**
  * A random tip shown under the settings menu each time it is opened
- * (Misc: "Show tips"). Never the same tip twice in a row.
+ * (Extras: "Show tips"). Never the same tip twice in a row.
  */
 public final class SettingsTips {
 	private SettingsTips() {

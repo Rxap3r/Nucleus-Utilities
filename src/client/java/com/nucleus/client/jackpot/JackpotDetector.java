@@ -182,13 +182,13 @@ public final class JackpotDetector {
 				return;
 			}
 			DropType t = matchItem(n);
-			// Precious Pearls spin 1-in-N too (Gambling tab; 1 = always).
+			// Precious Pearls spin 1-in-N too (Jackpot wheel settings; 1 = always).
 			if (t != null && (t != DropType.PRECIOUS_PEARL || rollOdds(NucleusMod.CONFIG.jackpotOddsPearl))) {
 				JackpotAnimation.start(t);
 			}
 			// Consolation lottery on common bundle loot (once per loot
 			// line — each item prints on its own stacked line). Odds are
-			// configurable 1-in-N in the Gambling tab.
+			// configurable 1-in-N in the Jackpot wheel settings.
 			if (n.contains("jaderald")) {
 				if (rollOdds(NucleusMod.CONFIG.jackpotOddsJaderald)) {
 					JackpotAnimation.start(DropType.JADERALD);

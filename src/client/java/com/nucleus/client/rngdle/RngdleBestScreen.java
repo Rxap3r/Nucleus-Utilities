@@ -17,7 +17,7 @@ import com.nucleus.client.ui.MenuBackdrop;
 
 /**
  * Best RNGdle rolls: tier-colored top-100 board; clicking a roll shows its
- * full badge breakdown. Opened from the Features tab.
+ * full badge breakdown. Opened from the Extras settings.
  */
 public class RngdleBestScreen extends Screen {
 	private static final int ROW_H = 12;

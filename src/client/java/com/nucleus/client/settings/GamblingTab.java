@@ -22,7 +22,7 @@ import com.nucleus.client.ui.IntSlider;
 import com.nucleus.client.ui.UiKit;
 
 /**
- * Gambling tab of the config menu. One layer of the {@link SettingsScreen}
+ * Section builder for the Jackpot wheel. One layer of the {@link SettingsScreen}
  * chain: SettingsTabs (shared helpers) &lt;- Speedrun &lt;- Waypoints &lt;- Features
  * &lt;- Gambling &lt;- Sounds &lt;- SettingsScreen (navigation, input, saving).
  */
@@ -34,8 +34,8 @@ public abstract class GamblingTab extends FeaturesTab {
 		super(title);
 	}
 
-	void buildGamblingTab(int cx, int startY) {
-		int y = startY;
+	/** Wheel & Sounds tab, "Jackpot wheel". */
+	int buildWheelSection(int cx, int y) {
 		int rowH = 22;
 
 		// --- Gambling ---
@@ -157,9 +157,9 @@ public abstract class GamblingTab extends FeaturesTab {
 			}).build();
 		tip(hideBundleBox, "Puts a black box over the loot bundle at the\nNucleus while the wheel spins, so the result\nstays a surprise until the reveal.");
 		addRenderableWidget(hideBundleBox);
-		y += rowH + 4;
-
-		finishScrollable(Tab.GAMBLING, cx, y);
+		y += rowH;
+		y = buildBalPetRow(cx, y);
+		return y + 4;
 	}
 
 	/** One odds preset button: sets all five common-loot odds to {@code oneIn}. */
