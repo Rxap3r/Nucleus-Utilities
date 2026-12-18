@@ -59,16 +59,26 @@ Run History. Building on that:
 
 ## Reliability and code quality
 
-- **Stop hiding errors**: about 160 `catch (Exception ignored)` blocks swallow
-  failures. Log them (once, at debug/warn level) so a Hypixel chat change
-  doesn't silently break a feature.
-- **Automated tests** for the chat parsing (`JackpotDetector`,
-  `CrystalTracker`, `SafeMode.shouldBlock`, loot line pricing), run by the
-  existing build workflow, so a Hypixel wording change is caught early.
-- **Split further where it helps**: `Reap3rTabs` (~1,450 lines) could become
-  one class per tab; `JackpotAnimation` (~1,260) and `Synth` (~900) are next.
-- **Config versioning**: one `configVersion` number with numbered migration
-  steps, instead of a separate flag per migration.
+Done on dev after 3.0.0:
+
+- [x] **Errors are logged, not hidden**: the 155 empty catch blocks now call
+  `NucleusLog.ignored`, which writes one warning per code location to
+  latest.log (stack trace at debug level).
+- [x] **Automated tests** (JUnit, run by `gradlew build` and so by CI) for
+  bundle loot and rare-drop lines, crystal pickup texts, SAFE MODE's warp
+  rule, loot line pricing and the config migrations.
+- [x] **Further splits**: one class per settings tab; `Synth` →
+  `Synth` + `SynthVoices`; `JackpotAnimation` → `JackpotAnimation` +
+  `JackpotView`, `JackpotPreview`, `JackpotGeometry`.
+- [x] **Config versioning**: one `configVersion` with numbered migration
+  steps in `NucleusConfig.migrate()`.
+
+Next:
+
+- More tests as features change: the bundle-block state machine in
+  `JackpotDetector.onGameMessage`, `SpeedrunManager` chat lines.
+- Look through latest.log after a few real runs: each "Recovered from an
+  error" line is a spot to fix properly or to mark as expected.
 
 ## Minecraft versions
 
