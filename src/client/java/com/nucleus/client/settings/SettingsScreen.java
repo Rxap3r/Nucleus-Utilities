@@ -186,7 +186,6 @@ public class SettingsScreen extends SoundsTab {
 
 	// ------------------------------------------------------------ layout
 
-	static final int CONTENT_PANEL_TOP = 46;
 
 
 	// ------------------------------------------------------------ content zoom
@@ -201,12 +200,12 @@ public class SettingsScreen extends SoundsTab {
 	}
 
 	double toVirtualY(double sy) {
-		return CONTENT_TOP + (sy - CONTENT_TOP) / zoomNow();
+		return contentTop + (sy - contentTop) / zoomNow();
 	}
 
 
 	boolean inViewport(double sx, double sy) {
-		return sx >= contentX1 && sx < contentX2 && sy >= CONTENT_TOP && sy < screenViewportBottom();
+		return sx >= contentX1 && sx < contentX2 && sy >= contentTop && sy < screenViewportBottom();
 	}
 
 	boolean isContent(Object o) {
@@ -307,9 +306,9 @@ public class SettingsScreen extends SoundsTab {
 		MenuBackdrop.backdrop(gfx, this.width, this.height, this.minecraft != null && this.minecraft.level != null);
 		int accent = tabAccent(currentTab);
 		if (sidebar) {
-			UiKit.panel(gfx, SIDE_X - 2, CONTENT_PANEL_TOP - 4, SIDE_X + SIDE_W + 2, this.height - 46, 0xB8B8C8);
+			UiKit.panel(gfx, SIDE_X - 2, panelTop - 4, SIDE_X + SIDE_W + 2, this.height - 46, 0xB8B8C8);
 		}
-		UiKit.panel(gfx, contentX1, CONTENT_PANEL_TOP, contentX2, this.height - 46, accent);
+		UiKit.panel(gfx, contentX1, panelTop, contentX2, this.height - 46, accent);
 	}
 
 	@Override
@@ -360,12 +359,12 @@ public class SettingsScreen extends SoundsTab {
 		int n = SECTIONS.length;
 		if (sidebar) {
 			// Same step for every tab, filling the sidebar panel top to bottom.
-			int room = this.height - 48 - CONTENT_PANEL_TOP;
+			int room = this.height - 48 - panelTop;
 			int step = Math.max(13, room / n);
 			int tabH = Math.min(22, step - 2);
 			int pad = (step - tabH) / 2;
 			boolean icons = tabH >= 16;
-			int y = CONTENT_PANEL_TOP + pad;
+			int y = panelTop + pad;
 			for (int i = 0; i < n; i++) {
 				final Section sec = SECTIONS[i];
 				var builder = UiKit.NButton.create(Component.literal(sec.title()), btn -> setSection(sec))
@@ -394,7 +393,7 @@ public class SettingsScreen extends SoundsTab {
 			}
 		}
 
-		int contentY = 52;
+		int contentY = contentTop;
 		if (currentTab == Tab.FEATURES) {
 			buildFeaturesTab(cx, contentY);
 		} else if (currentTab == Tab.WAYPOINTS) {
@@ -538,10 +537,13 @@ public class SettingsScreen extends SoundsTab {
 			return null;
 		});
 		MenuTitle.title(gfx, this.font, TITLE_TEXT, SIDE_X + 2, TITLE_Y, 1.5f);
+		Section sec = currentSectionInfo();
 		if (sidebar) {
-			Section sec = currentSectionInfo();
 			gfx.centeredText(this.font, "§7" + sec.title() + " §8• §7" + sec.desc(),
-				contentCx(), CONTENT_PANEL_TOP - 11, 0xFFFFFFFF);
+				contentCx(), panelTop - 11, 0xFFFFFFFF);
+		} else {
+			// The top row has room for icons only: name the open section under it.
+			gfx.centeredText(this.font, "§f" + sec.title(), contentCx(), panelTop - 10, 0xFFFFFFFF);
 		}
 		if (zoomed()) {
 			drawZoomedContent(gfx, mouseX, mouseY, partialTick);
@@ -577,13 +579,13 @@ public class SettingsScreen extends SoundsTab {
 		boolean in = inViewport(mouseX, mouseY);
 		int vmx = in ? (int) Math.floor(toVirtualX(mouseX)) : -10000;
 		int vmy = in ? (int) Math.floor(toVirtualY(mouseY)) : -10000;
-		gfx.enableScissor(contentX1 + 1, CONTENT_TOP, contentX2 - 1, screenViewportBottom());
+		gfx.enableScissor(contentX1 + 1, contentTop, contentX2 - 1, screenViewportBottom());
 		var pose = gfx.pose();
 		pose.pushMatrix();
 		try {
-			pose.translate(ox, CONTENT_TOP);
+			pose.translate(ox, contentTop);
 			pose.scale(z, z);
-			pose.translate(-ox, -CONTENT_TOP);
+			pose.translate(-ox, -contentTop);
 			for (var child : this.children()) {
 				if (isContent(child) && child instanceof AbstractWidget w && w.visible) {
 					w.extractRenderState(gfx, vmx, vmy, partialTick);
@@ -645,7 +647,7 @@ public class SettingsScreen extends SoundsTab {
 			drawButtonPreview(gfx, color3Button, NucleusMod.CONFIG.waypoint3Color);
 			if (moreCustomNoteY >= sectionStart && moreCustomNoteY < sectionEnd) {
 				int ny = moreCustomNoteY - sectionShift - moreScroll;
-				if (ny >= CONTENT_TOP - 10 && ny <= moreViewportBottom()) {
+				if (ny >= contentTop - 10 && ny <= moreViewportBottom()) {
 					gfx.centeredText(this.font, "Custom waypoints use the same settings as Jungle Temple Waypoints",
 						contentCx(), ny, 0xFFAAAAAA);
 				}

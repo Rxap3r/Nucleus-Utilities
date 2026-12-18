@@ -190,7 +190,7 @@ public abstract class SettingsTabs extends AchievementsTab {
 	 * pinned below the viewport). Restores this tab's last scroll offset.
 	 */
 	void finishScrollable(Tab tab, int cx, int y) {
-		int contentTop = CONTENT_TOP;
+		int contentTop = this.contentTop;
 		// Each sidebar tab is one section of this tab: drop the widgets of
 		// the other sections and lift this one to the top (its header is
 		// the sidebar tab itself, so the in-page header is skipped).
@@ -278,7 +278,7 @@ public abstract class SettingsTabs extends AchievementsTab {
 			w.setY(y);
 			// Anything touching the viewport stays live; the scissor clips
 			// the part that hangs over the edge.
-			w.visible = y + w.getHeight() > CONTENT_TOP && y < viewportBottom;
+			w.visible = y + w.getHeight() > contentTop && y < viewportBottom;
 		}
 	}
 
@@ -305,7 +305,7 @@ public abstract class SettingsTabs extends AchievementsTab {
 
 	/** Viewport bottom in content (virtual) space: the zoom shows less content per screen. */
 	int moreViewportBottom() {
-		return CONTENT_TOP + (int) Math.floor((screenViewportBottom() - CONTENT_TOP) / zoomNow());
+		return contentTop + (int) Math.floor((screenViewportBottom() - contentTop) / zoomNow());
 	}
 
 	/** Section header Ys of a tab, in sidebar order (filled while the tab builds). */

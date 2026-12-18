@@ -83,15 +83,20 @@ public abstract class AchievementsTab extends Screen {
 
 	/**
 	 * Scale for the scrolling tabs' content. Widgets are laid out at
-	 * the normal size and drawn magnified about (contentCx, CONTENT_TOP),
+	 * the normal size and drawn magnified about (contentCx, contentTop),
 	 * so the panel stays the same while its contents fill it more: a
 	 * gentle 1.25x, only when the panel has room for it.
 	 */
 	float contentZoom = 1f;
 	boolean sidebar = true;
 
-	/** Top of the scrolling content (screen and virtual space share it). */
-	static final int CONTENT_TOP = 52;
+	/**
+	 * Top of the content panel and of its scrolling content (screen and
+	 * virtual space share it). The top tab row gets a line under it for
+	 * the open section's name, so the panel starts lower there.
+	 */
+	int panelTop = 46;
+	int contentTop = 52;
 	static final float ZOOM = 1.25f;
 
 	/** Virtual viewport height the zoom must leave (keeps a few rows on screen). */
@@ -345,7 +350,7 @@ public abstract class AchievementsTab extends Screen {
 		int ax1 = cx - avail / 2;
 		int ax2 = ax1 + avail;
 		int x = ax1 + Math.max(0, (avail - fullW + 2) / 2);
-		int y = 76;
+		int y = contentTop + 24;
 		for (int i = 0; i < filters.length; i++) {
 			int w = this.font.width(labels.get(i)) + 6;
 			if (x + w > ax2 && x > ax1) {
@@ -394,7 +399,7 @@ public abstract class AchievementsTab extends Screen {
 			int rows = (in.size() + cols - 1) / cols;
 			cy += rows * (ACH_CARD_H + ACH_GAP) + 6;
 		}
-		return new AchLayout(chips, gridX1, gridX2, 69, viewTop, viewBottom, gridX1, gridX2, sections, cards, cy);
+		return new AchLayout(chips, gridX1, gridX2, contentTop + 17, viewTop, viewBottom, gridX1, gridX2, sections, cards, cy);
 	}
 
 	static long hintTodayUtc() {
@@ -417,7 +422,7 @@ public abstract class AchievementsTab extends Screen {
 				doneCount++;
 			}
 		}
-		UiKit.header(gfx, this.font, "ACHIEVEMENTS  " + doneCount + "/" + total, cx, 56,
+		UiKit.header(gfx, this.font, "ACHIEVEMENTS  " + doneCount + "/" + total, cx, contentTop + 4,
 			(l.gridX2() - l.gridX1()) / 2, accent);
 
 		// Overall progress bar.
@@ -752,6 +757,8 @@ public abstract class AchievementsTab extends Screen {
 		sidebar = this.width >= SIDE_X + SIDE_W + 6 + CONTENT_MIN_W + 6;
 		contentX1 = sidebar ? SIDE_X + SIDE_W + 6 : 6;
 		contentX2 = this.width - 6;
+		panelTop = sidebar ? 46 : 58;
+		contentTop = panelTop + 6;
 		contentZoom = pickZoom();
 	}
 
@@ -769,7 +776,7 @@ public abstract class AchievementsTab extends Screen {
 	float pickZoom() {
 		int contentW = contentX2 - contentX1;
 		float max = Math.min((contentW - 8) / (float) ZOOM_NEED_W,
-			(this.height - 48 - CONTENT_TOP) / (float) ZOOM_NEED_H);
+			(this.height - 48 - contentTop) / (float) ZOOM_NEED_H);
 		float z = Math.min(ZOOM, max);
 		return z < 1.05f ? 1f : z;
 	}
