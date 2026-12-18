@@ -19,7 +19,7 @@
 - Example loop: Goblin (Amber), Precursor (Sapphire), Mithril (Jade), Jungle (Amethyst), Khazad-dum (Topaz), Nucleus. Go whichever way is shorter.
 - Dig the Goblin tunnel straight from Yolkar's tower to the Den, with no water on the way. Water removes King's Scent.
 - Don't etherwarp at full speed into the Sapphire entrance: it carries you through the door and locks you in.
-- Put your splits in route order (Speedruns tab). Run History then shows which leg is slow.
+- Put your splits in route order (Run timer tab). Run History then shows which leg is slow.
 
 # Amber
 - Hand the egg in only when your path to the Den is clear. The scent lasts 20 minutes and ends when you touch water or claim the crystal.
@@ -31,7 +31,7 @@
 - Turn on "Use Apparatus instead of robot parts" in Run History so the profit is right.
 
 # Jade
-- This is the slowest crystal. Use the chest locator (Features tab) and dig straight down to each chest.
+- This is the slowest crystal. Use the Divan chest locator (Mines of Divan tab) and dig straight down to each chest.
 - Keep the Scavenged Items until you have all four. A chest never gives one you already carry, so holding them improves your odds.
 - Mole: about 20% per chest for an item, about 45% at level 100. That's the biggest single upgrade for Jade.
 - Hand everything in at once on the way out, not item by item.

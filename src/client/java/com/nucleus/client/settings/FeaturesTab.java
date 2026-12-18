@@ -57,17 +57,17 @@ public abstract class FeaturesTab extends WaypointsTab {
 				}
 				NucleusMod.CONFIG.save();
 			}).build();
-		tip(divanChestBox, "Does math to find the position\nof MoD treasure chests!\nNo tracer, hides behind blocks (rule-safe).");
+		tip(divanChestBox, "Works out where the buried treasure chest is\nfrom the Metal Detector's distance readings\nand marks it. Hides behind blocks (rule-safe).");
 		addRenderableWidget(divanChestBox);
 		y += rowH;
 
-		UiKit.NToggle divanTextBox = UiKit.NToggle.builder(Component.literal("Chest distance text"), this.font)
+		UiKit.NToggle divanTextBox = UiKit.NToggle.builder(Component.literal("Chest distance label"), this.font)
 			.pos(cx - 150, y).selected(NucleusMod.CONFIG.divanChestText)
 			.onValueChange((box, val) -> {
 				NucleusMod.CONFIG.divanChestText = val;
 				NucleusMod.CONFIG.save();
 			}).build();
-		tip(divanTextBox, "Show distance labels on chests.");
+		tip(divanTextBox, "Shows how far away the marked chest is.");
 		addRenderableWidget(divanTextBox);
 		y += rowH;
 
@@ -77,17 +77,17 @@ public abstract class FeaturesTab extends WaypointsTab {
 				NucleusMod.CONFIG.divanMuteDetector = val;
 				NucleusMod.CONFIG.save();
 			}).build();
-		tip(divanMuteBox, "Silences the detector harp ding\nwhile the detector is held.");
+		tip(divanMuteBox, "Silences the Metal Detector's beeping\nwhile you hold it. Only on your side.");
 		addRenderableWidget(divanMuteBox);
 		y += rowH;
 
-		UiKit.NToggle scavengerBox = UiKit.NToggle.builder(Component.literal("Scavenger tracker"), this.font)
+		UiKit.NToggle scavengerBox = UiKit.NToggle.builder(Component.literal("Tool farming tracker"), this.font)
 			.pos(cx - 150, y).selected(NucleusMod.CONFIG.scavengerEnabled)
 			.onValueChange((box, val) -> {
 				NucleusMod.CONFIG.scavengerEnabled = val;
 				NucleusMod.CONFIG.save();
 			}).build();
-		tip(scavengerBox, "Tracks your mines of divan's tool farming performence");
+		tip(scavengerBox, "HUD for the Mines of Divan: Scavenged tools\nper hour and your average time per full set\nof the four tools.");
 		addRenderableWidget(scavengerBox);
 		y += rowH;
 
@@ -97,49 +97,49 @@ public abstract class FeaturesTab extends WaypointsTab {
 			NucleusMod.CONFIG.save();
 			btn.setMessage(trackRateLabel());
 		}).pos(cx - 150, y).size(300, 20).build();
-		tip(trackRateButton, "Tracker rate line counts tools or full sets per hour.");
+		tip(trackRateButton, "What the tracker's rate counts:\nsingle tools or full sets of four, per hour.");
 		addRenderableWidget(trackRateButton);
 		y += rowH;
 
-		UiKit.NToggle rngdleBox = UiKit.NToggle.builder(Component.literal("RNGdle"), this.font)
+		UiKit.NToggle rngdleBox = UiKit.NToggle.builder(Component.literal("Lucky roll mini-game"), this.font)
 			.pos(cx - 150, y).selected(NucleusMod.CONFIG.rngdleEnabled)
 			.onValueChange((box, val) -> {
 				NucleusMod.CONFIG.rngdleEnabled = val;
 				NucleusMod.CONFIG.save();
 				rebuildWidgets();
 			}).build();
-		tip(rngdleBox, "Get a dopamine rush every 3 sets of tools\nto make tool grinding actually enjoyable!");
+		tip(rngdleBox, "Every 3 full sets of Scavenged tools rolls a random\nnumber from 0 to 1,000,000. Patterns in it (repeats,\nsequences, palindromes...) earn badges and a rarity,\nfrom Trash to Mythic. Just for fun, like rngdle.com\n(that's why it's called RNGdle).");
 		addRenderableWidget(rngdleBox);
 		y += rowH;
 
 		if (NucleusMod.CONFIG.rngdleEnabled) {
-			UiKit.NToggle rngdleDescBox = UiKit.NToggle.builder(Component.literal("RNGdle badge descriptions"), this.font)
+			UiKit.NToggle rngdleDescBox = UiKit.NToggle.builder(Component.literal("Roll: badge descriptions"), this.font)
 				.pos(cx - 150, y).selected(NucleusMod.CONFIG.rngdleShowDescriptions)
 				.onValueChange((box, val) -> {
 					NucleusMod.CONFIG.rngdleShowDescriptions = val;
 					NucleusMod.CONFIG.save();
 				}).build();
-			tip(rngdleDescBox, "Shows a short description under\neach badge on the RNGdle card.");
+			tip(rngdleDescBox, "Explains each badge on the roll card\n(why your number earned it).");
 			addRenderableWidget(rngdleDescBox);
 			y += rowH;
 
-			UiKit.NToggle rngdleShotBox = UiKit.NToggle.builder(Component.literal("RNGdle screenshot mythics"), this.font)
+			UiKit.NToggle rngdleShotBox = UiKit.NToggle.builder(Component.literal("Roll: screenshot Mythics"), this.font)
 				.pos(cx - 150, y).selected(NucleusMod.CONFIG.rngdleAutoScreenshot)
 				.onValueChange((box, val) -> {
 					NucleusMod.CONFIG.rngdleAutoScreenshot = val;
 					NucleusMod.CONFIG.save();
 				}).build();
-			tip(rngdleShotBox, "Saves a screenshot on top 1%\n(Mythic) RNGdle rolls.");
+			tip(rngdleShotBox, "Takes a screenshot automatically when\na roll lands Mythic (the top 1%).");
 			addRenderableWidget(rngdleShotBox);
 			y += rowH;
 		}
 
 		// Best-rolls board, opened from here (only when enabled).
 		if (NucleusMod.CONFIG.rngdleEnabled) {
-			Button rngdleBestButton = UiKit.NButton.create(Component.literal("View best rolls"),
+			Button rngdleBestButton = UiKit.NButton.create(Component.literal("Best rolls..."),
 				btn -> RngdleBestScreen.open(this))
 				.pos(cx - 150, y).size(300, 20).build();
-			tip(rngdleBestButton, "Top 100 RNGdle rolls with\nbadge breakdowns.");
+			tip(rngdleBestButton, "Your top 100 lucky rolls,\nwith the badges each one earned.");
 			addRenderableWidget(rngdleBestButton);
 			y += rowH;
 		}
@@ -147,7 +147,7 @@ public abstract class FeaturesTab extends WaypointsTab {
 		divanChestColorButton = UiKit.NButton.create(divanChestColorLabel(NucleusMod.CONFIG.divanChestColor),
 			btn -> cycleDivanChestColor())
 			.pos(cx - 150, y).size(300, 20).build();
-		tip(divanChestColorButton, "Change the chest box color.");
+		tip(divanChestColorButton, "Colour of the treasure chest marker.");
 		addRenderableWidget(divanChestColorButton);
 		y += rowH;
 
@@ -161,17 +161,17 @@ public abstract class FeaturesTab extends WaypointsTab {
 				NucleusMod.CONFIG.petAlertEnabled = val;
 				NucleusMod.CONFIG.save();
 			}).build();
-		tip(petAlertBox, "Warns you when you're using the wrong pet, *Requires the Pet tab widget to work!");
+		tip(petAlertBox, "Warns you in the Crystal Hollows when your\npet isn't a Mole. Needs the Pet widget in\nthe tab list (/tab to turn it on).");
 		addRenderableWidget(petAlertBox);
 		y += rowH;
 
-		UiKit.NToggle lowToolsBox = UiKit.NToggle.builder(Component.literal("Low tools alert"), this.font)
+		UiKit.NToggle lowToolsBox = UiKit.NToggle.builder(Component.literal("Low Scavenged tools alert"), this.font)
 			.pos(cx - 150, y).selected(NucleusMod.CONFIG.lowToolsAlertEnabled)
 			.onValueChange((box, val) -> {
 				NucleusMod.CONFIG.lowToolsAlertEnabled = val;
 				NucleusMod.CONFIG.save();
 			}).build();
-		tip(lowToolsBox, "Warns when you're low or out\nof scavenged tools.");
+		tip(lowToolsBox, "Warns when you're about to run out\nof Scavenged tools for the Jade Crystal.");
 		addRenderableWidget(lowToolsBox);
 		y += rowH;
 
@@ -186,25 +186,25 @@ public abstract class FeaturesTab extends WaypointsTab {
 		addRenderableWidget(badLobbyBox);
 		y += rowH;
 
-		// --- Mob highlights ---
+		// --- NPC highlights ---
 		catMobsY = y;
 		y += 14;
 
-		UiKit.NToggle mobBox = UiKit.NToggle.builder(Component.literal("Highlight NPC's"), this.font)
+		UiKit.NToggle mobBox = UiKit.NToggle.builder(Component.literal("Highlight quest NPCs"), this.font)
 			.pos(cx - 150, y).selected(NucleusMod.CONFIG.mobHighlightEnabled)
 			.onValueChange((box, val) -> {
 				NucleusMod.CONFIG.mobHighlightEnabled = val;
 				NucleusMod.CONFIG.save();
 			}).build();
-		tip(mobBox, "Highlights NPC's u give stuff to in Nucleus Runs.\nBoxes hide behind blocks (rule-safe).");
+		tip(mobBox, "Boxes around the NPCs you hand items to:\nKing Yolkar, Professor Robot, the Keepers\nand the Door Guardians. Remembered per lobby.\nBoxes hide behind blocks (rule-safe).");
 		addRenderableWidget(mobBox);
 		y += rowH;
 
-		Button mobClearButton = UiKit.NButton.create(Component.literal("Clear markers"), btn -> {
+		Button mobClearButton = UiKit.NButton.create(Component.literal("Forget NPC spots"), btn -> {
 			NpcMarkers.clear();
 			ModChat.chat(Minecraft.getInstance(), Component.literal("§b[NUT] §7Mob markers cleared."));
 		}).pos(cx - 150, y).size(300, 20).build();
-		tip(mobClearButton, "Forget every recorded mob spot.");
+		tip(mobClearButton, "Clears the NPC positions remembered\nfor this lobby.");
 		addRenderableWidget(mobClearButton);
 		y += rowH;
 
@@ -212,13 +212,13 @@ public abstract class FeaturesTab extends WaypointsTab {
 		catBalY = y;
 		y += 14;
 
-		UiKit.NToggle lobbyDayBox = UiKit.NToggle.builder(Component.literal("Lobby day display"), this.font)
+		UiKit.NToggle lobbyDayBox = UiKit.NToggle.builder(Component.literal("Lobby age HUD"), this.font)
 			.pos(cx - 150, y).selected(NucleusMod.CONFIG.lobbyDayEnabled)
 			.onValueChange((box, val) -> {
 				NucleusMod.CONFIG.lobbyDayEnabled = val;
 				NucleusMod.CONFIG.save();
 			}).build();
-		tip(lobbyDayBox, "Show the lobby day and time.");
+		tip(lobbyDayBox, "Shows the lobby's day and in-game time.\nLobbies close to new players on day 20.");
 		addRenderableWidget(lobbyDayBox);
 		y += rowH;
 
@@ -238,17 +238,17 @@ public abstract class FeaturesTab extends WaypointsTab {
 				NucleusMod.CONFIG.balTimerEnabled = val;
 				NucleusMod.CONFIG.save();
 			}).build();
-		tip(balTimerBox, "Countdown to the next Bal respawn.");
+		tip(balTimerBox, "Countdown until Bal can spawn again\n(about a minute after each kill).");
 		addRenderableWidget(balTimerBox);
-		UiKit.NToggle balDetectorBox = UiKit.NToggle.builder(Component.literal("Bal Detector"), this.font)
+		UiKit.NToggle balDetectorBox = UiKit.NToggle.builder(Component.literal("Bal state"), this.font)
 			.pos(cx + 5, y).selected(NucleusMod.CONFIG.balDetectorEnabled)
 			.onValueChange((box, val) -> {
 				NucleusMod.CONFIG.balDetectorEnabled = val;
 				NucleusMod.CONFIG.save();
 			}).build();
 		tip(balDetectorBox, (Component.literal(
-			"A Bal detector that shows you extra information about the state of Bal. ")
-			.append(Component.literal("WARNING : This could maybe be seen as an unfair advantage.").withColor(0xFF5555))));
+			"Adds a line to the Bal HUD: spawning, up or dead,\nread from Bal himself as soon as he loads.\n")
+			.append(Component.literal("Off by default: it shows a bit more than the game does.").withColor(0xFF5555))));
 		addRenderableWidget(balDetectorBox);
 		y += rowH;
 
@@ -258,30 +258,30 @@ public abstract class FeaturesTab extends WaypointsTab {
 				NucleusMod.CONFIG.balPetAnimEnabled = val;
 				NucleusMod.CONFIG.save();
 			}).build();
-		tip(balPetBox, "Quick pop showing the rarity\nwhen you get a Bal pet drop.");
+		tip(balPetBox, "A short pop-up with the rarity\nwhen Bal drops his pet.");
 		addRenderableWidget(balPetBox);
 		Button balPetTest = UiKit.NButton.create(Component.literal("Test"), btn -> {
 			BalPetDrop.reset();
 			BalPetDrop.start(Math.random() < 0.5);
 			this.onClose();
 		}).pos(cx + 5, y).size(145, 20).build();
-		tip(balPetTest, "Preview the Bal pet drop animation.");
+		tip(balPetTest, "Play the Bal pet pop-up once.");
 		addRenderableWidget(balPetTest);
 		y += rowH;
 
-		UiKit.NToggle terrorStacksBox = UiKit.NToggle.builder(Component.literal("Terror stacks overlay"), this.font)
+		UiKit.NToggle terrorStacksBox = UiKit.NToggle.builder(Component.literal("Terror stacks HUD"), this.font)
 			.pos(cx - 150, y).selected(NucleusMod.CONFIG.terrorStacksEnabled)
 			.onValueChange((box, val) -> {
 				NucleusMod.CONFIG.terrorStacksEnabled = val;
 				NucleusMod.CONFIG.save();
 			}).build();
-		tip(terrorStacksBox, "Shows your Terror (Hydra Strike)\narmor stacks from the action bar.");
+		tip(terrorStacksBox, "Shows your Terror armor's Hydra Strike stacks\nbig on screen. Useful for timing Wither Cloak on Bal.");
 		addRenderableWidget(terrorStacksBox);
 		y += rowH;
 
-		IntSlider timerBgSlider = new IntSlider(cx - 150, y, 300, "Timer background", 0, 100,
+		IntSlider timerBgSlider = new IntSlider(cx - 150, y, 300, "HUD background", 0, 100,
 			NucleusMod.CONFIG.timerBg, "%", v -> NucleusMod.CONFIG.timerBg = v);
-		tip(timerBgSlider, "Background shade behind timer text.");
+		tip(timerBgSlider, "How dark the box behind the HUD text is.");
 		addRenderableWidget(timerBgSlider);
 		y += rowH;
 
@@ -289,29 +289,29 @@ public abstract class FeaturesTab extends WaypointsTab {
 		catSafeY = y;
 		y += 14;
 
-		UiKit.NToggle safeBox = UiKit.NToggle.builder(Component.literal("Safe mode"), this.font)
+		UiKit.NToggle safeBox = UiKit.NToggle.builder(Component.literal("SAFE MODE"), this.font)
 			.pos(cx - 150, y).selected(NucleusMod.CONFIG.safeMode)
 			.onValueChange((box, val) -> {
 				NucleusMod.CONFIG.safeMode = val;
 				NucleusMod.CONFIG.save();
 			}).build();
-		tip(safeBox, "Blocks every /warp except /warp nucleus|cn.\nToggle with /nut safe.");
+		tip(safeBox, "Blocks every /warp except /warp nucleus, so a\nstray keybind can't pull you out mid-run.\nToggle with /nut safe.");
 		addRenderableWidget(safeBox);
 		y += rowH;
 
-		UiKit.NToggle autoSafeBox = UiKit.NToggle.builder(Component.literal("Auto safe mode"), this.font)
+		UiKit.NToggle autoSafeBox = UiKit.NToggle.builder(Component.literal("Auto SAFE MODE"), this.font)
 			.pos(cx - 150, y).selected(NucleusMod.CONFIG.autoSafeMode)
 			.onValueChange((box, val) -> {
 				NucleusMod.CONFIG.autoSafeMode = val;
 				NucleusMod.CONFIG.save();
 			}).build();
-		tip(autoSafeBox, "Turns safe mode on automatically after N\nfinished runs in the same lobby.");
+		tip(autoSafeBox, "Turns SAFE MODE on by itself once you've\nfinished a few runs in the same lobby.");
 		addRenderableWidget(autoSafeBox);
 		y += rowH;
 
 		IntSlider safeRunsSlider = new IntSlider(cx - 150, y, 300, "Runs in lobby",
 			1, 20, NucleusMod.CONFIG.autoSafeModeRuns, v -> NucleusMod.CONFIG.autoSafeModeRuns = v);
-		tip(safeRunsSlider, "Finished runs in one lobby before safe\nmode switches itself on.");
+		tip(safeRunsSlider, "How many finished runs in one lobby\nbefore SAFE MODE switches itself on.");
 		addRenderableWidget(safeRunsSlider);
 		y += rowH;
 
@@ -325,17 +325,17 @@ public abstract class FeaturesTab extends WaypointsTab {
 				NucleusMod.CONFIG.reap3rEnabled = val;
 				NucleusMod.CONFIG.save();
 			}).build();
-		tip(reap3rEnabledBox, "Master switch for the whole mod.");
+		tip(reap3rEnabledBox, "Master switch: off turns every feature off.");
 		addRenderableWidget(reap3rEnabledBox);
 		y += rowH;
 
-		UiKit.NToggle quietBox = UiKit.NToggle.builder(Component.literal("Don't send chat messages"), this.font)
+		UiKit.NToggle quietBox = UiKit.NToggle.builder(Component.literal("Hide mod chat lines"), this.font)
 			.pos(cx - 150, y).selected(NucleusMod.CONFIG.quietChat)
 			.onValueChange((box, val) -> {
 				NucleusMod.CONFIG.quietChat = val;
 				NucleusMod.CONFIG.save();
 			}).build();
-		tip(quietBox, "Stops the mod sending chat messages.");
+		tip(quietBox, "Hides the mod's own [NUT] lines in chat.\nOnly you ever see them; nothing is sent.");
 		addRenderableWidget(quietBox);
 		y += rowH;
 
@@ -345,17 +345,17 @@ public abstract class FeaturesTab extends WaypointsTab {
 				NucleusMod.CONFIG.showTips = val;
 				NucleusMod.CONFIG.save();
 			}).build();
-		tip(tipsBox, "A random tip under this menu each time you open it.");
+		tip(tipsBox, "A random tip at the bottom of this menu.");
 		addRenderableWidget(tipsBox);
 		y += rowH;
 
 		Button resetButton = UiKit.NButton.create(Component.literal("Reset to defaults"), btn ->
 			ConfirmResetScreen.open(this)).pos(cx - 155, y).size(150, 20).build();
-		tip(resetButton, "Restore default settings.");
+		tip(resetButton, "Puts every setting back to its default.\nRuns, stats and achievements are kept.");
 		addRenderableWidget(resetButton);
 		Button resetAchButton = UiKit.NButton.create(Component.literal("Reset achievements"), btn ->
 			ConfirmResetScreen.open(this, ConfirmResetScreen.Mode.ACHIEVEMENTS)).pos(cx + 5, y).size(150, 20).build();
-		tip(resetAchButton, "Lock every achievement again.");
+		tip(resetAchButton, "Locks every achievement again.");
 		addRenderableWidget(resetAchButton);
 		y += rowH + 4;
 
@@ -384,7 +384,7 @@ public abstract class FeaturesTab extends WaypointsTab {
 		}
 		y += 4;
 
-		UiKit.NToggle seasonBox = UiKit.NToggle.builder(Component.literal("Seasonal effects"), this.font)
+		UiKit.NToggle seasonBox = UiKit.NToggle.builder(Component.literal("Holiday effects"), this.font)
 			.pos(cx - 150, y).selected(NucleusMod.CONFIG.seasonalEffects)
 			.onValueChange((box, val) -> {
 				NucleusMod.CONFIG.seasonalEffects = val;
@@ -404,7 +404,7 @@ public abstract class FeaturesTab extends WaypointsTab {
 		addRenderableWidget(seasonBox);
 		y += rowH + 6;
 
-		UiKit.NToggle wheelFxBox = UiKit.NToggle.builder(Component.literal("Themed gambling visuals"), this.font)
+		UiKit.NToggle wheelFxBox = UiKit.NToggle.builder(Component.literal("Themed wheel background"), this.font)
 			.pos(cx - 150, y).selected(NucleusMod.CONFIG.themedWheelFx)
 			.onValueChange((box, val) -> {
 				NucleusMod.CONFIG.themedWheelFx = val;

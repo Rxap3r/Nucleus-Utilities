@@ -3,18 +3,22 @@
 ## 3.0.0 (unreleased)
 
 ### For players
+- **Clearer settings**: unclear names renamed (RNGdle is now "Lucky roll
+  mini-game", "Highlight NPC's" is "Highlight quest NPCs", "Gambling
+  animation" is "Jackpot wheel" and so on), and every setting explains
+  itself when you hover over it.
 - **Run checklist and guide**: press `J` (or `/nut checklist`,
   `/nut guide`). The checklist shows live what you have for a run and
   which recommended gear you carry. The guide covers lobby choice, tunnels
   and routes between the crystals, each crystal step by step and fast Bal
   kills. Replace it with your own text in `config/nucleus/guide.txt`.
 - **Wheel stats**: every real spin is saved (previews don't count). The new
-  Wheel Stats screen (Gambling tab, or `/nut wheelstats`) shows spins,
+  Wheel Stats screen (Jackpot wheel tab, or `/nut wheelstats`) shows spins,
   total won, biggest win, spins per drop and the latest 200 spins.
 - **Profit HUD** in the Crystal Hollows: this session's profit, runs and
   profit per hour. Move it with "Move GUI elements", turn it off in the
-  Features tab, start over with `/nut profit reset`.
-- **Odds presets** in the Gambling tab: Default odds, Rare drops only, Every
+  Bal & HUD tab, start over with `/nut profit reset`.
+- **Odds presets** in the Jackpot wheel tab: Default odds, Rare drops only, Every
   drop.
 - **Short reveal** option: the celebration ends about a second after the
   coin counter locks. The quick-spin key now also skips the reveal.

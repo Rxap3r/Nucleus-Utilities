@@ -31,7 +31,7 @@ public abstract class SpeedrunTab extends SettingsTabs {
 		int y = startY;
 		int rowH = 22;
 
-		UiKit.NToggle timerBox = UiKit.NToggle.builder(Component.literal("Speedrun timer"), this.font)
+		UiKit.NToggle timerBox = UiKit.NToggle.builder(Component.literal("Run timer"), this.font)
 			.pos(cx - 150, y).selected(NucleusMod.CONFIG.speedrunEnabled)
 			.onValueChange((box, val) -> {
 				NucleusMod.CONFIG.speedrunEnabled = val;
@@ -40,11 +40,11 @@ public abstract class SpeedrunTab extends SettingsTabs {
 				}
 				NucleusMod.CONFIG.save();
 			}).build();
-		tip(timerBox, "Master switch for the speedrun timer.\nThe Place split can never be turned off.");
+		tip(timerBox, "Times every Nucleus run, with a split per step\n(egg, crystals, tools...). Switch splits on or off\nbelow; the final \"Place\" split always stays on.");
 		addRenderableWidget(timerBox);
 		y += rowH;
 
-		UiKit.NToggle lobbySummaryBox = UiKit.NToggle.builder(Component.literal("Show summary after lobby leave"), this.font)
+		UiKit.NToggle lobbySummaryBox = UiKit.NToggle.builder(Component.literal("Lobby summary on leave"), this.font)
 			.pos(cx - 150, y).selected(NucleusMod.CONFIG.lobbySummary)
 			.onValueChange((box, val) -> {
 				NucleusMod.CONFIG.lobbySummary = val;
@@ -84,13 +84,13 @@ public abstract class SpeedrunTab extends SettingsTabs {
 
 		Button skipButton = UiKit.NButton.create(Component.literal("Skip split"), btn -> SpeedrunManager.skipSplit())
 			.pos(cx - 150, y).size(145, 20).build();
-		tip(skipButton, "Skip the current split.");
+		tip(skipButton, "Skip the split you're on, for example\nif the mod missed it.");
 		addRenderableWidget(skipButton);
 		Button resetRunButton = UiKit.NButton.create(Component.literal("Reset run"), btn -> {
 			SpeedrunManager.resetRun();
 			rebuildWidgets();
 		}).pos(cx + 5, y).size(145, 20).build();
-		tip(resetRunButton, "Cancel the current run.");
+		tip(resetRunButton, "Cancel the current run. It won't be saved.");
 		addRenderableWidget(resetRunButton);
 		y += rowH;
 
@@ -112,7 +112,7 @@ public abstract class SpeedrunTab extends SettingsTabs {
 		nameBox.setValue(NucleusMod.SPEEDRUN.displayName(id));
 		nameBox.setResponder(text -> NucleusMod.SPEEDRUN.setSplitName(id, text));
 		nameBox.setTextColor(com.nucleus.SpeedrunStore.colorOf(id) | 0xFF000000);
-		tip(nameBox, "Rename this split.");
+		tip(nameBox, "Name of this split (shown in the HUD\nand Run History).");
 		addRenderableWidget(nameBox);
 		Button toggleButton;
 		if (toggleable) {

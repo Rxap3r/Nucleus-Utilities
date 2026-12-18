@@ -46,13 +46,13 @@ public abstract class SoundsTab extends GamblingTab {
 		addRenderableWidget(soundToggleButton);
 		y += rowH;
 
-		IntSlider volumeSlider = new IntSlider(cx - 150, y, 300, "Sound volume", 0, 200,
+		IntSlider volumeSlider = new IntSlider(cx - 150, y, 300, "Objective sound volume", 0, 200,
 			NucleusMod.CONFIG.objectiveSoundVolume, "%", v -> NucleusMod.CONFIG.objectiveSoundVolume = v);
 		tip(volumeSlider, "How loud the objective sound plays.\nWith the bypass below ON, MC sliders are ignored.");
 		addRenderableWidget(volumeSlider);
 		y += rowH;
 
-		UiKit.NToggle bypassBox = UiKit.NToggle.builder(Component.literal("Overwrite Minecraft sound menu"), this.font)
+		UiKit.NToggle bypassBox = UiKit.NToggle.builder(Component.literal("Ignore Minecraft volume sliders"), this.font)
 			.pos(cx - 150, y).selected(NucleusMod.CONFIG.bypassMinecraftVolume)
 			.onValueChange((box, val) -> {
 				NucleusMod.CONFIG.bypassMinecraftVolume = val;
@@ -62,15 +62,15 @@ public abstract class SoundsTab extends GamblingTab {
 		addRenderableWidget(bypassBox);
 		y += rowH;
 
-		IntSlider gamblingVolumeSlider = new IntSlider(cx - 150, y, 300, "Gambling animation volume", 0, 200,
+		IntSlider gamblingVolumeSlider = new IntSlider(cx - 150, y, 300, "Jackpot wheel volume", 0, 200,
 			NucleusMod.CONFIG.jackpotVolume, "%", v -> NucleusMod.CONFIG.jackpotVolume = v);
 		tip(gamblingVolumeSlider, "How loud the gambling animation sounds play.\nWith the bypass above ON, MC sliders are ignored.");
 		addRenderableWidget(gamblingVolumeSlider);
 		y += rowH;
 
-		IntSlider rngdleVolumeSlider = new IntSlider(cx - 150, y, 300, "RNGdle dopamine volume", 0, 200,
+		IntSlider rngdleVolumeSlider = new IntSlider(cx - 150, y, 300, "Lucky roll volume", 0, 200,
 			NucleusMod.CONFIG.rngdleVolume, "%", v -> NucleusMod.CONFIG.rngdleVolume = v);
-		tip(rngdleVolumeSlider, "Reveal ticks and fanfare for the RNGdle full-set game.\n0% silences them.");
+		tip(rngdleVolumeSlider, "Sounds of the lucky roll mini-game.\n0% silences them.");
 		addRenderableWidget(rngdleVolumeSlider);
 		y += rowH;
 
@@ -84,7 +84,7 @@ public abstract class SoundsTab extends GamblingTab {
 		soundIdBox.setMaxLength(80);
 		soundIdBox.setValue(NucleusMod.CONFIG.objectiveSoundId);
 		soundIdBox.setHint(Component.literal("minecraft:block.bone_block.place"));
-		tip(soundIdBox, "Any Minecraft sound, as its id.");
+		tip(soundIdBox, "Which Minecraft sound plays, by its id,\nfor example minecraft:entity.player.levelup.");
 		addRenderableWidget(soundIdBox);
 		y += rowH;
 
@@ -127,7 +127,7 @@ public abstract class SoundsTab extends GamblingTab {
 		catTriggersY = y;
 		y += 14;
 
-		y = addTriggerRow(cx, y, "King Yolkar's stench", "yolkar",
+		y = addTriggerRow(cx, y, "King's Scent received", "yolkar",
 			NucleusMod.CONFIG.soundYolkar,
 			"Sound for the foul stench handover.");
 		y = addTriggerRow(cx, y, "Apparatus delivered", "apparatus",

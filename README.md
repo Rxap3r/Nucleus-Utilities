@@ -13,7 +13,7 @@ the whole bundle.
   presets (default, rare drops only, every drop), a short-reveal option, and
   the quick-spin key skips the wheel or the reveal.
 - **Wheel stats**: every real spin is saved: total won, biggest win, spins
-  per drop and the latest 200 spins (Gambling tab, or `/nut wheelstats`).
+  per drop and the latest 200 spins (Jackpot wheel tab, or `/nut wheelstats`).
 - **Profit tracking**: every bundle is priced from the Bazaar and auction BIN
   prices, and Run History shows your most profitable runs and bundle loot.
   A movable **profit HUD** in the Crystal Hollows shows this session's profit,
