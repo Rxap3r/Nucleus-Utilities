@@ -161,6 +161,16 @@ public class MoveHudScreen extends Screen {
 				NucleusMod.CONFIG.terrorStacksY = e.y;
 				NucleusMod.CONFIG.terrorStacksScale = e.scale;
 			}));
+		ProfitHud.Session ps = ProfitHud.session();
+		entries.add(new Entry("Profit HUD", ProfitHud.lines(ps), ProfitHud.colors(ps),
+			HudText.ones(3),
+			NucleusMod.CONFIG.profitHudX, NucleusMod.CONFIG.profitHudY,
+			clampScale(NucleusMod.CONFIG.profitHudScale),
+			e -> {
+				NucleusMod.CONFIG.profitHudX = e.x;
+				NucleusMod.CONFIG.profitHudY = e.y;
+				NucleusMod.CONFIG.profitHudScale = e.scale;
+			}));
 		float rngScale = clampScale(NucleusMod.CONFIG.rngdleHudScale);
 		String[] rngLines = new String[] {
 			"RNGDLE", "482,913", "Rare 12,000 EP", "Top 8%", "- Even +200", "Best today: 482,913 (Rare)"

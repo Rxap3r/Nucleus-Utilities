@@ -13,6 +13,7 @@ import net.minecraft.world.item.Items;
 
 import com.nucleus.NucleusMod;
 import com.nucleus.SpeedrunStore;
+import static com.nucleus.client.RunProfit.*;
 
 /**
  * Run History: every finished run (no cap), as recent / fastest / most
@@ -22,7 +23,7 @@ import com.nucleus.SpeedrunStore;
  * loot line with its price. Cancelled runs never record.
  */
 public class RunHistoryScreen extends Screen {
-	private enum Mode {
+	enum Mode {
 		RECENT("Recent", Items.CLOCK, 0x5AA9FF),
 		FASTEST("Fastest", Items.SUGAR, 0x62E06A),
 		PROFIT("Most profit", Items.GOLD_INGOT, 0xFFD34A);
@@ -38,14 +39,14 @@ public class RunHistoryScreen extends Screen {
 		}
 	}
 
-	private static final int ROW_H = 24;
+	static final int ROW_H = 24;
 	/** Scroll bar width (right edge of the list). */
-	private static final int BAR_W = 5;
-	private static final int GREEN = 0x62E06A;
-	private static final int RED = 0xFF5A5A;
+	static final int BAR_W = 5;
+	static final int GREEN = 0x62E06A;
+	static final int RED = 0xFF5A5A;
 
 	private final Screen parent;
-	private static Mode mode = Mode.RECENT;
+	static Mode mode = Mode.RECENT;
 	private List<SpeedrunStore.RunRecord> view = new ArrayList<>();
 	/** Run number (1 = first ever) of each row in {@link #view}. */
 	private List<Integer> viewNumbers = new ArrayList<>();
@@ -67,68 +68,6 @@ public class RunHistoryScreen extends Screen {
 	}
 
 	// ------------------------------------------------------------ profit
-
-	/** Bundle value of a run (stored at the time, else priced now). */
-	static long lootValue(SpeedrunStore.RunRecord r) {
-		if (r.lootValue >= 0) {
-			return r.lootValue;
-		}
-		return DropPrices.bundleValue(r.loot);
-	}
-
-	/** Profit = bundle value - Jungle Key - robot parts/apparatus. null when no loot was seen. */
-	static Long profit(SpeedrunStore.RunRecord r) {
-		if (r.loot == null || r.loot.isEmpty()) {
-			return null;
-		}
-		long cost = r.runCost >= 0 ? r.runCost : DropPrices.runCost();
-		return lootValue(r) - cost;
-	}
-
-	/** {average, best, total, count} over runs with known loot. */
-	static long[] profitStats(List<SpeedrunStore.RunRecord> runs) {
-		long total = 0;
-		long best = Long.MIN_VALUE;
-		int n = 0;
-		for (SpeedrunStore.RunRecord r : runs) {
-			Long p = profit(r);
-			if (p == null) {
-				continue;
-			}
-			total += p;
-			best = Math.max(best, p);
-			n++;
-		}
-		return new long[] { n == 0 ? 0 : total / n, n == 0 ? 0 : best, total, n };
-	}
-
-	/**
-	 * Coins per hour: runs per hour (1 hour / average run time) times the
-	 * average profit per run. null when either side is unknown.
-	 */
-	static Long coinsPerHour(long avgProfit, long avgRunMs) {
-		if (avgRunMs <= 0) {
-			return null;
-		}
-		return Math.round(3_600_000.0 / avgRunMs * avgProfit);
-	}
-
-	/** 12,345 -> "12.3k", 1,234,567 -> "1.23M", signed when asked. */
-	static String coins(long v, boolean signed) {
-		String sign = v < 0 ? "-" : signed ? "+" : "";
-		double a = Math.abs((double) v);
-		String body;
-		if (a >= 1e9) {
-			body = String.format(Locale.ROOT, "%.2fB", a / 1e9);
-		} else if (a >= 1e6) {
-			body = String.format(Locale.ROOT, "%.2fM", a / 1e6);
-		} else if (a >= 1e3) {
-			body = String.format(Locale.ROOT, "%.1fk", a / 1e3);
-		} else {
-			body = String.format(Locale.ROOT, "%d", (long) a);
-		}
-		return sign + body;
-	}
 
 	// ------------------------------------------------------------ layout
 
@@ -476,7 +415,7 @@ public class RunHistoryScreen extends Screen {
 		}
 	}
 
-	private static String ago(long at) {
+	static String ago(long at) {
 		long s = Math.max(0, (System.currentTimeMillis() - at) / 1000);
 		if (s < 60) {
 			return s + "s ago";

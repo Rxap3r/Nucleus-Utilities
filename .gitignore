@@ -31,6 +31,8 @@ bin/
 # fabric
 
 run/
+# written by the test runner
+/logs/
 
 # local working copies, not build inputs (build uses src/*/resources)
 /assets/

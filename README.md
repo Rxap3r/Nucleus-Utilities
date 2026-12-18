@@ -9,9 +9,15 @@ the whole bundle.
 
 - **Gambling wheel** for rare drops (Divan's Alloy, Quick Claw, Jade Dye),
   plus a chance to spin on common bundle loot. Odds, speed, sound packs and
-  themes are all adjustable, and you can preview it any time.
+  themes are all adjustable, and you can preview it any time. One-click odds
+  presets (default, rare drops only, every drop), a short-reveal option, and
+  the quick-spin key skips the wheel or the reveal.
+- **Wheel stats**: every real spin is saved: total won, biggest win, spins
+  per drop and the latest 200 spins (Gambling tab, or `/reap3r wheelstats`).
 - **Profit tracking**: every bundle is priced from the Bazaar and auction BIN
   prices, and Run History shows your most profitable runs and bundle loot.
+  A movable **profit HUD** in the Crystal Hollows shows this session's profit,
+  runs and profit per hour.
 - **Speedrun timer** with automatic splits, a splits HUD and full run history.
 - **Temple waypoints** (hotkey) for the jungle etherwarp and cheese, and
   custom waypoints per lobby that come back when you rejoin.
@@ -44,6 +50,8 @@ heads and always look right).
 | `/reap3r` | Open the settings |
 | `/reap3r help` | List the commands in chat |
 | `/reap3r runs` | Run History (every run, sortable) |
+| `/reap3r wheelstats` | Wheel Stats (spins, biggest win, latest spins) |
+| `/reap3r profit reset` | Start a new session for the profit HUD |
 | `/reap3r stats` (or `times`) | All-time, recent and today's run stats in chat |
 | `/reap3r lobbyStats` | Runs in this lobby so far |
 | `/reap3r stop` | Cancel the current run |
@@ -55,7 +63,8 @@ heads and always look right).
 
 Hotkeys (rebind them in Controls, under "Reap3r's Nucleus Utilities"): **G**
 places the temple waypoints, **H** sets a custom waypoint. "Remove last custom
-waypoint" and "Quick-spin gambling wheel" are unbound by default.
+waypoint" and "Quick-spin gambling wheel" are unbound by default. Quick-spin
+jumps the wheel to its last second, and during the reveal it skips the rest.
 
 ## Development
 

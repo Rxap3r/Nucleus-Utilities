@@ -441,14 +441,21 @@ public final class JackpotAnimation {
 
 	/** Quick-spin key: jumps the wheel to its last second (only while the wheel is showing). */
 	public static void quickSpin() {
+		boolean reveal;
 		synchronized (JackpotAnimation.class) {
 			if (!active) {
 				return;
 			}
 			Stage st = stage();
-			if (st == Stage.MAXWIN) {
-				return;
-			}
+			reveal = st == Stage.MAXWIN;
+		}
+		if (reveal) {
+			// During the reveal the same key skips the rest of it.
+			skipReveal();
+			return;
+		}
+		synchronized (JackpotAnimation.class) {
+			Stage st = stage();
 			if (st != Stage.WHEEL) {
 				// Only once the wheel is up: the intro and the power/luck
 				// gambles always play.
@@ -456,6 +463,18 @@ public final class JackpotAnimation {
 			}
 		}
 		applyQuickSpin();
+	}
+
+	/** Ends the reveal now: the sequence finishes on the next tick, music stops. */
+	static void skipReveal() {
+		synchronized (JackpotAnimation.class) {
+			if (!active || stage() != Stage.MAXWIN) {
+				return;
+			}
+			seqEnd = System.currentTimeMillis();
+		}
+		WinMusic.stop();
+		NucleusMod.LOGGER.info("Quick-spin: skipped the reveal");
 	}
 
 	/**
@@ -496,6 +515,30 @@ public final class JackpotAnimation {
 		NucleusMod.LOGGER.info("Quick-spin: skipped {} ms of the wheel", delta);
 	}
 
+	/** Saves a real spin's result to {@link WheelStats} (previews and tests are skipped). */
+	static void recordSpin() {
+		DropType t;
+		long coins;
+		boolean edge;
+		synchronized (JackpotAnimation.class) {
+			if (previewRun || type == null) {
+				return;
+			}
+			t = type;
+			coins = plannedCoins;
+			edge = edgeRun;
+		}
+		String name = t == DropType.FLAWLESS_GEMSTONE ? JackpotItems.flawlessName : t.displayName;
+		try {
+			WheelStats.record(t, name, coins, edge);
+		} catch (Exception ex) {
+			NucleusLog.ignored(ex);
+		}
+	}
+
+	/** Short reveal: roll-up ms kept after the counter locks. */
+	static final double SHORT_REVEAL_HOLD_MS = 900.0;
+
 	/** A bundle this old (or older) at wheel start isn't the one that fired the spin. */
 	static final long BUNDLE_MAX_AGE_MS = 60_000L;
 
@@ -516,6 +559,10 @@ public final class JackpotAnimation {
 		}
 		plannedCoins = coins;
 		double ms = WinRollup.plan(coins, type == DropType.JADE_DYE ? 3200.0 : 0.0);
+		if (NucleusMod.CONFIG.jackpotShortReveal) {
+			// Short reveal: the counter still lands, then a beat instead of the full celebration.
+			ms = Math.min(ms, WinRollup.landAt() + SHORT_REVEAL_HOLD_MS);
+		}
 		seqEnd = wheelEnd + (long) (ms / speedCeleb());
 	}
 
@@ -592,6 +639,10 @@ public final class JackpotAnimation {
 				wheelBlurSmooth = 0;
 				COINS.clear();
 				EdgeStress.stop();
+				if (NucleusMod.CONFIG.jackpotShortReveal) {
+					// A cut-short reveal ends before its music does.
+					WinMusic.stop();
+				}
 				return;
 			}
 			stage = stage();
@@ -686,6 +737,7 @@ public final class JackpotAnimation {
 			// the dye celebration uses, timed to its screen).
 			// The chill pad rings on under the reveal, then bows out.
 			EdgeStress.release(now + 350L, 1400L);
+			recordSpin();
 			fireTotem(type());
 			// Pre-seed the shower across the screen so the reveal opens
 			// mid-downpour instead of an empty sky.

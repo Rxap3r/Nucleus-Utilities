@@ -29,24 +29,24 @@ and **profit tracking** for Crystal Nucleus runs, so those come first.
 
 ## Next up: gambling wheel
 
-- **Wheel stats page**: total spins, biggest win, best drop, spins per drop
-  type, and luck vs. expected odds.
-- **Spin log**: the last N spins with time, drop and payout, viewable in the
-  menu.
+- [x] **Wheel stats page** (`WheelStatsScreen`): spins, total won, average,
+  biggest win, edge spins, spins and coins per drop. Saved in
+  `config/nucleus/wheel.json`.
+- [x] **Spin log**: the latest 200 spins with time, drop and payout.
+- [x] **Odds presets** in the Gambling tab: default, rare drops only, every
+  drop.
+- [x] **Short reveal** toggle, and the quick-spin key skips the reveal.
 - **More sound packs and wheel themes**, plus a volume preview per pack.
-- **"Only big wins" preset** in the Gambling tab: one click to raise the odds
-  numbers so the wheel only spins on valuable loot (today each item's 1-in-N
-  odds are set one by one).
-- **Skip/shorten option** for the reveal after the wheel stops, for
-  back-to-back runs (Quick-spin only skips the wheel part).
+- Luck vs. expected odds on the stats page, once the real drop rates per
+  bundle are known (needs bundle counts, not just spins).
 
 ## Next up: profit tracking
 
 Per-run profit, today's profit and average profit already show in chat and in
 Run History. Building on that:
 
-- **Live profit HUD**: session profit and profit/hour on screen, movable like
-  the other HUDs.
+- [x] **Live profit HUD** (`ProfitHud`): session profit, runs and profit/hour
+  in the Crystal Hollows, movable like the other HUDs; `/reap3r profit reset`.
 - **Daily/weekly summary** in Run History, with a small chart of profit per
   day.
 - **CSV export** of run history (time, duration, splits, loot, value, cost,

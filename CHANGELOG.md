@@ -3,6 +3,16 @@
 ## 3.0.0 (unreleased)
 
 ### For players
+- **Wheel stats**: every real spin is saved (previews don't count). The new
+  Wheel Stats screen (Gambling tab, or `/reap3r wheelstats`) shows spins,
+  total won, biggest win, spins per drop and the latest 200 spins.
+- **Profit HUD** in the Crystal Hollows: this session's profit, runs and
+  profit per hour. Move it with "Move GUI elements", turn it off in the
+  Features tab, start over with `/reap3r profit reset`.
+- **Odds presets** in the Gambling tab: Default odds, Rare drops only, Every
+  drop.
+- **Short reveal** option: the celebration ends about a second after the
+  coin counter locks. The quick-spin key now also skips the reveal.
 - **Minecraft 26.2** (Fabric Loader 0.19.5, Fabric API 0.161.2+26.2, Java 25).
 - **New name**: Reap3r's Nucleus Utilities. Commands are now `/reap3r`, chat
   lines start with `[RNU]`. Old settings carry over.
@@ -32,3 +42,4 @@
 - GitHub Actions: builds on every push and pull request; tagging a version on
   `main` publishes a release.
 - Removed `raw_assets/` (unused source images).
+- Profit maths moved out of the Run History screen into `RunProfit`.

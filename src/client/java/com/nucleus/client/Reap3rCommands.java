@@ -15,6 +15,7 @@ import com.nucleus.NucleusMod;
 
 /**
  * The only client commands: /reap3r (config), /reap3r times|runs (run history),
+ * /reap3r wheelstats, /reap3r profit reset,
  * /reap3r stop (reset speedrun), /reap3r lobbyStats (current lobby totals),
  * /reap3r safe (safe mode), /reap3r syncRuns (adopt official run total),
  * /reap3rdebug (status dump for bug reports),
@@ -33,6 +34,9 @@ public final class Reap3rCommands {
 				.then(ClientCommands.literal("times").executes(Reap3rCommands::history))
 				.then(ClientCommands.literal("stats").executes(Reap3rCommands::history))
 				.then(ClientCommands.literal("runs").executes(Reap3rCommands::runsScreen))
+				.then(ClientCommands.literal("wheelstats").executes(Reap3rCommands::wheelStats))
+				.then(ClientCommands.literal("profit")
+					.then(ClientCommands.literal("reset").executes(Reap3rCommands::profitReset)))
 				.then(ClientCommands.literal("stop").executes(Reap3rCommands::stop))
 				.then(ClientCommands.literal("lobbyStats").executes(Reap3rCommands::lobbyStats))
 				.then(ClientCommands.literal("safe").executes(Reap3rCommands::safe))
@@ -84,11 +88,26 @@ public final class Reap3rCommands {
 		return 1;
 	}
 
+	/** /reap3r wheelstats: the Wheel Stats screen. */
+	private static int wheelStats(CommandContext<FabricClientCommandSource> ctx) {
+		WheelStatsScreen.open(null);
+		return 1;
+	}
+
+	/** /reap3r profit reset: the profit HUD starts a new session. */
+	private static int profitReset(CommandContext<FabricClientCommandSource> ctx) {
+		ProfitHud.resetSession();
+		Reap3rChat.feedback(ctx.getSource(), Component.literal("§b[RNU] §7Profit session reset."));
+		return 1;
+	}
+
 	private static int help(CommandContext<FabricClientCommandSource> ctx) {
 		String[] lines = {
 			"§b[RNU] §6§lCommands",
 			"§e/reap3r §7- open the settings",
 			"§e/reap3r runs §7- Run History (every run, sortable)",
+			"§e/reap3r wheelstats §7- Wheel Stats (spins, biggest win, latest spins)",
+			"§e/reap3r profit reset §7- start a new profit HUD session",
 			"§e/reap3r stats §7(or §e/reap3r times§7) - all-time, recent and today's run stats in chat",
 			"§e/reap3r lobbyStats §7- runs in this lobby so far",
 			"§e/reap3r stop §7- cancel the current run",

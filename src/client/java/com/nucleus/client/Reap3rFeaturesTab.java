@@ -210,6 +210,16 @@ public abstract class Reap3rFeaturesTab extends Reap3rWaypointsTab {
 		addRenderableWidget(lobbyDayBox);
 		y += rowH;
 
+		NucleusUi.NToggle profitHudBox = NucleusUi.NToggle.builder(Component.literal("Profit HUD"), this.font)
+			.pos(cx - 150, y).selected(NucleusMod.CONFIG.profitHudEnabled)
+			.onValueChange((box, val) -> {
+				NucleusMod.CONFIG.profitHudEnabled = val;
+				NucleusMod.CONFIG.save();
+			}).build();
+		tip(profitHudBox, "Session profit, runs and profit per hour\nin the Crystal Hollows. A session starts\nwith the game; /reap3r profit reset starts a new one.");
+		addRenderableWidget(profitHudBox);
+		y += rowH;
+
 		NucleusUi.NToggle balTimerBox = NucleusUi.NToggle.builder(Component.literal("Bal timer"), this.font)
 			.pos(cx - 150, y).selected(NucleusMod.CONFIG.balTimerEnabled)
 			.onValueChange((box, val) -> {

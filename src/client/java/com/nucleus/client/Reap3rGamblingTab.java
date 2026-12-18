@@ -11,6 +11,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.network.chat.Component;
 import com.mojang.blaze3d.platform.InputConstants;
+import com.nucleus.NucleusConfig;
 import com.nucleus.NucleusMod;
 
 /**
@@ -73,6 +74,16 @@ public abstract class Reap3rGamblingTab extends Reap3rFeaturesTab {
 		addRenderableWidget(speedCelebSlider);
 		y += rowH;
 
+		NucleusUi.NToggle shortRevealBox = NucleusUi.NToggle.builder(Component.literal("Short reveal"), this.font)
+			.pos(cx - 150, y).selected(NucleusMod.CONFIG.jackpotShortReveal)
+			.onValueChange((box, val) -> {
+				NucleusMod.CONFIG.jackpotShortReveal = val;
+				NucleusMod.CONFIG.save();
+			}).build();
+		tip(shortRevealBox, "Ends the celebration about a second after\nthe coin counter locks, for back-to-back runs.\nThe quick-spin hotkey also skips the reveal.");
+		addRenderableWidget(shortRevealBox);
+		y += rowH;
+
 		Button previewButton = NucleusUi.NButton.create(Component.literal(
 				"Preview drop: " + JackpotPreview.previewLabel(NucleusMod.CONFIG.jackpotPreview)), btn -> {
 			String next = JackpotPreview.nextPreview(NucleusMod.CONFIG.jackpotPreview);
@@ -95,6 +106,21 @@ public abstract class Reap3rGamblingTab extends Reap3rFeaturesTab {
 		}).pos(cx - 150, y).size(300, 20).build();
 		tip(testButton, "Preview the jackpot animation.");
 		addRenderableWidget(testButton);
+		y += rowH;
+
+		Button statsButton = NucleusUi.NButton.create(Component.literal("Wheel stats..."),
+			btn -> WheelStatsScreen.open(this)).pos(cx - 150, y).size(300, 20).build();
+		tip(statsButton, "Every real spin: totals, biggest win,\nspins per drop and the latest spins.\nAlso: /reap3r wheelstats");
+		addRenderableWidget(statsButton);
+		y += rowH;
+
+		// Odds presets: fill the five 1-in-N fields below in one click.
+		int pw = 96;
+		addPreset(cx - 150, y, pw, "Default odds", "The odds the mod ships with:\nJaderald 1/3, Fragment 1/8, Mixture 1/3,\nFlawless and Pearl every time.",
+			new NucleusConfig());
+		addPreset(cx - 150 + pw + 6, y, pw, "Rare drops only", "Only Divan's Alloy, Quick Claw and Jade Dye\nspin the wheel (common loot: 1 in 1,000,000).",
+			1_000_000);
+		addPreset(cx - 150 + 2 * (pw + 6), y, pw, "Every drop", "Every Jaderald, Fragment, Mixture, Flawless\ngem and Pearl spins the wheel.", 1);
 		y += rowH;
 
 		y += 16; // room for the odds labels above the fields (label sits 12px above box)
@@ -127,6 +153,37 @@ public abstract class Reap3rGamblingTab extends Reap3rFeaturesTab {
 		y += rowH + 4;
 
 		finishScrollable(Tab.GAMBLING, cx, y);
+	}
+
+	/** One odds preset button: sets all five common-loot odds to {@code oneIn}. */
+	void addPreset(int x, int y, int w, String label, String tipText, int oneIn) {
+		addPreset(x, y, w, label, tipText, new int[] { oneIn, oneIn, oneIn, oneIn, oneIn });
+	}
+
+	/** One odds preset button with the default odds of {@code defaults}. */
+	void addPreset(int x, int y, int w, String label, String tipText, NucleusConfig defaults) {
+		addPreset(x, y, w, label, tipText, new int[] { defaults.jackpotOddsJaderald, defaults.jackpotOddsFragment,
+			defaults.jackpotOddsMixture, defaults.jackpotOddsFlawless, defaults.jackpotOddsPearl });
+	}
+
+	/** Odds order: Jaderald, Fragment, Mixture, Flawless, Pearl. */
+	void addPreset(int x, int y, int w, String label, String tipText, int[] odds) {
+		Button b = NucleusUi.NButton.create(Component.literal(label), btn -> {
+			NucleusMod.CONFIG.jackpotOddsJaderald = odds[0];
+			NucleusMod.CONFIG.jackpotOddsFragment = odds[1];
+			NucleusMod.CONFIG.jackpotOddsMixture = odds[2];
+			NucleusMod.CONFIG.jackpotOddsFlawless = odds[3];
+			NucleusMod.CONFIG.jackpotOddsPearl = odds[4];
+			NucleusMod.CONFIG.save();
+			EditBox[] boxes = { oddsJaderaldBox, oddsFragmentBox, oddsMixtureBox, oddsFlawlessBox, oddsPearlBox };
+			for (int i = 0; i < boxes.length; i++) {
+				if (boxes[i] != null) {
+					boxes[i].setValue(String.valueOf(odds[i]));
+				}
+			}
+		}).pos(x, y).size(w, 20).build();
+		tip(b, tipText);
+		addRenderableWidget(b);
 	}
 
 	/** Numeric 1-in-N field for one consolation lottery. */

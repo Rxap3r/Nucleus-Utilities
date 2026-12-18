@@ -157,6 +157,14 @@ public class NucleusConfig {
 	public int jackpotOddsFlawless = 1;
 	/** Precious Pearl wheel spin odds, 1-in-N (1 = every pearl spins). */
 	public int jackpotOddsPearl = 1;
+	/** Ends the reveal about a second after the counter locks instead of the full celebration. */
+	public boolean jackpotShortReveal = false;
+
+	// --- Profit HUD (Crystal Hollows) ---
+	public boolean profitHudEnabled = true;
+	public int profitHudX = 10;
+	public int profitHudY = 180;
+	public float profitHudScale = 1.0f;
 
 	/** Zoom level percent 0-100 for the wheel finale (0 = off). */
 	public int jackpotZoomPct = 50;
@@ -302,6 +310,7 @@ public class NucleusConfig {
 		lobbyDayScale = scale(lobbyDayScale);
 		scavengerScale = scale(scavengerScale);
 		terrorStacksScale = scale(terrorStacksScale);
+		profitHudScale = scale(profitHudScale);
 		rngdleHudScale = scale(rngdleHudScale);
 		alertScale = scale(alertScale);
 		rngdleVolume = range(rngdleVolume, 0, 200, d.rngdleVolume);

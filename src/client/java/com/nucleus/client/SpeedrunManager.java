@@ -126,12 +126,12 @@ public final class SpeedrunManager {
 		try {
 			if (state == State.FINISHED && lastFinished != null && !lastFinished.loot.isEmpty()
 				&& System.currentTimeMillis() - lastFinishedAt < GAP_LOOT_MS) {
-				Long p = RunHistoryScreen.profit(lastFinished);
+				Long p = RunProfit.profit(lastFinished);
 				if (p != null) {
-					long[] st = RunHistoryScreen.profitStats(NucleusMod.SPEEDRUN.runHistory);
+					long[] st = RunProfit.profitStats(NucleusMod.SPEEDRUN.runHistory);
 					Reap3rChat.chat(Minecraft.getInstance(), Component.literal("§b[RNU] §7Run profit: "
-						+ (p < 0 ? "§c" : "§a") + RunHistoryScreen.coins(p, true)
-						+ " §8| §7avg/run " + (st[0] < 0 ? "§c" : "§a") + RunHistoryScreen.coins(st[0], true)));
+						+ (p < 0 ? "§c" : "§a") + RunProfit.coins(p, true)
+						+ " §8| §7avg/run " + (st[0] < 0 ? "§c" : "§a") + RunProfit.coins(st[0], true)));
 				}
 			}
 		} catch (Exception ex) {
@@ -347,20 +347,20 @@ public final class SpeedrunManager {
 				sum += r.totalMs;
 				fastest = Math.min(fastest, r.totalMs);
 			}
-			long[] tp = RunHistoryScreen.profitStats(today);
+			long[] tp = RunProfit.profitStats(today);
 			Reap3rChat.chat(client, Component.literal("§7Today: §e" + today.size() + " §7runs §8| §7avg §e"
 				+ SpeedrunStore.fmt(sum / today.size()) + " §8| §7fastest §e" + SpeedrunStore.fmt(fastest)
-				+ (tp[3] > 0 ? " §8| §7profit " + (tp[2] < 0 ? "§c" : "§a") + RunHistoryScreen.coins(tp[2], true) : "")));
+				+ (tp[3] > 0 ? " §8| §7profit " + (tp[2] < 0 ? "§c" : "§a") + RunProfit.coins(tp[2], true) : "")));
 		}
-		long[] profit = RunHistoryScreen.profitStats(NucleusMod.SPEEDRUN.runHistory);
+		long[] profit = RunProfit.profitStats(NucleusMod.SPEEDRUN.runHistory);
 		if (profit[3] > 0) {
 			Reap3rChat.chat(client, Component.literal("§7Avg profit/run: " + (profit[0] < 0 ? "§c" : "§a")
-				+ RunHistoryScreen.coins(profit[0], true) + " §8(" + profit[3] + " runs, total "
-				+ RunHistoryScreen.coins(profit[2], true) + ")"));
-			Long perHour = RunHistoryScreen.coinsPerHour(profit[0], NucleusMod.SPEEDRUN.trimmedAverageMs());
+				+ RunProfit.coins(profit[0], true) + " §8(" + profit[3] + " runs, total "
+				+ RunProfit.coins(profit[2], true) + ")"));
+			Long perHour = RunProfit.coinsPerHour(profit[0], NucleusMod.SPEEDRUN.trimmedAverageMs());
 			if (perHour != null) {
 				Reap3rChat.chat(client, Component.literal("§7Coins/hour: " + (perHour < 0 ? "§c" : "§a")
-					+ RunHistoryScreen.coins(perHour, true) + " §8(1h / avg time x avg profit)"));
+					+ RunProfit.coins(perHour, true) + " §8(1h / avg time x avg profit)"));
 			}
 		}
 		for (String id : NucleusMod.SPEEDRUN.order) {
