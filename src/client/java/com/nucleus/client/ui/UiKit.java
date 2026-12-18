@@ -194,6 +194,12 @@ public final class UiKit {
 			int avail = x2 - 4 - textX0;
 			Component msg = getMessage();
 			int ty = y1 + (getHeight() - 8) / 2;
+			// Too narrow for a few letters of the title: just the icon, centred
+			// (the title stays in the hover tooltip).
+			if (hasIcon && avail < font.width("Abc...")) {
+				gfx.item(icon, x1 + (getWidth() - 16) / 2, y1 + (getHeight() - 16) / 2);
+				return;
+			}
 			if (hasIcon) {
 				gfx.item(icon, x1 + 3, y1 + (getHeight() - 16) / 2);
 			}

@@ -11,7 +11,7 @@
   calendar (eggs during Hoppity's Hunt, Halloween at the Spooky Festival,
   Christmas in Late Winter, fireworks at the New Year Celebration), always
   show one holiday you pick, or turn them off. The Christmas lights now hang
-  as one unbroken string along the top edge, clear of the tab buttons.
+  as one unbroken string along the top edge, clear of the tab buttons, and the tab icons sit centred in their boxes.
 - **Run checklist and guide**: press `J` (or `/nut checklist`,
   `/nut guide`). The checklist shows live what you have for a run and
   which recommended gear you carry. The guide covers lobby choice, tunnels
