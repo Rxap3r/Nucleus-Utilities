@@ -214,7 +214,7 @@ public abstract class Reap3rAchievementsTab extends Screen {
 			case "blimey" -> vanilla(net.minecraft.world.item.Items.DIAMOND_PICKAXE);
 			case "why" -> vanilla(net.minecraft.world.item.Items.BLUE_EGG);
 			case "boomer" -> vanilla(net.minecraft.world.item.Items.COMPARATOR);
-			case "cosmixi", "theguy" -> vanilla(net.minecraft.world.item.Items.PLAYER_HEAD);
+			case "cosmixi", "theguy", "noob" -> vanilla(net.minecraft.world.item.Items.PLAYER_HEAD);
 			case "larper" -> skyHead("Royal Pigeon", "c429253b8ed84abcbbd39049cba928cefc3f08b7280d249987402dc7ab2f0a25",
 				"abd5bd6b-e321-3d53-b935-4e8c13e23c2d", true);
 			case "nt" -> vanilla(net.minecraft.world.item.Items.NETHER_STAR);
@@ -358,7 +358,7 @@ public abstract class Reap3rAchievementsTab extends Screen {
 			int done = 0;
 			int total = 0;
 			for (AchievementList.Entry e : AchievementList.ENTRIES) {
-				if (achCategory(e) != cat) {
+				if (achCategory(e) != cat || !Achievements.shown(e)) {
 					continue;
 				}
 				total++;
@@ -401,10 +401,10 @@ public abstract class Reap3rAchievementsTab extends Screen {
 		AchLayout l = achLayout();
 		int accent = tabAccent(currentTab);
 		int cx = contentCx();
-		int total = AchievementList.ENTRIES.length;
+		int total = Achievements.shownCount();
 		int doneCount = 0;
 		for (AchievementList.Entry e : AchievementList.ENTRIES) {
-			if (achDone(e)) {
+			if (achDone(e) && Achievements.shown(e)) {
 				doneCount++;
 			}
 		}
@@ -437,7 +437,7 @@ public abstract class Reap3rAchievementsTab extends Screen {
 				int all = 0;
 				int got = 0;
 				for (AchievementList.Entry e : AchievementList.ENTRIES) {
-					if (e.tier() == c.filter()) {
+					if (e.tier() == c.filter() && Achievements.shown(e)) {
 						all++;
 						got += achDone(e) ? 1 : 0;
 					}

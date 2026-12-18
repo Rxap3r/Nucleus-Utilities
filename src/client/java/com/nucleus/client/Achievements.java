@@ -552,6 +552,10 @@ public final class Achievements {
 	}
 
 	public static void unlockFun(String id) {
+		Entry hiddenCheck = entryById(id);
+		if (hiddenCheck != null && !shown(hiddenCheck)) {
+			return;
+		}
 		if (NucleusMod.SPEEDRUN.unlockedFun.add(id)) {
 			NucleusMod.SPEEDRUN.save();
 			NucleusMod.LOGGER.info("Achievement unlocked: {}", funName(id));
@@ -766,6 +770,40 @@ public final class Achievements {
 	}
 
 	/** Our own username (null when unavailable). */
+	/** The friend the "hidden" troll achievement is about. */
+	static final String NOOB_NAME = "hidden";
+
+	/** True when this client is logged in as the noob himself. */
+	public static boolean isNoob() {
+		try {
+			Minecraft client = Minecraft.getInstance();
+			return client != null && client.getUser() != null
+				&& NOOB_NAME.equalsIgnoreCase(client.getUser().getName());
+		} catch (Exception ignored) {
+			return false;
+		}
+	}
+
+	/**
+	 * Whether an achievement exists for this player. "hidden" is
+	 * left out entirely on the noob's own client: it never unlocks, never
+	 * shows in the list and doesn't count towards totals.
+	 */
+	public static boolean shown(Entry e) {
+		return !("noob".equals(e.id()) && isNoob());
+	}
+
+	/** Number of achievements that exist for this player (see {@link #shown}). */
+	public static int shownCount() {
+		int n = 0;
+		for (Entry e : ENTRIES) {
+			if (shown(e)) {
+				n++;
+			}
+		}
+		return n;
+	}
+
 	static String ownUsername() {
 		try {
 			Minecraft client = Minecraft.getInstance();

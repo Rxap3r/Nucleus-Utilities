@@ -111,6 +111,8 @@ public final class AchievementList {
 			MEDIUM, Kind.EVENT, 0),
 		new Entry("theguy", "the guy", "Share a lobby with XReap3r",
 			MEDIUM, Kind.EVENT, 0),
+		new Entry("noob", "hidden", "hidden",
+			MEDIUM, Kind.EVENT, 0),
 		new Entry("double", "Double trouble!", "Pull 2 Jaderalds from one Nucleus bundle",
 			HARD, Kind.EVENT, 0),
 		new Entry("blimey", "Blimey!", "Find a Pickonimbus 2000 in a treasure chest",
