@@ -138,7 +138,7 @@ public final class AchievementScanner {
 		return null;
 	}
 
-	/** Same-lobby player achievements (Cosmixi / Madobrick). */
+	/** Same-lobby player achievements (Cosmixi / XReap3r). */
 	static void checkLobbyPlayers(Minecraft client) {
 		try {
 			var connection = client.getConnection();
@@ -160,7 +160,7 @@ public final class AchievementScanner {
 				}
 				if (name.equalsIgnoreCase("Cosmixi")) {
 					unlockFun("cosmixi");
-				} else if (name.equalsIgnoreCase("Madobrick")) {
+				} else if (name.equalsIgnoreCase("XReap3r")) {
 					unlockFun("theguy");
 				}
 			}

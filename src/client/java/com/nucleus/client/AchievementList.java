@@ -109,7 +109,7 @@ public final class AchievementList {
 			VERY_HARD, Kind.EVENT, 0),
 		new Entry("cosmixi", "Is that... him?", "Share a lobby with Cosmixi",
 			MEDIUM, Kind.EVENT, 0),
-		new Entry("theguy", "the guy", "Share a lobby with Madobrick",
+		new Entry("theguy", "the guy", "Share a lobby with XReap3r",
 			MEDIUM, Kind.EVENT, 0),
 		new Entry("double", "Double trouble!", "Pull 2 Jaderalds from one Nucleus bundle",
 			HARD, Kind.EVENT, 0),
