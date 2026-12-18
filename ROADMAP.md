@@ -76,6 +76,10 @@ Run History. Building on that:
   recommended gear and a full guide to fast runs and routes.
 - [x] **Live profit HUD** (`ProfitHud`): session profit, runs and profit/hour
   in the Crystal Hollows, movable like the other HUDs; `/nut profit reset`.
+- **Show costs on the live profit HUD**: it only says "Session profit", so
+  it isn't clear that the Jungle Key and robot parts (or apparatus) are
+  already taken off. Add "Loot value" and "Costs (key + parts/apparatus)"
+  lines above the profit line, and mention it in the setting's hover text.
 - **Daily/weekly summary** in Run History, with a small chart of profit per
   day.
 - **CSV export** of run history (time, duration, splits, loot, value, cost,
