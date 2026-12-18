@@ -87,8 +87,8 @@ public class NucleusConfig {
 	public int terrorStacksX = 10;
 	public int terrorStacksY = 140;
 	public float terrorStacksScale = 2.0f;
-	/** One-time 1.4.0 migration: the overlay's 1x default became 2x. */
-	public boolean terrorStacksScaleBumped = false;
+	/** Pre-versioning flag for migration 1; read from old files, never written. */
+	public Boolean terrorStacksScaleBumped;
 
 	// --- Divan chest locator (Mines of Divan, packet-driven) ---
 	public boolean divanChestEnabled = false;
@@ -222,22 +222,30 @@ public class NucleusConfig {
 	public boolean soundPlace = true;
 	public boolean soundChest = true;
 
-	/** One-time migration: switches the rule-risky automatic features off once. */
-	public boolean ruleSafeDefaultsApplied = false;
+	/** Pre-versioning flag for migration 2; read from old files, never written. */
+	public Boolean ruleSafeDefaultsApplied;
+
+	/** The schema version this build writes; see {@link #migrate()}. */
+	public static final int CONFIG_VERSION = 2;
+	/** Version of the loaded file. Files from before versioning read as 0. */
+	public int configVersion = 0;
 
 	/** Restores every setting to defaults (records like run history live elsewhere). */
 	public void reset() {
 		copyFrom(new NucleusConfig());
+		configVersion = CONFIG_VERSION;
 		save();
 	}
 
 	public void load() {
 		if (!Files.exists(CONFIG_PATH)) {
+			configVersion = CONFIG_VERSION;
 			return;
 		}
 		try (Reader reader = Files.newBufferedReader(CONFIG_PATH, StandardCharsets.UTF_8)) {
 			NucleusConfig loaded = GSON.fromJson(reader, NucleusConfig.class);
 			if (loaded != null) {
+				loaded.migrate();
 				loaded.sanitize();
 				copyFrom(loaded);
 			}
@@ -253,6 +261,28 @@ public class NucleusConfig {
 		} catch (IOException e) {
 			NucleusMod.LOGGER.warn("Failed to save Nucleus config: {}", e.getMessage());
 		}
+	}
+
+	/**
+	 * Brings a file written by an older version up to {@link #CONFIG_VERSION},
+	 * one numbered step at a time. Each step runs once: the version is saved
+	 * with the config. To add a step, raise CONFIG_VERSION and add the next
+	 * {@code if (configVersion < N)} block. Files from before versioning
+	 * (version 0) still carry the old per-migration flags, which decide
+	 * whether steps 1 and 2 already ran.
+	 */
+	private void migrate() {
+		if (configVersion < 1 && !Boolean.TRUE.equals(terrorStacksScaleBumped)) {
+			// 1.4.0: the Terror stacks overlay's 1x default became 2x.
+			terrorStacksScale = new NucleusConfig().terrorStacksScale;
+		}
+		if (configVersion < 2 && !Boolean.TRUE.equals(ruleSafeDefaultsApplied)) {
+			// 3.0.0: rule-risky automation is switched off once.
+			templeAutoPlace = false;
+		}
+		terrorStacksScaleBumped = null;
+		ruleSafeDefaultsApplied = null;
+		configVersion = CONFIG_VERSION;
 	}
 
 	/** Out-of-range or hand-broken values fall back to their defaults. */
@@ -272,14 +302,6 @@ public class NucleusConfig {
 		lobbyDayScale = scale(lobbyDayScale);
 		scavengerScale = scale(scavengerScale);
 		terrorStacksScale = scale(terrorStacksScale);
-		if (!ruleSafeDefaultsApplied) {
-			templeAutoPlace = false;
-			ruleSafeDefaultsApplied = true;
-		}
-		if (!terrorStacksScaleBumped) {
-			terrorStacksScale = d.terrorStacksScale;
-			terrorStacksScaleBumped = true;
-		}
 		rngdleHudScale = scale(rngdleHudScale);
 		alertScale = scale(alertScale);
 		rngdleVolume = range(rngdleVolume, 0, 200, d.rngdleVolume);
