@@ -99,6 +99,9 @@
   from runs that count (`SpeedrunStore.recomputeBests`), with tests in
   `SpeedrunStoreTest`. `SpeedrunStore.removeRun` deletes a run and rebuilds
   the bests.
+- The loot bundle block in chat is tracked by `BundleBlock` (heading,
+  loot lines, divider, 30-second timeout), with tests (`BundleBlockTest`).
+  Same rules as before, now testable.
 - `Achievements.recheck` no longer takes achievements away when a counter
   goes back; `Achievements.relock` locks one again.
 - New pure classes with tests (`ProfitPagesTest`): `DropTotals`,

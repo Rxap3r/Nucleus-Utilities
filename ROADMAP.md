@@ -150,8 +150,8 @@ Done on dev after 3.0.0:
 
 Next:
 
-- More tests as features change: the bundle-block state machine in
-  `JackpotDetector.onGameMessage`, `SpeedrunManager` chat lines.
+- [x] Tests for the bundle-block rules (`BundleBlock`, out of
+  `JackpotDetector`) and the `SpeedrunManager` split and start lines.
 - Look through latest.log after a few real runs: each "Recovered from an
   error" line is a spot to fix properly or to mark as expected.
 
