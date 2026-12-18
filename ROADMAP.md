@@ -80,6 +80,13 @@ Run History. Building on that:
   it isn't clear that the Jungle Key and robot parts (or apparatus) are
   already taken off. Add "Loot value" and "Costs (key + parts/apparatus)"
   lines above the profit line, and mention it in the setting's hover text.
+- **Apparatus or robot parts per run**: each run already saves its cost
+  when it ends, using the Run History switch as it was set then. Let the
+  player change that for a past run in Run History (and recount its
+  profit), so a run done with the switch set wrong can be fixed.
+- **Session drops**: Run History already lists each run's bundle loot. Add a
+  "This session" page (and `/nut session`) that adds up every drop since the
+  session started, with count and value per item, matching the profit HUD.
 - **Daily/weekly summary** in Run History, with a small chart of profit per
   day.
 - **CSV export** of run history (time, duration, splits, loot, value, cost,
