@@ -226,8 +226,8 @@ public final class PetAlert {
 		if (!widgetFound && chatPet == null) {
 			if (!warnedWidget) {
 				warnedWidget = true;
-				MadoChat.chat(client, net.minecraft.network.chat.Component.literal(
-					"§b[MNU] §ePet alert is on but no Pet tab widget found — run §f/tab §eand enable the Pet widget."));
+				Reap3rChat.chat(client, net.minecraft.network.chat.Component.literal(
+					"§b[RNU] §ePet alert is on but no Pet tab widget found — run §f/tab §eand enable the Pet widget."));
 			}
 			return;
 		}
@@ -236,8 +236,8 @@ public final class PetAlert {
 			if (now - lastAlertChatAt > 60_000L) {
 				lastAlertChatAt = now;
 				String pet = currentPet();
-				MadoChat.chat(client, net.minecraft.network.chat.Component.literal(
-					"§b[MNU] §cWrong pet equipped (§f" + (pet == null ? "none" : pet)
+				Reap3rChat.chat(client, net.minecraft.network.chat.Component.literal(
+					"§b[RNU] §cWrong pet equipped (§f" + (pet == null ? "none" : pet)
 						+ "§c)! Equip your §aMole §cpet for powder."));
 			}
 		}

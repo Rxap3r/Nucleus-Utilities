@@ -15,10 +15,10 @@ import com.nucleus.NucleusMod;
 /**
  * Achievements tab of the config menu: category grid, cards with icons,
  * progress, hints and tooltips, and click handling. Base layer of
- * {@link MadoBrickScreen}.
+ * {@link Reap3rScreen}.
  */
-public abstract class MadoBrickAchievementsTab extends Screen {
-	protected MadoBrickAchievementsTab(Component title) {
+public abstract class Reap3rAchievementsTab extends Screen {
+	protected Reap3rAchievementsTab(Component title) {
 		super(title);
 	}
 

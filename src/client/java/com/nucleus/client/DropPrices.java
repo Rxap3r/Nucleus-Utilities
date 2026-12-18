@@ -297,7 +297,7 @@ public final class DropPrices {
 	private static JsonElement getJson(String url) throws Exception {
 		HttpRequest req = HttpRequest.newBuilder(URI.create(url))
 			.timeout(Duration.ofSeconds(15))
-			.header("User-Agent", "MadoNucUtilities")
+			.header("User-Agent", "Reap3rNucUtilities")
 			.GET()
 			.build();
 		HttpResponse<String> res = http().send(req, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));

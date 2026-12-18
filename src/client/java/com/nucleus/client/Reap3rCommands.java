@@ -12,60 +12,60 @@ import net.minecraft.network.chat.Component;
 import com.nucleus.NucleusMod;
 
 /**
- * The only client commands: /mado (config), /mado times|runs (run history),
- * /mado stop (reset speedrun), /mado lobbyStats (current lobby totals),
- * /mado safe (safe mode), /mado syncRuns (adopt official run total),
- * /madodebug (status dump for bug reports),
- * /madodebug disableTabwarn (wire for the [Don't show again] button).
+ * The only client commands: /reap3r (config), /reap3r times|runs (run history),
+ * /reap3r stop (reset speedrun), /reap3r lobbyStats (current lobby totals),
+ * /reap3r safe (safe mode), /reap3r syncRuns (adopt official run total),
+ * /reap3rdebug (status dump for bug reports),
+ * /reap3rdebug disableTabwarn (wire for the [Don't show again] button).
  */
-public final class MadoBrickCommands {
-	private MadoBrickCommands() {
+public final class Reap3rCommands {
+	private Reap3rCommands() {
 	}
 
 	public static void register() {
 		ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) -> {
-			dispatcher.register(ClientCommands.literal("mado")
-				.executes(MadoBrickCommands::openGui)
-				.then(ClientCommands.literal("help").executes(MadoBrickCommands::help))
-				.then(ClientCommands.literal("times").executes(MadoBrickCommands::history))
-				.then(ClientCommands.literal("stats").executes(MadoBrickCommands::history))
-				.then(ClientCommands.literal("runs").executes(MadoBrickCommands::runsScreen))
-				.then(ClientCommands.literal("stop").executes(MadoBrickCommands::stop))
-				.then(ClientCommands.literal("lobbyStats").executes(MadoBrickCommands::lobbyStats))
-				.then(ClientCommands.literal("safe").executes(MadoBrickCommands::safe))
-				.then(ClientCommands.literal("syncRuns").executes(MadoBrickCommands::syncRuns)));
+			dispatcher.register(ClientCommands.literal("reap3r")
+				.executes(Reap3rCommands::openGui)
+				.then(ClientCommands.literal("help").executes(Reap3rCommands::help))
+				.then(ClientCommands.literal("times").executes(Reap3rCommands::history))
+				.then(ClientCommands.literal("stats").executes(Reap3rCommands::history))
+				.then(ClientCommands.literal("runs").executes(Reap3rCommands::runsScreen))
+				.then(ClientCommands.literal("stop").executes(Reap3rCommands::stop))
+				.then(ClientCommands.literal("lobbyStats").executes(Reap3rCommands::lobbyStats))
+				.then(ClientCommands.literal("safe").executes(Reap3rCommands::safe))
+				.then(ClientCommands.literal("syncRuns").executes(Reap3rCommands::syncRuns)));
 			// Temporary (testing themes): opens every theme until the game closes.
-			dispatcher.register(ClientCommands.literal("madounlock").executes(ctx -> {
+			dispatcher.register(ClientCommands.literal("reap3runlock").executes(ctx -> {
 				NucleusTheme.unlockAllForSession();
-				MadoChat.feedback(ctx.getSource(), Component.literal(
-					"\u00a7b[MNU] \u00a77All themes unlocked until you close the game."));
+				Reap3rChat.feedback(ctx.getSource(), Component.literal(
+					"\u00a7b[RNU] \u00a77All themes unlocked until you close the game."));
 				return 1;
 			}));
-			// Temporary (testing seasons): /madoseason <season|auto> until the game closes.
-			var seasonCmd = ClientCommands.literal("madoseason");
+			// Temporary (testing seasons): /reap3rseason <season|auto> until the game closes.
+			var seasonCmd = ClientCommands.literal("reap3rseason");
 			seasonCmd.then(ClientCommands.literal("auto").executes(ctx -> {
 				NucleusSeason.preview(null);
-				MadoChat.feedback(ctx.getSource(), Component.literal("\u00a7b[MNU] \u00a77Seasons follow the date again."));
+				Reap3rChat.feedback(ctx.getSource(), Component.literal("\u00a7b[RNU] \u00a77Seasons follow the date again."));
 				return 1;
 			}));
 			for (NucleusSeason.Season se : NucleusSeason.Season.values()) {
 				final NucleusSeason.Season season = se;
 				seasonCmd.then(ClientCommands.literal(se.name().toLowerCase(java.util.Locale.ROOT)).executes(ctx -> {
 					NucleusSeason.preview(season);
-					MadoChat.feedback(ctx.getSource(), Component.literal(
-						"\u00a7b[MNU] \u00a77Previewing \u00a7f" + season.label + "\u00a77 until you close the game."));
+					Reap3rChat.feedback(ctx.getSource(), Component.literal(
+						"\u00a7b[RNU] \u00a77Previewing \u00a7f" + season.label + "\u00a77 until you close the game."));
 					return 1;
 				}));
 			}
 			dispatcher.register(seasonCmd);
-			dispatcher.register(ClientCommands.literal("madodebug")
-				.executes(MadoBrickCommands::debug)
-				.then(ClientCommands.literal("disableTabwarn").executes(MadoBrickCommands::dismissTabWarn)));
+			dispatcher.register(ClientCommands.literal("reap3rdebug")
+				.executes(Reap3rCommands::debug)
+				.then(ClientCommands.literal("disableTabwarn").executes(Reap3rCommands::dismissTabWarn)));
 		});
 	}
 
 	private static int openGui(CommandContext<FabricClientCommandSource> ctx) {
-		MadoBrickScreen.open();
+		Reap3rScreen.open();
 		return 1;
 	}
 
@@ -74,7 +74,7 @@ public final class MadoBrickCommands {
 		return 1;
 	}
 
-	/** /mado runs: the Run History screen (every run, sortable). */
+	/** /reap3r runs: the Run History screen (every run, sortable). */
 	private static int runsScreen(CommandContext<FabricClientCommandSource> ctx) {
 		RunHistoryScreen.open(null);
 		return 1;
@@ -82,18 +82,18 @@ public final class MadoBrickCommands {
 
 	private static int help(CommandContext<FabricClientCommandSource> ctx) {
 		String[] lines = {
-			"§b[MNU] §6§lCommands",
-			"§e/mado §7- open the settings",
-			"§e/mado runs §7- Run History (every run, sortable)",
-			"§e/mado stats §7(or §e/mado times§7) - all-time, recent and today's run stats in chat",
-			"§e/mado lobbyStats §7- runs in this lobby so far",
-			"§e/mado stop §7- cancel the current run",
-			"§e/mado safe §7- toggle safe mode",
-			"§e/mado syncRuns §7- take your run count from the Nucleus menu",
-			"§e/madodebug §7- what the mod sees right now (for bug reports)",
+			"§b[RNU] §6§lCommands",
+			"§e/reap3r §7- open the settings",
+			"§e/reap3r runs §7- Run History (every run, sortable)",
+			"§e/reap3r stats §7(or §e/reap3r times§7) - all-time, recent and today's run stats in chat",
+			"§e/reap3r lobbyStats §7- runs in this lobby so far",
+			"§e/reap3r stop §7- cancel the current run",
+			"§e/reap3r safe §7- toggle safe mode",
+			"§e/reap3r syncRuns §7- take your run count from the Nucleus menu",
+			"§e/reap3rdebug §7- what the mod sees right now (for bug reports)",
 		};
 		for (String l : lines) {
-			MadoChat.feedback(ctx.getSource(), Component.literal(l));
+			Reap3rChat.feedback(ctx.getSource(), Component.literal(l));
 		}
 		return 1;
 	}
@@ -108,7 +108,7 @@ public final class MadoBrickCommands {
 		return 1;
 	}
 
-	/** /mado syncRuns: adopt the official run total, or say how. */
+	/** /reap3r syncRuns: adopt the official run total, or say how. */
 	private static int syncRuns(CommandContext<FabricClientCommandSource> ctx) {
 		try {
 			if (AchievementScanner.syncRunsFromOpenMenu()) {
@@ -116,8 +116,8 @@ public final class MadoBrickCommands {
 			}
 		} catch (Exception ignored) {
 		}
-		MadoChat.feedback(ctx.getSource(), Component.literal(
-			"§b[MNU] §7" + Achievements.SYNC_RUNS_HINT));
+		Reap3rChat.feedback(ctx.getSource(), Component.literal(
+			"§b[RNU] §7" + Achievements.SYNC_RUNS_HINT));
 		return 1;
 	}
 
@@ -125,7 +125,7 @@ public final class MadoBrickCommands {
 	private static int debug(CommandContext<FabricClientCommandSource> ctx) {
 		Minecraft client = Minecraft.getInstance();
 		java.util.List<String> out = new java.util.ArrayList<>();
-		out.add("§b[MNU] §6§lDebug");
+		out.add("§b[RNU] §6§lDebug");
 		out.add("§7SkyBlock: " + yesNo(SkyBlockDetector.isOnSkyBlock())
 			+ " §7| Hollows: " + yesNo(HollowsDetector.isInCrystalHollows()));
 		HollowsDetector.tabArea(client).ifPresentOrElse(
@@ -137,8 +137,8 @@ public final class MadoBrickCommands {
 			var pos = client.player.blockPosition();
 			out.add("§7Pos: §f" + pos.getX() + " " + pos.getY() + " " + pos.getZ());
 		}
-		out.add("§7Waypoints: §f" + MadoBrickWaypoints.snapshot().size()
-			+ " §7temple + §f" + MadoBrickWaypoints.customSnapshot().size() + " §7custom");
+		out.add("§7Waypoints: §f" + Reap3rWaypoints.snapshot().size()
+			+ " §7temple + §f" + Reap3rWaypoints.customSnapshot().size() + " §7custom");
 		out.add("§7Speedrun: §f" + SpeedrunManager.state()
 			+ " §7(§f" + SpeedrunManager.splitIdx() + "§7/§f" + SpeedrunManager.runOrder().size() + "§7)"
 			+ (SpeedrunManager.afkPaused() ? " §e[AFK]" : ""));
@@ -156,7 +156,7 @@ public final class MadoBrickCommands {
 		String day = LobbyDay.displayDay();
 		out.add("§7Lobby: §f" + (day.isEmpty() ? "-" : day + " | " + LobbyDay.displayLobby()));
 		for (String line : out) {
-			MadoChat.feedback(ctx.getSource(), Component.literal(line));
+			Reap3rChat.feedback(ctx.getSource(), Component.literal(line));
 		}
 		int shown = 0;
 		for (String line : HollowsDetector.sidebarLines(client)) {
@@ -165,7 +165,7 @@ public final class MadoBrickCommands {
 			}
 			String match = HollowsDetector.matches(line) ? "§a<==" : "§8--";
 			String shortLine = line.length() > 50 ? line.substring(0, 50) : line;
-			MadoChat.feedback(ctx.getSource(), Component.literal(match + " §f" + shortLine));
+			Reap3rChat.feedback(ctx.getSource(), Component.literal(match + " §f" + shortLine));
 			shown++;
 		}
 		return 1;
@@ -175,8 +175,8 @@ public final class MadoBrickCommands {
 	private static int dismissTabWarn(CommandContext<FabricClientCommandSource> ctx) {
 		NucleusMod.CONFIG.tabWarnEnabled = false;
 		NucleusMod.CONFIG.save();
-		MadoChat.feedback(ctx.getSource(),
-			Component.literal("§b[MNU] §7the annoying /tab message will no longer bother you :c"));
+		Reap3rChat.feedback(ctx.getSource(),
+			Component.literal("§b[RNU] §7the annoying /tab message will no longer bother you :c"));
 		return 1;
 	}
 
@@ -184,8 +184,8 @@ public final class MadoBrickCommands {
 		boolean next = !NucleusMod.CONFIG.safeMode;
 		NucleusMod.CONFIG.safeMode = next;
 		NucleusMod.CONFIG.save();
-		MadoChat.feedback(ctx.getSource(), Component.literal(
-			"§b[MNU] §7Safe mode: " + (next ? "§aON §7(only /warp nucleus|cn)" : "§cOFF")));
+		Reap3rChat.feedback(ctx.getSource(), Component.literal(
+			"§b[RNU] §7Safe mode: " + (next ? "§aON §7(only /warp nucleus|cn)" : "§cOFF")));
 		return 1;
 	}
 

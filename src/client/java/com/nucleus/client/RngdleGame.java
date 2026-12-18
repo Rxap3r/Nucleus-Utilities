@@ -429,7 +429,7 @@ public final class RngdleGame {
 				return;
 			}
 			net.minecraft.client.Screenshot.grab(c.gameDirectory, c.gameRenderer.mainRenderTarget(),
-				msg -> c.execute(() -> MadoChat.chat(c, msg)));
+				msg -> c.execute(() -> Reap3rChat.chat(c, msg)));
 		} catch (Exception e) {
 			NucleusMod.LOGGER.warn("RNGdle screenshot failed: {}", e.toString());
 		}
@@ -520,7 +520,7 @@ public final class RngdleGame {
 				Minecraft client = Minecraft.getInstance();
 				Component rarity = Component.literal(TIERS[tier])
 					.withColor(TIER_COLORS[tier] & 0xFFFFFF);
-				MadoChat.chat(client, Component.literal("§b[MNU] §fRNGdle number rolled : §e"
+				Reap3rChat.chat(client, Component.literal("§b[RNU] §fRNGdle number rolled : §e"
 					+ String.format(java.util.Locale.ROOT, "%,d", number) + " [")
 					.append(rarity).append(Component.literal("]")));
 			}

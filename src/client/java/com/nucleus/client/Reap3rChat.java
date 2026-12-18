@@ -7,8 +7,8 @@ import net.minecraft.network.chat.Component;
 import com.nucleus.NucleusMod;
 
 /** Single choke point for all mod chat output (quiet toggle). */
-public final class MadoChat {
-	private MadoChat() {
+public final class Reap3rChat {
+	private Reap3rChat() {
 	}
 
 	public static boolean allowed() {

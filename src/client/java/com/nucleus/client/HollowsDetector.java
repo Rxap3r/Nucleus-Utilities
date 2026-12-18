@@ -193,7 +193,7 @@ public final class HollowsDetector {
 		if (!NucleusMod.CONFIG.tabWarnEnabled) {
 			return;
 		}
-		if (!NucleusMod.CONFIG.madoBrickEnabled
+		if (!NucleusMod.CONFIG.reap3rEnabled
 			&& !NucleusMod.CONFIG.balTimerEnabled
 			&& !NucleusMod.CONFIG.jackpotEnabled) {
 			return;
@@ -209,11 +209,11 @@ public final class HollowsDetector {
 		}
 		lastWarnAt = now;
 		Component dismiss = Component.literal(" §c§l[Don't show again]").withStyle(style -> style
-			.withClickEvent(new net.minecraft.network.chat.ClickEvent.RunCommand("/madodebug disableTabwarn"))
+			.withClickEvent(new net.minecraft.network.chat.ClickEvent.RunCommand("/reap3rdebug disableTabwarn"))
 			.withHoverEvent(new net.minecraft.network.chat.HoverEvent.ShowText(
 				Component.literal("§7Hide this warning forever"))));
-		MadoChat.chat(client, Component.literal(
-			"§b[MNU] §7Tab Area widget not found — run §e/tab §7and enable the Info widget.")
+		Reap3rChat.chat(client, Component.literal(
+			"§b[RNU] §7Tab Area widget not found — run §e/tab §7and enable the Info widget.")
 			.append(dismiss));
 	}
 

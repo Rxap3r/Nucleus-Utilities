@@ -54,7 +54,7 @@ public class RngdleBestScreen extends Screen {
 					rebuildWidgets();
 				} else {
 					Minecraft client = Minecraft.getInstance();
-					client.gui.setScreen(parent instanceof MadoBrickScreen ? new MadoBrickScreen() : parent);
+					client.gui.setScreen(parent instanceof Reap3rScreen ? new Reap3rScreen() : parent);
 				}
 			}).pos(cx - 75, this.height - 28).size(150, 20).build());
 	}

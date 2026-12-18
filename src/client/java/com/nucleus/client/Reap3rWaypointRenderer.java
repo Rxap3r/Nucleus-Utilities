@@ -15,8 +15,8 @@ import com.nucleus.NucleusMod;
  * visible through walls (Gizmos with alwaysOnTop).
  * Text labels are optional via config.
  */
-public final class MadoBrickWaypointRenderer {
-	private MadoBrickWaypointRenderer() {
+public final class Reap3rWaypointRenderer {
+	private Reap3rWaypointRenderer() {
 	}
 
 	public static void register() {
@@ -28,7 +28,7 @@ public final class MadoBrickWaypointRenderer {
 		if (client.level == null || client.player == null) {
 			return;
 		}
-		if (!NucleusMod.CONFIG.madoBrickEnabled) {
+		if (!NucleusMod.CONFIG.reap3rEnabled) {
 			return;
 		}
 		if (!HollowsDetector.isInCrystalHollows()) {
@@ -38,8 +38,8 @@ public final class MadoBrickWaypointRenderer {
 		if (JackpotAnimation.cinematicActive()) {
 			return;
 		}
-		boolean hasMain = MadoBrickWaypoints.hasWaypoints();
-		boolean hasCustom = MadoBrickWaypoints.hasCustom();
+		boolean hasMain = Reap3rWaypoints.hasWaypoints();
+		boolean hasCustom = Reap3rWaypoints.hasCustom();
 		if (!hasMain && !hasCustom) {
 			return;
 		}
@@ -53,17 +53,17 @@ public final class MadoBrickWaypointRenderer {
 		}
 
 		Vec3 eye = client.player.getEyePosition();
-		var temple = MadoBrickWaypoints.snapshot();
+		var temple = Reap3rWaypoints.snapshot();
 		var waypoints = new java.util.ArrayList<>(temple);
-		waypoints.addAll(MadoBrickWaypoints.customSnapshot());
+		waypoints.addAll(Reap3rWaypoints.customSnapshot());
 
 		for (var wp : waypoints) {
-			if (!MadoBrickWaypoints.visibleFor(wp.index())) {
+			if (!Reap3rWaypoints.visibleFor(wp.index())) {
 				continue;
 			}
 			// Etherwarp reaches 61 blocks: anything further renders dimmed.
 			double dist = eye.distanceTo(Vec3.atCenterOf(wp.pos()));
-			int color = MadoBrickWaypoints.colorFor(wp.index());
+			int color = Reap3rWaypoints.colorFor(wp.index());
 			if (NucleusMod.CONFIG.waypointDimBeyondEtherwarp && dist > 61.0) {
 				color = dimColor(color, 0.35f);
 			}
@@ -93,18 +93,18 @@ public final class MadoBrickWaypointRenderer {
 		// Jungle-only polylines WP1 -> WP2 -> WP3 (never custom waypoints).
 		if (NucleusMod.CONFIG.templeLinkLines) {
 			try {
-				var ordered = new java.util.ArrayList<MadoBrickWaypoints.Waypoint>();
+				var ordered = new java.util.ArrayList<Reap3rWaypoints.Waypoint>();
 				for (var wp : temple) {
 					if (wp.index() >= 0 && wp.index() <= 2
-						&& MadoBrickWaypoints.visibleFor(wp.index())) {
+						&& Reap3rWaypoints.visibleFor(wp.index())) {
 						ordered.add(wp);
 					}
 				}
-				ordered.sort(java.util.Comparator.comparingInt(MadoBrickWaypoints.Waypoint::index));
+				ordered.sort(java.util.Comparator.comparingInt(Reap3rWaypoints.Waypoint::index));
 				for (int i = 0; i + 1 < ordered.size(); i++) {
 					var a = ordered.get(i);
 					var b = ordered.get(i + 1);
-					int color = MadoBrickWaypoints.colorFor(a.index());
+					int color = Reap3rWaypoints.colorFor(a.index());
 					if (NucleusMod.CONFIG.waypointDimBeyondEtherwarp
 						&& eye.distanceTo(Vec3.atCenterOf(a.pos())) > 61.0
 						&& eye.distanceTo(Vec3.atCenterOf(b.pos())) > 61.0) {

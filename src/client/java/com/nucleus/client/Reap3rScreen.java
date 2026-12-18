@@ -15,13 +15,13 @@ import com.mojang.blaze3d.platform.InputConstants;
 import com.nucleus.NucleusMod;
 
 /**
- * Config GUI for "Mado's Nucleus Utilities".
+ * Config GUI for "Reap3r's Nucleus Utilities".
  * Tabbed: "Temple waypoints" first, "More" second. Add more Tab enum
  * values to add more tabs in the future.
  */
-public class MadoBrickScreen extends MadoBrickTabs {
+public class Reap3rScreen extends Reap3rTabs {
 
-	public static final String MOD_NAME = "Mado's Nucleus Utilities";
+	public static final String MOD_NAME = "Reap3r's Nucleus Utilities";
 
 
 
@@ -33,11 +33,11 @@ public class MadoBrickScreen extends MadoBrickTabs {
 
 
 	/** Reopens the section used last (sub-screens like Reset come back here). */
-	public MadoBrickScreen() {
+	public Reap3rScreen() {
 		this(lastTab);
 	}
 
-	public MadoBrickScreen(Tab tab) {
+	public Reap3rScreen(Tab tab) {
 		super(Component.literal(MOD_NAME));
 		this.currentTab = tab == null ? Tab.FEATURES : tab;
 		this.currentSection = this.currentTab == lastTab ? lastSection : 0;
@@ -45,7 +45,7 @@ public class MadoBrickScreen extends MadoBrickTabs {
 		Achievements.onMenuOpened();
 		// A new tip each time the menu is opened (not when moving between its own screens).
 		var prev = Minecraft.getInstance().gui.screen();
-		if (prev instanceof MadoBrickScreen || prev instanceof RunHistoryScreen || prev instanceof MoveHudScreen
+		if (prev instanceof Reap3rScreen || prev instanceof RunHistoryScreen || prev instanceof MoveHudScreen
 			|| prev instanceof ConfirmResetScreen) {
 			tipLine = lastTipLine;
 		} else {
@@ -65,7 +65,7 @@ public class MadoBrickScreen extends MadoBrickTabs {
 
 	public static void open(Tab tab) {
 		Minecraft client = Minecraft.getInstance();
-		client.execute(() -> client.gui.setScreen(new MadoBrickScreen(tab)));
+		client.execute(() -> client.gui.setScreen(new Reap3rScreen(tab)));
 	}
 
 	/** Small label above an odds box (gambling tab). */
@@ -444,8 +444,8 @@ public class MadoBrickScreen extends MadoBrickTabs {
 		if (listeningForQuickSpinKey) {
 			if (event.key() != InputConstants.KEY_ESCAPE) {
 				var key = InputConstants.getKey(event);
-				if (key != null && MadoBrickKeybinds.QUICK_SPIN != null) {
-					MadoBrickKeybinds.QUICK_SPIN.setKey(key);
+				if (key != null && Reap3rKeybinds.QUICK_SPIN != null) {
+					Reap3rKeybinds.QUICK_SPIN.setKey(key);
 					net.minecraft.client.KeyMapping.resetMapping();
 					Minecraft.getInstance().options.save();
 				}
@@ -465,8 +465,8 @@ public class MadoBrickScreen extends MadoBrickTabs {
 				return true;
 			}
 			var key = InputConstants.getKey(event);
-			if (key != null && MadoBrickKeybinds.SET_WAYPOINTS != null) {
-				MadoBrickKeybinds.SET_WAYPOINTS.setKey(key);
+			if (key != null && Reap3rKeybinds.SET_WAYPOINTS != null) {
+				Reap3rKeybinds.SET_WAYPOINTS.setKey(key);
 				net.minecraft.client.KeyMapping.resetMapping();
 				Minecraft.getInstance().options.save();
 			}
@@ -485,8 +485,8 @@ public class MadoBrickScreen extends MadoBrickTabs {
 				return true;
 			}
 			var key = InputConstants.getKey(event);
-			if (key != null && MadoBrickKeybinds.SET_CUSTOM != null) {
-				MadoBrickKeybinds.SET_CUSTOM.setKey(key);
+			if (key != null && Reap3rKeybinds.SET_CUSTOM != null) {
+				Reap3rKeybinds.SET_CUSTOM.setKey(key);
 				net.minecraft.client.KeyMapping.resetMapping();
 				Minecraft.getInstance().options.save();
 			}
@@ -505,8 +505,8 @@ public class MadoBrickScreen extends MadoBrickTabs {
 				return true;
 			}
 			var key = InputConstants.getKey(event);
-			if (key != null && MadoBrickKeybinds.REMOVE_LAST_CUSTOM != null) {
-				MadoBrickKeybinds.REMOVE_LAST_CUSTOM.setKey(key);
+			if (key != null && Reap3rKeybinds.REMOVE_LAST_CUSTOM != null) {
+				Reap3rKeybinds.REMOVE_LAST_CUSTOM.setKey(key);
 				net.minecraft.client.KeyMapping.resetMapping();
 				Minecraft.getInstance().options.save();
 			}

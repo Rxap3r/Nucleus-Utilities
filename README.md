@@ -1,4 +1,4 @@
-# Mado's Nucleus Utilities
+# Reap3r's Nucleus Utilities
 
 - Preset waypoints for jungle etherwarp + cheese
 - Custom waypoints that reset per lobby that you can set with a click of a button!

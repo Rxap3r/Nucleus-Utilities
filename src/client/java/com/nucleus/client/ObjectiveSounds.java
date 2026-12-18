@@ -199,8 +199,8 @@ public final class ObjectiveSounds {
 			loc = null;
 		}
 		if (loc == null) {
-			MadoChat.chat(client, Component.literal(
-				"§b[MNU] §cUnknown sound: §f" + rawId));
+			Reap3rChat.chat(client, Component.literal(
+				"§b[RNU] §cUnknown sound: §f" + rawId));
 			return;
 		}
 		// Bypass on: straight to the OS mixer, ignoring every MC slider.
@@ -216,8 +216,8 @@ public final class ObjectiveSounds {
 		// Fallback: normal mixer (respects sliders, but at least it plays).
 		SoundEvent event = resolve(rawId);
 		if (event == null) {
-			MadoChat.chat(client, Component.literal(
-				"§b[MNU] §cUnknown sound: §f" + rawId));
+			Reap3rChat.chat(client, Component.literal(
+				"§b[RNU] §cUnknown sound: §f" + rawId));
 			return;
 		}
 		try {

@@ -15,11 +15,11 @@ import com.nucleus.NucleusMod;
 /**
  * Widget builders for each config menu tab (Speedrun, Waypoints,
  * Features, Gambling, Sounds, Achievements). Middle layer of
- * {@link MadoBrickScreen}; the shell above handles navigation,
+ * {@link Reap3rScreen}; the shell above handles navigation,
  * scrolling, input and saving.
  */
-public abstract class MadoBrickTabs extends MadoBrickAchievementsTab {
-	protected MadoBrickTabs(Component title) {
+public abstract class Reap3rTabs extends Reap3rAchievementsTab {
+	protected Reap3rTabs(Component title) {
 		super(title);
 	}
 
@@ -192,7 +192,7 @@ public abstract class MadoBrickTabs extends MadoBrickAchievementsTab {
 				NucleusMod.CONFIG.lobbySummary = val;
 				NucleusMod.CONFIG.save();
 			}).build();
-		tip(lobbySummaryBox, "Prints average, fastest and runs/hour\nwhen leaving a lobby with 2+ runs.\nCheck anytime with /mado lobbyStats.");
+		tip(lobbySummaryBox, "Prints average, fastest and runs/hour\nwhen leaving a lobby with 2+ runs.\nCheck anytime with /reap3r lobbyStats.");
 		addRenderableWidget(lobbySummaryBox);
 		y += rowH;
 
@@ -238,7 +238,7 @@ public abstract class MadoBrickTabs extends MadoBrickAchievementsTab {
 
 		Button historyButton = NucleusUi.NButton.create(Component.literal("Run History..."), btn -> RunHistoryScreen.open(this))
 			.pos(cx - 150, y).size(145, 20).build();
-		tip(historyButton, "Every run you've finished: fastest,\nmost profitable, splits and bundle loot.\nAlso: /mado runs");
+		tip(historyButton, "Every run you've finished: fastest,\nmost profitable, splits and bundle loot.\nAlso: /reap3r runs");
 		addRenderableWidget(historyButton);
 		y += rowH + 4;
 
@@ -258,7 +258,7 @@ public abstract class MadoBrickTabs extends MadoBrickAchievementsTab {
 			Component.literal("Waypoint mode: " + (auto ? "Automatic" : "Manual")), btn -> {
 			boolean next = !NucleusMod.CONFIG.templeAutoPlace;
 			NucleusMod.CONFIG.templeAutoPlace = next;
-			MadoBrickWaypoints.clearTemple();
+			Reap3rWaypoints.clearTemple();
 			NucleusMod.CONFIG.save();
 			rebuildWidgets();
 		}).pos(cx - 150, y).size(300, 20).build();
@@ -278,14 +278,14 @@ public abstract class MadoBrickTabs extends MadoBrickAchievementsTab {
 			Button setNowButton = NucleusUi.NButton.create(Component.literal("Set now"), btn -> {
 				Minecraft client = Minecraft.getInstance();
 				if (client.player != null) {
-					MadoBrickKeybinds.captureFromPlayer(client);
+					Reap3rKeybinds.captureFromPlayer(client);
 				}
 			}).pos(cx + 5, y).size(70, 20).build();
 			tip(setNowButton, "Capture the waypoints right now.");
 			addRenderableWidget(setNowButton);
 			Button clearButton = NucleusUi.NButton.create(Component.literal("Clear"), btn -> {
-				MadoBrickWaypoints.clear();
-				MadoChat.chat(Minecraft.getInstance(), Component.literal("§b[MNU] §fWaypoints cleared."));
+				Reap3rWaypoints.clear();
+				Reap3rChat.chat(Minecraft.getInstance(), Component.literal("§b[RNU] §fWaypoints cleared."));
 			}).pos(cx + 80, y).size(70, 20).build();
 			tip(clearButton, "Remove all temple waypoints.");
 			addRenderableWidget(clearButton);
@@ -404,7 +404,7 @@ public abstract class MadoBrickTabs extends MadoBrickAchievementsTab {
 		Button setCustomButton = NucleusUi.NButton.create(Component.literal("Set custom waypoint"), btn -> {
 			Minecraft client = Minecraft.getInstance();
 			if (client.player != null) {
-				MadoBrickKeybinds.captureCustomFromPlayer(client);
+				Reap3rKeybinds.captureCustomFromPlayer(client);
 			}
 		}).pos(cx - 150, y).size(145, 20).build();
 		tip(setCustomButton, "Drop a waypoint where you stand.");
@@ -431,14 +431,14 @@ public abstract class MadoBrickTabs extends MadoBrickAchievementsTab {
 
 		Button removeLastButton = NucleusUi.NButton.create(Component.literal("Remove last waypoint"), btn -> {
 			Minecraft client = Minecraft.getInstance();
-			MadoBrickKeybinds.removeLastCustom(client);
+			Reap3rKeybinds.removeLastCustom(client);
 		}).pos(cx - 150, y).size(145, 20).build();
 		tip(removeLastButton, "Remove the newest waypoint.");
 		addRenderableWidget(removeLastButton);
 		Button removeAllButton = NucleusUi.NButton.create(Component.literal("Remove all waypoints"), btn -> {
-			MadoBrickWaypoints.clearCustom();
+			Reap3rWaypoints.clearCustom();
 			NucleusMod.CONFIG.save();
-			MadoChat.chat(Minecraft.getInstance(), Component.literal("§b[MNU] §fCustom waypoints cleared."));
+			Reap3rChat.chat(Minecraft.getInstance(), Component.literal("§b[RNU] §fCustom waypoints cleared."));
 		}).pos(cx + 5, y).size(145, 20).build();
 		tip(removeAllButton, "Remove all custom waypoints.");
 		addRenderableWidget(removeAllButton);
@@ -456,16 +456,16 @@ public abstract class MadoBrickTabs extends MadoBrickAchievementsTab {
 		y += 14;
 
 		Button exportButton = NucleusUi.NButton.create(Component.literal("Export waypoints"), btn -> {
-			String data = MadoBrickWaypoints.exportCustom();
+			String data = Reap3rWaypoints.exportCustom();
 			if (data.isEmpty()) {
-				MadoChat.chat(Minecraft.getInstance(),
-					Component.literal("§b[MNU] §7No custom waypoints to export."));
+				Reap3rChat.chat(Minecraft.getInstance(),
+					Component.literal("§b[RNU] §7No custom waypoints to export."));
 				return;
 			}
 			try {
 				Minecraft.getInstance().keyboardHandler.setClipboard(data);
-				MadoChat.chat(Minecraft.getInstance(), Component.literal(
-					"§b[MNU] §fExported §e" + MadoBrickWaypoints.customCount()
+				Reap3rChat.chat(Minecraft.getInstance(), Component.literal(
+					"§b[RNU] §fExported §e" + Reap3rWaypoints.customCount()
 						+ " §fcustom waypoints to clipboard."));
 			} catch (Exception ignored) {
 			}
@@ -478,13 +478,13 @@ public abstract class MadoBrickTabs extends MadoBrickAchievementsTab {
 				data = Minecraft.getInstance().keyboardHandler.getClipboard();
 			} catch (Exception ignored) {
 			}
-			int n = MadoBrickWaypoints.importCustom(data);
+			int n = Reap3rWaypoints.importCustom(data);
 			if (n <= 0) {
-				MadoChat.chat(Minecraft.getInstance(),
-					Component.literal("§b[MNU] §7Clipboard has no waypoint data."));
+				Reap3rChat.chat(Minecraft.getInstance(),
+					Component.literal("§b[RNU] §7Clipboard has no waypoint data."));
 			} else {
-				MadoChat.chat(Minecraft.getInstance(), Component.literal(
-					"§b[MNU] §fImported §e" + n + " §fcustom waypoints."));
+				Reap3rChat.chat(Minecraft.getInstance(), Component.literal(
+					"§b[RNU] §fImported §e" + n + " §fcustom waypoints."));
 			}
 		}).pos(cx + 5, y).size(145, 20).build();
 		tip(importButton, "Imports waypoints from your clipboard.");
@@ -666,7 +666,7 @@ public abstract class MadoBrickTabs extends MadoBrickAchievementsTab {
 
 		Button mobClearButton = NucleusUi.NButton.create(Component.literal("Clear markers"), btn -> {
 			MobMarkers.clear();
-			MadoChat.chat(Minecraft.getInstance(), Component.literal("§b[MNU] §7Mob markers cleared."));
+			Reap3rChat.chat(Minecraft.getInstance(), Component.literal("§b[RNU] §7Mob markers cleared."));
 		}).pos(cx - 150, y).size(300, 20).build();
 		tip(mobClearButton, "Forget every recorded mob spot.");
 		addRenderableWidget(mobClearButton);
@@ -749,7 +749,7 @@ public abstract class MadoBrickTabs extends MadoBrickAchievementsTab {
 				NucleusMod.CONFIG.safeMode = val;
 				NucleusMod.CONFIG.save();
 			}).build();
-		tip(safeBox, "Blocks every /warp except /warp nucleus|cn.\nToggle with /mado safe.");
+		tip(safeBox, "Blocks every /warp except /warp nucleus|cn.\nToggle with /reap3r safe.");
 		addRenderableWidget(safeBox);
 		y += rowH;
 
@@ -773,14 +773,14 @@ public abstract class MadoBrickTabs extends MadoBrickAchievementsTab {
 		catMiscY = y;
 		y += 14;
 
-		NucleusUi.NToggle madoEnabledBox = NucleusUi.NToggle.builder(Component.literal("Mod enabled"), this.font)
-			.pos(cx - 150, y).selected(NucleusMod.CONFIG.madoBrickEnabled)
+		NucleusUi.NToggle reap3rEnabledBox = NucleusUi.NToggle.builder(Component.literal("Mod enabled"), this.font)
+			.pos(cx - 150, y).selected(NucleusMod.CONFIG.reap3rEnabled)
 			.onValueChange((box, val) -> {
-				NucleusMod.CONFIG.madoBrickEnabled = val;
+				NucleusMod.CONFIG.reap3rEnabled = val;
 				NucleusMod.CONFIG.save();
 			}).build();
-		tip(madoEnabledBox, "Master switch for the whole mod.");
-		addRenderableWidget(madoEnabledBox);
+		tip(reap3rEnabledBox, "Master switch for the whole mod.");
+		addRenderableWidget(reap3rEnabledBox);
 		y += rowH;
 
 		NucleusUi.NToggle quietBox = NucleusUi.NToggle.builder(Component.literal("Don't send chat messages"), this.font)
@@ -956,8 +956,8 @@ public abstract class MadoBrickTabs extends MadoBrickAchievementsTab {
 			Minecraft.getInstance().gui.setScreen(null);
 			JackpotAnimation.DropType shown =
 				JackpotAnimation.startPreview(NucleusMod.CONFIG.jackpotPreview);
-			MadoChat.chat(Minecraft.getInstance(), Component.literal(
-				"§b[MNU] §7Spinning the wheel (" + shown.displayName + ")..."));
+			Reap3rChat.chat(Minecraft.getInstance(), Component.literal(
+				"§b[RNU] §7Spinning the wheel (" + shown.displayName + ")..."));
 		}).pos(cx - 150, y).size(300, 20).build();
 		tip(testButton, "Preview the jackpot animation.");
 		addRenderableWidget(testButton);
@@ -1093,8 +1093,8 @@ public abstract class MadoBrickTabs extends MadoBrickAchievementsTab {
 				NucleusMod.CONFIG.customSoundPath = picked;
 				NucleusMod.CONFIG.customSoundEnabled = true;
 				NucleusMod.CONFIG.save();
-				MadoChat.chat(Minecraft.getInstance(), Component.literal(
-					"§b[MNU] §7Custom sound set. Press Preview to hear it."));
+				Reap3rChat.chat(Minecraft.getInstance(), Component.literal(
+					"§b[RNU] §7Custom sound set. Press Preview to hear it."));
 			}
 		}).pos(cx + 5, y).size(145, 20).build();
 		tip(browseButton, "Pick a .wav file from your computer.");
@@ -1177,7 +1177,7 @@ public abstract class MadoBrickTabs extends MadoBrickAchievementsTab {
 		if (listeningForCustomKey) {
 			return Component.literal("> press a key <");
 		}
-		return Component.literal("Set waypoint hotkey: ").append(MadoBrickKeybinds.customBoundKeyLabel());
+		return Component.literal("Set waypoint hotkey: ").append(Reap3rKeybinds.customBoundKeyLabel());
 	}
 
 	void cycleColor(int index) {
@@ -1264,14 +1264,14 @@ public abstract class MadoBrickTabs extends MadoBrickAchievementsTab {
 		if (listeningForKey) {
 			return Component.literal("> press a key <");
 		}
-		return Component.literal("Hotkey: ").append(MadoBrickKeybinds.boundKeyLabel());
+		return Component.literal("Hotkey: ").append(Reap3rKeybinds.boundKeyLabel());
 	}
 
 	Component removeLastKeybindLabel() {
 		if (listeningForRemoveLastKey) {
 			return Component.literal("> press a key <");
 		}
-		return Component.literal("Remove last waypoint hotkey: ").append(MadoBrickKeybinds.removeLastBoundKeyLabel());
+		return Component.literal("Remove last waypoint hotkey: ").append(Reap3rKeybinds.removeLastBoundKeyLabel());
 	}
 
 	void saveAndClose() {
@@ -1380,7 +1380,7 @@ public abstract class MadoBrickTabs extends MadoBrickAchievementsTab {
 		if (listeningForQuickSpinKey) {
 			return Component.literal("> press a key <");
 		}
-		return Component.literal("Quick-spin hotkey: ").append(MadoBrickKeybinds.quickSpinBoundKeyLabel());
+		return Component.literal("Quick-spin hotkey: ").append(Reap3rKeybinds.quickSpinBoundKeyLabel());
 	}
 
 	void refreshColorButtons() {

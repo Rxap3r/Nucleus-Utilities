@@ -10,6 +10,7 @@ import java.nio.file.Path;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
+import com.google.gson.annotations.SerializedName;
 import com.google.gson.JsonParseException;
 
 import net.fabricmc.loader.api.FabricLoader;
@@ -27,8 +28,10 @@ public class NucleusConfig {
 		.resolve("nucleus")
 		.resolve("nucleus.json");
 
-	// --- MadoBrick waypoints ---
-	public boolean madoBrickEnabled = true;
+	// --- Reap3r waypoints ---
+	// Old configs stored this as "madoBrickEnabled"; still read so the setting carries over.
+	@SerializedName(value = "reap3rEnabled", alternate = {"madoBrickEnabled"})
+	public boolean reap3rEnabled = true;
 	/** Automatic temple waypoints (from both Door Guardians) vs manual hotkey. */
 	/** Off by default (rule-safe): auto mode places waypoints from NPC detection. */
 	public boolean templeAutoPlace = false;

@@ -61,7 +61,7 @@ java {
 jar {
 	def projectName = project.name
 	inputs.property "projectName", projectName
-	archiveBaseName = "MadoNucUtilities"
+	archiveBaseName = "Reap3rNucUtilities"
 	// Per-MC-line suffix so 26.1/26.2/26.3 jars coexist (e.g. -mc26.2).
 	def mcMinor = (project.minecraft_version =~ /(\d+\.\d+)/)[0][1]
 	archiveAppendix = "mc${mcMinor}"

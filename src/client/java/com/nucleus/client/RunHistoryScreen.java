@@ -227,8 +227,8 @@ public class RunHistoryScreen extends Screen {
 					rebuildWidgets();
 				} else {
 					Minecraft client = Minecraft.getInstance();
-					client.gui.setScreen(parent instanceof MadoBrickScreen
-						? new MadoBrickScreen() : parent);
+					client.gui.setScreen(parent instanceof Reap3rScreen
+						? new Reap3rScreen() : parent);
 				}
 			}).pos(panelX2() - 108, this.height - 28).size(100, 20).accent(0xB8B8C8).build());
 	}

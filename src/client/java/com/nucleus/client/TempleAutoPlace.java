@@ -29,7 +29,7 @@ public final class TempleAutoPlace {
 		if (tickCounter++ % 20 != 0) {
 			return;
 		}
-		if (!NucleusMod.CONFIG.madoBrickEnabled || !NucleusMod.CONFIG.templeAutoPlace) {
+		if (!NucleusMod.CONFIG.reap3rEnabled || !NucleusMod.CONFIG.templeAutoPlace) {
 			return;
 		}
 		if (client == null || client.level == null || client.player == null) {
@@ -38,7 +38,7 @@ public final class TempleAutoPlace {
 		if (!HollowsDetector.isInCrystalHollows()) {
 			return;
 		}
-		if (MadoBrickWaypoints.hasWaypoints()) {
+		if (Reap3rWaypoints.hasWaypoints()) {
 			return;
 		}
 		List<Vec3> found = new ArrayList<>();
@@ -79,9 +79,9 @@ public final class TempleAutoPlace {
 		}
 		BlockPos feet = new BlockPos(
 			(int) Math.floor(anchor.x), (int) Math.floor(anchor.y), (int) Math.floor(anchor.z));
-		MadoBrickWaypoints.setFromOrigin(feet);
-		MadoBrickIslandWatcher.onCapture();
+		Reap3rWaypoints.setFromOrigin(feet);
+		Reap3rIslandWatcher.onCapture();
 		NucleusMod.LOGGER.info("Temple waypoints auto-placed from {}", feet);
-		MadoChat.chat(client, Component.literal("§b[MNU] §fTemple waypoints placed automatically."));
+		Reap3rChat.chat(client, Component.literal("§b[RNU] §fTemple waypoints placed automatically."));
 	}
 }

@@ -18,7 +18,7 @@ import com.nucleus.NucleusMod;
  * <li>Custom: block under the player's feet at capture time</li>
  * </ul>
  */
-public final class MadoBrickWaypoints {
+public final class Reap3rWaypoints {
 	public record Waypoint(String label, BlockPos pos, int index) {
 	}
 
@@ -40,7 +40,7 @@ public final class MadoBrickWaypoints {
 	private static final List<Waypoint> CUSTOM_WAYPOINTS = new ArrayList<>();
 	private static int customCounter = 0;
 
-	private MadoBrickWaypoints() {
+	private Reap3rWaypoints() {
 	}
 
 	public static synchronized void setFromOrigin(BlockPos origin) {

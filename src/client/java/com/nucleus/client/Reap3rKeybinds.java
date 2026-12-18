@@ -17,11 +17,11 @@ import com.nucleus.NucleusMod;
  * vanilla Controls and inside the config GUI.
  *
  * Crystal Hollows mod: captures only work in the Crystal Hollows
- * (the /madobrick config itself opens anywhere).
+ * (the /reap3r config itself opens anywhere).
  */
-public final class MadoBrickKeybinds {
-	public static final KeyMapping.Category MADOBRICK_CATEGORY =
-		KeyMapping.Category.register(Identifier.fromNamespaceAndPath(NucleusMod.MOD_ID, "madobrick"));
+public final class Reap3rKeybinds {
+	public static final KeyMapping.Category REAP3R_CATEGORY =
+		KeyMapping.Category.register(Identifier.fromNamespaceAndPath(NucleusMod.MOD_ID, "reap3r"));
 
 	public static KeyMapping SET_WAYPOINTS;
 	public static KeyMapping SET_CUSTOM;
@@ -30,7 +30,7 @@ public final class MadoBrickKeybinds {
 	/** Unbound by default; jumps the gambling wheel to its last second. */
 	public static KeyMapping QUICK_SPIN;
 
-	private MadoBrickKeybinds() {
+	private Reap3rKeybinds() {
 	}
 
 	public static void register() {
@@ -39,7 +39,7 @@ public final class MadoBrickKeybinds {
 				"key.nucleus.set_waypoints",
 				InputConstants.Type.KEYSYM,
 				InputConstants.KEY_G,
-				MADOBRICK_CATEGORY
+				REAP3R_CATEGORY
 			)
 		);
 		SET_CUSTOM = KeyMappingHelper.registerKeyMapping(
@@ -47,7 +47,7 @@ public final class MadoBrickKeybinds {
 				"key.nucleus.set_custom_waypoint",
 				InputConstants.Type.KEYSYM,
 				InputConstants.KEY_H,
-				MADOBRICK_CATEGORY
+				REAP3R_CATEGORY
 			)
 		);
 		REMOVE_LAST_CUSTOM = KeyMappingHelper.registerKeyMapping(
@@ -55,7 +55,7 @@ public final class MadoBrickKeybinds {
 				"key.nucleus.remove_last_custom",
 				InputConstants.Type.KEYSYM,
 				InputConstants.UNKNOWN.getValue(),
-				MADOBRICK_CATEGORY
+				REAP3R_CATEGORY
 			)
 		);
 		QUICK_SPIN = KeyMappingHelper.registerKeyMapping(
@@ -63,7 +63,7 @@ public final class MadoBrickKeybinds {
 				"key.nucleus.quick_spin",
 				InputConstants.Type.KEYSYM,
 				InputConstants.UNKNOWN.getValue(),
-				MADOBRICK_CATEGORY
+				REAP3R_CATEGORY
 			)
 		);
 	}
@@ -78,7 +78,7 @@ public final class MadoBrickKeybinds {
 		if (client.player == null || client.level == null) {
 			return;
 		}
-		if (!NucleusMod.CONFIG.madoBrickEnabled) {
+		if (!NucleusMod.CONFIG.reap3rEnabled) {
 			return;
 		}
 		if (SET_WAYPOINTS != null) {
@@ -110,18 +110,18 @@ public final class MadoBrickKeybinds {
 			return false;
 		}
 		if (!HollowsDetector.isInJungleTemple(client)) {
-			MadoChat.chat(client, Component.literal(
-				"§b[MNU] §fThis feature only works inside the Jungle Temple!"));
+			Reap3rChat.chat(client, Component.literal(
+				"§b[RNU] §fThis feature only works inside the Jungle Temple!"));
 			return false;
 		}
 		var origin = client.player.blockPosition();
-		MadoBrickWaypoints.setFromOrigin(origin);
-		MadoBrickIslandWatcher.onCapture();
+		Reap3rWaypoints.setFromOrigin(origin);
+		Reap3rIslandWatcher.onCapture();
 		NucleusMod.LOGGER.info("Temple waypoints set from {}", origin);
-		MadoChat.chat(client, Component.literal(
-			"§b[MNU] §fWaypoints set from §e" + origin.getX() + ", " + origin.getY() + ", " + origin.getZ()));
-		for (var wp : MadoBrickWaypoints.snapshot()) {
-			MadoChat.chat(client, Component.literal(
+		Reap3rChat.chat(client, Component.literal(
+			"§b[RNU] §fWaypoints set from §e" + origin.getX() + ", " + origin.getY() + ", " + origin.getZ()));
+		for (var wp : Reap3rWaypoints.snapshot()) {
+			Reap3rChat.chat(client, Component.literal(
 				"§7- §f" + wp.label() + " §7at §e"
 					+ wp.pos().getX() + ", " + wp.pos().getY() + ", " + wp.pos().getZ()));
 		}
@@ -133,31 +133,31 @@ public final class MadoBrickKeybinds {
 			return false;
 		}
 		if (!HollowsDetector.isInCrystalHollows()) {
-			MadoChat.chat(client, Component.literal(
-				"§b[MNU] §7Waypoints only work in the Crystal Hollows."));
+			Reap3rChat.chat(client, Component.literal(
+				"§b[RNU] §7Waypoints only work in the Crystal Hollows."));
 			return false;
 		}
 		var feetBelow = client.player.blockPosition().below();
-		MadoBrickWaypoints.addCustom(feetBelow);
-		MadoBrickIslandWatcher.onCapture();
+		Reap3rWaypoints.addCustom(feetBelow);
+		Reap3rIslandWatcher.onCapture();
 		NucleusMod.LOGGER.info("Custom waypoint set at {}", feetBelow);
-		MadoChat.chat(client, Component.literal(
-			"§b[MNU] §fCustom waypoint set at §e"
+		Reap3rChat.chat(client, Component.literal(
+			"§b[RNU] §fCustom waypoint set at §e"
 				+ feetBelow.getX() + ", " + feetBelow.getY() + ", " + feetBelow.getZ()
-				+ " §7(" + MadoBrickWaypoints.customCount() + "/100)"));
+				+ " §7(" + Reap3rWaypoints.customCount() + "/100)"));
 		return true;
 	}
 
 	public static void removeLastCustom(net.minecraft.client.Minecraft client) {
-		var removed = MadoBrickWaypoints.removeLastCustom();
+		var removed = Reap3rWaypoints.removeLastCustom();
 		if (removed == null) {
-			MadoChat.chat(client,
-				Component.literal("§b[MNU] §7No custom waypoints to remove."));
+			Reap3rChat.chat(client,
+				Component.literal("§b[RNU] §7No custom waypoints to remove."));
 			return;
 		}
 		NucleusMod.LOGGER.info("Custom waypoint removed at {}", removed.pos());
-		MadoChat.chat(client, Component.literal(
-			"§b[MNU] §fRemoved " + removed.label() + " at §e"
+		Reap3rChat.chat(client, Component.literal(
+			"§b[RNU] §fRemoved " + removed.label() + " at §e"
 				+ removed.pos().getX() + ", " + removed.pos().getY() + ", " + removed.pos().getZ()));
 	}
 

@@ -38,7 +38,7 @@ public final class AchievementScanner {
 	}
 
 	/**
-	 * /mado syncRuns: syncs right now if the achievement menu is already
+	 * /reap3r syncRuns: syncs right now if the achievement menu is already
 	 * open, else reports false so the command can print instructions.
 	 */
 	public static boolean syncRunsFromOpenMenu() {
@@ -50,8 +50,8 @@ public final class AchievementScanner {
 		if (official > NucleusMod.SPEEDRUN.completedRuns) {
 			adoptOfficialRunCount(client, official);
 		} else {
-			MadoChat.chat(client, Component.literal(
-				"§b[MNU] §7Run count already in sync: §e" + NucleusMod.SPEEDRUN.completedRuns));
+			Reap3rChat.chat(client, Component.literal(
+				"§b[RNU] §7Run count already in sync: §e" + NucleusMod.SPEEDRUN.completedRuns));
 		}
 		return true;
 	}
@@ -60,8 +60,8 @@ public final class AchievementScanner {
 		NucleusMod.SPEEDRUN.completedRuns = official;
 		NucleusMod.SPEEDRUN.save();
 		recheck(true);
-		MadoChat.chat(client, Component.literal(
-			"§b[MNU] §7Run count synced with Hypixel achievements: §e" + official));
+		Reap3rChat.chat(client, Component.literal(
+			"§b[RNU] §7Run count synced with Hypixel achievements: §e" + official));
 		NucleusMod.LOGGER.info("Run count synced from achievement menu: {}", official);
 	}
 

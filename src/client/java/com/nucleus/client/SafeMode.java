@@ -11,7 +11,7 @@ import com.nucleus.NucleusMod;
  * SAFE MODE: blocks every /warp except /warp nucleus|cn. Checked at packet
  * level ({@code ClientPacketListener.sendCommand}), so it catches warps no
  * matter the sender — typed chat, keybind mods, or anything firing commands
- * without opening chat. Toggled in the Features tab or via /mado safe.
+ * without opening chat. Toggled in the Features tab or via /reap3r safe.
  */
 public final class SafeMode {
 	private SafeMode() {
@@ -54,8 +54,8 @@ public final class SafeMode {
 				lastBlocked = shown;
 				lastBlockedAt = now;
 			}
-			MadoChat.chat(Minecraft.getInstance(), Component.literal(
-				"§b[MNU] §cBlocked by SAFE MODE: §f" + shown));
+			Reap3rChat.chat(Minecraft.getInstance(), Component.literal(
+				"§b[RNU] §cBlocked by SAFE MODE: §f" + shown));
 		} catch (Exception ignored) {
 		}
 	}

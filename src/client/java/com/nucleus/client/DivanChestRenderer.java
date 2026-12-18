@@ -29,7 +29,7 @@ public final class DivanChestRenderer {
 		if (client.level == null || client.player == null) {
 			return;
 		}
-		if (!NucleusMod.CONFIG.madoBrickEnabled) {
+		if (!NucleusMod.CONFIG.reap3rEnabled) {
 			return;
 		}
 		if (!NucleusMod.CONFIG.divanChestEnabled) {
@@ -71,8 +71,8 @@ public final class DivanChestRenderer {
 					primary = pos;
 				}
 			}
-			int dimOutline = MadoBrickWaypointRenderer.dimColor(color, 0.35f);
-			int dimFill = (0x22 << 24) | (MadoBrickWaypointRenderer.dimColor(color, 0.35f) & 0x00FFFFFF);
+			int dimOutline = Reap3rWaypointRenderer.dimColor(color, 0.35f);
+			int dimFill = (0x22 << 24) | (Reap3rWaypointRenderer.dimColor(color, 0.35f) & 0x00FFFFFF);
 			for (BlockPos pos : allowed) {
 				try {
 					Vec3 center = Vec3.atCenterOf(pos);
@@ -125,8 +125,8 @@ public final class DivanChestRenderer {
 			BlockPos ghost = DivanDetectorSolver.lastRealSpot();
 			if (ghost != null) {
 				try {
-					int dimOutline = MadoBrickWaypointRenderer.dimColor(color, 0.35f);
-					int dimFill = (0x22 << 24) | (MadoBrickWaypointRenderer.dimColor(color, 0.35f) & 0x00FFFFFF);
+					int dimOutline = Reap3rWaypointRenderer.dimColor(color, 0.35f);
+					int dimFill = (0x22 << 24) | (Reap3rWaypointRenderer.dimColor(color, 0.35f) & 0x00FFFFFF);
 					AABB box = new AABB(ghost).inflate(0.02);
 					Gizmos.cuboid(box, GizmoStyle.strokeAndFill(dimOutline, outlineWidth, dimFill));
 				} catch (Exception ignored) {

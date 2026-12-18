@@ -375,7 +375,7 @@ public final class Achievements {
 	/** Full unlock presentation: chat line, toast sound and screen alert. */
 	static void celebrate(Entry e) {
 		Minecraft client = Minecraft.getInstance();
-		MadoChat.chat(client, Component.literal("§b[MNU] §fAchievement unlocked: §f")
+		Reap3rChat.chat(client, Component.literal("§b[RNU] §fAchievement unlocked: §f")
 			.append(hoverable(titleComponent(e), e.desc())));
 		// The jingle is saved for the big ones: Hard and above.
 		if (e.tier() >= HARD) {
@@ -410,7 +410,7 @@ public final class Achievements {
 	public static void showAlert(Entry e) {
 		try {
 			Minecraft client = Minecraft.getInstance();
-			if (client == null || client.gui == null || !MadoChat.allowed()) {
+			if (client == null || client.gui == null || !Reap3rChat.allowed()) {
 				return;
 			}
 			client.gui.hud.setTimes(3, 70, 20);
@@ -560,8 +560,8 @@ public final class Achievements {
 				present(() -> celebrate(e));
 				return;
 			}
-			present(() -> MadoChat.chat(Minecraft.getInstance(),
-				Component.literal("§b[MNU] §fAchievement unlocked: §f")
+			present(() -> Reap3rChat.chat(Minecraft.getInstance(),
+				Component.literal("§b[RNU] §fAchievement unlocked: §f")
 					.append(hoverable(Component.literal(funName(id)), funDesc(id)))));
 		} else if (REPEATABLE.contains(id)) {
 			// Already unlocked: chat-only repeat with running total, no
@@ -575,8 +575,8 @@ public final class Achievements {
 			Component name = e != null
 				? hoverable(titleComponent(e, false), e.desc())
 				: Component.literal(funName(id));
-			present(() -> MadoChat.chat(client,
-				Component.literal("§b[MNU] §fAchievement repeated §7(x" + n + " total)§f: ").append(name)));
+			present(() -> Reap3rChat.chat(client,
+				Component.literal("§b[RNU] §fAchievement repeated §7(x" + n + " total)§f: ").append(name)));
 		}
 	}
 
