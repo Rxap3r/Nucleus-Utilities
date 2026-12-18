@@ -32,8 +32,8 @@ import com.nucleus.client.ui.ItemPopup;
  * Casino jackpot sequence with a predetermined outcome (the detected drop):
  * <ol>
  * <li>INTRO — "WHEEL FEATURE!" card.</li>
- * <li>POWER — spin-power gamble (hidden 0-100 roll, shown tier).</li>
- * <li>LUCK — luck gamble (hidden rarity-weighted 0-100, shown tier).</li>
+ * <li>POWER — spin-power gamble (hidden 0-100, ranged by the drop, shown tier).</li>
+ * <li>LUCK — luck gamble (hidden 0-100, ranged by the drop, shown tier).</li>
  * <li>WHEEL — a segmented wheel (Claw / Alloy / Jaderald / Fragment /
  * Mixture / Flawless / Jade) spins fast, then eases out over ~12s and
  * lands inside the outcome segment. Peg clicks slow down with the wheel
@@ -164,9 +164,9 @@ public final class JackpotAnimation {
 	static long luckEnd = 0L;
 	static long wheelEnd = 0L;
 	static long seqEnd = 0L;
-	/** Hidden 0-100 spin-power roll (uniform). Drives wheel revolutions. */
+	/** Hidden 0-100 spin-power roll (see JackpotRolls). Drives wheel revolutions. */
 	static int powerRoll = 50;
-	/** Hidden 0-100 luck roll (rarity-weighted). Boosts the win shower. */
+	/** Hidden 0-100 luck roll (see JackpotRolls). Boosts the win shower. */
 	static int luckRoll = 50;
 	static double luckMult = 1.0;
 	static boolean powerDinged = false;
@@ -276,20 +276,11 @@ public final class JackpotAnimation {
 		previewRun = preview;
 		seqStart = now;
 
-		// Spin-power mini gamble: uniform 0-100, hidden number, shown tier.
-		powerRoll = ThreadLocalRandom.current().nextInt(101);
-		// Luck mini gamble: rare drops lean above 50, cheap drops (besides
-		// jaderald) lean below — a flat 20% nudge each way.
-		int luck = ThreadLocalRandom.current().nextInt(101);
-		boolean rare = t == DropType.QUICK_CLAW || t == DropType.JADE_DYE || t == DropType.DIVANS_ALLOY;
-		boolean cheap = t == DropType.DIVAN_FRAGMENT || t == DropType.GEMSTONE_MIXTURE
-			|| t == DropType.FLAWLESS_GEMSTONE;
-		if (rare && luck <= 50 && ThreadLocalRandom.current().nextDouble() < 0.2) {
-			luck = 51 + ThreadLocalRandom.current().nextInt(50);
-		} else if (cheap && luck > 50 && ThreadLocalRandom.current().nextDouble() < 0.2) {
-			luck = ThreadLocalRandom.current().nextInt(50);
-		}
-		luckRoll = luck;
+		// Spin-power and luck mini gambles: hidden 0-100 numbers picked from
+		// a range that fits the drop, so the tiers shown hint at what's coming
+		// (a Jade Dye never opens with "Super unlucky").
+		powerRoll = JackpotRolls.power(t, ThreadLocalRandom.current());
+		luckRoll = JackpotRolls.luck(t, ThreadLocalRandom.current());
 		luckMult = 0.6 + (luckRoll / 100.0) * 0.9;
 		powerDinged = false;
 		luckDinged = false;
