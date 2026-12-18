@@ -97,6 +97,26 @@ Run History. Building on that:
 - **Custom item prices**: let the player override a price (e.g. for items
   they keep instead of sell).
 
+## Bug: run timer can start far too late
+
+Found while testing: a 5+ minute run was saved as about 30 seconds and
+unlocked the fastest-run achievement.
+
+Why: the timer starts when the player walks *out* of a small start area at
+the Nucleus (`SpeedrunManager` BOX_*), and only if they were inside it
+first. If the run didn't begin there, the timer starts the first time the
+player passes through that area later, often while placing the crystals,
+and the 5th placement ends the run right after.
+
+- **Sanity check before saving**: a run where none of the splits before
+  "place" were done (or that is impossibly short) is saved as "incomplete":
+  no best time, no fast-run achievements, a chat note saying why.
+- **Clearer start**: say in chat where the timer starts, and add a manual
+  start (keybind or `/nut start`) for runs that begin elsewhere.
+- **Remove a run** from Run History, so a bad run can be deleted (and its
+  best time recalculated).
+- Decide what to do with achievements already unlocked by a bad run.
+
 ## Reliability and code quality
 
 Done on dev after 3.0.0:
