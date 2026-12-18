@@ -90,9 +90,9 @@ Next:
 
 ## Housekeeping
 
-- A `CHANGELOG.md`, filled in at each release (the release workflow can keep
-  generating notes from commits as well).
-- Decide whether `raw_assets/` (original art sources) should stay in the repo.
+- [x] `CHANGELOG.md` added; fill it in at each release (the release workflow
+  can keep generating notes from commits as well).
+- [x] `raw_assets/` removed: none of it was used by the build.
 - Review the remaining non-Nucleus extras (Rngdle, seasons, menu themes) and
   keep, trim or make them optional.
 

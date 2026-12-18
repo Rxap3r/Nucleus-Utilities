@@ -21,6 +21,11 @@ the whole bundle.
   tracker.
 - Fun **achievements** to keep you on the grind.
 
+The wheel itself always looks the same. The item icons on it use Hypixel's
+own item models, so they show the real items when you accept Hypixel's
+server resource pack, and plain paper without it (Quick Claw and Jade Dye are
+heads and always look right).
+
 ## Install
 
 1. Install [Fabric Loader](https://fabricmc.net/use/) 0.19.5 or newer for
@@ -60,8 +65,28 @@ waypoint" and "Quick-spin gambling wheel" are unbound by default.
   that commit with the same version (e.g. `3.0.0`). The release workflow
   builds the jar and attaches it to a GitHub Release.
 - Build locally with `./gradlew build` (Java 25). The jar lands in
-  `build/libs/`.
-- Ideas and planned changes: see [ROADMAP.md](ROADMAP.md).
+  `build/libs/`. The build also runs the tests (`./gradlew test` for just
+  those); GitHub runs the same build on every push.
+- Tests live in `src/test/java` and cover the chat parsers, loot pricing and
+  settings migrations. When Hypixel changes a chat line, add the new wording
+  as a test case first.
+- Errors the mod recovers from go through `NucleusLog.ignored(ex)`, which
+  logs once per code location. Use it instead of an empty `catch`.
+- Settings changes that need a one-time fix for existing users: raise
+  `CONFIG_VERSION` in `NucleusConfig` and add the next numbered step to
+  `migrate()`.
+- Code layout: chat and packet parsing in `*Detector`/`*Tracker` classes,
+  the wheel in the `Jackpot*` classes, the settings screen as a chain of one
+  class per tab (`Reap3rTabs` holds what they share, `Reap3rScreen` sits on
+  top).
+- Changes per version: [CHANGELOG.md](CHANGELOG.md). Ideas and planned
+  changes: [ROADMAP.md](ROADMAP.md).
+
+## Troubleshooting
+
+If a feature stops working, look in `.minecraft/logs/latest.log` for lines
+with "Recovered from an error at". They name the spot in the code that failed;
+include them when reporting a bug.
 
 ## Hypixel rules
 
