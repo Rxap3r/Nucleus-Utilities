@@ -29,6 +29,9 @@ the whole bundle.
   step, and killing Bal with Wither Cloak, Terminator and Terror armor.
   Put your own guide in `config/nucleus/guide.txt` to replace it.
 - **Speedrun timer** with automatic splits, a splits HUD and full run history.
+  It starts at the first crystal you pick up and ends on the 5th placement,
+  then waits for the next run's first crystal (or start it by hand with
+  `/nut start` or a key).
 - **Temple waypoints** (hotkey) for the jungle etherwarp and cheese, and
   custom waypoints per lobby that come back when you rejoin.
 - **Bal timer**: tracks when Bal can respawn.
@@ -67,6 +70,7 @@ heads and always look right).
 | `/nut wheelstats` | Wheel Stats (spins, biggest win, latest spins) |
 | `/nut session` (or `/nut drops`) | Every drop this session or all time: amount, drop rate, value; set your own prices |
 | `/nut profit reset` | Start a new session for the profit HUD |
+| `/nut start` | Start (or restart) the run timer by hand |
 | `/nut stop` | Cancel the current run |
 | `/nut safe [on\|off]` | Toggle SAFE MODE (blocks every `/warp` except `/warp nucleus`); says whether it's now on or off |
 | `/nut waypoints [on\|off]` | Open the waypoint settings, or show/hide all waypoints at once |

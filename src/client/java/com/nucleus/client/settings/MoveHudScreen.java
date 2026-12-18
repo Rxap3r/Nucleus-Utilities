@@ -271,14 +271,15 @@ public class MoveHudScreen extends Screen {
 			};
 		}
 		if (SpeedrunManager.state() == SpeedrunManager.State.FINISHED) {
-			return new String[] { "Run " + SpeedrunStore.fmt(SpeedrunManager.finishedTotalMs()) + " done!" };
+			return new String[] { "Run " + SpeedrunStore.fmt(SpeedrunManager.finishedTotalMs())
+				+ (SpeedrunManager.finishedIncomplete() != null ? " (incomplete)" : " done!"), "Next: first crystal" };
 		}
 		return new String[] { "Run --:--.- (0/8)", "-> Give egg" };
 	}
 
 	private static int[] speedrunColors() {
 		if (SpeedrunManager.state() == SpeedrunManager.State.FINISHED) {
-			return new int[] { 0xFF55FF55 };
+			return new int[] { SpeedrunManager.finishedIncomplete() != null ? 0xFFFFC040 : 0xFF55FF55, 0xFF888888 };
 		}
 		return new int[] { 0xFFFFFFFF, 0xFF55FFFF };
 	}

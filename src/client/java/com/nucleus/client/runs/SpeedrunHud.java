@@ -64,8 +64,11 @@ public final class SpeedrunHud implements HudElement {
 			color1 = 0xFFFFFFFF;
 			color2 = headColor;
 		} else {
-			line1 = "Run " + SpeedrunStore.fmt(SpeedrunManager.finishedTotalMs()) + " done!";
-			color1 = 0xFF55FF55;
+			boolean incomplete = SpeedrunManager.finishedIncomplete() != null;
+			line1 = "Run " + SpeedrunStore.fmt(SpeedrunManager.finishedTotalMs()) + (incomplete ? " (incomplete)" : " done!");
+			color1 = incomplete ? 0xFFFFC040 : 0xFF55FF55;
+			line2 = "Next: first crystal";
+			color2 = 0xFF888888;
 		}
 
 		String best = null;

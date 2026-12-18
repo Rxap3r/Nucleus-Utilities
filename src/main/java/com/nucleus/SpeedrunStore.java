@@ -169,6 +169,19 @@ public class SpeedrunStore {
 		 * Null for runs saved before this was kept: the switch decides.
 		 */
 		public Boolean apparatus = null;
+		/**
+		 * How the timer started: 0 = the old rule (walking out of the warp
+		 * area, so the time includes planning and the walk), 1 = the first
+		 * crystal pickup, 2 = started by hand. Missing in old saves, so 0.
+		 */
+		public int startRule = 0;
+		/** True when the run didn't look real at the finish (see RunStart): no best time, no achievements. */
+		public boolean incomplete = false;
+	}
+
+	/** True when a run can set best times: started by the current rules, complete, with details. */
+	public static boolean countsForRecords(RunRecord r) {
+		return r != null && r.totalMs >= 0 && r.startRule >= 1 && !r.incomplete && !isTimeOnly(r);
 	}
 	/** A run whose only known detail is its time (from before full history was kept). */
 	private static RunRecord timeOnly(long totalMs) {
@@ -196,8 +209,14 @@ public class SpeedrunStore {
 	/** HUD text scale 0.5-3.0. */
 	public float speedTimerScale = 1.0f;
 
+	/** The timer start rule saved bests follow (see {@link RunRecord#startRule}). */
+	public static final int TIMER_RULE = 1;
+	/** The start rule the saved bests were set under (0 = before the first-crystal start). */
+	public int timerRule = 0;
+
 	public void load() {
 		if (!Files.exists(PATH)) {
+			timerRule = TIMER_RULE;
 			loadRuns();
 			return;
 		}
@@ -361,6 +380,11 @@ public class SpeedrunStore {
 			speedTimerY = loaded.speedTimerY;
 			if (loaded.speedTimerScale >= 0.5f && loaded.speedTimerScale <= 3.0f) {
 				speedTimerScale = loaded.speedTimerScale;
+			}
+			timerRule = loaded.timerRule;
+			if (applyTimerRule()) {
+				NucleusMod.LOGGER.info("Run timer now starts at the first crystal: old best times no longer count as records");
+				save();
 			}
 		} catch (Exception e) {
 			NucleusMod.LOGGER.warn("Failed to read speedrun store: {}", e.getMessage());
@@ -628,6 +652,15 @@ public class SpeedrunStore {
 	 */
 	public boolean submitRun(long totalMs, List<String> ids, List<Long> timesMs, List<Long> segmentMs,
 		RunRecord record) {
+		if (record != null && record.incomplete) {
+			// Kept in the history (loot and profit count) but never a record.
+			runTotals.add(totalMs);
+			runHistory.add(record);
+			save();
+			markRunsDirty();
+			flushRuns(true);
+			return false;
+		}
 		boolean newBest = bestTotalMs < 0 || totalMs < bestTotalMs;
 		if (newBest) {
 			bestTotalMs = totalMs;
@@ -667,6 +700,94 @@ public class SpeedrunStore {
 	}
 
 	/**
+	 * One-time step when the timer's start rule changes: best times set
+	 * under the old rule included the walk from the warp, so they stop
+	 * counting as records (the runs stay in Run History, marked). Returns
+	 * true when something changed. Achievements are left alone.
+	 */
+	public boolean applyTimerRule() {
+		if (timerRule >= TIMER_RULE) {
+			return false;
+		}
+		timerRule = TIMER_RULE;
+		recomputeBests();
+		return true;
+	}
+
+	/**
+	 * Rebuilds the best total, the best run's splits and the best split and
+	 * segment times from Run History, using only runs that count for
+	 * records ({@link #countsForRecords}).
+	 */
+	public void recomputeBests() {
+		bestTotalMs = -1;
+		bestSplits = new HashMap<>();
+		bestSegments = new HashMap<>();
+		bestRunSplits = new HashMap<>();
+		RunRecord best = null;
+		for (RunRecord r : runHistory) {
+			if (!countsForRecords(r)) {
+				continue;
+			}
+			if (best == null || r.totalMs < best.totalMs) {
+				best = r;
+			}
+			for (int i = 0; i < r.ids.size() && i < r.splits.size(); i++) {
+				Long t = r.splits.get(i);
+				Long prev = bestSplits.get(r.ids.get(i));
+				if (t != null && (prev == null || t < prev)) {
+					bestSplits.put(r.ids.get(i), t);
+				}
+			}
+			for (int i = 0; i < r.ids.size() && i < r.segments.size(); i++) {
+				Long t = r.segments.get(i);
+				Long prev = bestSegments.get(r.ids.get(i));
+				if (t != null && t >= 500L && (prev == null || t < prev)) {
+					bestSegments.put(r.ids.get(i), t);
+				}
+			}
+		}
+		if (best != null) {
+			bestTotalMs = best.totalMs;
+			for (int i = 0; i < best.ids.size() && i < best.splits.size(); i++) {
+				bestRunSplits.put(best.ids.get(i), best.splits.get(i));
+			}
+		}
+	}
+
+	/**
+	 * Deletes run {@code index} (in {@link #runHistory}) for good: its time,
+	 * its split times in the averages, and the bests are rebuilt without it.
+	 * Achievements stay as they are. Returns the removed run, or null.
+	 */
+	public RunRecord removeRun(int index) {
+		if (index < 0 || index >= runHistory.size()) {
+			return null;
+		}
+		int totalsIndex = index + (runTotals.size() - runHistory.size());
+		RunRecord r = runHistory.remove(index);
+		if (totalsIndex >= 0 && totalsIndex < runTotals.size()) {
+			runTotals.remove(totalsIndex);
+		}
+		if (!r.incomplete) {
+			for (int i = 0; i < r.ids.size() && i < r.segments.size(); i++) {
+				List<Long> hist = segmentHistory.get(r.ids.get(i));
+				if (hist != null) {
+					hist.remove(r.segments.get(i));
+					if (hist.isEmpty()) {
+						segmentHistory.remove(r.ids.get(i));
+					}
+				}
+			}
+		}
+		recomputeBests();
+		save();
+		markRunsDirty();
+		flushRuns(true);
+		return r;
+	}
+
+	/**
 	 * Mean segment duration for a split across finished runs (-1 when empty).
 	 */
 	public long segmentAverageMs(String id) {
@@ -688,11 +809,21 @@ public class SpeedrunStore {
 	 * protection at any sample size. Returns -1 when empty.
 	 */
 	public long trimmedAverageMs() {
-		int n = runTotals.size();
+		List<Long> sorted = new ArrayList<>();
+		if (runHistory.size() == runTotals.size()) {
+			// Incomplete runs (impossible times) stay out of the average.
+			for (int i = 0; i < runTotals.size(); i++) {
+				if (!runHistory.get(i).incomplete) {
+					sorted.add(runTotals.get(i));
+				}
+			}
+		} else {
+			sorted.addAll(runTotals);
+		}
+		int n = sorted.size();
 		if (n == 0) {
 			return -1;
 		}
-		List<Long> sorted = new ArrayList<>(runTotals);
 		sorted.sort(Long::compare);
 		int drop = n >= 3 ? Math.max(1, (int) Math.round(n * 0.01)) : 0;
 		drop = Math.min(drop, (n - 1) / 2);

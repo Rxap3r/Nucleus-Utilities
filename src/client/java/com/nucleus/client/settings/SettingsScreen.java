@@ -264,6 +264,9 @@ public class SettingsScreen extends SoundsTab {
 		if (currentTab == Tab.ACHIEVEMENTS && event.button() == 0 && achClick(event.x(), event.y())) {
 			return true;
 		}
+		if (currentTab == Tab.ACHIEVEMENTS && event.button() == 1 && achRightClick(event.x(), event.y())) {
+			return true;
+		}
 		if (zoomed() && inViewport(event.x(), event.y())) {
 			var ve = toVirtual(event);
 			for (var child : this.children()) {

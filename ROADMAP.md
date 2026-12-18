@@ -92,42 +92,31 @@ Run History. Building on that:
   pages.
 - [x] **Custom item prices**: click an item on the drops page.
 
-## Bug: run timer can start far too late
+## Fixed: run timer could start far too late
 
 Found while testing: a 5+ minute run was saved as about 30 seconds and
-unlocked the fastest-run achievement.
+unlocked the fastest-run achievement. The timer started when the player
+walked out of the `/warp nucleus` area, but only once the mod knew it was in
+the Crystal Hollows (read from the sidebar a moment after the warp), so a
+quick start was missed and the timer started later, often while placing.
 
-Why: the timer starts when the player walks *out* of the area where
-`/warp nucleus` drops them (`SpeedrunManager` BOX_*), but only once the mod
-knows it's in the Crystal Hollows. That check reads the sidebar and tab list
-once a second, and they arrive a moment after the warp. Leave the warp spot
-quickly and the start is missed; the timer then starts the next time the
-player passes through that area, often while placing the crystals, and the
-5th placement ends the run right after.
-
-- **New start rule (owner's choice)**: the timer no longer starts at the
-  warp spot, because players plan the route and get ready there first. It
-  starts when the first crystal is collected (its pickup chat line). Quest
-  steps before it, like Yolkar's, don't start it: too fragile to detect.
-  That pickup counts as the start, not as a split.
-- **Back-to-back runs**: when the 5th crystal is placed, the run is saved
-  and the timer resets right away and waits (looting doesn't count) until
-  the next run's first crystal. No need to leave and warp back in.
-- Best times from the old start rule included the walk from the warp, so
-  they aren't comparable: keep them, but mark them "old timer" in Run
-  History and don't count them for new records.
-- **Sanity check before saving**: a run where none of the splits before
-  "place" were done (or that is impossibly short) is saved as "incomplete":
-  no best time, no fast-run achievements, a chat note saying why.
-- **Manual start**: a hotkey and `/nut start` start (or restart) the timer
-  by hand, for anyone who wants to count from somewhere else.
-- **Remove a run** from Run History, so a bad run can be deleted (and its
-  best time recalculated).
-- Achievements already unlocked by a bad run stay unlocked (owner's
-  choice). Instead, add **reset achievements** to the Achievements tab: a
-  button that relocks all of them, behind a "click again to confirm" step,
-  and a way to relock a single one (e.g. right-click). Hidden ones go back
-  to hidden.
+- [x] **New start rule (owner's choice)**: the first crystal pickup starts
+  the timer (`RunStart.pickup`: the "CRYSTAL FOUND (x/5)" line or title, or a
+  "found ... crystal" line). It's the start, not a split; quest steps before
+  it (Yolkar, a Keeper tool) are left out of the run.
+- [x] **Back-to-back runs**: the 5th placement saves the run and the timer
+  waits for the next first crystal.
+- [x] Old best times are marked "old timer" in Run History and don't count
+  for records (`timerRule` step on first load rebuilds the bests).
+- [x] **Sanity check**: under 1 minute, or no split before "place" seen →
+  saved as "incomplete": no best time, no achievements, a chat note.
+- [x] **Manual start**: `/nut start` and an unbound hotkey.
+- [x] **Remove a run** from Run History (click twice); bests rebuilt.
+- [x] Unlocked achievements stay unlocked (owner's choice); **reset
+  achievements** in the Achievements tab ("Reset all", click twice) and
+  right-click twice to relock one. Hidden ones go back to hidden.
+- The "under 30 seconds" joke achievement still unlocks from such a run
+  (it's the only way to get it); nothing else does.
 
 ## Last, after the features above: tidy the settings screen
 

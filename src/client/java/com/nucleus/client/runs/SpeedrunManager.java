@@ -6,7 +6,6 @@ import java.util.ArrayList;
 import java.util.List;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 
 import com.nucleus.NucleusMod;
@@ -21,17 +20,23 @@ import com.nucleus.client.hollows.PetAlert;
 /**
  * Crystal Hollows crystal-run speedrun timer.
  *
- * <p>Route: leave the start box -&gt; splits in user order, then the locked
- * "place all crystals" split. The run ENDS on the 5th crystal placement
- * even if other splits are still open — no box return needed. Leaving
- * the box again starts the next run.
+ * <p>Start: the first crystal pickup (see {@link RunStart#pickup}). The
+ * warp spot doesn't start it: players plan the route there first, and the
+ * old "walk out of the warp area" start was missed whenever the Crystal
+ * Hollows check lagged behind the warp. That pickup is the start, not a
+ * split; quest steps done before it (Yolkar, a Keeper tool) are left out of
+ * the run. {@code /nut start} or the hotkey starts the timer by hand.
+ *
+ * <p>Route: splits in user order, then the locked "place all crystals"
+ * split. The run ENDS on the 5th crystal placement even if other splits are
+ * still open. The timer then waits for the next run's first crystal, so
+ * runs can go back to back without leaving.
  *
  * <p>AFK: 60s of no input deducts 60s once and pauses the timer until the
  * player moves again.
  *
  * <p>Detection methods (see Hypixel wiki research):
  * <ul>
- * <li>Start box: polled feet-block AABB every tick, edge-triggered.</li>
  * <li>Yolkar egg: his NPC success dialogue ("Well done," / "covering you in
  * my foul stench") — NPC-gated so chat copycats can't fire it.</li>
  * <li>First tool: a Keeper's return line ("you have returned the
@@ -62,7 +67,8 @@ public final class SpeedrunManager {
 		IDLE, RUNNING, FINISHED
 	}
 
-	// Start/finish box corners (inclusive): (524,106,555) to (502,115,544).
+	// Where /warp nucleus drops you, corners inclusive: (524,106,555) to (502,115,544).
+	// The timer no longer starts here (see the class comment); Hide Bundle uses it.
 	private static final int BOX_MIN_X = 502;
 	private static final int BOX_MAX_X = 524;
 	private static final int BOX_MIN_Y = 106;
@@ -70,7 +76,7 @@ public final class SpeedrunManager {
 	private static final int BOX_MIN_Z = 544;
 	private static final int BOX_MAX_Z = 555;
 
-	/** The run start/finish region (also what Hide Bundle blacks out). */
+	/** The area around the warp spot and the nucleus (what Hide Bundle blacks out). */
 	public static net.minecraft.world.phys.AABB startBox() {
 		return new net.minecraft.world.phys.AABB(
 			BOX_MIN_X, BOX_MIN_Y, BOX_MIN_Z, BOX_MAX_X + 1, BOX_MAX_Y + 1, BOX_MAX_Z + 1);
@@ -87,7 +93,18 @@ public final class SpeedrunManager {
 	/** Splits really completed this run (not skipped / closed by the 5th placement), in order. */
 	private static final List<String> doneOrder = new ArrayList<>();
 	private static long finishedTotalMs = -1;
-	private static boolean wasInBox = false;
+	/** Why the last finished run was saved as incomplete (null = it counted). */
+	private static String finishedIncomplete = null;
+	/** How this run was started: 1 = first crystal, 2 = by hand (see RunRecord.startRule). */
+	private static int startRule = 1;
+	/**
+	 * Set when the start came from a pickup line that didn't say which
+	 * crystal: the next line naming one (within a few seconds) is that same
+	 * pickup, not a split.
+	 */
+	private static long unnamedStartUntil = 0L;
+	/** Quest steps seen while waiting for the first crystal: done before the clock started. */
+	private static final java.util.Set<String> doneBeforeStart = new java.util.HashSet<>();
 	private static int tickCounter = 0;
 	/** Crystal placements seen this run (5 ends it). */
 	private static int placeCount = 0;
@@ -201,6 +218,11 @@ public final class SpeedrunManager {
 		return finishedTotalMs;
 	}
 
+	/** Why the last finished run didn't count, or null when it did. */
+	public static String finishedIncomplete() {
+		return finishedIncomplete;
+	}
+
 	public static List<String> runOrder() {
 		return new ArrayList<>(runOrder);
 	}
@@ -237,7 +259,8 @@ public final class SpeedrunManager {
 		doneOrder.clear();
 		splitIdx = 0;
 		finishedTotalMs = -1;
-		wasInBox = false;
+		finishedIncomplete = null;
+		doneBeforeStart.clear();
 		placeCount = 0;
 		placedCrystals.clear();
 		lobbyRuns = 0;
@@ -296,11 +319,12 @@ public final class SpeedrunManager {
 		doneOrder.clear();
 		splitIdx = 0;
 		finishedTotalMs = -1;
+		finishedIncomplete = null;
+		doneBeforeStart.clear();
 		placeCount = 0;
 		placedCrystals.clear();
 		AFK.reset();
-		wasInBox = client.player != null && inBox(client.player.blockPosition());
-		ModChat.chat(client, Component.literal("§b[NUT] §7Speedrun reset."));
+		ModChat.chat(client, Component.literal("§b[NUT] §7Speedrun reset. §8The timer starts at your next first crystal."));
 	}
 
 	public static void printHistory() {
@@ -411,22 +435,17 @@ public final class SpeedrunManager {
 	public static void tick(Minecraft client) {
 		tickCounter++;
 		if (client.player == null || client.level == null) {
-			wasInBox = false;
 			return;
 		}
 		if (!NucleusMod.CONFIG.speedrunEnabled) {
 			return;
 		}
-		boolean inBox = inBox(client.player.blockPosition());
 
 		switch (state) {
-			case IDLE -> {
+			case IDLE, FINISHED -> {
 				// AFK baseline at 4Hz (plenty for a 60s threshold).
 				if (tickCounter % 5 == 0) {
 					AFK.poll(client, false);
-				}
-				if (wasInBox && !inBox && HollowsDetector.isInCrystalHollows()) {
-					startRun(client);
 				}
 			}
 			case RUNNING -> {
@@ -442,16 +461,32 @@ public final class SpeedrunManager {
 					ModChat.chat(client, Component.literal("§b[NUT] §aWelcome back — timer resumed."));
 				}
 			}
-			case FINISHED -> {
-				if (tickCounter % 5 == 0) {
-					AFK.poll(client, false);
-				}
-				if (wasInBox && !inBox && HollowsDetector.isInCrystalHollows()) {
-					startRun(client);
-				}
-			}
 		}
-		wasInBox = inBox;
+	}
+
+	/** Title packets: "CRYSTAL FOUND (1/5)" can start the timer like the chat line. */
+	public static void onTitleText(String raw) {
+		Minecraft client = Minecraft.getInstance();
+		if (client.player == null || raw == null || state == State.RUNNING || !NucleusMod.CONFIG.speedrunEnabled) {
+			return;
+		}
+		RunStart.Pickup p = RunStart.pickup(HollowsDetector.stripFormatting(raw).toLowerCase());
+		if (p != null) {
+			startRun(client, p.crystal(), false);
+		}
+	}
+
+	/** /nut start and the hotkey: start (or restart) the timer right now. */
+	public static void startByHand() {
+		Minecraft client = Minecraft.getInstance();
+		if (client.player == null) {
+			return;
+		}
+		boolean restart = state == State.RUNNING;
+		startRun(client, null, true);
+		ModChat.chat(client, Component.literal(restart
+			? "§b[NUT] §7Timer restarted by hand. §8The old run wasn't saved."
+			: "§b[NUT] §7Timer started by hand."));
 	}
 
 	public static void onGameMessage(String raw) {
@@ -472,12 +507,45 @@ public final class SpeedrunManager {
 				ObjectiveSounds.onObjective(ObjectiveSounds.Trigger.PLACE);
 			}
 		}
-		if (state != State.RUNNING || splitIdx >= runOrder.size()) {
-			return;
-		}
-		// Player chat can say anything — only the server's own lines split.
+		// Player chat can say anything — only the server's own lines count.
 		if (ChatLines.isPlayerChat(norm)) {
 			return;
+		}
+		if (state != State.RUNNING) {
+			if (!NucleusMod.CONFIG.speedrunEnabled) {
+				return;
+			}
+			RunStart.Pickup p = RunStart.pickup(norm);
+			if (p != null) {
+				startRun(client, p.crystal(), false);
+				return;
+			}
+			// Quest steps before the first crystal: remembered so the run
+			// doesn't wait for them, but they don't start the clock.
+			for (String id : new String[] { "yolkar", "tool" }) {
+				if (splitHit(id, norm)) {
+					doneBeforeStart.add(id);
+				}
+			}
+			return;
+		}
+		if (splitIdx >= runOrder.size()) {
+			return;
+		}
+		// The crystal of an unnamed start pickup, named a moment later: the
+		// same pickup, not a split.
+		if (unnamedStartUntil > 0L) {
+			String c = norm.contains("placed") || norm.contains("[npc]") ? null : RunStart.crystalIn(norm);
+			if (c != null && System.currentTimeMillis() < unnamedStartUntil) {
+				unnamedStartUntil = 0L;
+				int k = runOrder.indexOf(c);
+				if (k >= splitIdx) {
+					runOrder.remove(k);
+					return;
+				}
+			} else if (System.currentTimeMillis() >= unnamedStartUntil) {
+				unnamedStartUntil = 0L;
+			}
 		}
 		// 5th crystal placed: the run ends here no matter which splits are
 		// still open (as long as the run started and tracks "place").
@@ -512,7 +580,7 @@ public final class SpeedrunManager {
 	}
 
 	/** Does this server line complete split {@code id}? ("place" ends via the placement counter.) */
-	private static boolean splitHit(String id, String norm) {
+	static boolean splitHit(String id, String norm) {
 		return switch (id) {
 			case "yolkar" -> ChatLines.isNpc(norm) && norm.contains("yolkar")
 				&& (norm.contains("well done") || norm.contains("covering you in my foul stench"));
@@ -533,8 +601,23 @@ public final class SpeedrunManager {
 		return null;
 	}
 
-	private static void startRun(Minecraft client) {
+	/**
+	 * Starts the clock. {@code crystal} is the crystal whose pickup started
+	 * it (null when the line didn't say, or by hand): it is left out of the
+	 * run's splits, like quest steps done while waiting.
+	 */
+	private static void startRun(Minecraft client, String crystal, boolean byHand) {
 		runOrder = NucleusMod.SPEEDRUN.runSnapshot();
+		if (!byHand) {
+			runOrder.removeAll(doneBeforeStart);
+			if (crystal != null) {
+				runOrder.remove(crystal);
+			}
+		}
+		doneBeforeStart.clear();
+		startRule = byHand ? 2 : 1;
+		unnamedStartUntil = !byHand && crystal == null ? System.currentTimeMillis() + 4000L : 0L;
+		finishedIncomplete = null;
 		compareSplits = new java.util.HashMap<>(NucleusMod.SPEEDRUN.bestRunSplits);
 		splitTimes.clear();
 		segmentTimes.clear();
@@ -548,9 +631,12 @@ public final class SpeedrunManager {
 		runStartMs = System.currentTimeMillis();
 		finishedTotalMs = -1;
 		state = State.RUNNING;
-		NucleusMod.LOGGER.info("Speedrun started ({} splits)", runOrder.size());
-		ModChat.chat(client, Component.literal(
-			"§b[NUT] §fSpeedrun started! §7(" + runOrder.size() + " splits)"));
+		NucleusMod.LOGGER.info("Speedrun started ({}, {} splits)", byHand ? "by hand" : "first crystal", runOrder.size());
+		if (!byHand) {
+			ModChat.chat(client, Component.literal("§b[NUT] §fSpeedrun started! §7"
+				+ (crystal == null ? "First crystal found" : "First crystal: §f" + NucleusMod.SPEEDRUN.displayName(crystal))
+				+ " §8(" + runOrder.size() + " splits to go)"));
+		}
 	}
 
 	private static void completeHead(Minecraft client, boolean skipped) {
@@ -603,7 +689,11 @@ public final class SpeedrunManager {
 		long total = elapsedMs();
 		finishedTotalMs = total;
 		state = State.FINISHED;
+		String why = RunStart.incompleteReason(doneOrder, total);
+		finishedIncomplete = why;
 		SpeedrunStore.RunRecord record = new SpeedrunStore.RunRecord();
+		record.startRule = startRule;
+		record.incomplete = why != null;
 		record.finishedAt = System.currentTimeMillis();
 		record.totalMs = total;
 		record.ids = new ArrayList<>(runOrder);
@@ -617,6 +707,19 @@ public final class SpeedrunManager {
 		boolean newBest = NucleusMod.SPEEDRUN.submitRun(total, new ArrayList<>(runOrder), new ArrayList<>(splitTimes), new ArrayList<>(segmentTimes), record);
 		lastFinished = record;
 		lastFinishedAt = System.currentTimeMillis();
+		lobbyRuns++;
+		placeCount = 0;
+		placedCrystals.clear();
+		if (why != null) {
+			// Saved (loot and profit still count) but no best time, no
+			// achievements and no route change.
+			NucleusMod.LOGGER.info("Speedrun finished as incomplete: {} ({})", SpeedrunStore.fmt(total), why);
+			ModChat.chat(client, Component.literal("§b[NUT] §eRun saved as incomplete: §f" + SpeedrunStore.fmt(total)
+				+ " §7(" + why + "). §8It doesn't count for best times or achievements."));
+			ModChat.chat(client, Component.literal("§8The timer starts again at your next first crystal."));
+			Achievements.onIncompleteRun(total);
+			return;
+		}
 		if (NucleusMod.CONFIG.autoSplits && NucleusMod.SPEEDRUN.adoptRouteOrder(doneOrder)) {
 			ModChat.chat(client, Component.literal(
 				"§b[NUT] §7Split order updated to this run's route for next time."));
@@ -625,8 +728,8 @@ public final class SpeedrunManager {
 		NucleusMod.LOGGER.info("Speedrun finished: {} (best {})", SpeedrunStore.fmt(total), SpeedrunStore.fmt(NucleusMod.SPEEDRUN.bestTotalMs));
 		ModChat.chat(client, Component.literal(
 			"§b[NUT] §fRun finished: §e" + SpeedrunStore.fmt(total)
-				+ (newBest ? " §6§lNEW BEST!" : " §7(Best: " + SpeedrunStore.fmt(NucleusMod.SPEEDRUN.bestTotalMs) + ")")));
-		lobbyRuns++;
+				+ (newBest ? " §6§lNEW BEST!" : " §7(Best: " + SpeedrunStore.fmt(NucleusMod.SPEEDRUN.bestTotalMs) + ")")
+				+ " §8Next run starts at the first crystal."));
 		lobbyTotals.add(total);
 		if (NucleusMod.CONFIG.autoSafeMode && !NucleusMod.CONFIG.safeMode) {
 			int need = Math.min(20, Math.max(1, NucleusMod.CONFIG.autoSafeModeRuns));
@@ -637,12 +740,6 @@ public final class SpeedrunManager {
 					+ lobbyRuns + " run" + (lobbyRuns == 1 ? "" : "s") + " this lobby)"));
 			}
 		}
-	}
-
-	private static boolean inBox(BlockPos pos) {
-		return pos.getX() >= BOX_MIN_X && pos.getX() <= BOX_MAX_X
-			&& pos.getY() >= BOX_MIN_Y && pos.getY() <= BOX_MAX_Y
-			&& pos.getZ() >= BOX_MIN_Z && pos.getZ() <= BOX_MAX_Z;
 	}
 
 }

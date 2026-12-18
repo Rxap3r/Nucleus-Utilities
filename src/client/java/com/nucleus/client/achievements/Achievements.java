@@ -210,6 +210,26 @@ public final class Achievements {
 		}
 	}
 
+	/**
+	 * Locks one achievement again; a hidden one goes back to hidden (its
+	 * revealed hint is forgotten too). Run-count and best-time ones come
+	 * straight back when the current stats still earn them: returns false
+	 * then.
+	 */
+	public static boolean relock(String id) {
+		migrateOldAchievements();
+		var store = NucleusMod.SPEEDRUN;
+		store.unlockedFun.remove(id);
+		store.revealedHints.remove(id);
+		store.funRepeats.remove(id);
+		// The pre-3.0 tier levels were already turned into entries this
+		// session; dropping them keeps them from bringing this one back.
+		store.unlockedTiers.clear();
+		store.save();
+		recheck(false);
+		return !store.unlockedFun.contains(id);
+	}
+
 	/** Called after a run is recorded; announces newly unlocked tiers. */
 	public static void onRunFinished(long totalMs) {
 		NucleusMod.SPEEDRUN.completedRuns++;
@@ -233,6 +253,16 @@ public final class Achievements {
 			unlockFun("rngmeter");
 		}
 		NucleusMod.SPEEDRUN.save();
+	}
+
+	/**
+	 * A run saved as incomplete: nothing counts except the joke one for an
+	 * impossibly short run, which only such a run can earn.
+	 */
+	public static void onIncompleteRun(long totalMs) {
+		if (totalMs > 3000L && totalMs < 30_000L) {
+			unlockFun("cheater");
+		}
 	}
 
 	/** Head/hand loadout at run finish (Larper / Showoff / luckier). */
@@ -298,8 +328,11 @@ public final class Achievements {
 
 	/**
 	 * Re-evaluates COUNT/TIME entries from current counters. Upgrades
-	 * announce (when asked); regressions apply silently so the display stays
-	 * truthful after manual edits. EVENT entries only unlock via events.
+	 * announce (when asked). Nothing is taken away here: an achievement
+	 * stays unlocked when its best time or run count later goes back (a run
+	 * removed from Run History, the old-timer best times). Relocking is the
+	 * player's choice, in the Achievements tab. EVENT entries only unlock
+	 * via events.
 	 */
 	public static void recheck(boolean announceUpgrades) {
 		migrateOldAchievements();
@@ -322,8 +355,6 @@ public final class Achievements {
 						announce(e);
 					}
 				}
-			} else if (NucleusMod.SPEEDRUN.unlockedFun.remove(e.id())) {
-				changed = true;
 			}
 		}
 		if (changed) {

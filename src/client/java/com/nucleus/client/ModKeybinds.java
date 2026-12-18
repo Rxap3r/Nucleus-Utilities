@@ -36,6 +36,8 @@ public final class ModKeybinds {
 	public static KeyMapping QUICK_SPIN;
 	/** J by default; opens (and closes) the run checklist and guide window. */
 	public static KeyMapping OPEN_GUIDE;
+	/** Starts (or restarts) the run timer by hand; unbound by default. */
+	public static KeyMapping START_TIMER;
 
 	private ModKeybinds() {
 	}
@@ -81,6 +83,14 @@ public final class ModKeybinds {
 				CATEGORY
 			)
 		);
+		START_TIMER = KeyMappingHelper.registerKeyMapping(
+			new KeyMapping(
+				"key.nucleus.start_timer",
+				InputConstants.Type.KEYSYM,
+				InputConstants.UNKNOWN.getValue(),
+				CATEGORY
+			)
+		);
 	}
 
 	/** Called every client tick; captures waypoints when a hotkey is pressed. */
@@ -92,6 +102,11 @@ public final class ModKeybinds {
 		}
 		if (client.player == null || client.level == null) {
 			return;
+		}
+		if (START_TIMER != null) {
+			while (START_TIMER.consumeClick()) {
+				com.nucleus.client.runs.SpeedrunManager.startByHand();
+			}
 		}
 		if (OPEN_GUIDE != null) {
 			while (OPEN_GUIDE.consumeClick()) {

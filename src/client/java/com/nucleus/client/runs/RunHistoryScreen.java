@@ -122,7 +122,13 @@ public class RunHistoryScreen extends Screen {
 		} else {
 			List<SpeedrunStore.RunRecord> sorted = new ArrayList<>(all);
 			if (mode == Mode.FASTEST) {
-				sorted.sort((a, b) -> Long.compare(a.totalMs, b.totalMs));
+				// Runs that count for records first; old-timer, incomplete
+				// and time-only runs after them.
+				sorted.sort((a, b) -> {
+					boolean ca = SpeedrunStore.countsForRecords(a);
+					boolean cb = SpeedrunStore.countsForRecords(b);
+					return ca != cb ? (ca ? -1 : 1) : Long.compare(a.totalMs, b.totalMs);
+				});
 			} else {
 				java.util.IdentityHashMap<SpeedrunStore.RunRecord, Long> profits = new java.util.IdentityHashMap<>();
 				for (SpeedrunStore.RunRecord r : sorted) {
@@ -187,8 +193,10 @@ public class RunHistoryScreen extends Screen {
 				"Run cost = Jungle Key + the 6 robot parts.\nTurn on when you hand in a Precursor Apparatus\ninstead. New runs remember how they were done;\nfix an older run by clicking it.")));
 			addRenderableWidget(apparatus);
 			}
-		} else if (selected < view.size() && !view.get(selected).loot.isEmpty()) {
+		} else if (selected < view.size()) {
 			SpeedrunStore.RunRecord run = view.get(selected);
+			int rx = panelX1() + 8;
+			if (!run.loot.isEmpty()) {
 			UiKit.NButton handIn = UiKit.NButton.create(handInLabel(run), btn -> {
 				RunProfit.setApparatus(run, !RunProfit.usedApparatus(run));
 				NucleusMod.SPEEDRUN.markRunsDirty();
@@ -198,6 +206,21 @@ public class RunHistoryScreen extends Screen {
 			handIn.setTooltip(net.minecraft.client.gui.components.Tooltip.create(Component.literal(
 				"How this run's robot was done. Click to switch\nbetween the 6 robot parts and a Precursor\nApparatus; the cost and profit are counted\nagain with today's prices.")));
 			addRenderableWidget(handIn);
+				rx += 156;
+			}
+			removeArmedUntil = 0L;
+			UiKit.NButton remove = UiKit.NButton.create(Component.literal("Remove run"), btn -> {
+				if (System.currentTimeMillis() < removeArmedUntil) {
+					removeRun(run);
+				} else {
+					removeArmedUntil = System.currentTimeMillis() + 4000L;
+					btn.setMessage(Component.literal("Sure? Click again"));
+				}
+			}).pos(rx, this.height - 28).size(100, 20).accent(RED).build();
+			remove.setTooltip(net.minecraft.client.gui.components.Tooltip.create(Component.literal(
+				"Deletes this run for good, e.g. one the timer got\nwrong. Best times and averages are worked out\nagain without it. Achievements stay as they are.\nClick twice to remove.")));
+			removeButton = remove;
+			addRenderableWidget(remove);
 		}
 		addRenderableWidget(UiKit.NButton.create(
 			Component.literal(selected >= 0 ? "Back to list" : "Back"),
@@ -212,6 +235,54 @@ public class RunHistoryScreen extends Screen {
 						? new SettingsScreen() : parent);
 				}
 			}).pos(panelX2() - 108, this.height - 28).size(100, 20).accent(0xB8B8C8).build());
+	}
+
+	/** Until when "Remove run" waits for its confirming click. */
+	private long removeArmedUntil = 0L;
+	private UiKit.NButton removeButton = null;
+
+	@Override
+	public void tick() {
+		super.tick();
+		if (removeButton != null && removeArmedUntil > 0L && System.currentTimeMillis() >= removeArmedUntil) {
+			removeArmedUntil = 0L;
+			removeButton.setMessage(Component.literal("Remove run"));
+		}
+	}
+
+	private void removeRun(SpeedrunStore.RunRecord run) {
+		int index = NucleusMod.SPEEDRUN.runHistory.indexOf(run);
+		if (NucleusMod.SPEEDRUN.removeRun(index) == null) {
+			return;
+		}
+		long best = NucleusMod.SPEEDRUN.bestTotalMs;
+		com.nucleus.client.ModChat.chat(Minecraft.getInstance(), Component.literal("§b[NUT] §7Run "
+			+ SpeedrunStore.fmt(run.totalMs) + " removed. §7Best time: §e" + (best < 0 ? "none yet" : SpeedrunStore.fmt(best))));
+		selected = -1;
+		scroll = 0;
+		removeButton = null;
+		rebuildWidgets();
+	}
+
+	/** A short grey note on runs that don't count for records, or "" (see SpeedrunStore.RunRecord). */
+	static String runNote(SpeedrunStore.RunRecord r) {
+		if (r.incomplete) {
+			return "incomplete";
+		}
+		if (SpeedrunStore.isTimeOnly(r) || r.startRule == 0) {
+			return "old timer";
+		}
+		return r.startRule == 2 ? "by hand" : "";
+	}
+
+	/** What a run note means (detail view). */
+	static String runNoteExplained(SpeedrunStore.RunRecord r) {
+		return switch (runNote(r)) {
+			case "incomplete" -> "Incomplete: no splits were seen or the time is impossible. Not a record.";
+			case "old timer" -> "Old timer: it started at the warp spot, so it isn't a record now.";
+			case "by hand" -> "The timer was started by hand.";
+			default -> "";
+		};
 	}
 
 	private static Component handInLabel(SpeedrunStore.RunRecord r) {
@@ -497,6 +568,13 @@ public class RunHistoryScreen extends Screen {
 		gfx.text(this.font, SpeedrunStore.fmt(r.totalMs), tx, ty, 0xFFFFFFFF, true);
 		String when = r.finishedAt > 0 ? ago(r.finishedAt) : "older run";
 		gfx.text(this.font, "§8" + when, tx + 52, ty, 0xFFFFFFFF, false);
+		String note = runNote(r);
+		if (!note.isEmpty()) {
+			int nx = tx + 52 + this.font.width(when) + 6;
+			int nc = r.incomplete ? 0xFFE0A040 : 0xFF7A7A9A;
+			gfx.fill(nx - 2, ty - 1, nx + this.font.width(note) + 2, ty + 9, 0x60000000);
+			gfx.text(this.font, note, nx, ty, nc, false);
+		}
 		boolean old = SpeedrunStore.isTimeOnly(r);
 		String right = p == null ? (old ? "§8time only" : "§8no loot seen") : coins(p, true);
 		int rw = this.font.width(right);
@@ -545,6 +623,11 @@ public class RunHistoryScreen extends Screen {
 			gfx.centeredText(this.font, "§7loot §a" + coins(value, false) + " §8- §7costs §c" + coins(cost, false)
 				+ " §8(key + " + (RunProfit.usedApparatus(r) ? "apparatus" : "robot parts")
 				+ ")", cx, 74, 0xFFFFFFFF);
+		}
+		String explained = runNoteExplained(r);
+		if (!explained.isEmpty()) {
+			gfx.centeredText(this.font, UiKit.ellipsize(this.font, explained, panelX2() - panelX1() - 16),
+				cx, p != null ? 86 : 74, r.incomplete ? 0xFFE0A040 : 0xFF7A7A9A);
 		}
 		int x1 = panelX1() + 12;
 		int x2 = panelX2() - 12;

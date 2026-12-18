@@ -86,6 +86,10 @@ public final class ModCommands {
 				.then(ClientCommands.literal("runs").executes(ModCommands::runsScreen))
 				.then(ClientCommands.literal("stats").executes(ModCommands::history))
 				.then(ClientCommands.literal("lobby").executes(ModCommands::lobbyStats))
+				.then(ClientCommands.literal("start").executes(ctx -> {
+					SpeedrunManager.startByHand();
+					return 1;
+				}))
 				.then(ClientCommands.literal("checklist").executes(ctx -> {
 					RunGuideScreen.open(RunGuideScreen.Page.CHECKLIST);
 					return 1;
@@ -166,6 +170,7 @@ public final class ModCommands {
 			"§e/nut runs §7- Run History (every run, sortable)",
 			"§e/nut stats §7- all-time, recent and today's run stats in chat",
 			"§e/nut lobby §7- runs in this lobby so far",
+			"§e/nut start §7- start (or restart) the run timer by hand",
 			"§e/nut checklist §7- pre-run checklist (also the J key)",
 			"§e/nut guide §7- how to do fast Nucleus runs",
 			"§e/nut wheelstats §7- Wheel Stats (spins, biggest win, latest spins)",

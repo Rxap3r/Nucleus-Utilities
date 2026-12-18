@@ -3,6 +3,33 @@
 ## 3.1.0 (not released yet)
 
 ### For players
+- **Run timer fixed: it starts at your first crystal.** The timer used to
+  start when you walked out of the `/warp nucleus` spot, but only once the
+  mod knew it was in the Crystal Hollows, which can lag a second behind the
+  warp. Leave quickly and the start was missed, so a 5-minute run could be
+  saved as 30 seconds. Now the timer starts the moment you pick up the first
+  crystal of the run, so planning at the warp spot doesn't count. That
+  first crystal is the start, not a split.
+- **Back-to-back runs**: when the 5th crystal is placed the run is saved
+  and the timer waits for the next run's first crystal. No need to leave
+  and warp back in. The HUD shows "Next: first crystal" meanwhile.
+- **Old best times are marked "old timer"** in Run History: they included
+  the walk from the warp, so they no longer count as records. Your best
+  time is now set by runs under the new timer. Achievements you already
+  have stay unlocked.
+- **Impossible runs are saved as "incomplete"**: a run under 1 minute, or
+  one where no split before placing the crystals was seen, keeps its loot
+  and profit but gets no best time and no achievements (except the joke one
+  for an impossibly short run), and chat says why.
+- **Start the timer by hand**: `/nut start` or the new "Start Run Timer by
+  Hand" key (unbound; set it in Controls) starts or restarts the timer, for
+  anyone who wants to count from somewhere else.
+- **Remove a run** from Run History: open the run and click "Remove run"
+  twice. Best times and averages are worked out again without it.
+- **Reset achievements from the Achievements tab**: "Reset all" (click
+  twice) locks every achievement again, and right-clicking an unlocked one
+  twice locks just that one. Hidden ones go back to hidden. Best-time and
+  run-count ones your stats still earn come straight back.
 - **Power and luck now fit the drop**: the spin-power and luck numbers
   before the wheel spins follow what the wheel will land on. A Jade Dye,
   Divan's Alloy or Quick Claw always rolls Lucky or SUPER LUCKY with strong
@@ -61,6 +88,19 @@
   bazaar (and when), saved from an earlier day, or the built-in estimates.
 
 ### Under the hood
+- `RunStart` holds the start rule (which lines are a crystal pickup) and the
+  incomplete-run check, with tests (`RunStartTest`, also covering the split
+  lines). Titles reach `SpeedrunManager.onTitleText` too, so the "CRYSTAL
+  FOUND" title can start the timer. The warp-area box is no longer used for
+  starting (Hide Bundle still uses it).
+- Runs save `startRule` (0 = old warp-spot start, missing in old saves; 1 =
+  first crystal; 2 = by hand) and `incomplete`. `speedrun.json` gains
+  `timerRule`: on the first load it is raised to 1 and the bests are rebuilt
+  from runs that count (`SpeedrunStore.recomputeBests`), with tests in
+  `SpeedrunStoreTest`. `SpeedrunStore.removeRun` deletes a run and rebuilds
+  the bests.
+- `Achievements.recheck` no longer takes achievements away when a counter
+  goes back; `Achievements.relock` locks one again.
 - New pure classes with tests (`ProfitPagesTest`): `DropTotals`,
   `RunSummary`, `RunCsv`, `RunProfit.totals/cost/parseCoins`,
   `DropPrices.parse/unitPrice`.
