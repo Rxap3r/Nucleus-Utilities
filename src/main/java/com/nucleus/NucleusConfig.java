@@ -202,6 +202,11 @@ public class NucleusConfig {
 	public String menuTheme = "space";
 	/** Gambling wheel sound pack id (see SoundPack). */
 	public String gambleSoundPack = "classic";
+	/**
+	 * Extra volume per sound pack, 0-200 percent, on top of the jackpot
+	 * volume (pack id -&gt; percent; packs not listed play at 100).
+	 */
+	public java.util.Map<String, Integer> soundPackVolume = new java.util.HashMap<>();
 	/** Theme colours, light bands and particles behind the gambling animation. */
 	public boolean themedWheelFx = true;
 	/**
@@ -331,6 +336,10 @@ public class NucleusConfig {
 		objectiveSoundVolume = range(objectiveSoundVolume, 0, 200, d.objectiveSoundVolume);
 		achievementVolume = range(achievementVolume, 0, 200, d.achievementVolume);
 		jackpotVolume = range(jackpotVolume, 0, 200, d.jackpotVolume);
+		if (soundPackVolume == null) {
+			soundPackVolume = new java.util.HashMap<>();
+		}
+		soundPackVolume.replaceAll((k, v) -> v == null ? 100 : range(v, 0, 200, 100));
 		jackpotSpeedEarlyPct = range(jackpotSpeedEarlyPct, 50, 200, d.jackpotSpeedEarlyPct);
 		jackpotSpeedWheelPct = range(jackpotSpeedWheelPct, 50, 200, d.jackpotSpeedWheelPct);
 		jackpotSpeedCelebPct = range(jackpotSpeedCelebPct, 50, 200, d.jackpotSpeedCelebPct);

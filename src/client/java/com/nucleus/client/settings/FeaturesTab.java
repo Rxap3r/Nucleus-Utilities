@@ -416,14 +416,28 @@ public abstract class FeaturesTab extends WaypointsTab {
 				SoundPack.select(pack);
 				SoundPack.preview(pack);
 				rebuildWidgets();
-			}).pos(cx - 150, y).size(300, 20).accent(SoundPack.accent(pk)).build();
+			}).pos(cx - 150, y).size(274, 20).accent(SoundPack.accent(pk)).build();
 			b.selected(pk == activePack);
 			b.active = open;
 			tip(b, pk.desc() + (open ? "\nClick to use it (plays a short preview)." : "\nUnlocks at " + pk.unlockPct()
 				+ "% of achievements (you have " + MenuTheme.achievementPct() + "%)."));
 			addRenderableWidget(b);
+			// Listen without switching: a quick taste of any open pack.
+			UiKit.NButton hear = UiKit.NButton.create(Component.literal("\u25B6"), btn -> SoundPack.preview(pack))
+				.pos(cx + 128, y).size(22, 20).accent(SoundPack.accent(pk)).build();
+			hear.active = open;
+			tip(hear, open ? "Hear " + pk.name() + " without switching to it,\nat the volume the wheel would use."
+				: "Unlocks at " + pk.unlockPct() + "% of achievements.");
+			addRenderableWidget(hear);
 			y += rowH;
 		}
+
+		// The pack in use gets its own volume, since some packs are louder than others.
+		IntSlider packVolume = new IntSlider(cx - 150, y, 300, activePack.name() + " volume", 0, 200,
+			SoundPack.volumePct(activePack), "%", v -> SoundPack.setVolumePct(activePack, v));
+		tip(packVolume, "How loud the wheel plays with this pack, on top\nof the Jackpot wheel volume (Sounds tab).\nEach pack remembers its own. Press \u25B6 to hear it.");
+		addRenderableWidget(packVolume);
+		y += rowH;
 
 		finishScrollable(Tab.FEATURES, cx, y);
 	}

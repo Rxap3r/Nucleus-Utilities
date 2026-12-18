@@ -254,6 +254,53 @@ public final class MenuBackdrop {
 					crystalOrbit(gfx, w, h, t);
 				}
 			}
+			case COINS -> {
+				for (float[] s : STAR) {
+					// Every other speck is a coin; the rest stay empty so it isn't a rain.
+					if (s[3] < 0.5f) {
+						continue;
+					}
+					double y = wrap(s[1] + t * s[2] * 0.7);
+					double x = s[0] + Math.sin(t * 0.7 + s[3] * 11) * 0.006;
+					int px = (int) (wrap(x) * w), py = (int) (y * h);
+					// Spinning: the coin's width goes 3 -> 0 -> 3 as it turns edge-on.
+					double spin = Math.abs(Math.cos(t * (2.0 + s[2] * 40) + s[3] * 20));
+					boolean big = s[2] > 0.03f;
+					int ch = big ? 4 : 3;
+					int cw = (int) Math.round(spin * (big ? 4 : 3));
+					int a = (int) (90 + 110 * s[3]);
+					int face = pick(pc, s[3]);
+					if (cw <= 0) {
+						gfx.fill(px, py, px + 1, py + ch, (a << 24) | 0xB07A1A);
+					} else {
+						gfx.fill(px, py, px + cw, py + ch, (a << 24) | face);
+						if (cw >= 3) {
+							// A glint on the face.
+							gfx.fill(px + 1, py + 1, px + 2, py + 2, (a << 24) | 0xFFFFF0);
+						}
+					}
+				}
+			}
+			case FIREFLIES -> {
+				for (float[] s : STAR) {
+					double x = s[0] + Math.sin(t * (0.25 + s[2] * 6) + s[3] * 9) * 0.035;
+					double y = s[1] + Math.cos(t * (0.2 + s[2] * 5) + s[3] * 7) * 0.03 - t * 0.002;
+					int px = (int) (wrap(x) * w), py = (int) (wrap(y) * h);
+					double glow = Math.max(0, Math.sin(t * (0.9 + s[2] * 20) + s[3] * 30));
+					if (glow < 0.05) {
+						continue;
+					}
+					int col = pick(pc, s[3]);
+					int a = (int) (40 + 200 * glow);
+					if (s[2] > 0.028f) {
+						int halo = (int) (a * 0.22);
+						gfx.fill(px - 1, py - 1, px + 2, py + 2, (halo << 24) | col);
+						gfx.fill(px - 2, py, px + 3, py + 1, ((halo / 2) << 24) | col);
+						gfx.fill(px, py - 2, px + 1, py + 3, ((halo / 2) << 24) | col);
+					}
+					gfx.fill(px, py, px + 1, py + 1, (a << 24) | mix(0xFF000000 | col, 0xFFFFFFFF, 0.35f) & 0xFFFFFF);
+				}
+			}
 		}
 	}
 

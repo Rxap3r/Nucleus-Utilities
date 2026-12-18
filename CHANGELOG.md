@@ -1,5 +1,31 @@
 # Changelog
 
+## 3.1.0 (not released yet)
+
+### For players
+- **Power and luck now fit the drop**: the spin-power and luck numbers
+  before the wheel spins follow what the wheel will land on. A Jade Dye,
+  Divan's Alloy or Quick Claw always rolls Lucky or SUPER LUCKY with strong
+  power; a Divan Fragment never looks lucky. Before, both were plain dice
+  rolls, so a Jade Dye could open with "Super unlucky".
+- **Two new themes and sound packs**: Casino (open from the start: green
+  felt, red and gold lights, spinning coins; hi-hat ticks, harp jingles,
+  coin clinks and fireworks) and Fairy Grotto (50% of achievements: violet
+  dusk with drifting fairy glow; flutes, chimes and allays).
+- **Hear a sound pack before you pick it**: each pack has a ▶ button that
+  plays a two-second taste (slowing clicks, verdict, coin counter, tier
+  break, lock) at the volume the wheel would really use.
+- **Volume per sound pack**: a slider under the pack list sets how loud the
+  pack in use plays, on top of the Jackpot wheel volume. Each pack keeps its
+  own setting.
+
+### Under the hood
+- `JackpotRolls` picks the power and luck numbers from a range per drop,
+  with tests (`JackpotRollsTest`).
+- New config map `soundPackVolume` (pack id to percent); packs not listed
+  play at 100%.
+- `SettingsScreen.open(tab, section)` opens the settings on one section.
+
 ## 3.0.0 (2026-12-18)
 
 ### For players

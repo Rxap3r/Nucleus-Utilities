@@ -37,7 +37,11 @@ and **profit tracking** for Crystal Nucleus runs, so those come first.
 - [x] **Odds presets** in the Gambling tab: default, rare drops only, every
   drop.
 - [x] **Short reveal** toggle, and the quick-spin key skips the reveal.
-- **More sound packs and wheel themes**, plus a volume preview per pack.
+- [x] **More sound packs and wheel themes**, plus a volume preview per pack:
+  Casino and Fairy Grotto (theme and pack each), a ▶ preview button per
+  pack and a volume slider per pack.
+- [x] **Power and luck follow the drop** (`JackpotRolls`): rare drops roll
+  Lucky or better, cheap ones never do.
 - Luck vs. expected odds on the stats page, once the real drop rates per
   bundle are known (needs bundle counts, not just spins).
 

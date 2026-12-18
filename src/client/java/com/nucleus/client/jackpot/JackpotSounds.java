@@ -36,8 +36,13 @@ public final class JackpotSounds {
 	private JackpotSounds() {
 	}
 
-	/** Generated-audio loudness: the jackpot slider, plus Minecraft's master unless bypassed. */
+	/** Generated-audio loudness: the jackpot slider and the pack's own volume, plus Minecraft's master unless bypassed. */
 	static double synthVolume() {
+		return baseVolume() * SoundPack.volumeScale();
+	}
+
+	/** Like {@link #synthVolume()} without the pack's own volume (pack previews add their own). */
+	static double baseVolume() {
 		double v = NucleusMod.CONFIG.jackpotVolume / 100.0;
 		if (!NucleusMod.CONFIG.bypassMinecraftVolume) {
 			try {
@@ -220,7 +225,7 @@ public final class JackpotSounds {
 			if (client == null || client.player == null) {
 				return;
 			}
-			float vol = baseVolume * NucleusMod.CONFIG.jackpotVolume / 100f;
+			float vol = (float) (baseVolume * NucleusMod.CONFIG.jackpotVolume / 100.0 * SoundPack.volumeScale());
 			if (NucleusMod.CONFIG.bypassMinecraftVolume && SystemAudio.play(event, vol, pitch)) {
 				return;
 			}

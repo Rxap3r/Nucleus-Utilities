@@ -77,6 +77,16 @@ public class SettingsScreen extends SoundsTab {
 		client.execute(() -> client.gui.setScreen(new SettingsScreen(tab)));
 	}
 
+	/** Opens the settings straight on one sidebar section (shortcut commands). */
+	public static void open(Tab tab, int section) {
+		Minecraft client = Minecraft.getInstance();
+		client.execute(() -> {
+			lastTab = tab;
+			lastSection = section;
+			client.gui.setScreen(new SettingsScreen(tab));
+		});
+	}
+
 	/** Small label above an odds box (gambling tab). */
 	void oddsLabel(GuiGraphicsExtractor gfx, EditBox box, String text) {
 		if (box != null && box.visible) {
