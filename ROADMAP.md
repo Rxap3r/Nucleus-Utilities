@@ -84,9 +84,14 @@ Run History. Building on that:
   when it ends, using the Run History switch as it was set then. Let the
   player change that for a past run in Run History (and recount its
   profit), so a run done with the switch set wrong can be fixed.
-- **Session drops**: Run History already lists each run's bundle loot. Add a
-  "This session" page (and `/nut session`) that adds up every drop since the
-  session started, with count and value per item, matching the profit HUD.
+- **Drops page** (`/nut session`): Run History already lists each run's
+  bundle loot. Add a page that adds up every drop, with a **This session /
+  All time** switch. Shows the number of runs, then one row per item: how
+  many dropped, drop rate (share of runs it dropped in), coin value per
+  item and in total. Matches the profit HUD for the session view.
+- **Costs next to profit in Run History**: the top tiles show total profit
+  but not what it cost. Add total loot value and total costs (keys + robot
+  parts/apparatus) beside the profit, so loot minus costs = profit is clear.
 - **Daily/weekly summary** in Run History, with a small chart of profit per
   day.
 - **CSV export** of run history (time, duration, splits, loot, value, cost,
