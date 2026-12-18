@@ -204,8 +204,14 @@ public class NucleusConfig {
 	public String gambleSoundPack = "classic";
 	/** Theme colours, light bands and particles behind the gambling animation. */
 	public boolean themedWheelFx = true;
-	/** Seasonal touches in the menu (snow at Christmas, bats at Halloween...). */
-	public boolean seasonalEffects = true;
+	/**
+	 * Holiday touches in the menu (snow at Christmas, bats at Halloween...):
+	 * "real" follows your computer's date, "skyblock" the SkyBlock calendar,
+	 * "off" shows none, and a season name (see MenuSeason) always shows that one.
+	 */
+	public String seasonMode = "real";
+	/** The on/off switch seasonMode replaced; read from old files, never written. */
+	public Boolean seasonalEffects;
 	/** Warn on entering a Hollows lobby you were already in, or one over 2 weeks old. */
 	public boolean badLobbyAlertEnabled = true;
 	/** Waypoints come back when you rejoin a Hollows lobby you set them in. */
@@ -234,7 +240,7 @@ public class NucleusConfig {
 	public Boolean ruleSafeDefaultsApplied;
 
 	/** The schema version this build writes; see {@link #migrate()}. */
-	public static final int CONFIG_VERSION = 2;
+	public static final int CONFIG_VERSION = 3;
 	/** Version of the loaded file. Files from before versioning read as 0. */
 	public int configVersion = 0;
 
@@ -288,8 +294,13 @@ public class NucleusConfig {
 			// 3.0.0: rule-risky automation is switched off once.
 			templeAutoPlace = false;
 		}
+		if (configVersion < 3 && Boolean.FALSE.equals(seasonalEffects)) {
+			// 3.0.0: the holiday effects switch became a mode; off stays off.
+			seasonMode = "off";
+		}
 		terrorStacksScaleBumped = null;
 		ruleSafeDefaultsApplied = null;
+		seasonalEffects = null;
 		configVersion = CONFIG_VERSION;
 	}
 
@@ -305,6 +316,9 @@ public class NucleusConfig {
 		// 0 is unset; the old orange default migrates to green.
 		if (divanChestColor == 0 || divanChestColor == 0xFFFFAA00) {
 			divanChestColor = d.divanChestColor;
+		}
+		if (seasonMode == null || seasonMode.isBlank()) {
+			seasonMode = d.seasonMode;
 		}
 		balTimerScale = scale(balTimerScale);
 		lobbyDayScale = scale(lobbyDayScale);

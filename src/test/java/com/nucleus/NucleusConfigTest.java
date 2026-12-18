@@ -41,4 +41,13 @@ class NucleusConfigTest {
 		assertEquals(true, c.templeAutoPlace);
 		assertEquals(1.5f, c.terrorStacksScale);
 	}
+
+	@Test
+	void holidayEffectsSwitchedOffStayOff() {
+		NucleusConfig off = migrated("{\"configVersion\": 2, \"seasonalEffects\": false}");
+		assertEquals("off", off.seasonMode);
+		assertNull(off.seasonalEffects);
+		NucleusConfig on = migrated("{\"configVersion\": 2, \"seasonalEffects\": true}");
+		assertEquals("real", on.seasonMode);
+	}
 }

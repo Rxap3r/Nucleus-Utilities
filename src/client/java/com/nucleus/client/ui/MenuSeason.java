@@ -11,12 +11,12 @@ import com.nucleus.NucleusMod;
 
 /**
  * Little seasonal touches on top of whatever theme is picked, chosen from
- * your computer's date: snow and fairy lights around Christmas, fireworks
+ * your computer's date, the SkyBlock calendar, or picked by hand: snow and fairy lights around Christmas, fireworks
  * at New Year, bats and a harvest moon at Halloween, and a few smaller
  * ones. Each season adds a backdrop layer, a tint on the top of the title
  * letters, and a small decoration under the title.
  *
- * <p>Can be turned off in Misc. {@link #preview(Season)} (the /nut debug season
+ * <p>Set in Misc (config seasonMode, see {@link Mode}). {@link #preview(Season)} (the /nut debug season
  * test command) forces one until the game closes.
  */
 public final class MenuSeason {
@@ -102,7 +102,7 @@ public final class MenuSeason {
 		return r.getDayOfWeek() == DayOfWeek.SUNDAY ? r : r.plusDays(7 - r.getDayOfWeek().getValue());
 	}
 
-	/** Today's season (by date), before the toggle. */
+	/** Today's season by your computer's date, whatever the setting. */
 	public static Season today() {
 		try {
 			return byDate(LocalDate.now());
@@ -112,15 +112,126 @@ public final class MenuSeason {
 		}
 	}
 
+	/** Where the season comes from: the Holiday effects setting. */
+	public enum Mode {
+		REAL("Real date"),
+		SKYBLOCK("SkyBlock date"),
+		FIXED("Always one holiday"),
+		OFF("Off");
+
+		public final String label;
+
+		Mode(String label) {
+			this.label = label;
+		}
+	}
+
+	/** The mode the config names; a season name means FIXED. */
+	public static Mode mode() {
+		String m = NucleusMod.CONFIG.seasonMode;
+		if ("skyblock".equals(m)) {
+			return Mode.SKYBLOCK;
+		}
+		if ("off".equals(m)) {
+			return Mode.OFF;
+		}
+		return fixedSeason() != null ? Mode.FIXED : Mode.REAL;
+	}
+
+	/** The holiday picked by hand, or null when the setting isn't one. */
+	public static Season fixedSeason() {
+		String m = NucleusMod.CONFIG.seasonMode;
+		for (Season s : Season.values()) {
+			if (s != Season.NONE && s.name().equals(m)) {
+				return s;
+			}
+		}
+		return null;
+	}
+
+	/**
+	 * The settings button's steps: real date, SkyBlock date, each holiday
+	 * in turn, off, then back to real date.
+	 */
+	public static String nextMode(String m) {
+		java.util.List<String> order = new java.util.ArrayList<>();
+		order.add("real");
+		order.add("skyblock");
+		for (Season s : Season.values()) {
+			if (s != Season.NONE) {
+				order.add(s.name());
+			}
+		}
+		order.add("off");
+		int i = order.indexOf(m);
+		return order.get((i + 1) % order.size());
+	}
+
+	// SkyBlock calendar: year 1 began 2019-06-11 17:55 UTC; a day is 20 minutes,
+	// a month 31 days, a year 12 months (Early Spring ... Late Winter).
+	static final long SB_EPOCH_S = 1560275700L;
+	static final long SB_DAY_S = 1200L;
+	static final long SB_MONTH_S = 31 * SB_DAY_S;
+	static final long SB_YEAR_S = 12 * SB_MONTH_S;
+	public static final String[] SB_MONTHS = { "Early Spring", "Spring", "Late Spring", "Early Summer",
+		"Summer", "Late Summer", "Early Autumn", "Autumn", "Late Autumn", "Early Winter", "Winter",
+		"Late Winter" };
+
+	/** SkyBlock month (0 = Early Spring) and day (1-31) at a Unix time in seconds. */
+	public static int[] skyBlockDate(long epochS) {
+		long inYear = Math.floorMod(epochS - SB_EPOCH_S, SB_YEAR_S);
+		int month = (int) (inYear / SB_MONTH_S);
+		int day = (int) ((inYear % SB_MONTH_S) / SB_DAY_S) + 1;
+		return new int[] { month, day };
+	}
+
+	/**
+	 * The season the SkyBlock calendar says: Hoppity's Hunt (Spring months)
+	 * brings the eggs, the Spooky Festival (late Autumn) Halloween, Early
+	 * Winter and Winter snow, Late Winter (Jerry's Workshop) Christmas and
+	 * its last three days (New Year Celebration) fireworks.
+	 */
+	public static Season bySkyBlockDate(long epochS) {
+		int[] md = skyBlockDate(epochS);
+		int month = md[0];
+		int day = md[1];
+		if (month <= 2) {
+			return Season.EASTER;
+		}
+		if (month == 7 && day >= 20) {
+			return Season.HALLOWEEN;
+		}
+		if (month == 9 || month == 10) {
+			return Season.WINTER;
+		}
+		if (month == 11) {
+			return day >= 29 ? Season.NEW_YEAR : Season.CHRISTMAS;
+		}
+		return Season.NONE;
+	}
+
+	/** Today's SkyBlock date as text, e.g. "Late Winter 12". */
+	public static String skyBlockToday() {
+		int[] md = skyBlockDate(System.currentTimeMillis() / 1000L);
+		return SB_MONTHS[md[0]] + " " + md[1];
+	}
+
+	/** The season the setting picks right now, without any preview. */
+	public static Season bySetting() {
+		return switch (mode()) {
+			case OFF -> Season.NONE;
+			case FIXED -> fixedSeason();
+			case SKYBLOCK -> bySkyBlockDate(System.currentTimeMillis() / 1000L);
+			case REAL -> today();
+		};
+	}
+
 	/** The season being drawn right now. */
 	public static Season current() {
 		if (preview != null) {
 			return preview;
 		}
-		if (!NucleusMod.CONFIG.seasonalEffects) {
-			return Season.NONE;
-		}
-		return today();
+		return bySetting();
 	}
 
 	// ------------------------------------------------------------------
@@ -394,22 +505,28 @@ public final class MenuSeason {
 	// ------------------------------------------------------------------
 
 	/**
-	 * A small decoration hanging off the title's underline: fairy lights at
-	 * Christmas, a dangling spider at Halloween, sparkles at New Year...
+	 * A small decoration by the title: fairy lights along the top of the
+	 * screen at Christmas, a spider hanging off the underline at Halloween,
+	 * sparkles at New Year... Nothing hangs below the underline: the tab
+	 * buttons sit right under it.
 	 * {@code lx1..lx2} is the underline's span and {@code ly} its row.
 	 */
 	public static void underTitle(GuiGraphicsExtractor gfx, int lx1, int lx2, int ly, double t) {
 		Season s = current();
 		switch (s) {
-			case CHRISTMAS -> fairyLights(gfx, lx1, lx2, ly, t);
-			case HALLOWEEN -> spider(gfx, lx2 - 10, ly, t);
+			// Strung across the whole top edge, above the title: under the
+			// title they ran straight through the tab buttons below it.
+			case CHRISTMAS -> fairyLights(gfx, 0,
+				net.minecraft.client.Minecraft.getInstance().getWindow().getGuiScaledWidth(), -2, t);
+			// Hangs from the top edge beside the title, clear of the tabs.
+			case HALLOWEEN -> spider(gfx, lx2 + 10, -1, t);
 			case NEW_YEAR, ANNIVERSARY -> {
 				for (int i = 0; i < 6; i++) {
 					double ph = t * 1.7 + i * 1.9;
 					double v = Math.sin(ph);
 					if (v > 0.55) {
 						int x = lx1 + (int) (rnd(i + (int) (ph / (2 * Math.PI)) * 7, 61) * (lx2 - lx1));
-						int y = ly - 14 + (int) (rnd(i, 62) * 18);
+						int y = ly - 14 + (int) (rnd(i, 62) * 14);
 						int a = (int) (255 * (v - 0.55) / 0.45);
 						int c = (a << 24) | 0xFFE8A0;
 						gfx.fill(x, y, x + 1, y + 1, c);
@@ -437,14 +554,18 @@ public final class MenuSeason {
 		int bulbIdx = 0;
 		for (int p = 0; p < pegs; p++) {
 			double a = lx1 + p * seg;
-			for (int x = 0; x < (int) Math.ceil(seg); x++) {
-				double u = x / seg;
-				int sag = (int) Math.round(Math.sin(u * Math.PI) * 4);
-				int px = (int) a + x;
-				if (px >= lx2) {
-					break;
-				}
-				gfx.fill(px, ly + 2 + sag, px + 1, ly + 3 + sag, 0xA0284A28);
+			// One unbroken wire: each column fills down to its neighbour's height,
+			// so the steep ends near a peg leave no holes between swags.
+			int prevY = ly + 2;
+			int x0 = (int) Math.round(a);
+			int x1 = (int) Math.round(a + seg);
+			for (int px = x0; px <= x1 && px < lx2; px++) {
+				double u = (px - a) / seg;
+				int wy = ly + 2 + (int) Math.round(Math.sin(Math.max(0, Math.min(1, u)) * Math.PI) * 4);
+				int top = Math.min(prevY, wy);
+				int bot = Math.max(prevY, wy);
+				gfx.fill(px, top, px + 1, bot + 1, 0xA0284A28);
+				prevY = wy;
 			}
 			for (int b = 1; b <= 3; b++) {
 				double u = b / 4.0;

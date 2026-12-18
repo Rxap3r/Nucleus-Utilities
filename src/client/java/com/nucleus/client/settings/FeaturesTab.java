@@ -384,24 +384,14 @@ public abstract class FeaturesTab extends WaypointsTab {
 		}
 		y += 4;
 
-		UiKit.NToggle seasonBox = UiKit.NToggle.builder(Component.literal("Holiday effects"), this.font)
-			.pos(cx - 150, y).selected(NucleusMod.CONFIG.seasonalEffects)
-			.onValueChange((box, val) -> {
-				NucleusMod.CONFIG.seasonalEffects = val;
-				NucleusMod.CONFIG.save();
-			}).build();
-		MenuSeason.Season today = MenuSeason.today();
-		StringBuilder seasonTip = new StringBuilder("Little extras on top of any theme, by date:");
-		for (MenuSeason.Season se : MenuSeason.Season.values()) {
-			if (se != MenuSeason.Season.NONE) {
-				seasonTip.append("\n").append(se == today ? "\u00a7a\u25b6 " : "\u00a77  ").append(se.label)
-					.append(": \u00a78").append(se.desc);
-			}
-		}
-		seasonTip.append("\n\u00a7r").append(today == MenuSeason.Season.NONE ? "Nothing on right now."
-			: "Now: " + today.label);
-		tip(seasonBox, seasonTip.toString());
-		addRenderableWidget(seasonBox);
+		Button seasonButton = UiKit.NButton.create(seasonLabel(), btn -> {
+			NucleusMod.CONFIG.seasonMode = MenuSeason.nextMode(NucleusMod.CONFIG.seasonMode);
+			NucleusMod.CONFIG.save();
+			btn.setMessage(seasonLabel());
+			tip(btn, seasonTip());
+		}).pos(cx - 150, y).size(300, 20).build();
+		tip(seasonButton, seasonTip());
+		addRenderableWidget(seasonButton);
 		y += rowH + 6;
 
 		UiKit.NToggle wheelFxBox = UiKit.NToggle.builder(Component.literal("Themed wheel background"), this.font)
@@ -447,6 +437,30 @@ public abstract class FeaturesTab extends WaypointsTab {
 	static Component trackRateLabel() {
 		return Component.literal("Track in: "
 			+ (NucleusMod.CONFIG.scavengerSetsPerHour ? "sets of tools" : "tools"));
+	}
+
+	static Component seasonLabel() {
+		MenuSeason.Mode m = MenuSeason.mode();
+		String what = m == MenuSeason.Mode.FIXED ? MenuSeason.fixedSeason().label : m.label;
+		return Component.literal("Holiday effects: " + what);
+	}
+
+	/** What each mode does, and what shows right now. */
+	static String seasonTip() {
+		MenuSeason.Season now = MenuSeason.bySetting();
+		StringBuilder t = new StringBuilder("Little extras on top of any theme. Click to switch:");
+		t.append("\n\u00a77Real date: \u00a78your computer's calendar");
+		for (MenuSeason.Season se : MenuSeason.Season.values()) {
+			if (se != MenuSeason.Season.NONE) {
+				t.append("\n\u00a78   ").append(se.label).append(": ").append(se.desc);
+			}
+		}
+		t.append("\n\u00a77SkyBlock date: \u00a78Spring months eggs, Autumn 20+ Halloween,")
+			.append("\n\u00a78   Early Winter/Winter snow, Late Winter Christmas, Late Winter 29+ New Year")
+			.append("\n\u00a78   (now ").append(MenuSeason.skyBlockToday()).append(")");
+		t.append("\n\u00a77Then each holiday by hand, then Off.");
+		t.append("\n\u00a7r").append(now == MenuSeason.Season.NONE ? "Nothing on right now." : "Now: " + now.label);
+		return t.toString();
 	}
 
 }
