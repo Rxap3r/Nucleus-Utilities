@@ -271,7 +271,7 @@ public class NucleusConfig {
 	 * (version 0) still carry the old per-migration flags, which decide
 	 * whether steps 1 and 2 already ran.
 	 */
-	private void migrate() {
+	void migrate() {
 		if (configVersion < 1 && !Boolean.TRUE.equals(terrorStacksScaleBumped)) {
 			// 1.4.0: the Terror stacks overlay's 1x default became 2x.
 			terrorStacksScale = new NucleusConfig().terrorStacksScale;
