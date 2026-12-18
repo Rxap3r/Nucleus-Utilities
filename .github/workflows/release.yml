@@ -1,18 +1,20 @@
-# Automatic releases: the ONLY way this mod ships.
+# Releases: the ONLY way this mod ships. Users download from the Releases
+# page, never a locally built jar, so every release jar is built here from
+# the tagged source.
 #
 # How to release (maintainer):
-#   1. Bump `version=` in gradle.properties (must match the tag below).
-#   2. Commit + push to main.
-#   3. Tag and push the tag:  git tag 1.2.3 ; git push origin 1.2.3
-#      (this repo tags plain versions: 1.1.0, 1.2.0, 1.3.0 — no "v").
-#   4. This workflow builds from the tagged source and attaches the jars
-#      to a GitHub Release. Users download from the Releases page — never
-#      a locally built jar, so the "not a RAT" story stays airtight.
+#   1. Set `version=` in gradle.properties and add a `## <version>` section
+#      to CHANGELOG.md, then merge to main.
+#   2. GitHub -> Actions -> release -> "Run workflow" (branch: main).
+#      The workflow builds, tags main with that version (plain, no "v":
+#      3.0.0) and publishes the release with the jars and that version's
+#      CHANGELOG section as the notes.
 #
-# Tag format: <gradle.properties version>, e.g. 1.3.0.
+# Pushing a tag (git tag 3.0.0 ; git push origin 3.0.0) still works too.
 
 name: release
 on:
+  workflow_dispatch:
   push:
     tags:
       - '[0-9]*'
@@ -26,6 +28,27 @@ jobs:
     steps:
       - name: checkout repository
         uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - name: pick the version
+        run: |
+          version=$(grep '^version=' gradle.properties | cut -d= -f2 | tr -d '[:space:]')
+          if [ "$GITHUB_REF_TYPE" = tag ]; then
+            if [ "$GITHUB_REF_NAME" != "$version" ]; then
+              echo "::error::Tag $GITHUB_REF_NAME does not match gradle.properties version $version"
+              exit 1
+            fi
+          else
+            if [ "$GITHUB_REF" != refs/heads/main ]; then
+              echo "::error::Run this from the main branch (picked: $GITHUB_REF_NAME)"
+              exit 1
+            fi
+            if git rev-parse -q --verify "refs/tags/$version" >/dev/null; then
+              echo "::error::Version $version is already released. Raise version= in gradle.properties first."
+              exit 1
+            fi
+          fi
+          echo "VERSION=$version" >> "$GITHUB_ENV"
       - name: validate gradle wrapper
         uses: gradle/actions/wrapper-validation@v6
       - name: setup jdk
@@ -37,11 +60,22 @@ jobs:
         run: chmod +x ./gradlew
       - name: build
         run: ./gradlew build
+      - name: release notes from CHANGELOG.md
+        run: |
+          awk -v v="$VERSION" '
+            $0 ~ "^## " v "( |$)" { f = 1; next }
+            /^## / { if (f) exit }
+            f' CHANGELOG.md > notes.md
+          if [ ! -s notes.md ]; then
+            echo "::error::CHANGELOG.md has no '## $VERSION' section"
+            exit 1
+          fi
       - name: create GitHub release with jars
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release create "$GITHUB_REF_NAME" \
-            --title "$GITHUB_REF_NAME" \
-            --generate-notes \
+          gh release create "$VERSION" \
+            --target "$GITHUB_SHA" \
+            --title "NUT $VERSION" \
+            --notes-file notes.md \
             build/libs/*.jar

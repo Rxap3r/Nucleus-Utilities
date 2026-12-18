@@ -1,6 +1,6 @@
 # Changelog
 
-## 3.0.0 (unreleased)
+## 3.0.0 (2026-12-18)
 
 ### For players
 - **Clearer settings**: unclear names renamed (RNGdle is now "Lucky roll
