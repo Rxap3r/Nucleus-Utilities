@@ -1,5 +1,7 @@
 package com.nucleus.client;
 
+import com.nucleus.NucleusLog;
+
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -63,7 +65,8 @@ public final class RngdleGame {
 			return "Best today: " + String.format(java.util.Locale.ROOT, "%,d",
 				NucleusMod.SPEEDRUN.rngdleBestNum)
 				+ " (" + TIERS[tierOf(NucleusMod.SPEEDRUN.rngdleBestEp)] + ")";
-		} catch (Exception ignored) {
+		} catch (Exception ex) {
+			NucleusLog.ignored(ex);
 			return null;
 		}
 	}
@@ -94,7 +97,8 @@ public final class RngdleGame {
 				}
 				java.util.Arrays.sort(a);
 				epDist = a;
-			} catch (Exception ignored) {
+			} catch (Exception ex) {
+				NucleusLog.ignored(ex);
 			}
 		}, "rngdle-dist");
 		t.setDaemon(true);
@@ -398,7 +402,8 @@ public final class RngdleGame {
 				playRngdle(net.minecraft.sounds.SoundEvents.EXPERIENCE_ORB_PICKUP,
 					0.5f, 0.8f + 0.08f * shown);
 			}
-		} catch (Exception ignored) {
+		} catch (Exception ex) {
+			NucleusLog.ignored(ex);
 		}
 	}
 
@@ -417,7 +422,8 @@ public final class RngdleGame {
 			} else {
 				playRngdle(net.minecraft.sounds.SoundEvents.EXPERIENCE_ORB_PICKUP, 0.5f, 0.6f);
 			}
-		} catch (Exception ignored) {
+		} catch (Exception ex) {
+			NucleusLog.ignored(ex);
 		}
 	}
 
@@ -450,7 +456,8 @@ public final class RngdleGame {
 				return;
 			}
 			client.player.playSound(event, vol, pitch);
-		} catch (Exception ignored) {
+		} catch (Exception ex) {
+			NucleusLog.ignored(ex);
 		}
 	}
 
@@ -473,7 +480,8 @@ public final class RngdleGame {
 				lastSets = cur;
 				setsAtLastRoll = cur;
 			}
-		} catch (Exception ignored) {
+		} catch (Exception ex) {
+			NucleusLog.ignored(ex);
 		}
 	}
 
@@ -524,7 +532,8 @@ public final class RngdleGame {
 					+ String.format(java.util.Locale.ROOT, "%,d", number) + " [")
 					.append(rarity).append(Component.literal("]")));
 			}
-		} catch (Exception ignored) {
+		} catch (Exception ex) {
+			NucleusLog.ignored(ex);
 		}
 		phase = Phase.IDLE;
 		hits = new ArrayList<>();
@@ -533,7 +542,8 @@ public final class RngdleGame {
 	static long topEp(String entry) {
 		try {
 			return Long.parseLong(entry.substring(entry.indexOf('|') + 1));
-		} catch (Exception ignored) {
+		} catch (Exception ex) {
+			NucleusLog.ignored(ex);
 			return -1L;
 		}
 	}
@@ -541,7 +551,8 @@ public final class RngdleGame {
 	static int topNum(String entry) {
 		try {
 			return Integer.parseInt(entry.substring(0, entry.indexOf('|')));
-		} catch (Exception ignored) {
+		} catch (Exception ex) {
+			NucleusLog.ignored(ex);
 			return 0;
 		}
 	}

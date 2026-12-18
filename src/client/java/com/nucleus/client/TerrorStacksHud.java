@@ -1,5 +1,7 @@
 package com.nucleus.client;
 
+import com.nucleus.NucleusLog;
+
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -43,7 +45,8 @@ public final class TerrorStacksHud implements HudElement {
 			int maxY = Math.max(0, client.getWindow().getGuiScaledHeight() - 10 - pad * 2);
 			x = Math.min(Math.max(0, x), maxX);
 			y = Math.min(Math.max(0, y), maxY);
-		} catch (Exception ignored) {
+		} catch (Exception ex) {
+			NucleusLog.ignored(ex);
 		}
 
 		float s = NucleusMod.CONFIG.terrorStacksScale;

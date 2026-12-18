@@ -1,5 +1,7 @@
 package com.nucleus.client;
 
+import com.nucleus.NucleusLog;
+
 import java.io.ByteArrayInputStream;
 import java.io.InputStream;
 import java.nio.ByteBuffer;
@@ -58,7 +60,8 @@ public final class SystemAudio {
 					NucleusMod.LOGGER.warn("SystemAudio bypass unavailable for {}: {}", eventId, reason);
 				}
 			}
-		} catch (Exception ignored) {
+		} catch (Exception ex) {
+			NucleusLog.ignored(ex);
 		}
 	}
 
@@ -69,7 +72,8 @@ public final class SystemAudio {
 				return false;
 			}
 			loc = event.location();
-		} catch (Exception ignored) {
+		} catch (Exception ex) {
+			NucleusLog.ignored(ex);
 			return false;
 		}
 		return play(loc, volume01, pitch);
@@ -437,7 +441,8 @@ public final class SystemAudio {
 				}
 			}
 			return peak / fullScale;
-		} catch (Exception ignored) {
+		} catch (Exception ex) {
+			NucleusLog.ignored(ex);
 			return -1.0;
 		}
 	}
@@ -462,7 +467,8 @@ public final class SystemAudio {
 				mult = 10.0;
 			}
 			return scalePcm(pcm, format, mult);
-		} catch (Exception ignored) {
+		} catch (Exception ex) {
+			NucleusLog.ignored(ex);
 			return pcm;
 		}
 	}
@@ -539,7 +545,8 @@ public final class SystemAudio {
 				}
 			}
 			return out;
-		} catch (Exception ignored) {
+		} catch (Exception ex) {
+			NucleusLog.ignored(ex);
 			return pcm;
 		}
 	}
@@ -635,7 +642,8 @@ public final class SystemAudio {
 				}
 			}
 			return out;
-		} catch (Exception ignored) {
+		} catch (Exception ex) {
+			NucleusLog.ignored(ex);
 			return pcm;
 		}
 	}

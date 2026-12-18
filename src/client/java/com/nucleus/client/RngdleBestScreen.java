@@ -1,5 +1,7 @@
 package com.nucleus.client;
 
+import com.nucleus.NucleusLog;
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -114,7 +116,8 @@ public class RngdleBestScreen extends Screen {
 				detail.add(hits.get(i));
 				detailEp += hits.get(i).badge().ep();
 			}
-		} catch (Exception ignored) {
+		} catch (Exception ex) {
+			NucleusLog.ignored(ex);
 		}
 	}
 

@@ -214,7 +214,8 @@ public class SpeedrunStore {
 						new TypeToken<List<RunRecord>>() {
 						}.getType());
 				}
-			} catch (Exception ignored) {
+			} catch (Exception ex) {
+				NucleusLog.ignored(ex);
 			}
 			if (loaded.order != null && !loaded.order.isEmpty()) {
 				// Keep known ids in saved order; insert ids that are new

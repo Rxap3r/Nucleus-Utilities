@@ -1,5 +1,7 @@
 package com.nucleus.client;
 
+import com.nucleus.NucleusLog;
+
 import java.util.function.Supplier;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -33,7 +35,8 @@ public final class NucleusTitle {
 	static int guiScale() {
 		try {
 			return Math.max(1, (int) Math.round(Minecraft.getInstance().getWindow().getGuiScale()));
-		} catch (Exception ignored) {
+		} catch (Exception ex) {
+			NucleusLog.ignored(ex);
 			return 2;
 		}
 	}
@@ -168,7 +171,8 @@ public final class NucleusTitle {
 		try {
 			Minecraft.getInstance().getSoundManager().play(
 				net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(sound, pitch, volume));
-		} catch (Exception ignored) {
+		} catch (Exception ex) {
+			NucleusLog.ignored(ex);
 		}
 	}
 

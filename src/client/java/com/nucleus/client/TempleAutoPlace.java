@@ -1,5 +1,7 @@
 package com.nucleus.client;
 
+import com.nucleus.NucleusLog;
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -65,7 +67,8 @@ public final class TempleAutoPlace {
 					found.add(p);
 				}
 			}
-		} catch (Exception ignored) {
+		} catch (Exception ex) {
+			NucleusLog.ignored(ex);
 			return;
 		}
 		if (found.size() < 2) {

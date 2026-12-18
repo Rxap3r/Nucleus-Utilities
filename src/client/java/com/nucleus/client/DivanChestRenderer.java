@@ -1,5 +1,7 @@
 package com.nucleus.client;
 
+import com.nucleus.NucleusLog;
+
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
 
 import net.minecraft.client.Minecraft;
@@ -112,7 +114,8 @@ public final class DivanChestRenderer {
 							mid.x + 0.5, mid.y + 0.5, mid.z + 0.5);
 						Gizmos.cuboid(box, GizmoStyle.strokeAndFill(dimOutline, outlineWidth, dimFill));
 					}
-				} catch (Exception ignored) {
+				} catch (Exception ex) {
+					NucleusLog.ignored(ex);
 				}
 			}
 			return;
@@ -129,7 +132,8 @@ public final class DivanChestRenderer {
 					int dimFill = (0x22 << 24) | (Reap3rWaypointRenderer.dimColor(color, 0.35f) & 0x00FFFFFF);
 					AABB box = new AABB(ghost).inflate(0.02);
 					Gizmos.cuboid(box, GizmoStyle.strokeAndFill(dimOutline, outlineWidth, dimFill));
-				} catch (Exception ignored) {
+				} catch (Exception ex) {
+					NucleusLog.ignored(ex);
 				}
 			}
 		}

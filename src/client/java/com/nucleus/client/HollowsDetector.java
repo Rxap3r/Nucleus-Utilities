@@ -1,5 +1,7 @@
 package com.nucleus.client;
 
+import com.nucleus.NucleusLog;
+
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -90,7 +92,8 @@ public final class HollowsDetector {
 					return true;
 				}
 			}
-		} catch (Exception ignored) {
+		} catch (Exception ex) {
+			NucleusLog.ignored(ex);
 		}
 		// Fallback: whole-sidebar blob (a location is a single line, so a
 		// split match across lines is practically impossible otherwise).
@@ -166,7 +169,8 @@ public final class HollowsDetector {
 				Component display;
 				try {
 					display = info.getTabListDisplayName();
-				} catch (Exception ignored) {
+				} catch (Exception ex) {
+					NucleusLog.ignored(ex);
 					continue;
 				}
 				if (display == null) {
@@ -181,7 +185,8 @@ public final class HollowsDetector {
 					}
 				}
 			}
-		} catch (Exception ignored) {
+		} catch (Exception ex) {
+			NucleusLog.ignored(ex);
 		}
 		return Optional.empty();
 	}
@@ -235,10 +240,12 @@ public final class HollowsDetector {
 				}
 				try {
 					owners.add(entry.owner());
-				} catch (Exception ignored) {
+				} catch (Exception ex) {
+					NucleusLog.ignored(ex);
 				}
 			}
-		} catch (Exception ignored) {
+		} catch (Exception ex) {
+			NucleusLog.ignored(ex);
 		}
 		return owners;
 	}
@@ -250,7 +257,8 @@ public final class HollowsDetector {
 					return true;
 				}
 			}
-		} catch (Exception ignored) {
+		} catch (Exception ex) {
+			NucleusLog.ignored(ex);
 		}
 		return false;
 	}
@@ -273,21 +281,25 @@ public final class HollowsDetector {
 				StringBuilder combined = new StringBuilder();
 				try {
 					combined.append(team.getPlayerPrefix().getString());
-				} catch (Exception ignored) {
+				} catch (Exception ex) {
+					NucleusLog.ignored(ex);
 				}
 				try {
 					for (String p : team.getPlayers()) {
 						combined.append(p);
 					}
-				} catch (Exception ignored) {
+				} catch (Exception ex) {
+					NucleusLog.ignored(ex);
 				}
 				try {
 					combined.append(team.getPlayerSuffix().getString());
-				} catch (Exception ignored) {
+				} catch (Exception ex) {
+					NucleusLog.ignored(ex);
 				}
 				addClean(out, combined.toString());
 			}
-		} catch (Exception ignored) {
+		} catch (Exception ex) {
+			NucleusLog.ignored(ex);
 		}
 		return out;
 	}
@@ -332,14 +344,17 @@ public final class HollowsDetector {
 				addClean(out, entry.owner());
 				try {
 					addClean(out, entry.display().getString());
-				} catch (Exception ignored) {
+				} catch (Exception ex) {
+					NucleusLog.ignored(ex);
 				}
 				try {
 					addClean(out, entry.ownerName().getString());
-				} catch (Exception ignored) {
+				} catch (Exception ex) {
+					NucleusLog.ignored(ex);
 				}
 			}
-		} catch (Exception ignored) {
+		} catch (Exception ex) {
+			NucleusLog.ignored(ex);
 		}
 		try {
 			Set<String> owners = sidebarOwners(scoreboard);
@@ -349,18 +364,22 @@ public final class HollowsDetector {
 				}
 				try {
 					addClean(out, team.getPlayerPrefix().getString());
-				} catch (Exception ignored) {
+				} catch (Exception ex) {
+					NucleusLog.ignored(ex);
 				}
 				try {
 					addClean(out, team.getPlayerSuffix().getString());
-				} catch (Exception ignored) {
+				} catch (Exception ex) {
+					NucleusLog.ignored(ex);
 				}
 				try {
 					addClean(out, team.getDisplayName().getString());
-				} catch (Exception ignored) {
+				} catch (Exception ex) {
+					NucleusLog.ignored(ex);
 				}
 			}
-		} catch (Exception ignored) {
+		} catch (Exception ex) {
+			NucleusLog.ignored(ex);
 		}
 		return out;
 	}

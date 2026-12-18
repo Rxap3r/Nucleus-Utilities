@@ -1,5 +1,7 @@
 package com.nucleus.client;
 
+import com.nucleus.NucleusLog;
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -115,7 +117,8 @@ public final class SpeedrunManager {
 				lastFinished.lootValue = 0L;
 				NucleusMod.SPEEDRUN.markRunsDirty();
 			}
-		} catch (Exception ignored) {
+		} catch (Exception ex) {
+			NucleusLog.ignored(ex);
 		}
 	}
 	/** Bundle block closed: if it belongs to the run that just finished, say what it made. */
@@ -131,7 +134,8 @@ public final class SpeedrunManager {
 						+ " §8| §7avg/run " + (st[0] < 0 ? "§c" : "§a") + RunHistoryScreen.coins(st[0], true)));
 				}
 			}
-		} catch (Exception ignored) {
+		} catch (Exception ex) {
+			NucleusLog.ignored(ex);
 		}
 	}
 
@@ -156,7 +160,8 @@ public final class SpeedrunManager {
 				lastFinished.lootValue = DropPrices.bundleValue(lastFinished.loot);
 				NucleusMod.SPEEDRUN.markRunsDirty();
 			}
-		} catch (Exception ignored) {
+		} catch (Exception ex) {
+			NucleusLog.ignored(ex);
 		}
 	}
 	/** 60s quiet -> -60s once + pause until input. */

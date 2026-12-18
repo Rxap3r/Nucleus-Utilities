@@ -1,5 +1,7 @@
 package com.nucleus.client;
 
+import com.nucleus.NucleusLog;
+
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
@@ -162,7 +164,8 @@ public abstract class Reap3rAchievementsTab extends Screen {
 				instanceof net.minecraft.client.renderer.item.MissingItemModel)) {
 				return st;
 			}
-		} catch (Exception ignored) {
+		} catch (Exception ex) {
+			NucleusLog.ignored(ex);
 		}
 		return vanilla(fallback);
 	}
@@ -698,7 +701,8 @@ public abstract class Reap3rAchievementsTab extends Screen {
 			Minecraft.getInstance().getSoundManager().play(
 				net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(
 					net.minecraft.sounds.SoundEvents.UI_BUTTON_CLICK, 1.0f));
-		} catch (Exception ignored) {
+		} catch (Exception ex) {
+			NucleusLog.ignored(ex);
 		}
 	}
 	/** Centre of the content panel (everything on a tab is laid out around it). */

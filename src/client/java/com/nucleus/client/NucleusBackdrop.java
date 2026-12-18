@@ -1,5 +1,7 @@
 package com.nucleus.client;
 
+import com.nucleus.NucleusLog;
+
 import java.util.function.Supplier;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -351,7 +353,8 @@ public final class NucleusBackdrop {
 			pose.translate(-256f, -256f);
 			gfx.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, RAYS_ID, 0, 0, 0.0f, 0.0f,
 				512, 512, 512, 512, 512, 512, 0x30000000 | rgb);
-		} catch (Exception ignored) {
+		} catch (Exception ex) {
+			NucleusLog.ignored(ex);
 		} finally {
 			pose.popMatrix();
 		}

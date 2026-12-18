@@ -1,5 +1,7 @@
 package com.nucleus.client;
 
+import com.nucleus.NucleusLog;
+
 import java.nio.charset.StandardCharsets;
 
 import net.minecraft.client.Minecraft;
@@ -96,7 +98,8 @@ public final class DyeCelebration {
 			stack.set(DataComponents.PROFILE, ResolvableProfile.createResolved(profile));
 			stack.set(DataComponents.CUSTOM_NAME, Component.literal(displayName));
 			return stack;
-		} catch (Exception ignored) {
+		} catch (Exception ex) {
+			NucleusLog.ignored(ex);
 			return new ItemStack(Items.DYE.cyan());
 		}
 	}
@@ -131,7 +134,8 @@ public final class DyeCelebration {
 		Component who;
 		try {
 			who = (client.player != null) ? client.player.getDisplayName() : null;
-		} catch (Exception ignored) {
+		} catch (Exception ex) {
+			NucleusLog.ignored(ex);
 			who = null;
 		}
 		if (who == null) {
@@ -154,7 +158,8 @@ public final class DyeCelebration {
 		try {
 			float vol = NucleusMod.CONFIG.jackpotVolume / 100f;
 			SystemAudio.playFile(DYE_STING, Math.max(0.01f, vol), 1.0f);
-		} catch (Exception ignored) {
+		} catch (Exception ex) {
+			NucleusLog.ignored(ex);
 		}
 	}
 
@@ -194,10 +199,12 @@ public final class DyeCelebration {
 				try {
 					client.level.addParticle(ParticleTypes.FIREWORK,
 						p.x + dx, p.y + 1.5 + Math.random(), p.z + dz, vx, vy, vz);
-				} catch (Exception ignored) {
+				} catch (Exception ex) {
+					NucleusLog.ignored(ex);
 				}
 			}
-		} catch (Exception ignored) {
+		} catch (Exception ex) {
+			NucleusLog.ignored(ex);
 		}
 	}
 }

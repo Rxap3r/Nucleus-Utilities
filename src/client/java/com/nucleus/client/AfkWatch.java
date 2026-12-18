@@ -1,5 +1,7 @@
 package com.nucleus.client;
 
+import com.nucleus.NucleusLog;
+
 import net.minecraft.client.Minecraft;
 
 /**
@@ -118,7 +120,8 @@ public final class AfkWatch {
 				|| options.keyLeft.isDown() || options.keyRight.isDown()
 				|| options.keyJump.isDown() || options.keyShift.isDown()
 				|| options.keyAttack.isDown() || options.keyUse.isDown();
-		} catch (Exception ignored) {
+		} catch (Exception ex) {
+			NucleusLog.ignored(ex);
 			return true;
 		}
 	}

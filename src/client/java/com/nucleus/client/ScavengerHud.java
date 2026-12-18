@@ -1,5 +1,7 @@
 package com.nucleus.client;
 
+import com.nucleus.NucleusLog;
+
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -59,7 +61,8 @@ public final class ScavengerHud implements HudElement {
 			int maxY = Math.max(0, client.getWindow().getGuiScaledHeight() - 40);
 			x = Math.min(Math.max(0, x), maxX);
 			y = Math.min(Math.max(0, y), maxY);
-		} catch (Exception ignored) {
+		} catch (Exception ex) {
+			NucleusLog.ignored(ex);
 		}
 
 		int wmax = Math.max(client.font.width(line1), Math.max(client.font.width(line2), client.font.width(line3)));

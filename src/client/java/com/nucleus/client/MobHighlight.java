@@ -1,5 +1,7 @@
 package com.nucleus.client;
 
+import com.nucleus.NucleusLog;
+
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.network.chat.Component;
@@ -77,7 +79,8 @@ public final class MobHighlight {
 				}
 				tryRecord(entity);
 			}
-		} catch (Exception ignored) {
+		} catch (Exception ex) {
+			NucleusLog.ignored(ex);
 		}
 	}
 
@@ -118,7 +121,8 @@ public final class MobHighlight {
 			if (!MobMarkers.has(hit.id())) {
 				record(hit.id(), entity);
 			}
-		} catch (Exception ignored) {
+		} catch (Exception ex) {
+			NucleusLog.ignored(ex);
 		}
 	}
 
@@ -140,7 +144,8 @@ public final class MobHighlight {
 				hay.append(HollowsDetector.stripFormatting(
 					entity.getCustomName().getString()).toLowerCase().trim()).append('\n');
 			}
-		} catch (Exception ignored) {
+		} catch (Exception ex) {
+			NucleusLog.ignored(ex);
 		}
 		try {
 			Component display = entity.getDisplayName();
@@ -148,7 +153,8 @@ public final class MobHighlight {
 				hay.append(HollowsDetector.stripFormatting(
 					display.getString()).toLowerCase().trim());
 			}
-		} catch (Exception ignored) {
+		} catch (Exception ex) {
+			NucleusLog.ignored(ex);
 		}
 		return hay.toString();
 	}

@@ -1,5 +1,7 @@
 package com.nucleus.client;
 
+import com.nucleus.NucleusLog;
+
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 
@@ -62,7 +64,8 @@ public final class LobbyDay {
 			net.minecraft.core.Holder<net.minecraft.world.clock.WorldClock> overworld =
 				clocks.getOrThrow(net.minecraft.world.clock.WorldClocks.OVERWORLD);
 			worldTime = client.level.clockManager().getTotalTicks(overworld);
-		} catch (Exception ignored) {
+		} catch (Exception ex) {
+			NucleusLog.ignored(ex);
 			return;
 		}
 		if (worldTime < 0L) {

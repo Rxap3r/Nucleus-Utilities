@@ -1,5 +1,7 @@
 package com.nucleus.client;
 
+import com.nucleus.NucleusLog;
+
 import java.time.DayOfWeek;
 import java.time.LocalDate;
 
@@ -104,7 +106,8 @@ public final class NucleusSeason {
 	public static Season today() {
 		try {
 			return byDate(LocalDate.now());
-		} catch (Exception ignored) {
+		} catch (Exception ex) {
+			NucleusLog.ignored(ex);
 			return Season.NONE;
 		}
 	}

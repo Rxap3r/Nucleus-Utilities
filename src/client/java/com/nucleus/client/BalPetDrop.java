@@ -1,5 +1,7 @@
 package com.nucleus.client;
 
+import com.nucleus.NucleusLog;
+
 
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
@@ -46,11 +48,13 @@ public final class BalPetDrop implements HudElement {
 					"704396fb-e7f0-3a33-bb57-d9bd34d6c7c9",
 					(isLegendary ? "\u00a76" : "\u00a75") + "Bal", true));
 			}
-		} catch (Exception ignored) {
+		} catch (Exception ex) {
+			NucleusLog.ignored(ex);
 		}
 		try {
 			JackpotSounds.playJackpot(client, SoundEvents.PLAYER_LEVELUP, 0.5f, 1.0f);
-		} catch (Exception ignored) {
+		} catch (Exception ex) {
+			NucleusLog.ignored(ex);
 		}
 	}
 
@@ -90,7 +94,8 @@ public final class BalPetDrop implements HudElement {
 			} finally {
 				pose.popMatrix();
 			}
-		} catch (Exception ignored) {
+		} catch (Exception ex) {
+			NucleusLog.ignored(ex);
 		}
 	}
 }

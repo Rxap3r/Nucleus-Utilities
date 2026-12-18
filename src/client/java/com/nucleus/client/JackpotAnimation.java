@@ -1,5 +1,7 @@
 package com.nucleus.client;
 
+import com.nucleus.NucleusLog;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.ThreadLocalRandom;
@@ -341,7 +343,8 @@ public final class JackpotAnimation {
 		try {
 			Minecraft mc = Minecraft.getInstance();
 			FlapperPhysics.layout(mc.getWindow().getGuiScaledWidth(), mc.getWindow().getGuiScaledHeight());
-		} catch (Exception ignored) {
+		} catch (Exception ex) {
+			NucleusLog.ignored(ex);
 		}
 		bounds = FlapperPhysics.effectiveBoundaries();
 		FlapperPhysics.reset();
@@ -1048,7 +1051,8 @@ public final class JackpotAnimation {
 						}
 					}
 				}
-			} catch (Exception ignored) {
+			} catch (Exception ex) {
+				NucleusLog.ignored(ex);
 			}
 		}
 	}
@@ -1101,7 +1105,8 @@ public final class JackpotAnimation {
 				ItemPopup.lighting = null;
 				ItemPopup.popup(stack.copy(), ticks, false, true, false, yaw, peak);
 			}
-		} catch (Exception ignored) {
+		} catch (Exception ex) {
+			NucleusLog.ignored(ex);
 		}
 	}
 

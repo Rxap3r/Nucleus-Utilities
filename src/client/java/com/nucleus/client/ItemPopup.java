@@ -1,5 +1,7 @@
 package com.nucleus.client;
 
+import com.nucleus.NucleusLog;
+
 import com.mojang.blaze3d.ProjectionType;
 import com.mojang.blaze3d.platform.Lighting;
 import com.mojang.blaze3d.systems.RenderSystem;
@@ -142,7 +144,8 @@ public final class ItemPopup {
 		GpuTexture depthTexture;
 		try {
 			depthTexture = minecraft.gameRenderer.mainRenderTarget().getDepthTexture();
-		} catch (Exception ignored) {
+		} catch (Exception ex) {
+			NucleusLog.ignored(ex);
 			return;
 		}
 		if (depthTexture == null) {
@@ -229,7 +232,8 @@ public final class ItemPopup {
 					light = l[0];
 					overlay = l[1];
 				}
-			} catch (Exception ignored) {
+			} catch (Exception ex) {
+				NucleusLog.ignored(ex);
 			}
 		}
 		state.submit(poseStack, collector, light, overlay, 0);

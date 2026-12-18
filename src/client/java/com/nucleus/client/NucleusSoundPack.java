@@ -1,5 +1,7 @@
 package com.nucleus.client;
 
+import com.nucleus.NucleusLog;
+
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 
@@ -188,7 +190,8 @@ public final class NucleusSoundPack {
 			sm.play(net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(p.click(), 1.2f * p.clickPitch(),
 				0.5f));
 			sm.play(net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(p.big(), 1.0f, 0.5f));
-		} catch (Exception ignored) {
+		} catch (Exception ex) {
+			NucleusLog.ignored(ex);
 		}
 	}
 }

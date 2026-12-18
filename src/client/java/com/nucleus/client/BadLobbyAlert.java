@@ -1,5 +1,7 @@
 package com.nucleus.client;
 
+import com.nucleus.NucleusLog;
+
 import java.util.Iterator;
 import java.util.Locale;
 import java.util.Map;
@@ -102,7 +104,8 @@ public final class BadLobbyAlert {
 				long prevAt = Long.parseLong(parts[1]);
 				long expected = prevDay + (now - prevAt) / DAY_MS;
 				revisit = Math.abs(expected - day) <= 2;
-			} catch (Exception ignored) {
+			} catch (Exception ex) {
+				NucleusLog.ignored(ex);
 			}
 		}
 		visits.put(server, day + "|" + now);
@@ -111,7 +114,8 @@ public final class BadLobbyAlert {
 				if (now - Long.parseLong(it.next().getValue().split("\\|")[1]) > FORGET_MS) {
 					it.remove();
 				}
-			} catch (Exception ignored) {
+			} catch (Exception ex) {
+				NucleusLog.ignored(ex);
 				it.remove();
 			}
 		}
@@ -132,7 +136,8 @@ public final class BadLobbyAlert {
 			if (client.player != null) {
 				client.player.playSound(net.minecraft.sounds.SoundEvents.NOTE_BLOCK_BASS.value(), 1.0f, 0.6f);
 			}
-		} catch (Exception ignored) {
+		} catch (Exception ex) {
+			NucleusLog.ignored(ex);
 		}
 	}
 
@@ -166,7 +171,8 @@ public final class BadLobbyAlert {
 				saved.put(leaving, day + "|" + now + "|" + text);
 			}
 			NucleusMod.SPEEDRUN.save();
-		} catch (Exception ignored) {
+		} catch (Exception ex) {
+			NucleusLog.ignored(ex);
 		}
 	}
 
@@ -196,7 +202,8 @@ public final class BadLobbyAlert {
 				Reap3rChat.chat(client, Component.literal("§b[RNU] §7Waypoints restored: §f" + n
 					+ " §7from your last visit to this lobby."));
 			}
-		} catch (Exception ignored) {
+		} catch (Exception ex) {
+			NucleusLog.ignored(ex);
 		}
 	}
 

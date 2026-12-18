@@ -1,5 +1,7 @@
 package com.nucleus.client;
 
+import com.nucleus.NucleusLog;
+
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientEntityEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -51,7 +53,8 @@ public class NucleusClient implements ClientModInitializer {
 		UseEntityCallback.EVENT.register((player, world, hand, entity, hit) -> {
 			try {
 				NpcTradeWatch.onInteract(entity);
-			} catch (Exception ignored) {
+			} catch (Exception ex) {
+				NucleusLog.ignored(ex);
 			}
 			return InteractionResult.PASS;
 		});
@@ -59,7 +62,8 @@ public class NucleusClient implements ClientModInitializer {
 		AttackEntityCallback.EVENT.register((player, world, hand, entity, hit) -> {
 			try {
 				NpcTradeWatch.onInteract(entity);
-			} catch (Exception ignored) {
+			} catch (Exception ex) {
+				NucleusLog.ignored(ex);
 			}
 			return InteractionResult.PASS;
 		});
@@ -74,7 +78,8 @@ public class NucleusClient implements ClientModInitializer {
 						Achievements.unlockFun("nt");
 					}
 				}
-			} catch (Exception ignored) {
+			} catch (Exception ex) {
+				NucleusLog.ignored(ex);
 			}
 			return InteractionResult.PASS;
 		});
@@ -83,13 +88,15 @@ public class NucleusClient implements ClientModInitializer {
 		net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents.CLIENT_STOPPING.register(c -> {
 			try {
 				NucleusMod.SPEEDRUN.flushRuns(true);
-			} catch (Exception ignored) {
+			} catch (Exception ex) {
+				NucleusLog.ignored(ex);
 			}
 		});
 		ClientEntityEvents.ENTITY_LOAD.register((entity, world) -> {
 			try {
 				MobHighlight.onEntityLoad(entity, world);
-			} catch (Exception ignored) {
+			} catch (Exception ex) {
+				NucleusLog.ignored(ex);
 			}
 		});
 		Achievements.migrateOldAchievements();

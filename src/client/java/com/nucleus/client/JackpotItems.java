@@ -1,5 +1,7 @@
 package com.nucleus.client;
 
+import com.nucleus.NucleusLog;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.ThreadLocalRandom;
@@ -43,7 +45,8 @@ public final class JackpotItems {
 				try {
 					s.set(DataComponents.ITEM_MODEL, net.minecraft.resources.Identifier.fromNamespaceAndPath(
 						"hypixel_skyblock", "item/power_stones/precious_pearl"));
-				} catch (Exception ignored) {
+				} catch (Exception ex) {
+					NucleusLog.ignored(ex);
 				}
 				pearlStack = s;
 			}
@@ -76,7 +79,8 @@ public final class JackpotItems {
 				try {
 					s.set(DataComponents.ITEM_MODEL, net.minecraft.resources.Identifier.fromNamespaceAndPath(
 						"hypixel_skyblock", "item/uncategorized/divans_alloy"));
-				} catch (Exception ignored) {
+				} catch (Exception ex) {
+					NucleusLog.ignored(ex);
 				}
 				alloyStack = s;
 			}
@@ -118,7 +122,8 @@ public final class JackpotItems {
 				try {
 					s.set(DataComponents.ITEM_MODEL, net.minecraft.resources.Identifier.fromNamespaceAndPath(
 						"hypixel_skyblock", "item/reforge_stones/jaderald"));
-				} catch (Exception ignored) {
+				} catch (Exception ex) {
+					NucleusLog.ignored(ex);
 				}
 				jaderaldStack = s;
 			}
@@ -136,7 +141,8 @@ public final class JackpotItems {
 				try {
 					s.set(DataComponents.ITEM_MODEL, net.minecraft.resources.Identifier.fromNamespaceAndPath(
 						"hypixel_skyblock", "item/uncategorized/divan_fragment"));
-				} catch (Exception ignored) {
+				} catch (Exception ex) {
+					NucleusLog.ignored(ex);
 				}
 				fragmentStack = s;
 			}
@@ -154,7 +160,8 @@ public final class JackpotItems {
 				try {
 					s.set(DataComponents.ITEM_MODEL, net.minecraft.resources.Identifier.fromNamespaceAndPath(
 						"hypixel_skyblock", "item/uncategorized/gemstone_mixture"));
-				} catch (Exception ignored) {
+				} catch (Exception ex) {
+					NucleusLog.ignored(ex);
 				}
 				mixtureStack = s;
 			}
@@ -176,7 +183,8 @@ public final class JackpotItems {
 		try {
 			s.set(DataComponents.ITEM_MODEL, net.minecraft.resources.Identifier.fromNamespaceAndPath(
 				"hypixel_skyblock", "item/collections/gemstone/" + gem + "/flawless_" + gem + "_gem"));
-		} catch (Exception ignored) {
+		} catch (Exception ex) {
+			NucleusLog.ignored(ex);
 		}
 		return s;
 	}

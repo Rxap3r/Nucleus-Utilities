@@ -1,5 +1,7 @@
 package com.nucleus.client;
 
+import com.nucleus.NucleusLog;
+
 import java.io.File;
 
 import javax.sound.sampled.AudioInputStream;
@@ -52,12 +54,14 @@ public final class ObjectiveSounds {
 			String name;
 			try {
 				name = client.player.getScoreboardName();
-			} catch (Exception ignored) {
+			} catch (Exception ex) {
+				NucleusLog.ignored(ex);
 				name = "Player";
 			}
 			Achievements.unlockFun("dopamine");
 			DyeCelebration.preview(client, name);
-		} catch (Exception ignored) {
+		} catch (Exception ex) {
+			NucleusLog.ignored(ex);
 		}
 	}
 
@@ -195,7 +199,8 @@ public final class ObjectiveSounds {
 		Identifier loc;
 		try {
 			loc = (rawId == null || rawId.isBlank()) ? null : Identifier.parse(rawId.trim());
-		} catch (Exception ignored) {
+		} catch (Exception ex) {
+			NucleusLog.ignored(ex);
 			loc = null;
 		}
 		if (loc == null) {
@@ -210,7 +215,8 @@ public final class ObjectiveSounds {
 				if (SystemAudio.play(loc, volume, pitch)) {
 					return;
 				}
-			} catch (Exception ignored) {
+			} catch (Exception ex) {
+				NucleusLog.ignored(ex);
 			}
 		}
 		// Fallback: normal mixer (respects sliders, but at least it plays).
@@ -222,7 +228,8 @@ public final class ObjectiveSounds {
 		}
 		try {
 			client.player.playSound(event, volume, pitch);
-		} catch (Exception ignored) {
+		} catch (Exception ex) {
+			NucleusLog.ignored(ex);
 		}
 	}
 
@@ -234,7 +241,8 @@ public final class ObjectiveSounds {
 			Identifier loc = Identifier.parse(id.trim());
 			// MC 26.x: Registry.get(ResourceLocation) returns Optional<Holder.Reference<T>>.
 			return BuiltInRegistries.SOUND_EVENT.get(loc).map(ref -> ref.value()).orElse(null);
-		} catch (Exception ignored) {
+		} catch (Exception ex) {
+			NucleusLog.ignored(ex);
 			return null;
 		}
 	}

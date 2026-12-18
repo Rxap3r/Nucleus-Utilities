@@ -1,5 +1,7 @@
 package com.nucleus.client;
 
+import com.nucleus.NucleusLog;
+
 import com.mojang.brigadier.context.CommandContext;
 
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
@@ -116,7 +118,8 @@ public final class Reap3rCommands {
 			if (AchievementScanner.syncRunsFromOpenMenu()) {
 				return 1;
 			}
-		} catch (Exception ignored) {
+		} catch (Exception ex) {
+			NucleusLog.ignored(ex);
 		}
 		Reap3rChat.feedback(ctx.getSource(), Component.literal(
 			"§b[RNU] §7" + Achievements.SYNC_RUNS_HINT));

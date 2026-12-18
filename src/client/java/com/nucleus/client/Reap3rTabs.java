@@ -1,5 +1,7 @@
 package com.nucleus.client;
 
+import com.nucleus.NucleusLog;
+
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
@@ -467,7 +469,8 @@ public abstract class Reap3rTabs extends Reap3rAchievementsTab {
 				Reap3rChat.chat(Minecraft.getInstance(), Component.literal(
 					"§b[RNU] §fExported §e" + Reap3rWaypoints.customCount()
 						+ " §fcustom waypoints to clipboard."));
-			} catch (Exception ignored) {
+			} catch (Exception ex) {
+				NucleusLog.ignored(ex);
 			}
 		}).pos(cx - 150, y).size(145, 20).build();
 		tip(exportButton, "Copies your current waypoint data to clipboard.");
@@ -476,7 +479,8 @@ public abstract class Reap3rTabs extends Reap3rAchievementsTab {
 			String data = null;
 			try {
 				data = Minecraft.getInstance().keyboardHandler.getClipboard();
-			} catch (Exception ignored) {
+			} catch (Exception ex) {
+				NucleusLog.ignored(ex);
 			}
 			int n = Reap3rWaypoints.importCustom(data);
 			if (n <= 0) {

@@ -1,5 +1,7 @@
 package com.nucleus.client;
 
+import com.nucleus.NucleusLog;
+
 import java.util.Locale;
 
 import net.minecraft.client.Minecraft;
@@ -105,7 +107,8 @@ public final class BalWatch {
 	private static int maxHealth(MagmaCube cube) {
 		try {
 			return (int) cube.getAttributeBaseValue(Attributes.MAX_HEALTH);
-		} catch (Exception ignored) {
+		} catch (Exception ex) {
+			NucleusLog.ignored(ex);
 			return -1;
 		}
 	}
@@ -137,7 +140,8 @@ public final class BalWatch {
 					NucleusMod.LOGGER.info("BalWatch: Yog reference (size {}, max health {})", cube.getSize(), hp);
 				}
 			}
-		} catch (Exception ignored) {
+		} catch (Exception ex) {
+			NucleusLog.ignored(ex);
 		}
 		inArena = HollowsDetector.inKhazadDum(client);
 		if (bal != null) {

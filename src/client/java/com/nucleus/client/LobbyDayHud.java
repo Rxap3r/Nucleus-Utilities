@@ -1,5 +1,7 @@
 package com.nucleus.client;
 
+import com.nucleus.NucleusLog;
+
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -49,7 +51,8 @@ public final class LobbyDayHud implements HudElement {
 			int maxY = Math.max(0, client.getWindow().getGuiScaledHeight() - 30);
 			x = Math.min(Math.max(0, x), maxX);
 			y = Math.min(Math.max(0, y), maxY);
-		} catch (Exception ignored) {
+		} catch (Exception ex) {
+			NucleusLog.ignored(ex);
 		}
 
 		int pad = 3;

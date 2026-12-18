@@ -1,5 +1,7 @@
 package com.nucleus.client;
 
+import com.nucleus.NucleusLog;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.ThreadLocalRandom;
@@ -32,7 +34,8 @@ public final class JackpotSounds {
 		if (!NucleusMod.CONFIG.bypassMinecraftVolume) {
 			try {
 				v *= Minecraft.getInstance().options.getSoundSourceVolume(net.minecraft.sounds.SoundSource.MASTER);
-			} catch (Exception ignored) {
+			} catch (Exception ex) {
+				NucleusLog.ignored(ex);
 			}
 		}
 		return v;
@@ -145,7 +148,8 @@ public final class JackpotSounds {
 			nextMiniAt = now + (long) (90 / s);
 			try {
 				playJackpot(client, NucleusSoundPack.current().tick(), 0.4f, 0.8f + p * 0.6f);
-			} catch (Exception ignored) {
+			} catch (Exception ex) {
+				NucleusLog.ignored(ex);
 			}
 		}
 	}
@@ -185,7 +189,8 @@ public final class JackpotSounds {
 				playJackpot(client, pack.bad(), 0.5f, verdictPitch(pack, 0.4f));
 				playJackpot(client, pack.bad(), 0.4f, verdictPitch(pack, 0.3f));
 			}
-		} catch (Exception ignored) {
+		} catch (Exception ex) {
+			NucleusLog.ignored(ex);
 		}
 	}
 
@@ -212,7 +217,8 @@ public final class JackpotSounds {
 				return;
 			}
 			client.player.playSound(event, vol, pitch);
-		} catch (Exception ignored) {
+		} catch (Exception ex) {
+			NucleusLog.ignored(ex);
 		}
 	}
 	static void tickWheelSounds(Minecraft client, long now, float s, float dt) {
@@ -236,7 +242,8 @@ public final class JackpotSounds {
 					try {
 						playJackpot(client, NucleusSoundPack.current().click(),
 							0.4f * NucleusSoundPack.current().clickGain(), (1.0f + 0.5f * p) * NucleusSoundPack.current().clickPitch());
-					} catch (Exception ignored) {
+					} catch (Exception ex) {
+						NucleusLog.ignored(ex);
 					}
 				}
 			}
@@ -263,7 +270,8 @@ public final class JackpotSounds {
 				} else {
 					playJackpot(client, pk.tick(), 0.25f, 0.5f);
 				}
-			} catch (Exception ignored) {
+			} catch (Exception ex) {
+				NucleusLog.ignored(ex);
 			}
 		}
 	}

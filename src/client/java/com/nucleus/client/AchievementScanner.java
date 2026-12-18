@@ -1,5 +1,7 @@
 package com.nucleus.client;
 
+import com.nucleus.NucleusLog;
+
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -85,13 +87,15 @@ public final class AchievementScanner {
 					if (stack == null || stack.isEmpty()) {
 						continue;
 					}
-				} catch (Exception ignored) {
+				} catch (Exception ex) {
+					NucleusLog.ignored(ex);
 					continue;
 				}
 				String name;
 				try {
 					name = stack.getHoverName().getString().toLowerCase(java.util.Locale.ROOT);
-				} catch (Exception ignored) {
+				} catch (Exception ex) {
+					NucleusLog.ignored(ex);
 					continue;
 				}
 				if (!name.contains("crystal nucleus")) {
@@ -103,7 +107,8 @@ public final class AchievementScanner {
 				}
 			}
 			return official;
-		} catch (Exception ignored) {
+		} catch (Exception ex) {
+			NucleusLog.ignored(ex);
 			return -1;
 		}
 	}
@@ -119,7 +124,8 @@ public final class AchievementScanner {
 				String t;
 				try {
 					t = line.getString().toLowerCase(java.util.Locale.ROOT);
-				} catch (Exception ignored) {
+				} catch (Exception ex) {
+					NucleusLog.ignored(ex);
 					continue;
 				}
 				if (!t.contains("progress") || !t.contains("done")) {
@@ -133,7 +139,8 @@ public final class AchievementScanner {
 					}
 				}
 			}
-		} catch (Exception ignored) {
+		} catch (Exception ex) {
+			NucleusLog.ignored(ex);
 		}
 		return null;
 	}
@@ -152,7 +159,8 @@ public final class AchievementScanner {
 				String name;
 				try {
 					name = info.getProfile().name();
-				} catch (Exception ignored) {
+				} catch (Exception ex) {
+					NucleusLog.ignored(ex);
 					continue;
 				}
 				if (name == null) {
@@ -168,7 +176,8 @@ public final class AchievementScanner {
 					}
 				}
 			}
-		} catch (Exception ignored) {
+		} catch (Exception ex) {
+			NucleusLog.ignored(ex);
 		}
 	}
 
@@ -184,7 +193,8 @@ public final class AchievementScanner {
 				String name;
 				try {
 					name = stack.getHoverName().getString().toLowerCase();
-				} catch (Exception ignored) {
+				} catch (Exception ex) {
+					NucleusLog.ignored(ex);
 					continue;
 				}
 				String key = null;
@@ -203,7 +213,8 @@ public final class AchievementScanner {
 					out.put(key, out.getOrDefault(key, 0) + stack.getCount());
 				}
 			}
-		} catch (Exception ignored) {
+		} catch (Exception ex) {
+			NucleusLog.ignored(ex);
 		}
 		return out;
 	}

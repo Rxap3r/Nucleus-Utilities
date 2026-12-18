@@ -1,5 +1,7 @@
 package com.nucleus.client.mixin;
 
+import com.nucleus.NucleusLog;
+
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.network.protocol.game.ClientboundContainerSetContentPacket;
 import net.minecraft.network.protocol.game.ClientboundContainerSetSlotPacket;
@@ -55,7 +57,8 @@ public class ClientPacketMixin {
 				return;
 			}
 			NucleusClient.dispatchGameMessage(text);
-		} catch (Exception ignored) {
+		} catch (Exception ex) {
+			NucleusLog.ignored(ex);
 		}
 	}
 
@@ -65,7 +68,8 @@ public class ClientPacketMixin {
 			String text = packet.text().getString();
 			DivanDetectorSolver.onActionBar(text);
 			TerrorStacks.onActionBar(text);
-		} catch (Exception ignored) {
+		} catch (Exception ex) {
+			NucleusLog.ignored(ex);
 		}
 	}
 
@@ -76,7 +80,8 @@ public class ClientPacketMixin {
 				return;
 			}
 			CrystalTracker.onTitleText(packet.text().getString());
-		} catch (Exception ignored) {
+		} catch (Exception ex) {
+			NucleusLog.ignored(ex);
 		}
 	}
 
@@ -87,7 +92,8 @@ public class ClientPacketMixin {
 				return;
 			}
 			CrystalTracker.onTitleText(packet.text().getString());
-		} catch (Exception ignored) {
+		} catch (Exception ex) {
+			NucleusLog.ignored(ex);
 		}
 	}
 
@@ -100,7 +106,8 @@ public class ClientPacketMixin {
 				ci.cancel();
 				SafeMode.onBlocked(command);
 			}
-		} catch (Exception ignored) {
+		} catch (Exception ex) {
+			NucleusLog.ignored(ex);
 		}
 	}
 

@@ -1,5 +1,7 @@
 package com.nucleus.client.mixin;
 
+import com.nucleus.NucleusLog;
+
 import com.nucleus.client.ItemPopup;
 
 import net.minecraft.client.DeltaTracker;
@@ -50,7 +52,8 @@ public abstract class GameRendererMixin {
 		try {
 			ItemPopup.render(hud3dProjectionMatrixBuffer, hudProjection, handAndScreenSubmitNodeStorage,
 				deltaTracker, featureRenderDispatcher, renderBuffers);
-		} catch (Exception ignored) {
+		} catch (Exception ex) {
+			NucleusLog.ignored(ex);
 		}
 	}
 }

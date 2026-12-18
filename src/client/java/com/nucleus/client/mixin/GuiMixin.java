@@ -1,5 +1,7 @@
 package com.nucleus.client.mixin;
 
+import com.nucleus.NucleusLog;
+
 import com.nucleus.client.JackpotAnimation;
 import com.nucleus.client.JackpotHud;
 
@@ -31,7 +33,8 @@ public class GuiMixin {
 			if (client.level != null && client.player != null) {
 				JackpotHud.draw(gfx, client, gfx.guiWidth(), gfx.guiHeight());
 			}
-		} catch (Exception ignored) {
+		} catch (Exception ex) {
+			NucleusLog.ignored(ex);
 		}
 		ci.cancel();
 	}

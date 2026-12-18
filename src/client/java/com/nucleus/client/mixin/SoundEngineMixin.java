@@ -1,5 +1,7 @@
 package com.nucleus.client.mixin;
 
+import com.nucleus.NucleusLog;
+
 import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.client.sounds.SoundEngine;
 
@@ -24,7 +26,8 @@ public class SoundEngineMixin {
 			if (DetectorMute.shouldMute(sound)) {
 				cir.setReturnValue(SoundEngine.PlayResult.NOT_STARTED);
 			}
-		} catch (Exception ignored) {
+		} catch (Exception ex) {
+			NucleusLog.ignored(ex);
 		}
 	}
 }

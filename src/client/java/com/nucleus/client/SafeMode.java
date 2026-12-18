@@ -1,5 +1,7 @@
 package com.nucleus.client;
 
+import com.nucleus.NucleusLog;
+
 import java.util.Locale;
 
 import net.minecraft.client.Minecraft;
@@ -58,7 +60,8 @@ public final class SafeMode {
 			}
 			Reap3rChat.chat(Minecraft.getInstance(), Component.literal(
 				"§b[RNU] §cBlocked by SAFE MODE: §f" + shown));
-		} catch (Exception ignored) {
+		} catch (Exception ex) {
+			NucleusLog.ignored(ex);
 		}
 	}
 }

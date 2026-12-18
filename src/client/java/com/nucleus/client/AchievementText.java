@@ -1,5 +1,7 @@
 package com.nucleus.client;
 
+import com.nucleus.NucleusLog;
+
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -125,7 +127,8 @@ public final class AchievementText {
 			return name.copy().withStyle(style -> style.withHoverEvent(
 				new net.minecraft.network.chat.HoverEvent.ShowText(
 					Component.literal("§7" + how))));
-		} catch (Exception ignored) {
+		} catch (Exception ex) {
+			NucleusLog.ignored(ex);
 			return name;
 		}
 	}

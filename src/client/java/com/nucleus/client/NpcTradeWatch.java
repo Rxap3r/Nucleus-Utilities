@@ -1,5 +1,7 @@
 package com.nucleus.client;
 
+import com.nucleus.NucleusLog;
+
 import java.util.HashMap;
 import java.util.Map;
 
@@ -63,7 +65,8 @@ public final class NpcTradeWatch {
 	public static void touch(Trigger trigger) {
 		try {
 			LAST_TOUCH.put(trigger, System.currentTimeMillis());
-		} catch (Exception ignored) {
+		} catch (Exception ex) {
+			NucleusLog.ignored(ex);
 		}
 	}
 
@@ -90,7 +93,8 @@ public final class NpcTradeWatch {
 							if (e.position().distanceToSqr(entity.position()) > 36.0) {
 								continue;
 							}
-						} catch (Exception ignored) {
+						} catch (Exception ex) {
+							NucleusLog.ignored(ex);
 							continue;
 						}
 						if (triggerFor(MobHighlight.namesOf(e)) instanceof Trigger near) {
@@ -98,9 +102,11 @@ public final class NpcTradeWatch {
 						}
 					}
 				}
-			} catch (Exception ignored) {
+			} catch (Exception ex) {
+				NucleusLog.ignored(ex);
 			}
-		} catch (Exception ignored) {
+		} catch (Exception ex) {
+			NucleusLog.ignored(ex);
 		}
 	}
 
@@ -128,7 +134,8 @@ public final class NpcTradeWatch {
 				return;
 			}
 			checkNow(client);
-		} catch (Exception ignored) {
+		} catch (Exception ex) {
+			NucleusLog.ignored(ex);
 		}
 	}
 
@@ -149,7 +156,8 @@ public final class NpcTradeWatch {
 		String name;
 		try {
 			name = stack.getHoverName().getString().toLowerCase();
-		} catch (Exception ignored) {
+		} catch (Exception ex) {
+			NucleusLog.ignored(ex);
 			return;
 		}
 		for (ItemWatch item : ITEMS) {
@@ -169,7 +177,8 @@ public final class NpcTradeWatch {
 			}
 			// Offhand isn't in the non-equipment list but can hold handovers.
 			countStack(counts, client.player.getOffhandItem());
-		} catch (Exception ignored) {
+		} catch (Exception ex) {
+			NucleusLog.ignored(ex);
 			return;
 		}
 		// Storage shuffle guard: anything moved into backpacks, chests or
@@ -180,7 +189,8 @@ public final class NpcTradeWatch {
 		boolean containerOpen;
 		try {
 			containerOpen = client.gui.screen() instanceof net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-		} catch (Exception ignored) {
+		} catch (Exception ex) {
+			NucleusLog.ignored(ex);
 			containerOpen = false;
 		}
 		if (containerOpen) {

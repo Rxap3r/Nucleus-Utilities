@@ -1,5 +1,7 @@
 package com.nucleus.client;
 
+import com.nucleus.NucleusLog;
+
 import java.util.HashMap;
 import java.util.Map;
 
@@ -208,7 +210,8 @@ public final class Scavenger {
 				String name;
 				try {
 					name = stack.getHoverName().getString().toLowerCase();
-				} catch (Exception ignored) {
+				} catch (Exception ex) {
+					NucleusLog.ignored(ex);
 					continue;
 				}
 				if (!name.contains("scavenged")) {
@@ -228,7 +231,8 @@ public final class Scavenger {
 					out.put(key, out.getOrDefault(key, 0) + stack.getCount());
 				}
 			}
-		} catch (Exception ignored) {
+		} catch (Exception ex) {
+			NucleusLog.ignored(ex);
 		}
 		return out;
 	}

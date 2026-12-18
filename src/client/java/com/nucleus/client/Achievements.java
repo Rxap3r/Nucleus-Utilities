@@ -1,5 +1,7 @@
 package com.nucleus.client;
 
+import com.nucleus.NucleusLog;
+
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -212,7 +214,8 @@ public final class Achievements {
 			if (hour >= 2 && hour < 5) {
 				unlockFun("nightshift");
 			}
-		} catch (Exception ignored) {
+		} catch (Exception ex) {
+			NucleusLog.ignored(ex);
 		}
 		if (totalMs > 3000L && totalMs < 30_000L) {
 			unlockFun("cheater");
@@ -243,11 +246,13 @@ public final class Achievements {
 							String path = net.minecraft.core.registries.BuiltInRegistries.ITEM
 								.getKey(stack.getItem()).getPath();
 							dyeHead = path != null && path.contains("dye");
-						} catch (Exception ignored) {
+						} catch (Exception ex) {
+							NucleusLog.ignored(ex);
 						}
 					}
 				}
-			} catch (Exception ignored) {
+			} catch (Exception ex) {
+				NucleusLog.ignored(ex);
 			}
 			if (helm.contains("royal pigeon")) {
 				unlockFun("larper");
@@ -260,7 +265,8 @@ public final class Achievements {
 			if (isAlloy(main) || isAlloy(off)) {
 				unlockFun("luckier");
 			}
-		} catch (Exception ignored) {
+		} catch (Exception ex) {
+			NucleusLog.ignored(ex);
 		}
 	}
 
@@ -271,7 +277,8 @@ public final class Achievements {
 				return "";
 			}
 			return stack.getHoverName().getString().toLowerCase();
-		} catch (Exception ignored) {
+		} catch (Exception ex) {
+			NucleusLog.ignored(ex);
 			return "";
 		}
 	}
@@ -327,7 +334,8 @@ public final class Achievements {
 	static boolean wheelBusy() {
 		try {
 			return JackpotAnimation.isActive();
-		} catch (Exception ignored) {
+		} catch (Exception ex) {
+			NucleusLog.ignored(ex);
 			return false;
 		}
 	}
@@ -362,7 +370,8 @@ public final class Achievements {
 			heldReleaseAt = now + HELD_GAP_MS;
 			try {
 				next.run();
-			} catch (Exception ignored) {
+			} catch (Exception ex) {
+				NucleusLog.ignored(ex);
 			}
 		}
 	}
@@ -399,7 +408,8 @@ public final class Achievements {
 			if (!viaBypass) {
 				client.player.playSound(SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, vol, 1.0f);
 			}
-		} catch (Exception ignored) {
+		} catch (Exception ex) {
+			NucleusLog.ignored(ex);
 		}
 	}
 
@@ -416,7 +426,8 @@ public final class Achievements {
 			client.gui.hud.setTimes(3, 70, 20);
 			client.gui.hud.setTitle(titleComponent(e));
 			client.gui.hud.setSubtitle(Component.literal(e.desc()));
-		} catch (Exception ignored) {
+		} catch (Exception ex) {
+			NucleusLog.ignored(ex);
 		}
 	}
 
@@ -519,7 +530,8 @@ public final class Achievements {
 				}
 			}
 			NucleusMod.SPEEDRUN.save();
-		} catch (Exception ignored) {
+		} catch (Exception ex) {
+			NucleusLog.ignored(ex);
 		}
 		bundleSeen.clear();
 		bundleLines = 0;
@@ -764,7 +776,8 @@ public final class Achievements {
 			}
 			return client.player.getMainHandItem().isEmpty()
 				&& client.player.getOffhandItem().isEmpty();
-		} catch (Exception ignored) {
+		} catch (Exception ex) {
+			NucleusLog.ignored(ex);
 			return false;
 		}
 	}
@@ -783,7 +796,8 @@ public final class Achievements {
 		try {
 			Minecraft client = Minecraft.getInstance();
 			return client != null && client.getUser() != null ? client.getUser().getName() : null;
-		} catch (Exception ignored) {
+		} catch (Exception ex) {
+			NucleusLog.ignored(ex);
 			return null;
 		}
 	}
@@ -812,7 +826,8 @@ public final class Achievements {
 			if (client != null && client.player != null) {
 				return client.player.getName().getString();
 			}
-		} catch (Exception ignored) {
+		} catch (Exception ex) {
+			NucleusLog.ignored(ex);
 		}
 		return null;
 	}

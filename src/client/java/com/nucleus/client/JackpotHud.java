@@ -1,5 +1,7 @@
 package com.nucleus.client;
 
+import com.nucleus.NucleusLog;
+
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -66,7 +68,8 @@ public final class JackpotHud implements HudElement {
 		boolean present = false;
 		try {
 			present = Minecraft.getInstance().getResourceManager().getResource(id).isPresent();
-		} catch (Exception ignored) {
+		} catch (Exception ex) {
+			NucleusLog.ignored(ex);
 		}
 		// Cap the cache so a stray id can never grow it without bound.
 		if (TEXTURE_PRESENT.size() > 128) {

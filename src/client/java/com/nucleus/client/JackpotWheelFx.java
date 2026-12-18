@@ -1,5 +1,7 @@
 package com.nucleus.client;
 
+import com.nucleus.NucleusLog;
+
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -208,7 +210,8 @@ public final class JackpotWheelFx {
 			try {
 				gfx.blit(RenderPipelines.GUI_TEXTURED, FLAP_ID, 0, 0, 0.0f, 0.0f,
 					FLAP_W, FLAP_H, FLAP_W, FLAP_H, FLAP_W, FLAP_H, tint);
-			} catch (Exception ignored) {
+			} catch (Exception ex) {
+				NucleusLog.ignored(ex);
 			} finally {
 				pose.popMatrix();
 			}
@@ -232,7 +235,8 @@ public final class JackpotWheelFx {
 			try {
 				gfx.blit(RenderPipelines.GUI_TEXTURED, CIRCLE_ID, 0, 0, 0.0f, 0.0f,
 					CIRCLE_W, CIRCLE_H, CIRCLE_W, CIRCLE_H, CIRCLE_W, CIRCLE_H, tint);
-			} catch (Exception ignored) {
+			} catch (Exception ex) {
+				NucleusLog.ignored(ex);
 			} finally {
 				pose.popMatrix();
 			}
@@ -271,7 +275,8 @@ public final class JackpotWheelFx {
 		try {
 			gfx.blit(RenderPipelines.GUI_TEXTURED, id, 0, 0, 0.0f, 0.0f,
 				texW, texH, texW, texH, texW, texH, argb);
-		} catch (Exception ignored) {
+		} catch (Exception ex) {
+			NucleusLog.ignored(ex);
 		} finally {
 			pose.popMatrix();
 		}
@@ -457,7 +462,8 @@ public final class JackpotWheelFx {
 		try {
 			gfx.blit(RenderPipelines.GUI_TEXTURED, VIGNETTE_ID, 0, 0, 0.0f, 0.0f,
 				512, 512, 512, 512, 512, 512, (a << 24) | 0x00FFFFFF);
-		} catch (Exception ignored) {
+		} catch (Exception ex) {
+			NucleusLog.ignored(ex);
 		} finally {
 			pose.popMatrix();
 		}
@@ -544,7 +550,8 @@ public final class JackpotWheelFx {
 			try {
 				gfx.blit(RenderPipelines.GUI_TEXTURED, WHEEL_ID, 0, 0, 0.0f, 0.0f, 2008, 2008, 2008, 2008, 2008, 2008,
 					(alpha << 24) | rgb);
-			} catch (Exception ignored) {
+			} catch (Exception ex) {
+				NucleusLog.ignored(ex);
 			} finally {
 				pose.popMatrix();
 			}
