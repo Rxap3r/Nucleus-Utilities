@@ -149,7 +149,7 @@ public final class Reap3rCommands {
 			+ (SpeedrunManager.afkPaused() ? " §e[AFK]" : ""));
 		out.add("§7Bal: §f" + BalTimer.displayString());
 		out.add("§7Jackpot: " + (JackpotAnimation.isActive()
-			? "§aactive §7(" + JackpotAnimation.type().displayName + ")" : "§8idle"));
+			? "§aactive §7(" + JackpotView.type().displayName + ")" : "§8idle"));
 		out.add("§7Pet widget: " + (PetAlert.widgetFound() ? "§afound" : "§cnot found")
 			+ " §7| pet: §f" + (PetAlert.currentPet() == null ? "-" : PetAlert.currentPet()));
 		long ago = BalWatch.secondsSinceSeen();

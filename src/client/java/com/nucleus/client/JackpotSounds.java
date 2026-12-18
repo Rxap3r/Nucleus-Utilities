@@ -15,6 +15,9 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import com.nucleus.NucleusMod;
 import static com.nucleus.client.JackpotAnimation.*;
+import static com.nucleus.client.JackpotGeometry.*;
+import static com.nucleus.client.JackpotPreview.*;
+import static com.nucleus.client.JackpotView.*;
 import static com.nucleus.client.JackpotItems.*;
 import static com.nucleus.client.JackpotWheel.*;
 
@@ -97,7 +100,7 @@ public final class JackpotSounds {
 				}
 				last = t;
 				float pitch = (float) (1.0 + 0.5 * Math.min(1.0, (t - luckEnd) / span)) * pack.clickPitch();
-				st.add(new Synth.SampleVoice(data, rate, pitch).at(t).gain(0.4 * pack.clickGain()).send(0.0));
+				st.add(new SynthVoices.SampleVoice(data, rate, pitch).at(t).gain(0.4 * pack.clickGain()).send(0.0));
 			}
 			st.sort();
 			st.volume = Synth.jackpotVolume;

@@ -14,6 +14,9 @@ import net.minecraft.world.item.Items;
 import com.nucleus.NucleusMod;
 import static com.nucleus.client.JackpotSounds.*;
 import static com.nucleus.client.JackpotAnimation.*;
+import static com.nucleus.client.JackpotGeometry.*;
+import static com.nucleus.client.JackpotPreview.*;
+import static com.nucleus.client.JackpotView.*;
 import static com.nucleus.client.JackpotItems.*;
 
 /**

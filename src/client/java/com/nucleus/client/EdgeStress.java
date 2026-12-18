@@ -164,24 +164,24 @@ public final class EdgeStress {
 				st.add(lub.at(tb).gain(0.6 * amp).send(0.05));
 				st.add(dub.at(tb + 140.0).gain(0.38 * amp).send(0.05));
 			} else {
-				st.add(new Synth.Thump(teeter ? 50 : 56, teeter ? 0.11 : 0.09).at(tb).gain(0.55 * amp).send(0.05));
-				st.add(new Synth.Thump(teeter ? 46 : 50, 0.07).at(tb + 140.0).gain(0.33 * amp).send(0.05));
+				st.add(new SynthVoices.Thump(teeter ? 50 : 56, teeter ? 0.11 : 0.09).at(tb).gain(0.55 * amp).send(0.05));
+				st.add(new SynthVoices.Thump(teeter ? 46 : 50, 0.07).at(tb + 140.0).gain(0.33 * amp).send(0.05));
 			}
 		}
 		double dec = p.decisionAt;
 		if (p.flip) {
 			// The snap: crack, drop, crash, and a lift as it lands.
-			st.add(new Synth.Snap(seed + 1).at(dec).gain(0.9));
-			st.add(new Synth.Boom(seed + 2, 0.9).at(dec).gain(0.9));
-			st.add(new Synth.Crash(seed + 3, p.good ? 1.1 : 0.7).at(dec).gain(p.good ? 0.55 : 0.35));
-			st.add(new Synth.Whoosh(seed + 4, 0.8, p.good).at(dec - 30.0).gain(0.35));
+			st.add(new SynthVoices.Snap(seed + 1).at(dec).gain(0.9));
+			st.add(new SynthVoices.Boom(seed + 2, 0.9).at(dec).gain(0.9));
+			st.add(new SynthVoices.Crash(seed + 3, p.good ? 1.1 : 0.7).at(dec).gain(p.good ? 0.55 : 0.35));
+			st.add(new SynthVoices.Whoosh(seed + 4, 0.8, p.good).at(dec - 30.0).gain(0.35));
 		} else {
 			// The spring wins: the wheel thunks back onto its peg, air rushes out.
-			st.add(new Synth.Thunk(seed + 5).at(dec + 60.0).gain(0.9));
-			st.add(new Synth.Boom(seed + 6, 0.35).at(dec + 60.0).gain(0.5));
-			st.add(new Synth.Whoosh(seed + 7, 1.0, false).at(dec).gain(0.4));
+			st.add(new SynthVoices.Thunk(seed + 5).at(dec + 60.0).gain(0.9));
+			st.add(new SynthVoices.Boom(seed + 6, 0.35).at(dec + 60.0).gain(0.5));
+			st.add(new SynthVoices.Whoosh(seed + 7, 1.0, false).at(dec).gain(0.4));
 			if (p.good) {
-				st.add(new Synth.Crash(seed + 8, 0.8).at(dec + 350.0).gain(0.3));
+				st.add(new SynthVoices.Crash(seed + 8, 0.8).at(dec + 350.0).gain(0.3));
 			}
 		}
 		// The verdict: a victory fanfare when the rare lands, a womp-womp
@@ -191,16 +191,16 @@ public final class EdgeStress {
 			double[] v1 = { Synth.hz(62 + ks), Synth.hz(66 + ks), Synth.hz(69 + ks), Synth.hz(74 + ks) };
 			double[] v2 = { Synth.hz(67 + ks), Synth.hz(71 + ks), Synth.hz(74 + ks), Synth.hz(79 + ks) };
 			double[] v3 = { Synth.hz(62 + ks), Synth.hz(66 + ks), Synth.hz(69 + ks), Synth.hz(74 + ks), Synth.hz(78 + ks) };
-			st.add(new Synth.Brass(v1, 0.16, 1.0).at(verdict).gain(0.55));
-			st.add(new Synth.Brass(v1, 0.16, 1.0).at(verdict + 170.0).gain(0.55));
-			st.add(new Synth.Brass(v2, 0.2, 1.0).at(verdict + 340.0).gain(0.6));
-			st.add(new Synth.Brass(v3, 1.1, 1.0).at(verdict + 560.0).gain(0.7));
-			st.add(new Synth.Kick(1.0).at(verdict + 560.0).gain(0.6));
-			st.add(new Synth.Crash(seed + 9, 1.2).at(verdict + 560.0).gain(0.4));
+			st.add(new SynthVoices.Brass(v1, 0.16, 1.0).at(verdict).gain(0.55));
+			st.add(new SynthVoices.Brass(v1, 0.16, 1.0).at(verdict + 170.0).gain(0.55));
+			st.add(new SynthVoices.Brass(v2, 0.2, 1.0).at(verdict + 340.0).gain(0.6));
+			st.add(new SynthVoices.Brass(v3, 1.1, 1.0).at(verdict + 560.0).gain(0.7));
+			st.add(new SynthVoices.Kick(1.0).at(verdict + 560.0).gain(0.6));
+			st.add(new SynthVoices.Crash(seed + 9, 1.2).at(verdict + 560.0).gain(0.4));
 			int[] up = { 74, 78, 81, 86, 90, 93 };
 			for (int i = 0; i < up.length; i++) {
 				Synth.Voice v = tone == null ? null : NucleusSoundPack.note(tone, up[i] + ks);
-				st.add((v != null ? v : new Synth.Bell(Synth.hz(up[i] + ks), 0.6)).at(verdict + 560.0 + i * 55.0)
+				st.add((v != null ? v : new SynthVoices.Bell(Synth.hz(up[i] + ks), 0.6)).at(verdict + 560.0 + i * 55.0)
 					.gain(v != null ? 0.22 : 0.18).pan(-0.5 + i * 0.2));
 			}
 			Synth.Voice big = tone == null ? null : NucleusSoundPack.hit(pack.big(), 1.0);
@@ -220,7 +220,7 @@ public final class EdgeStress {
 					}
 				}
 			} else {
-				st.add(new Synth.Womp().at(verdict + 120.0).gain(0.8));
+				st.add(new SynthVoices.Womp().at(verdict + 120.0).gain(0.8));
 			}
 		}
 
@@ -230,12 +230,12 @@ public final class EdgeStress {
 		double[] chord = p.good
 			? new double[] { Synth.hz(50 + ks), Synth.hz(57 + ks), Synth.hz(62 + ks), Synth.hz(66 + ks), Synth.hz(69 + ks), Synth.hz(76 + ks) }
 			: new double[] { Synth.hz(50 + ks), Synth.hz(57 + ks), Synth.hz(60 + ks), Synth.hz(64 + ks), Synth.hz(65 + ks) };
-		st.add(new Synth.Pad(chord, padLen, 0.45, 1.4, p.good ? 2300 : 1100).at(padAt).gain(p.good ? 0.55 : 0.45));
+		st.add(new SynthVoices.Pad(chord, padLen, 0.45, 1.4, p.good ? 2300 : 1100).at(padAt).gain(p.good ? 0.55 : 0.45));
 		if (p.good) {
 			int[] notes = { 81, 86, 90, 93, 98 };
 			for (int i = 0; i < notes.length; i++) {
 				Synth.Voice v = tone == null ? null : NucleusSoundPack.note(tone, notes[i] + ks);
-				st.add((v != null ? v : new Synth.Bell(Synth.hz(notes[i] + ks), 0.9)).at(padAt + 260.0 + i * 140.0)
+				st.add((v != null ? v : new SynthVoices.Bell(Synth.hz(notes[i] + ks), 0.9)).at(padAt + 260.0 + i * 140.0)
 					.gain(0.22).pan(-0.5 + i * 0.25).send(0.6));
 			}
 		}

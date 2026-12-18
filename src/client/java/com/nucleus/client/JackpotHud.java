@@ -99,7 +99,7 @@ public final class JackpotHud implements HudElement {
 		// Frame-accurate sounds (letter slams, roll-up ticks and breaks).
 		JackpotAnimation.frame(client);
 
-		Stage stage = JackpotAnimation.stage();
+		Stage stage = JackpotView.stage();
 		long now = System.currentTimeMillis();
 		int cx = w / 2;
 
@@ -109,20 +109,20 @@ public final class JackpotHud implements HudElement {
 			return;
 		}
 		if (stage == Stage.POWER) {
-			float sp = JackpotAnimation.stageProgress(Stage.POWER);
+			float sp = JackpotView.stageProgress(Stage.POWER);
 			drawMiniStage(gfx, client, w, h, cx, "SPIN POWER",
-				JackpotAnimation.powerShown(sp, now),
-				JackpotAnimation.powerLabel(), JackpotAnimation.powerColor(),
-				sp, JackpotAnimation.miniLocked(Stage.POWER));
+				JackpotView.powerShown(sp, now),
+				JackpotView.powerLabel(), JackpotView.powerColor(),
+				sp, JackpotView.miniLocked(Stage.POWER));
 			drawCoins(gfx, 255);
 			return;
 		}
 		if (stage == Stage.LUCK) {
-			float sp = JackpotAnimation.stageProgress(Stage.LUCK);
+			float sp = JackpotView.stageProgress(Stage.LUCK);
 			drawMiniStage(gfx, client, w, h, cx, "LUCK",
-				JackpotAnimation.luckShown(sp, now),
-				JackpotAnimation.luckLabel(), JackpotAnimation.luckColor(),
-				sp, JackpotAnimation.miniLocked(Stage.LUCK));
+				JackpotView.luckShown(sp, now),
+				JackpotView.luckLabel(), JackpotView.luckColor(),
+				sp, JackpotView.miniLocked(Stage.LUCK));
 			drawCoins(gfx, 255);
 			return;
 		}

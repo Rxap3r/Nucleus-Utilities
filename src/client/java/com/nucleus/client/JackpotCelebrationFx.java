@@ -33,9 +33,9 @@ public final class JackpotCelebrationFx {
 	static void drawMaxWin(GuiGraphicsExtractor gfx, Minecraft client, int w, int h, int cx, long now) {
 		Font font = client.font;
 		float u = clampUnit(w, h);
-		double rt = JackpotAnimation.rollupTimeNow();
-		long elapsed = JackpotAnimation.maxwinElapsedMs(now);
-		long left = JackpotAnimation.maxwinRemainingMs(now);
+		double rt = JackpotView.rollupTimeNow();
+		long elapsed = JackpotView.maxwinElapsedMs(now);
+		long left = JackpotView.maxwinRemainingMs(now);
 		float fade = Math.min(1f, Math.min(elapsed / 220f, left / 450f));
 		fade = Math.max(0f, fade);
 		int a = (int) (fade * 255);
@@ -179,18 +179,18 @@ public final class JackpotCelebrationFx {
 
 		// Item name under the 3D pop, in the drop's colour: slams in with the
 		// reveal, then rides the same shine as the digits once locked.
-		String name = JackpotAnimation.dropName();
+		String name = JackpotView.dropName();
 		double nk = Math.max(0.0, Math.min(1.0, (rt - WinRollup.REVEAL_MS * 0.6) / 300.0));
 		if (nk > 0.0) {
 			float nameScale = fitScale(font, name, 2.1f * u, w * 0.9f) * (float) (2.2 - 1.2 * easeOutBackD(nk));
 			int[] nameFaces = new int[name.length()];
-			java.util.Arrays.fill(nameFaces, JackpotAnimation.type().color);
+			java.util.Arrays.fill(nameFaces, JackpotView.type().color);
 			int nameA = (int) (a * Math.min(1.0, nk * 3.0));
 			casinoLine(gfx, font, name, cx + sx, h * 0.725f + sy, nameScale, nameFaces, nameA,
 				0.8f * u, now, shine);
 		}
 
-		if (JackpotAnimation.type() == DropType.JADE_DYE && landed && a > 3) {
+		if (JackpotView.type() == DropType.JADE_DYE && landed && a > 3) {
 			drawJadeFinale(gfx, font, w, h, cx, now, sinceLand, a, u);
 		}
 	}
@@ -312,7 +312,7 @@ public final class JackpotCelebrationFx {
 	}
 
 	static void drawCoins(GuiGraphicsExtractor gfx, int alpha) {
-		for (Coin c : JackpotAnimation.coinSnapshot()) {
+		for (Coin c : JackpotView.coinSnapshot()) {
 			int x1 = (int) c.x;
 			int y1 = (int) c.y;
 			gfx.fill(x1, y1, x1 + c.size, y1 + c.size, withAlpha(c.color, alpha));
@@ -329,8 +329,8 @@ public final class JackpotCelebrationFx {
 	 */
 	static void drawIntro(GuiGraphicsExtractor gfx, Minecraft client, int w, int h, int cx, long now) {
 		Font font = client.font;
-		float p = JackpotAnimation.stageProgress(Stage.INTRO);
-		double it = JackpotAnimation.introTimeNow();
+		float p = JackpotView.stageProgress(Stage.INTRO);
+		double it = JackpotView.introTimeNow();
 		float out = p > 0.75f ? Math.min(1f, (p - 0.75f) / 0.25f) : 0f;
 		float fade = Math.min(1f, p / 0.08f) * (1f - out);
 		int a = (int) (Math.max(0f, fade) * 255);

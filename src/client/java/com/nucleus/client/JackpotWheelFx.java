@@ -39,7 +39,7 @@ public final class JackpotWheelFx {
 		double theta = JackpotWheel.wheelAngle();
 
 		// Entrance: quick fade + rise so the rig doesn't pop in.
-		float wp = JackpotAnimation.stageProgress(Stage.WHEEL);
+		float wp = JackpotView.stageProgress(Stage.WHEEL);
 		float enter = Math.min(1f, wp / 0.08f);
 		float e = 1f - (1f - enter) * (1f - enter);
 		int fa = (int) (e * 255);
@@ -82,8 +82,8 @@ public final class JackpotWheelFx {
 		float ez = 1f + (NucleusMod.CONFIG.jackpotZoomPct / 100f) * edge;
 		// Edge runs: the rig thumps toward you on every heartbeat, and
 		// harder while the flap teeters on the tip.
-		float stress = JackpotAnimation.edgeStress(now);
-		float beat = JackpotAnimation.edgePulse(now);
+		float stress = JackpotView.edgeStress(now);
+		float beat = JackpotView.edgePulse(now);
 		float close = JackpotWheel.edgeCloseness(now);
 		boolean teeter = JackpotWheel.edgeTeetering(now);
 		double decAge = JackpotWheel.edgeDecisionAge(now);
@@ -123,7 +123,7 @@ public final class JackpotWheelFx {
 		// guarantee it stays fully on-screen at any zoom/window.
 		float lu2 = clampUnit(w, h);
 		float lz = 2.0f * lu2 * (0.5f + 0.5f * ez);
-		DropType leaderT = JackpotAnimation.leaderType(theta);
+		DropType leaderT = JackpotView.leaderType(theta);
 		String leaderName = leaderT.displayName;
 		if (teeter) {
 			// Pumping with the heart while it teeters.
@@ -186,7 +186,7 @@ public final class JackpotWheelFx {
 		int pivotY = Math.max(12, (int) (h * 0.02));
 		// Contact physics runs in this exact layout's pixels.
 		FlapperPhysics.layout(w, h);
-		float phi = (float) JackpotAnimation.flapperAngle(theta);
+		float phi = (float) JackpotGeometry.flapperAngle(theta);
 		if (JackpotWheel.edgeTeetering(now)) {
 			// Straining on the tip: a fine shiver in the flap.
 			float c = JackpotWheel.edgeCloseness(now);
@@ -216,7 +216,7 @@ public final class JackpotWheelFx {
 				pose.popMatrix();
 			}
 		}
-		DropType leader = JackpotAnimation.leaderType(theta);
+		DropType leader = JackpotView.leaderType(theta);
 		float lu = clampUnit(w, h);
 		if (hasTexture(CIRCLE_ID)) {
 			// Static mount: same pivot, dome dropped over the joint.
@@ -387,7 +387,7 @@ public final class JackpotWheelFx {
 			return;
 		}
 		int si = 0;
-		for (JackpotAnimation.Slice s : JackpotAnimation.slices()) {
+		for (JackpotAnimation.Slice s : JackpotGeometry.slices()) {
 			si++;
 			DropType t = s.type();
 			if (t != DropType.DIVANS_ALLOY && t != DropType.QUICK_CLAW && t != DropType.JADE_DYE) {
@@ -492,9 +492,9 @@ public final class JackpotWheelFx {
 		}
 	}
 
-	static void drawLeaderVignette(GuiGraphicsExtractor gfx, int w, int h) {		float p = JackpotAnimation.stageProgress(Stage.WHEEL);
+	static void drawLeaderVignette(GuiGraphicsExtractor gfx, int w, int h) {		float p = JackpotView.stageProgress(Stage.WHEEL);
 		int base = 6 + (int) (30 * p * p);
-		int rgb = JackpotAnimation.segmentColor(JackpotAnimation.leaderType()) & 0x00FFFFFF;
+		int rgb = JackpotView.segmentColor(JackpotView.leaderType()) & 0x00FFFFFF;
 		// Thin steps so it reads as a smooth gradient, not bands/rectangles.
 		int depth = Math.min(w, h) * 3 / 10;
 		int steps = 40;

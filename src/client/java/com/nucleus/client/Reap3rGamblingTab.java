@@ -74,12 +74,12 @@ public abstract class Reap3rGamblingTab extends Reap3rFeaturesTab {
 		y += rowH;
 
 		Button previewButton = NucleusUi.NButton.create(Component.literal(
-				"Preview drop: " + JackpotAnimation.previewLabel(NucleusMod.CONFIG.jackpotPreview)), btn -> {
-			String next = JackpotAnimation.nextPreview(NucleusMod.CONFIG.jackpotPreview);
+				"Preview drop: " + JackpotPreview.previewLabel(NucleusMod.CONFIG.jackpotPreview)), btn -> {
+			String next = JackpotPreview.nextPreview(NucleusMod.CONFIG.jackpotPreview);
 			NucleusMod.CONFIG.jackpotPreview = next;
 			NucleusMod.CONFIG.save();
 			btn.setMessage(Component.literal(
-				"Preview drop: " + JackpotAnimation.previewLabel(next)));
+				"Preview drop: " + JackpotPreview.previewLabel(next)));
 		}).pos(cx - 150, y).size(300, 20).build();
 		tip(previewButton, "Which drop the test animation shows.\nRandom gambles like the real thing.");
 		addRenderableWidget(previewButton);
@@ -89,7 +89,7 @@ public abstract class Reap3rGamblingTab extends Reap3rFeaturesTab {
 			// Out of the config first so the stage has the full screen.
 			Minecraft.getInstance().gui.setScreen(null);
 			JackpotAnimation.DropType shown =
-				JackpotAnimation.startPreview(NucleusMod.CONFIG.jackpotPreview);
+				JackpotPreview.startPreview(NucleusMod.CONFIG.jackpotPreview);
 			Reap3rChat.chat(Minecraft.getInstance(), Component.literal(
 				"§b[RNU] §7Spinning the wheel (" + shown.displayName + ")..."));
 		}).pos(cx - 150, y).size(300, 20).build();

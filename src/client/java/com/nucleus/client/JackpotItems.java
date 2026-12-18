@@ -17,6 +17,9 @@ import com.nucleus.NucleusMod;
 import static com.nucleus.client.JackpotSounds.*;
 import static com.nucleus.client.JackpotWheel.*;
 import static com.nucleus.client.JackpotAnimation.*;
+import static com.nucleus.client.JackpotGeometry.*;
+import static com.nucleus.client.JackpotPreview.*;
+import static com.nucleus.client.JackpotView.*;
 
 /**
  * Item icons shown on the wheel and in the reveal: each drop's ItemStack,

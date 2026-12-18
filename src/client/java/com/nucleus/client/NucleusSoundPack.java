@@ -132,7 +132,7 @@ public final class NucleusSoundPack {
 		if (d == null) {
 			return null;
 		}
-		return new Synth.SampleVoice(d[0], (int) d[1][0], (float) Math.max(0.2, Math.min(4.0, pitch)));
+		return new SynthVoices.SampleVoice(d[0], (int) d[1][0], (float) Math.max(0.2, Math.min(4.0, pitch)));
 	}
 
 	/**

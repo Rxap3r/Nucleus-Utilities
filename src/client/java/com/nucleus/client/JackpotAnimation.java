@@ -19,6 +19,9 @@ import com.nucleus.NucleusMod;
 import static com.nucleus.client.JackpotSounds.*;
 import static com.nucleus.client.JackpotWheel.*;
 import static com.nucleus.client.JackpotItems.*;
+import static com.nucleus.client.JackpotView.*;
+import static com.nucleus.client.JackpotPreview.*;
+import static com.nucleus.client.JackpotGeometry.*;
 
 /**
  * Casino jackpot sequence with a predetermined outcome (the detected drop):
@@ -110,22 +113,6 @@ public final class JackpotAnimation {
 
 	static final Slice[] SLICES = buildSlices();
 
-	static Slice[] buildSlices() {
-		double[] peg = FlapperPhysics.PEG_ANG;
-		Slice[] out = new Slice[SLICE_TYPES.length];
-		for (int k = 0; k < out.length; k++) {
-			double start = peg[k];
-			double end = k + 1 < peg.length ? peg[k + 1] : peg[0] + 360.0;
-			out[k] = new Slice(SLICE_TYPES[k], start, end, segmentColor(SLICE_TYPES[k]));
-		}
-		return out;
-	}
-
-	/** Live slice table for HUD widgets (chase lights ride slice centers). */
-	public static Slice[] slices() {
-		return SLICES.clone();
-	}
-
 	public enum Stage {
 		INTRO, POWER, LUCK, WHEEL, MAXWIN
 	}
@@ -163,36 +150,6 @@ public final class JackpotAnimation {
 	public static final long INTRO_LETTER_STEP = 55L;
 	/** Letters of "WHEEL FEATURE!" without the space, in slam order. */
 	public static final int INTRO_LETTERS = 13;
-	/** Rare drops worth edging: landing (or almost landing) on these is the sweat. */
-	static boolean isEdgyRare(DropType d) {
-		return d == DropType.DIVANS_ALLOY || d == DropType.QUICK_CLAW || d == DropType.JADE_DYE;
-	}
-
-	/**
-	 * Edgeable sides of the slice at index {@code i} as a bitmask (1 = near
-	 * start, 2 = near end). A rare slice can edge both knobs; a common slice
-	 * can only edge toward a rare neighbour (the near-miss side).
-	 */
-	static int edgySides(int i) {
-		if (isEdgyRare(SLICES[i].type())) {
-			return 3;
-		}
-		int mask = 0;
-		int n = SLICES.length;
-		if (isEdgyRare(SLICES[(i - 1 + n) % n].type())) {
-			mask |= 1;
-		}
-		if (isEdgyRare(SLICES[(i + 1) % n].type())) {
-			mask |= 2;
-		}
-		return mask;
-	}
-
-	/** Width of slice {@code i} as the wheel reads it (between its two boundaries). */
-	static double readWidth(int i) {
-		int n = SLICES.length;
-		return ((bounds[(i + 1) % n] - bounds[i]) % 360.0 + 360.0) % 360.0;
-	}
 
 	static boolean active = false;
 	static DropType type = DropType.DIVANS_ALLOY;
@@ -562,101 +519,6 @@ public final class JackpotAnimation {
 		seqEnd = wheelEnd + (long) (ms / speedCeleb());
 	}
 
-	/** Test button: a real gamble — slice-weighted spin, wheel reveals it. */
-	public static synchronized DropType startTest() {
-		// Weighted by the slices' real widths, so it always matches the wheel.
-		double total = 0;
-		for (Slice s : SLICES) {
-			total += s.end() - s.start();
-		}
-		double r = Math.random() * total;
-		DropType t = SLICES[SLICES.length - 1].type();
-		for (Slice s : SLICES) {
-			r -= s.end() - s.start();
-			if (r <= 0) {
-				t = s.type();
-				break;
-			}
-		}
-		if (t == DropType.FLAWLESS_GEMSTONE) {
-			String gem = randomFlawlessGem();
-			setFlawless("Flawless " + Character.toUpperCase(gem.charAt(0)) + gem.substring(1), gem);
-		}
-		start(t, true);
-		return t;
-	}
-
-	/** Preview-drop picker ids for the config screen (first = random). */
-	public static final String[] PREVIEW_OPTIONS = {
-		"random", "alloy", "claw", "jade", "jaderald", "fragment", "mixture", "flawless", "pearl"
-	};
-
-	public static String previewLabel(String id) {
-		if (id == null) {
-			return "Random";
-		}
-		return switch (id.trim().toLowerCase()) {
-			case "alloy" -> "Divan's Alloy";
-			case "claw" -> "Quick Claw";
-			case "jade" -> "Jade Dye";
-			case "jaderald" -> "Jaderald";
-			case "fragment" -> "Divan Fragment";
-			case "mixture" -> "Gemstone Mixture";
-			case "flawless" -> "Flawless Gemstone";
-			case "pearl" -> "Precious Pearl";
-			default -> "Random";
-		};
-	}
-
-	/** Next picker id after the given one (wraps around). */
-	public static String nextPreview(String id) {
-		for (int i = 0; i < PREVIEW_OPTIONS.length; i++) {
-			if (PREVIEW_OPTIONS[i].equals(id)) {
-				return PREVIEW_OPTIONS[(i + 1) % PREVIEW_OPTIONS.length];
-			}
-		}
-		return PREVIEW_OPTIONS[0];
-	}
-
-	/** Test button entry: fixed drop for a chosen id, gamble for random. */
-	public static synchronized DropType startPreview(String id) {
-		if (id == null) {
-			return startTest();
-		}
-		if (id.trim().equalsIgnoreCase("flawless")) {
-			// Preview rolls a random gem every time; real runs name the
-			// gem parsed from the loot line instead (see detector).
-			String gem = randomFlawlessGem();
-			setFlawless("Flawless " + Character.toUpperCase(gem.charAt(0)) + gem.substring(1), gem);
-			start(DropType.FLAWLESS_GEMSTONE, true);
-			return DropType.FLAWLESS_GEMSTONE;
-		}
-		DropType t = switch (id.trim().toLowerCase()) {
-			case "alloy" -> DropType.DIVANS_ALLOY;
-			case "claw" -> DropType.QUICK_CLAW;
-			case "jade" -> DropType.JADE_DYE;
-			case "jaderald" -> DropType.JADERALD;
-			case "fragment" -> DropType.DIVAN_FRAGMENT;
-			case "mixture" -> DropType.GEMSTONE_MIXTURE;
-			case "pearl" -> DropType.PRECIOUS_PEARL;
-			default -> null;
-		};
-		if (t == null) {
-			return startTest();
-		}
-		start(t, true);
-		return t;
-	}
-
-	static final String[] FLAWLESS_GEMS = {
-		"ruby", "sapphire", "jade", "amber", "amethyst", "topaz", "jasper"
-	};
-
-	/** Random gem id for flawless previews. */
-	public static String randomFlawlessGem() {
-		return FLAWLESS_GEMS[(int) (Math.random() * FLAWLESS_GEMS.length)];
-	}
-
 	public static synchronized boolean isActive() {
 		return active;
 	}
@@ -699,192 +561,6 @@ public final class JackpotAnimation {
 		wheelHeat = 0;
 		wheelBlurSmooth = 0;
 		previewRun = false;
-	}
-
-	public static synchronized DropType type() {
-		return type;
-	}
-
-	/** Name shown on the reveal (the actual gem for flawless drops). */
-	public static synchronized String dropName() {
-		if (type == DropType.FLAWLESS_GEMSTONE && flawlessName != null && !flawlessName.isBlank()) {
-			return flawlessName + " Gemstone";
-		}
-		return type.displayName;
-	}
-
-	/** Spin-power tier name for the hidden roll (Weak..HYPERSONIC). */
-	public static synchronized String powerLabel() {
-		int r = powerRoll;
-		if (r < 25) {
-			return "Weak";
-		}
-		if (r < 50) {
-			return "Decent";
-		}
-		if (r < 80) {
-			return "Powerful";
-		}
-		return "HYPERSONIC";
-	}
-
-	public static synchronized int powerColor() {
-		int r = powerRoll;
-		if (r < 25) {
-			return 0xFF777777;
-		}
-		if (r < 50) {
-			return 0xFF55FF55;
-		}
-		if (r < 80) {
-			return 0xFFFFAA00;
-		}
-		return 0xFF55FFFF;
-	}
-
-	/** Luck tier name for the hidden roll. */
-	public static synchronized String luckLabel() {
-		int r = luckRoll;
-		if (r < 20) {
-			return "Super unlucky";
-		}
-		if (r < 40) {
-			return "Unlucky";
-		}
-		if (r < 60) {
-			return "Average";
-		}
-		if (r < 80) {
-			return "Lucky";
-		}
-		return "SUPER LUCKY!";
-	}
-
-	public static synchronized int luckColor() {
-		int r = luckRoll;
-		if (r < 20) {
-			return 0xFF555555;
-		}
-		if (r < 40) {
-			return 0xFF888888;
-		}
-		if (r < 60) {
-			return 0xFFFFAA00;
-		}
-		if (r < 80) {
-			return 0xFF55FF55;
-		}
-		return 0xFFFFD700;
-	}
-
-	/** Number to show: flickering roll until it locks. */
-	public static synchronized int powerShown(float progress, long now) {
-		if (progress > MINI_LOCK_AT) {
-			return powerRoll;
-		}
-		return (int) ((now / 75L * 37L) % 101L);
-	}
-
-	/** Number to show: flickering roll until it locks. */
-	public static synchronized int luckShown(float progress, long now) {
-		if (progress > MINI_LOCK_AT) {
-			return luckRoll;
-		}
-		return (int) ((now / 75L * 53L) % 101L);
-	}
-
-	/** True once the mini-gamble number has locked in. */
-	public static synchronized boolean miniLocked(Stage s) {
-		return stageProgress(s) > MINI_LOCK_AT;
-	}
-
-	public static synchronized Stage stage() {
-		if (!active) {
-			return Stage.MAXWIN;
-		}
-		long now = System.currentTimeMillis();
-		if (now < introEnd) {
-			return Stage.INTRO;
-		}
-		if (now < powerEnd) {
-			return Stage.POWER;
-		}
-		if (now < luckEnd) {
-			return Stage.LUCK;
-		}
-		if (now < wheelEnd) {
-			return Stage.WHEEL;
-		}
-		return Stage.MAXWIN;
-	}
-
-	/** 0..1 progress of the given stage (clamped). */
-	public static synchronized float stageProgress(Stage s) {
-		long now = System.currentTimeMillis();
-		long from;
-		long to;
-		switch (s) {
-			case INTRO -> {
-				from = seqStart;
-				to = introEnd;
-			}
-			case POWER -> {
-				from = introEnd;
-				to = powerEnd;
-			}
-			case LUCK -> {
-				from = powerEnd;
-				to = luckEnd;
-			}
-			case WHEEL -> {
-				from = luckEnd;
-				to = wheelEnd;
-			}
-			default -> {
-				from = wheelEnd;
-				to = seqEnd;
-			}
-		}
-		if (to <= from) {
-			return 1f;
-		}
-		float p = (now - from) / (float) (to - from);
-		if (p < 0f) {
-			return 0f;
-		}
-		return Math.min(1f, p);
-	}
-
-	/** MAXWIN-phase progress (0 before it starts). Kept for sounds/fades. */
-	public static float progress() {
-		return stageProgress(Stage.MAXWIN);
-	}
-
-	public static DropType leaderType() {
-		return leaderType(wheelAngle());
-	}
-
-	/** What the flapper reads at rotation {@code theta} (pass the frame's own theta). */
-	public static DropType leaderType(double theta) {
-		return SLICES[readSlice(theta)].type();
-	}
-
-	/** Wheel segment fill color (bright for visibility on the dim backdrop). */
-	public static int segmentColor(DropType t) {
-		return switch (t) {
-			case DIVANS_ALLOY -> 0xFFFF7F00;
-			case JADE_DYE -> 0xFF046A38;
-			case QUICK_CLAW -> 0xFFAAAAAA;
-			case JADERALD -> 0xFF7DD48A;
-			case DIVAN_FRAGMENT -> 0xFFC2A94E;
-			case GEMSTONE_MIXTURE -> 0xFF7B3FAE;
-			case FLAWLESS_GEMSTONE -> 0xFFFF6EC7;
-			case PRECIOUS_PEARL -> 0xFFD9CBEF;
-		};
-	}
-
-	public static synchronized List<Coin> coinSnapshot() {
-		return new ArrayList<>(COINS);
 	}
 
 	public static void setScreenSize(int w, int h) {
@@ -1110,69 +786,9 @@ public final class JackpotAnimation {
 		}
 	}
 
-	/**
-	 * Flap pose for this frame. With the physical layout it's the contact
-	 * sim (pegs lever the flap over and slip off the tip; each slip is a
-	 * click on the exact frame it happens); otherwise the old free spring.
-	 * Called once per render frame (main thread, same as tick).
-	 */
-	public static double flapperAngle() {
-		return flapperAngle(wheelAngle());
-	}
-
-	/** Flap pose for this frame at the frame's own wheel rotation {@code theta}. */
-	public static double flapperAngle(double theta) {
-		long now = System.currentTimeMillis();
-		float p;
-		synchronized (JackpotAnimation.class) {
-			if (!active || stage() != Stage.WHEEL || !FlapperPhysics.reaches()) {
-				return Mth.clamp(flapperAngle, -0.6, 0.6);
-			}
-			p = stageProgress(Stage.WHEEL);
-		}
-		int slips = FlapperPhysics.step(theta, now);
-		if (slips > 0 && !clicksScheduled && now - lastKickSoundAt > 40L) {
-			lastKickSoundAt = now;
-			Minecraft client = Minecraft.getInstance();
-			playJackpot(client, NucleusSoundPack.current().click(),
-							0.4f * NucleusSoundPack.current().clickGain(), (1.0f + 0.5f * p) * NucleusSoundPack.current().clickPitch());
-		}
-		return FlapperPhysics.angle();
-	}
-
 	/** Roll-up clock: MAXWIN wall time scaled by the celebration speed. */
 	static synchronized double rollupTime(long now) {
 		return Math.max(0L, now - wheelEnd) * (double) speedCeleb();
-	}
-
-	/** Wall ms since MAXWIN began. */
-	public static synchronized long maxwinElapsedMs(long now) {
-		return Math.max(0L, now - wheelEnd);
-	}
-
-	/** Wall ms until the sequence ends. */
-	public static synchronized long maxwinRemainingMs(long now) {
-		return Math.max(0L, seqEnd - now);
-	}
-
-	/** Roll-up clock for the HUD (see {@link WinRollup}). */
-	public static double rollupTimeNow() {
-		return rollupTime(System.currentTimeMillis());
-	}
-
-	/** Intro clock in pre-speed ms (letters slam on this). */
-	public static synchronized double introTimeNow() {
-		return Math.max(0L, System.currentTimeMillis() - seqStart) * (double) speedEarly();
-	}
-
-	/** Edge stress 0..1 for the vignette (0 off edge runs). */
-	public static synchronized float edgeStress(long now) {
-		return active && edgeRun ? EdgeStress.intensity(now) : 0f;
-	}
-
-	/** Heartbeat envelope shared with the stress audio. */
-	public static synchronized float edgePulse(long now) {
-		return active && edgeRun ? EdgeStress.pulse(now) : 0f;
 	}
 
 	/** Coins blasted up from the bottom edge (tier breaks, the final lock). */
@@ -1235,18 +851,6 @@ public final class JackpotAnimation {
 		} else if (stage == Stage.MAXWIN) {
 			WinRollup.frame(client, rollupTime(prev), rollupTime(now), speedCeleb());
 		}
-	}
-
-	/** Index of the greatest peg angle at or below the pointer's rest-angle. */
-	static int pegIndexAt(double relAngle) {
-		double a = ((relAngle % 360.0) + 360.0) % 360.0;
-		int best = 0;
-		for (int i = 0; i < FlapperPhysics.PEGS; i++) {
-			if (FlapperPhysics.PEG_ANG[i] <= a) {
-				best = i;
-			}
-		}
-		return best;
 	}
 
 	static Coin randomCoin(int w, DropType t, boolean neutral) {

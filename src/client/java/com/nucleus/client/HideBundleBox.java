@@ -37,7 +37,7 @@ public final class HideBundleBox {
 		if (!JackpotAnimation.isActive()) {
 			return;
 		}
-		if (JackpotAnimation.stage() == JackpotAnimation.Stage.MAXWIN) {
+		if (JackpotView.stage() == JackpotAnimation.Stage.MAXWIN) {
 			return;
 		}
 		try {

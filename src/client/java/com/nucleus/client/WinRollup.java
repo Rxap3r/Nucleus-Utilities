@@ -330,7 +330,7 @@ public final class WinRollup {
 			arpeggio(client, prevT, t, land, 4, 3 + total, 90.0 * speed, 0.8f);
 		}
 		// Fireworks while it sits on the number: big drops only, faster the bigger.
-		boolean jade = JackpotAnimation.type() == JackpotAnimation.DropType.JADE_DYE;
+		boolean jade = JackpotView.type() == JackpotAnimation.DropType.JADE_DYE;
 		double hold;
 		synchronized (WinRollup.class) {
 			hold = END_HOLD_MS + bonusHold;

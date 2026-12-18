@@ -87,16 +87,16 @@ public final class WinMusic {
 		int baseKey = 62 + NucleusSoundPack.keyShift(pack); // D: picks up where the edge pad left off
 
 		if (riser) {
-			b.add(new Synth.Riser(rnd.nextLong(), 0.75 / sp), -750.0, 0.28);
+			b.add(new SynthVoices.Riser(rnd.nextLong(), 0.75 / sp), -750.0, 0.28);
 		}
 		// The reveal.
 		if (lose) {
-			b.add(new Synth.Thunk(rnd.nextLong()), 0, 0.8);
-			b.add(new Synth.Pad(chordHz(baseKey - 12, new int[] { 0, 3, 7, 10 }), (land + 800) / 1000.0 / sp, 0.4, 1.0, 900),
+			b.add(new SynthVoices.Thunk(rnd.nextLong()), 0, 0.8);
+			b.add(new SynthVoices.Pad(chordHz(baseKey - 12, new int[] { 0, 3, 7, 10 }), (land + 800) / 1000.0 / sp, 0.4, 1.0, 900),
 				0, 0.35);
 		} else {
 			b.impact(0, tiers >= 2 ? 1.0 : 0.6, true);
-			b.add(new Synth.Brass(chordHz(baseKey - 12, new int[] { 0, 7, 12, 16, 19 }), 0.55 / sp + 0.2, 1.0), 0, 0.5);
+			b.add(new SynthVoices.Brass(chordHz(baseKey - 12, new int[] { 0, 7, 12, 16, 19 }), 0.55 / sp + 0.2, 1.0), 0, 0.5);
 			b.gliss(baseKey + 12, 30, 420, 0.18);
 		}
 
@@ -140,20 +140,20 @@ public final class WinMusic {
 			for (int i = 0; i < jingle.length; i++) {
 				b.bell(finalKey + 12 + jingle[i], 0.7, land + i * 75.0, 0.3, -0.4 + 0.2 * i);
 			}
-			b.add(new Synth.Pad(chordHz(finalKey - 12, new int[] { 0, 7, 12, 16 }), 2.4 / sp, 0.05, 1.2, 2000), land, 0.4);
+			b.add(new SynthVoices.Pad(chordHz(finalKey - 12, new int[] { 0, 7, 12, 16 }), 2.4 / sp, 0.05, 1.2, 2000), land, 0.4);
 		} else {
 			b.impact(land, 1.0, true);
 			double hold = Math.max(1.2, (endRm - land) / 1000.0 / sp);
-			b.add(new Synth.Brass(chordHz(finalKey - 12, new int[] { 0, 7, 12, 16, 19, 24 }), hold * 0.75, 1.0), land, 0.6);
-			b.add(new Synth.Pad(chordHz(finalKey - 12, new int[] { 0, 4, 7, 12, 16, 19 }), hold + 0.5, 0.15, 1.5, 2600),
+			b.add(new SynthVoices.Brass(chordHz(finalKey - 12, new int[] { 0, 7, 12, 16, 19, 24 }), hold * 0.75, 1.0), land, 0.6);
+			b.add(new SynthVoices.Pad(chordHz(finalKey - 12, new int[] { 0, 4, 7, 12, 16, 19 }), hold + 0.5, 0.15, 1.5, 2600),
 				land, 0.45);
-			b.add(new Synth.Bass(Synth.hz(finalKey - 24), hold * 0.7), land, 0.7);
+			b.add(new SynthVoices.Bass(Synth.hz(finalKey - 24), hold * 0.7), land, 0.7);
 			int[] cascade = { 12, 16, 19, 24, 28, 31, 36, 31, 28, 24, 28, 31, 36 };
 			for (int i = 0; i < cascade.length; i++) {
 				b.bell(finalKey + cascade[i], 0.8, land + 90.0 + i * 70.0, 0.2, Math.sin(i * 1.3) * 0.6);
 			}
 			// A second "ta-da" after the first lands.
-			b.add(new Synth.Brass(chordHz(finalKey - 12, new int[] { 0, 7, 12, 16, 19, 24 }), 0.35, 1.0), land - 180.0, 0.35);
+			b.add(new SynthVoices.Brass(chordHz(finalKey - 12, new int[] { 0, 7, 12, 16, 19, 24 }), 0.35, 1.0), land - 180.0, 0.35);
 			b.coins(land, Math.min(endRm, land + 1800.0), 9 + 2 * tiers);
 			if (mega) {
 				b.megaFinale(land, endRm, finalKey);
@@ -223,7 +223,7 @@ public final class WinMusic {
 			if (v != null) {
 				add(v, rm, gain * 1.1, pan);
 			} else {
-				add(new Synth.Bell(Synth.hz(midi), decay), rm, gain, pan);
+				add(new SynthVoices.Bell(Synth.hz(midi), decay), rm, gain, pan);
 			}
 		}
 
@@ -233,7 +233,7 @@ public final class WinMusic {
 			if (v != null) {
 				add(v, rm, gain * 0.75, pan);
 			} else {
-				add(new Synth.Pluck(Synth.hz(midi), bright), rm, gain, pan);
+				add(new SynthVoices.Pluck(Synth.hz(midi), bright), rm, gain, pan);
 			}
 		}
 
@@ -243,7 +243,7 @@ public final class WinMusic {
 			if (v != null) {
 				add(v, rm, gain * 0.9);
 			} else {
-				add(new Synth.Kick(strength), rm, gain);
+				add(new SynthVoices.Kick(strength), rm, gain);
 			}
 		}
 
@@ -251,7 +251,7 @@ public final class WinMusic {
 		void loseSting(double rm, int key) {
 			Synth.Voice bad = tone == null ? null : NucleusSoundPack.hit(pack.bad(), 0.9);
 			if (bad == null) {
-				add(new Synth.SadTrombone(), rm, 0.7);
+				add(new SynthVoices.SadTrombone(), rm, 0.7);
 				return;
 			}
 			add(bad, rm, 0.6);
@@ -280,10 +280,10 @@ public final class WinMusic {
 		/** Drop + crash + kick: the hit under every big moment. */
 		void impact(double rm, double size, boolean crash) {
 			kick(1.0, rm, 0.9);
-			add(new Synth.Boom(rnd.nextLong(), size), rm, 0.75 * (0.5 + 0.5 * size));
+			add(new SynthVoices.Boom(rnd.nextLong(), size), rm, 0.75 * (0.5 + 0.5 * size));
 			if (crash) {
-				add(new Synth.Crash(rnd.nextLong(), 0.6 + 0.8 * size), rm, 0.5, -0.2);
-				add(new Synth.Crash(rnd.nextLong(), 0.6 + 0.8 * size), rm + 9.0, 0.35, 0.3);
+				add(new SynthVoices.Crash(rnd.nextLong(), 0.6 + 0.8 * size), rm, 0.5, -0.2);
+				add(new SynthVoices.Crash(rnd.nextLong(), 0.6 + 0.8 * size), rm + 9.0, 0.35, 0.3);
 			}
 		}
 
@@ -305,7 +305,7 @@ public final class WinMusic {
 				if (coin != null) {
 					add(coin, t, 0.06 + 0.05 * rnd.nextDouble(), rnd.nextDouble() * 2 - 1);
 				} else {
-					add(new Synth.Ping(f), t, 0.07 + 0.06 * rnd.nextDouble(), rnd.nextDouble() * 2 - 1);
+					add(new SynthVoices.Ping(f), t, 0.07 + 0.06 * rnd.nextDouble(), rnd.nextDouble() * 2 - 1);
 				}
 			}
 		}
@@ -324,22 +324,22 @@ public final class WinMusic {
 				if (!drop) {
 					kick(0.8, tb, level >= 2 ? 0.8 : 0.65);
 				}
-				add(new Synth.Hat(rnd.nextLong(), 0.16), tb + beat / 2, 0.22 + 0.04 * level, 0.25);
+				add(new SynthVoices.Hat(rnd.nextLong(), 0.16), tb + beat / 2, 0.22 + 0.04 * level, 0.25);
 				if (level >= 2) {
 					for (int q = 0; q < 4; q++) {
 						if (q != 2) {
-							add(new Synth.Hat(rnd.nextLong(), 0.03), tb + q * beat / 4, 0.16, -0.3);
+							add(new SynthVoices.Hat(rnd.nextLong(), 0.03), tb + q * beat / 4, 0.16, -0.3);
 						}
 					}
 				}
 				if ((level >= 1 || (tiers >= 2 && j >= 4)) && (inBar == 1 || inBar == 3) && !drop) {
-					add(new Synth.Clap(rnd.nextLong()), tb, 0.45);
+					add(new SynthVoices.Clap(rnd.nextLong()), tb, 0.45);
 				}
 				// Bass: root/octave eighths.
 				if (heavy && !drop) {
 					int root = key - 24 + progBass[ci];
-					add(new Synth.Bass(Synth.hz(root), beat / 2 / 1000.0 / sp * 0.9), tb, 0.55);
-					add(new Synth.Bass(Synth.hz(root + 12), beat / 2 / 1000.0 / sp * 0.8), tb + beat / 2, 0.45);
+					add(new SynthVoices.Bass(Synth.hz(root), beat / 2 / 1000.0 / sp * 0.9), tb, 0.55);
+					add(new SynthVoices.Bass(Synth.hz(root + 12), beat / 2 / 1000.0 / sp * 0.8), tb + beat / 2, 0.45);
 				}
 				// Arp: sixteenths over the chord.
 				int[] ch = prog[ci];
@@ -353,11 +353,11 @@ public final class WinMusic {
 				// Pad per bar, brass stab on the downbeat as it heats up.
 				if (inBar == 0 && level >= 1) {
 					double barLen = Math.min(4 * beat, to - tb) / 1000.0 / sp;
-					add(new Synth.Pad(chordHz(key - 12, new int[] { ch[0], ch[1], ch[2], ch[0] + 12 }), barLen, 0.08, 0.25,
+					add(new SynthVoices.Pad(chordHz(key - 12, new int[] { ch[0], ch[1], ch[2], ch[0] + 12 }), barLen, 0.08, 0.25,
 						1400 + 300 * level), tb, 0.3);
 				}
 				if (inBar == 0 && level >= 3 && !crawl) {
-					add(new Synth.Brass(chordHz(key - 12, new int[] { ch[0], ch[1], ch[2], ch[0] + 12 }), 0.22, 0.9), tb, 0.38);
+					add(new SynthVoices.Brass(chordHz(key - 12, new int[] { ch[0], ch[1], ch[2], ch[0] + 12 }), 0.22, 0.9), tb, 0.38);
 				}
 			}
 			// Wind-up under the line: snare roll + riser into the break.
@@ -366,10 +366,10 @@ public final class WinMusic {
 				double t = crawlAt;
 				while (t < to - 15.0) {
 					double u = (t - crawlAt) / crawlLen;
-					add(new Synth.Snare(rnd.nextLong(), 0.06), t, 0.18 + 0.4 * u * u, (rnd.nextDouble() - 0.5) * 0.3);
+					add(new SynthVoices.Snare(rnd.nextLong(), 0.06), t, 0.18 + 0.4 * u * u, (rnd.nextDouble() - 0.5) * 0.3);
 					t += beat / (4.0 + 8.0 * u);
 				}
-				st.add(new Synth.Riser(rnd.nextLong(), crawlLen / 1000.0 / sp).at(wall(crawlAt)).gain(0.32));
+				st.add(new SynthVoices.Riser(rnd.nextLong(), crawlLen / 1000.0 / sp).at(wall(crawlAt)).gain(0.32));
 			}
 			coins(from, to, 2 + level);
 		}
@@ -380,27 +380,27 @@ public final class WinMusic {
 		 * and fireworks keep going off until the end.
 		 */
 		void megaFinale(double land, double endRm, int key) {
-			add(new Synth.Choir(chordHz(key - 12, new int[] { 0, 7, 12, 16, 19 }), 2.4 / sp, 0.35), land, 0.32);
+			add(new SynthVoices.Choir(chordHz(key - 12, new int[] { 0, 7, 12, 16, 19 }), 2.4 / sp, 0.35), land, 0.32);
 			int[] mel = { 0, 4, 7, 12, 11, 12, 14, 16, 19 };
 			double[] dur = { 150, 150, 150, 330, 150, 150, 150, 330, 900 };
 			double t = land + 380.0;
 			for (int i = 0; i < mel.length; i++) {
 				double secs = dur[i] / 1000.0 / sp;
-				add(new Synth.Brass(new double[] { Synth.hz(key + mel[i]), Synth.hz(key + mel[i] - 12) }, secs * 0.92, 1.0),
+				add(new SynthVoices.Brass(new double[] { Synth.hz(key + mel[i]), Synth.hz(key + mel[i] - 12) }, secs * 0.92, 1.0),
 					t, 0.28);
 				t += dur[i];
 			}
 			int k2 = key + 3;
 			double up = t - 200.0;
 			impact(up, 0.8, true);
-			add(new Synth.Brass(chordHz(k2 - 12, new int[] { 0, 7, 12, 16, 19, 24 }), 1.6 / sp, 1.0), up, 0.42);
-			add(new Synth.Choir(chordHz(k2 - 12, new int[] { 0, 7, 12, 16, 19 }), Math.max(1.5, (endRm - up) / 1000.0 / sp), 0.25),
+			add(new SynthVoices.Brass(chordHz(k2 - 12, new int[] { 0, 7, 12, 16, 19, 24 }), 1.6 / sp, 1.0), up, 0.42);
+			add(new SynthVoices.Choir(chordHz(k2 - 12, new int[] { 0, 7, 12, 16, 19 }), Math.max(1.5, (endRm - up) / 1000.0 / sp), 0.25),
 				up, 0.34);
-			add(new Synth.Bass(Synth.hz(k2 - 24), 1.4 / sp), up, 0.5);
+			add(new SynthVoices.Bass(Synth.hz(k2 - 24), 1.4 / sp), up, 0.5);
 			gliss(k2 + 12, up + 30.0, 420.0, 0.2);
 			for (double fw = up + 650.0; fw < endRm - 500.0; fw += 480.0 + 160.0 * rnd.nextDouble()) {
-				add(new Synth.Crash(rnd.nextLong(), 0.7), fw, 0.16, rnd.nextDouble() * 1.4 - 0.7);
-				add(new Synth.Boom(rnd.nextLong(), 0.35), fw, 0.18);
+				add(new SynthVoices.Crash(rnd.nextLong(), 0.7), fw, 0.16, rnd.nextDouble() * 1.4 - 0.7);
+				add(new SynthVoices.Boom(rnd.nextLong(), 0.35), fw, 0.18);
 				for (int j = 0; j < 4; j++) {
 					bell(k2 + 24 + new int[] { 0, 4, 7, 12 }[j], 0.5, fw + 60.0 + j * 45.0, 0.12, rnd.nextDouble() * 1.6 - 0.8);
 				}
@@ -413,16 +413,16 @@ public final class WinMusic {
 			int j = 0;
 			for (double tb = from; tb < to - 30.0; tb = from + (++j) * BEAT_RM) {
 				int note = key - 12 + (j % 2 == 0 ? 0 : -5);
-				add(new Synth.Bass(Synth.hz(note), BEAT_RM / 1000.0 / sp * 0.6), tb, 0.5);
+				add(new SynthVoices.Bass(Synth.hz(note), BEAT_RM / 1000.0 / sp * 0.6), tb, 0.5);
 			}
 		}
 
 		/** A tier break: hit + brass chord in the new key + bell sweep. */
 		void breakHit(double rm, int key, int level) {
 			impact(rm, Math.min(1.0, 0.55 + 0.12 * level), true);
-			add(new Synth.Brass(chordHz(key - 12, new int[] { 0, 7, 12, 16, 19 }), 0.5 / sp + 0.15, 1.0), rm, 0.55);
+			add(new SynthVoices.Brass(chordHz(key - 12, new int[] { 0, 7, 12, 16, 19 }), 0.5 / sp + 0.15, 1.0), rm, 0.55);
 			gliss(key + 12, rm + 20.0, 300.0, 0.16);
-			add(new Synth.Whoosh(rnd.nextLong(), 0.5, true), rm - 260.0, 0.25);
+			add(new SynthVoices.Whoosh(rnd.nextLong(), 0.5, true), rm - 260.0, 0.25);
 		}
 	}
 }
