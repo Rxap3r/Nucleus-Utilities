@@ -79,9 +79,11 @@ jumps the wheel to its last second, and during the reveal it skips the rest.
 
 - `dev` is where work happens; every push builds a test jar in the Actions
   tab. `main` only gets tested versions.
-- Release: set `version=` in `gradle.properties`, merge into `main`, then tag
-  that commit with the same version (e.g. `3.0.0`). The release workflow
-  builds the jar and attaches it to a GitHub Release.
+- Release: set `version=` in `gradle.properties`, add a matching
+  `## <version>` section to CHANGELOG.md and merge into `main`. Then go to
+  Actions → release → Run workflow on `main`. The workflow builds the jar,
+  tags main with the version (e.g. `3.0.0`) and publishes the GitHub
+  Release, using that CHANGELOG section as the notes.
 - Build locally with `./gradlew build` (Java 25). The jar lands in
   `build/libs/`. The build also runs the tests (`./gradlew test` for just
   those); GitHub runs the same build on every push.
