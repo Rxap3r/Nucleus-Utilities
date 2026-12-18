@@ -8,8 +8,8 @@
 		"Reap3r"
 	],
 	"contact": {
-		"homepage": "https://github.com/Rxap3r/Nucleus-Utility-mod",
-		"sources": "https://github.com/Rxap3r/Nucleus-Utility-mod"
+		"homepage": "https://github.com/Rxap3r/Nucleus-Utilities",
+		"sources": "https://github.com/Rxap3r/Nucleus-Utilities"
 	},
 	"license": "LGPL-3.0-or-later",
 	"mixins": [
