@@ -8,7 +8,7 @@ import com.nucleus.NucleusMod;
  * backdrop (gradient, light bands, particle style), the glass panels and
  * the title. Section accents stay as they are so tabs keep their colours.
  *
- * <p>{@link #unlockAllForSession()} (the temporary /reap3runlock command)
+ * <p>{@link #unlockAllForSession()} (/reap3rdebug unlockThemes)
  * opens them all until the game closes; nothing about it is saved.
  */
 public final class NucleusTheme {
@@ -87,7 +87,7 @@ public final class NucleusTheme {
 
 	private static boolean sessionUnlockAll = false;
 
-	/** /reap3runlock: every theme open until the game closes (never saved). */
+	/** /reap3rdebug unlockThemes: every theme open until the game closes (never saved). */
 	public static void unlockAllForSession() {
 		sessionUnlockAll = true;
 	}

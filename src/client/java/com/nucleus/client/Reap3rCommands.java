@@ -16,7 +16,8 @@ import com.nucleus.NucleusMod;
  * /reap3r stop (reset speedrun), /reap3r lobbyStats (current lobby totals),
  * /reap3r safe (safe mode), /reap3r syncRuns (adopt official run total),
  * /reap3rdebug (status dump for bug reports),
- * /reap3rdebug disableTabwarn (wire for the [Don't show again] button).
+ * /reap3rdebug disableTabwarn (wire for the [Don't show again] button),
+ * /reap3rdebug unlockThemes and /reap3rdebug season (testing helpers).
  */
 public final class Reap3rCommands {
 	private Reap3rCommands() {
@@ -34,15 +35,10 @@ public final class Reap3rCommands {
 				.then(ClientCommands.literal("lobbyStats").executes(Reap3rCommands::lobbyStats))
 				.then(ClientCommands.literal("safe").executes(Reap3rCommands::safe))
 				.then(ClientCommands.literal("syncRuns").executes(Reap3rCommands::syncRuns)));
-			// Temporary (testing themes): opens every theme until the game closes.
-			dispatcher.register(ClientCommands.literal("reap3runlock").executes(ctx -> {
-				NucleusTheme.unlockAllForSession();
-				Reap3rChat.feedback(ctx.getSource(), Component.literal(
-					"\u00a7b[RNU] \u00a77All themes unlocked until you close the game."));
-				return 1;
-			}));
-			// Temporary (testing seasons): /reap3rseason <season|auto> until the game closes.
-			var seasonCmd = ClientCommands.literal("reap3rseason");
+			// Testing helpers live under /reap3rdebug so they stay out of the way:
+			// /reap3rdebug unlockThemes opens every theme until the game closes,
+			// /reap3rdebug season <season|auto> previews a seasonal look.
+			var seasonCmd = ClientCommands.literal("season");
 			seasonCmd.then(ClientCommands.literal("auto").executes(ctx -> {
 				NucleusSeason.preview(null);
 				Reap3rChat.feedback(ctx.getSource(), Component.literal("\u00a7b[RNU] \u00a77Seasons follow the date again."));
@@ -57,10 +53,16 @@ public final class Reap3rCommands {
 					return 1;
 				}));
 			}
-			dispatcher.register(seasonCmd);
 			dispatcher.register(ClientCommands.literal("reap3rdebug")
 				.executes(Reap3rCommands::debug)
-				.then(ClientCommands.literal("disableTabwarn").executes(Reap3rCommands::dismissTabWarn)));
+				.then(ClientCommands.literal("disableTabwarn").executes(Reap3rCommands::dismissTabWarn))
+				.then(ClientCommands.literal("unlockThemes").executes(ctx -> {
+					NucleusTheme.unlockAllForSession();
+					Reap3rChat.feedback(ctx.getSource(), Component.literal(
+						"\u00a7b[RNU] \u00a77All themes unlocked until you close the game."));
+					return 1;
+				}))
+				.then(seasonCmd));
 		});
 	}
 
