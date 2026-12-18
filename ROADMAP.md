@@ -128,7 +128,11 @@ player passes through that area, often while placing the crystals, and the
   by hand, for anyone who wants to count from somewhere else.
 - **Remove a run** from Run History, so a bad run can be deleted (and its
   best time recalculated).
-- Decide what to do with achievements already unlocked by a bad run.
+- Achievements already unlocked by a bad run stay unlocked (owner's
+  choice). Instead, add **reset achievements** to the Achievements tab: a
+  button that relocks all of them, behind a "click again to confirm" step,
+  and a way to relock a single one (e.g. right-click). Hidden ones go back
+  to hidden.
 
 ## Reliability and code quality
 
