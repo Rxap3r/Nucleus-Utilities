@@ -49,7 +49,7 @@ class ProfitHudTest {
 
 	@Test
 	void perHourFromTheFirstRunsStart() {
-		ProfitHud.Session s = new ProfitHud.Session(3, 3, 10_000_000L, 0L + 1L);
+		ProfitHud.Session s = new ProfitHud.Session(3, 3, 10_000_000L, 0L + 1L, 12_000_000L, 2_000_000L);
 		// 10M over 30 minutes = 20M per hour.
 		assertEquals(20_000_000L, s.perHour(1L + 30 * 60_000L));
 		// Under a minute in: no rate yet.

@@ -30,13 +30,16 @@ public final class ProfitHud implements HudElement {
 
 	/** Worked out at most once a second (run history can be long). */
 	private static long cachedAt = 0L;
-	private static Session cached = new Session(0, 0, 0L, 0L);
+	private static Session cached = new Session(0, 0, 0L, 0L, 0L, 0L);
 
 	private ProfitHud() {
 	}
 
-	/** Runs, runs with known loot, total profit, and when the first run started (0 = none). */
-	public record Session(int runs, int priced, long profit, long firstStart) {
+	/**
+	 * Runs, runs with known loot, total profit, when the first run started
+	 * (0 = none), and the loot value and costs that make up the profit.
+	 */
+	public record Session(int runs, int priced, long profit, long firstStart, long loot, long costs) {
 		/** Profit per hour of wall time since the first run started, or null under a minute in. */
 		Long perHour(long now) {
 			long elapsed = now - firstStart;
@@ -45,6 +48,11 @@ public final class ProfitHud implements HudElement {
 			}
 			return Math.round(profit * 3_600_000.0 / elapsed);
 		}
+	}
+
+	/** When the current profit session started (game start or the last reset). */
+	public static long sessionStart() {
+		return sessionStart;
 	}
 
 	/** Starts a new session now (the {@code /nut profit reset} command). */
@@ -68,6 +76,8 @@ public final class ProfitHud implements HudElement {
 		int runs = 0;
 		int priced = 0;
 		long profit = 0L;
+		long loot = 0L;
+		long costs = 0L;
 		long firstStart = 0L;
 		for (int i = history.size() - 1; i >= 0; i--) {
 			SpeedrunStore.RunRecord r = history.get(i);
@@ -78,28 +88,37 @@ public final class ProfitHud implements HudElement {
 			if (r.totalMs > 0) {
 				firstStart = r.finishedAt - r.totalMs;
 			}
-			Long p = RunProfit.profit(r);
-			if (p != null) {
+			if (r.loot != null && !r.loot.isEmpty()) {
+				long value = RunProfit.lootValue(r);
+				long cost = RunProfit.cost(r);
 				priced++;
-				profit += p;
+				loot += value;
+				costs += cost;
+				profit += value - cost;
 			}
 		}
-		return new Session(runs, priced, profit, firstStart);
+		return new Session(runs, priced, profit, firstStart, loot, costs);
 	}
 
 	/** The HUD's lines and colours (also used by the move-HUD preview). */
 	public static String[] lines(Session s) {
 		Long perHour = s.perHour(System.currentTimeMillis());
+		boolean none = s.priced == 0;
 		return new String[] {
-			"Session profit: " + (s.priced == 0 ? "--" : RunProfit.coins(s.profit, true)),
+			"Loot value: " + (none ? "--" : RunProfit.coins(s.loot, false)),
+			"Costs (key + " + (NucleusMod.CONFIG.nucleusUsesApparatus ? "apparatus" : "parts") + "): "
+				+ (none ? "--" : RunProfit.coins(-s.costs, true)),
+			"Session profit: " + (none ? "--" : RunProfit.coins(s.profit, true)),
 			"Runs: " + s.runs,
 			"Profit/hour: " + (perHour == null ? "--" : RunProfit.coins(perHour, true)),
 		};
 	}
 
 	public static int[] colors(Session s) {
-		int money = s.priced == 0 ? 0xFFAAAAAA : s.profit < 0 ? 0xFFFF5A5A : 0xFF62E06A;
-		return new int[] { money, 0xFFFFFFFF, 0xFFFFD34A };
+		boolean none = s.priced == 0;
+		int money = none ? 0xFFAAAAAA : s.profit < 0 ? 0xFFFF5A5A : 0xFF62E06A;
+		return new int[] { none ? 0xFFAAAAAA : 0xFFE8E8F0, none ? 0xFFAAAAAA : 0xFFFF8A80, money, 0xFFFFFFFF,
+			0xFFFFD34A };
 	}
 
 	@Override

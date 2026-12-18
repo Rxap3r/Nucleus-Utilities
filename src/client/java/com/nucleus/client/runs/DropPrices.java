@@ -79,6 +79,8 @@ public final class DropPrices {
 		Map.entry("DYE_JADE", 900_000_000L));
 
 	private static final Map<String, Long> PRICES = new HashMap<>();
+	/** Not an item: when the saved prices were fetched (keys starting with "_" are never prices). */
+	private static final String SAVED_AT_KEY = "_savedAt";
 	private static final AtomicBoolean FETCHING = new AtomicBoolean(false);
 	private static volatile long lastFetchAt = 0L;
 	private static volatile boolean diskLoaded = false;
@@ -98,18 +100,136 @@ public final class DropPrices {
 		};
 	}
 
-	/** Best known price in coins: live, else disk cache, else built-in estimate. Never blocks. */
+	/** Best known price in coins: your own price, else live, else disk cache, else built-in estimate. Never blocks. */
 	public static long price(DropType t, String flawlessGem) {
-		loadDiskOnce();
-		String id = itemId(t, flawlessGem);
-		synchronized (PRICES) {
-			Long p = PRICES.get(id);
-			if (p != null && p > 0L) {
-				return p;
-			}
+		long p = unitPrice(itemId(t, flawlessGem));
+		return p > 0L ? p : 1_000_000L;
+	}
+
+	/**
+	 * Coins one of this item is worth: the player's own price if set, else
+	 * live / saved market price, else the built-in estimate, else 0.
+	 */
+	public static long unitPrice(String id) {
+		if (id == null) {
+			return 0L;
+		}
+		Long own = customPrice(id);
+		if (own != null) {
+			return own;
+		}
+		long market = marketPrice(id);
+		if (market > 0L) {
+			return market;
 		}
 		Long f = FALLBACK.get(id);
-		return f != null ? f : 1_000_000L;
+		return f != null ? f : 0L;
+	}
+
+	/** Live or saved market price only (0 = none); ignores your own prices. */
+	public static long marketPrice(String id) {
+		loadDiskOnce();
+		synchronized (PRICES) {
+			Long p = PRICES.get(id);
+			return p != null && p > 0L ? p : 0L;
+		}
+	}
+
+	/** Your own price for an item, or null when you haven't set one. */
+	public static Long customPrice(String id) {
+		Map<String, Long> own = NucleusMod.CONFIG.customPrices;
+		return own == null || id == null ? null : own.get(id);
+	}
+
+	/** Sets (coins &gt;= 0) or clears (null) your own price for an item. */
+	public static void setCustomPrice(String id, Long coins) {
+		if (id == null) {
+			return;
+		}
+		if (NucleusMod.CONFIG.customPrices == null) {
+			NucleusMod.CONFIG.customPrices = new HashMap<>();
+		}
+		if (coins == null || coins < 0L) {
+			NucleusMod.CONFIG.customPrices.remove(id);
+		} else {
+			NucleusMod.CONFIG.customPrices.put(id, coins);
+		}
+		NucleusMod.CONFIG.save();
+	}
+
+	/** True when any of these bundle lines is an item you set your own price for. */
+	public static boolean hasCustomPrice(java.util.List<String> lines) {
+		Map<String, Long> own = NucleusMod.CONFIG.customPrices;
+		if (lines == null || own == null || own.isEmpty()) {
+			return false;
+		}
+		for (String l : lines) {
+			Line p = parse(l);
+			if (p != null && own.containsKey(p.id())) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	// ------------------------------------------------------------ where prices come from
+
+	/** Where the prices in use come from right now. */
+	public enum Source {
+		/** Fetched from the Hypixel bazaar (and auction prices) since the game started. */
+		LIVE,
+		/** Not reachable this session: prices saved on an earlier day are used. */
+		SAVED,
+		/** Never fetched: the estimates built into the mod. */
+		BUILT_IN
+	}
+
+	/** {@code updatedAt}: when the prices were fetched (0 = never). */
+	public record Status(Source source, long updatedAt, boolean fetching) {
+	}
+
+	private static volatile long liveAt = 0L;
+	private static volatile long savedAt = 0L;
+
+	public static Status status() {
+		loadDiskOnce();
+		boolean any;
+		synchronized (PRICES) {
+			any = !PRICES.isEmpty();
+		}
+		if (liveAt > 0L) {
+			return new Status(Source.LIVE, liveAt, FETCHING.get());
+		}
+		if (any) {
+			return new Status(Source.SAVED, savedAt, FETCHING.get());
+		}
+		return new Status(Source.BUILT_IN, 0L, FETCHING.get());
+	}
+
+	/** One line for the screens: "Prices: live, updated 4m ago" and so on. */
+	public static String statusLine() {
+		Status s = status();
+		return switch (s.source()) {
+			case LIVE -> "Prices: live from the bazaar, updated " + agoText(s.updatedAt());
+			case SAVED -> "Prices: saved " + (s.updatedAt() > 0L ? agoText(s.updatedAt()) : "earlier")
+				+ " (live prices not reachable" + (s.fetching() ? ", trying..." : "") + ")";
+			case BUILT_IN -> "Prices: built-in estimates (live prices not reachable"
+				+ (s.fetching() ? ", trying..." : "") + ")";
+		};
+	}
+
+	private static String agoText(long at) {
+		long sec = Math.max(0L, (System.currentTimeMillis() - at) / 1000L);
+		if (sec < 60L) {
+			return "just now";
+		}
+		if (sec < 3600L) {
+			return (sec / 60L) + "m ago";
+		}
+		if (sec < 86400L) {
+			return (sec / 3600L) + "h ago";
+		}
+		return (sec / 86400L) + "d ago";
 	}
 
 	private static final java.util.regex.Pattern LEAD_AMOUNT =
@@ -170,9 +290,14 @@ public final class DropPrices {
 	 * when that's what you hand in (config). 0 for anything unpriced.
 	 */
 	public static long runCost() {
+		return runCost(NucleusMod.CONFIG.nucleusUsesApparatus);
+	}
+
+	/** Run cost with the apparatus (true) or the six robot parts (false). */
+	public static long runCost(boolean apparatus) {
 		loadDiskOnce();
 		long cost = known(JUNGLE_KEY);
-		if (NucleusMod.CONFIG.nucleusUsesApparatus) {
+		if (apparatus) {
 			cost += known(APPARATUS);
 		} else {
 			for (String id : ROBOT_PARTS) {
@@ -183,24 +308,30 @@ public final class DropPrices {
 	}
 
 	private static long known(String id) {
-		synchronized (PRICES) {
-			Long p = PRICES.get(id);
-			return p != null && p > 0L ? p : 0L;
-		}
+		Long own = customPrice(id);
+		return own != null ? own : marketPrice(id);
 	}
 
-	/** One bundle line ("2x Jaderald", "Flawless Ruby Gemstone x3", "Treasurite"). */
-	static long lineValue(String rawLine) {
+	/**
+	 * One bundle line split up: a readable name (as Hypixel writes it, the
+	 * amount and stacking counters removed), its SkyBlock item id and how
+	 * many. Null for empty lines, powder and "+N" stat lines.
+	 */
+	public record Line(String name, String id, long amount) {
+	}
+
+	public static Line parse(String rawLine) {
 		if (rawLine == null) {
-			return 0L;
+			return null;
 		}
-		// Real bundle lines (checked against chat logs) carry a gem icon glyph
-		// in front (" Fine Amber Gemstone") and chat-stacking mods append
-		// " (2)": drop both before reading the name.
+		String display = rawLine.replace("’", "'").replaceAll("[^\\x20-\\x7e]", " ")
+			.replaceAll("(\\s*\\(\\d+\\))+\\s*$", "").trim()
+			.replaceAll("(?i)^[0-9][0-9,]*\\s*x\\s+", "").replaceAll("(?i)\\s+x\\s*[0-9][0-9,]*$", "")
+			.replaceAll("\\s+", " ").trim();
 		String s = rawLine.toLowerCase(Locale.ROOT).replace("'", "").replace("’", "")
 			.replaceAll("[^\\x20-\\x7e]", " ").replaceAll("(\\s*\\(\\d+\\))+\\s*$", "").trim();
 		if (s.isEmpty() || s.startsWith("+") || s.contains("powder")) {
-			return 0L;
+			return null;
 		}
 		long amount = 1L;
 		java.util.regex.Matcher m = LEAD_AMOUNT.matcher(s);
@@ -216,18 +347,15 @@ public final class DropPrices {
 		}
 		String id = nameToId(s);
 		if (id == null) {
-			return 0L;
+			return null;
 		}
-		long unit;
-		synchronized (PRICES) {
-			Long p = PRICES.get(id);
-			unit = p != null && p > 0L ? p : 0L;
-		}
-		if (unit == 0L) {
-			Long f = FALLBACK.get(id);
-			unit = f != null ? f : 0L;
-		}
-		return Math.max(0L, amount) * unit;
+		return new Line(display.isEmpty() ? s : display, id, Math.max(0L, amount));
+	}
+
+	/** One bundle line ("2x Jaderald", "Flawless Ruby Gemstone x3", "Treasurite"). */
+	static long lineValue(String rawLine) {
+		Line l = parse(rawLine);
+		return l == null ? 0L : l.amount() * unitPrice(l.id());
 	}
 
 	private static long parseAmount(String s) {
@@ -371,6 +499,8 @@ public final class DropPrices {
 		synchronized (PRICES) {
 			PRICES.putAll(got);
 		}
+		liveAt = System.currentTimeMillis();
+		savedAt = liveAt;
 		saveDisk();
 		NucleusMod.LOGGER.info("Drop prices refreshed ({} items)", got.size());
 	}
@@ -407,8 +537,14 @@ public final class DropPrices {
 				return;
 			}
 			JsonObject o = JsonParser.parseString(Files.readString(CACHE_PATH)).getAsJsonObject();
+			if (o.has(SAVED_AT_KEY)) {
+				savedAt = o.get(SAVED_AT_KEY).getAsLong();
+			}
 			synchronized (PRICES) {
 				for (Map.Entry<String, JsonElement> e : o.entrySet()) {
+					if (e.getKey().startsWith("_")) {
+						continue;
+					}
 					long v = e.getValue().getAsLong();
 					if (v > 0L) {
 						PRICES.putIfAbsent(e.getKey(), v);
@@ -428,6 +564,7 @@ public final class DropPrices {
 					o.addProperty(e.getKey(), e.getValue());
 				}
 			}
+			o.addProperty(SAVED_AT_KEY, savedAt);
 			Files.writeString(CACHE_PATH, o.toString());
 		} catch (Exception e) {
 			NucleusMod.LOGGER.warn("Could not save drop prices: {}", e.toString());

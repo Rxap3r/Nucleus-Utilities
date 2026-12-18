@@ -13,12 +13,37 @@ public final class RunProfit {
 	private RunProfit() {
 	}
 
-	/** Bundle value of a run (stored at the time, else priced now). */
+	/**
+	 * Bundle value of a run: stored at the time, else priced now. Runs with
+	 * an item you set your own price for are always priced now, so your
+	 * price counts for old runs too.
+	 */
 	static long lootValue(SpeedrunStore.RunRecord r) {
-		if (r.lootValue >= 0) {
+		if (r.lootValue >= 0 && !DropPrices.hasCustomPrice(r.loot)) {
 			return r.lootValue;
 		}
 		return DropPrices.bundleValue(r.loot);
+	}
+
+	/** Whether this run's robot hand-in was an apparatus (the run's own record, else the switch). */
+	public static boolean usedApparatus(SpeedrunStore.RunRecord r) {
+		return r.apparatus != null ? r.apparatus : com.nucleus.NucleusMod.CONFIG.nucleusUsesApparatus;
+	}
+
+	/** Jungle Key + robot parts or apparatus: stored at finish, else priced now. */
+	static long cost(SpeedrunStore.RunRecord r) {
+		return r.runCost >= 0 ? r.runCost : DropPrices.runCost(usedApparatus(r));
+	}
+
+	/**
+	 * Fixes a past run's hand-in (apparatus or robot parts) and prices its
+	 * cost again with today's prices; unknown prices leave it to be priced
+	 * live later.
+	 */
+	public static void setApparatus(SpeedrunStore.RunRecord r, boolean apparatus) {
+		r.apparatus = apparatus;
+		long c = DropPrices.runCost(apparatus);
+		r.runCost = c > 0L ? c : -1L;
 	}
 
 	/** Profit = bundle value - Jungle Key - robot parts/apparatus. null when no loot was seen. */
@@ -26,8 +51,26 @@ public final class RunProfit {
 		if (r.loot == null || r.loot.isEmpty()) {
 			return null;
 		}
-		long cost = r.runCost >= 0 ? r.runCost : DropPrices.runCost();
-		return lootValue(r) - cost;
+		return lootValue(r) - cost(r);
+	}
+
+	/** Loot value, costs and profit added up over the runs with known loot; {@code runs} counts those. */
+	public record Totals(long loot, long costs, long profit, int runs) {
+	}
+
+	static Totals totals(List<SpeedrunStore.RunRecord> runs) {
+		long loot = 0;
+		long costs = 0;
+		int n = 0;
+		for (SpeedrunStore.RunRecord r : runs) {
+			if (r.loot == null || r.loot.isEmpty()) {
+				continue;
+			}
+			loot += lootValue(r);
+			costs += cost(r);
+			n++;
+		}
+		return new Totals(loot, costs, loot - costs, n);
 	}
 
 	/** {average, best, total, count} over runs with known loot. */
@@ -56,6 +99,35 @@ public final class RunProfit {
 			return null;
 		}
 		return Math.round(3_600_000.0 / avgRunMs * avgProfit);
+	}
+
+	/**
+	 * Reads a typed coin amount: "2500000", "2,500,000", "2.5m", "750k",
+	 * "1.2b". Null when it isn't a number of coins.
+	 */
+	public static Long parseCoins(String text) {
+		if (text == null) {
+			return null;
+		}
+		String t = text.trim().toLowerCase(Locale.ROOT).replace(",", "").replace("_", "").replace(" ", "");
+		if (t.isEmpty()) {
+			return null;
+		}
+		double mult = 1;
+		char last = t.charAt(t.length() - 1);
+		if (last == 'k' || last == 'm' || last == 'b') {
+			mult = last == 'k' ? 1e3 : last == 'm' ? 1e6 : 1e9;
+			t = t.substring(0, t.length() - 1);
+		}
+		try {
+			double v = Double.parseDouble(t) * mult;
+			if (Double.isNaN(v) || v < 0 || v > 1e13) {
+				return null;
+			}
+			return Math.round(v);
+		} catch (NumberFormatException e) {
+			return null;
+		}
 	}
 
 	/** 12,345 -> "12.3k", 1,234,567 -> "1.23M", signed when asked. */

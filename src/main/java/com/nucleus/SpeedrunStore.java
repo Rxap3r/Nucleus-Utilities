@@ -163,6 +163,12 @@ public class SpeedrunStore {
 		public long lootValue = -1;
 		/** Coins the run cost (Jungle Key + robot parts / apparatus) at finish (-1 = unknown). */
 		public long runCost = -1;
+		/**
+		 * True when a Precursor Apparatus was handed in instead of the robot
+		 * parts (the Run History switch at finish, or fixed by hand later).
+		 * Null for runs saved before this was kept: the switch decides.
+		 */
+		public Boolean apparatus = null;
 	}
 	/** A run whose only known detail is its time (from before full history was kept). */
 	private static RunRecord timeOnly(long totalMs) {

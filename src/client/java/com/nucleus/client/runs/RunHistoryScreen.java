@@ -30,7 +30,8 @@ public class RunHistoryScreen extends Screen {
 	enum Mode {
 		RECENT("Recent", Items.CLOCK, 0x5AA9FF),
 		FASTEST("Fastest", Items.SUGAR, 0x62E06A),
-		PROFIT("Most profit", Items.GOLD_INGOT, 0xFFD34A);
+		PROFIT("Most profit", Items.GOLD_INGOT, 0xFFD34A),
+		SUMMARY("Summary", Items.PAPER, 0xC890FF);
 
 		final String label;
 		final net.minecraft.world.item.Item icon;
@@ -59,6 +60,11 @@ public class RunHistoryScreen extends Screen {
 	/** {average, best, total, count} for the stat tiles, worked out once per open (not every frame). */
 	private long[] stats = new long[4];
 	private int runCount = 0;
+	/** Loot, costs and profit over every run with known loot (the line under the tiles). */
+	private RunProfit.Totals totals = new RunProfit.Totals(0, 0, 0, 0);
+	/** Summary page: the last 14 days and the last 4 weeks. */
+	private List<RunSummary.Period> days = List.of();
+	private List<RunSummary.Period> weeks = List.of();
 	private boolean draggingBar = false;
 
 	public RunHistoryScreen(Screen parent) {
@@ -96,13 +102,20 @@ public class RunHistoryScreen extends Screen {
 		List<SpeedrunStore.RunRecord> all = NucleusMod.SPEEDRUN.runHistory;
 		runCount = all.size();
 		stats = profitStats(all);
+		totals = RunProfit.totals(all);
+		java.time.ZoneId zone = java.time.ZoneId.systemDefault();
+		java.time.LocalDate today = java.time.LocalDate.now(zone);
+		days = RunSummary.days(all, today, 14, zone);
+		weeks = RunSummary.weeks(all, today, 4, zone);
 		// Every run, numbered by when it happened (#1 = first ever).
 		java.util.IdentityHashMap<SpeedrunStore.RunRecord, Integer> number = new java.util.IdentityHashMap<>();
 		for (int i = 0; i < all.size(); i++) {
 			number.put(all.get(i), i + 1);
 		}
 		view = new ArrayList<>();
-		if (mode == Mode.RECENT) {
+		if (mode == Mode.SUMMARY) {
+			// The summary page has no run list.
+		} else if (mode == Mode.RECENT) {
 			for (int i = all.size() - 1; i >= 0; i--) {
 				view.add(all.get(i));
 			}
@@ -150,6 +163,19 @@ public class RunHistoryScreen extends Screen {
 				addRenderableWidget(b);
 				bx += bw + 4;
 			}
+			if (mode == Mode.SUMMARY) {
+				UiKit.NButton drops = UiKit.NButton.create(Component.literal("Every drop..."),
+					btn -> DropsScreen.open(this)).pos(panelX1() + 8, this.height - 28).size(100, 20)
+					.accent(0xFFD34A).icon(new ItemStack(Items.CHEST)).build();
+				drops.setTooltip(net.minecraft.client.gui.components.Tooltip.create(Component.literal(
+					"Every item your bundles dropped, added up:\nhow many, how often and what they're worth.\nSet your own price for an item there.\nAlso: /nut session")));
+				addRenderableWidget(drops);
+				UiKit.NButton csv = UiKit.NButton.create(Component.literal("Export CSV"), btn -> exportCsv())
+					.pos(panelX1() + 112, this.height - 28).size(90, 20).accent(0x62E06A).build();
+				csv.setTooltip(net.minecraft.client.gui.components.Tooltip.create(Component.literal(
+					"Saves every run (time, splits, loot, value,\ncost, profit) as a table for spreadsheets,\nin the nut-exports folder of your game folder.")));
+				addRenderableWidget(csv);
+			} else {
 			UiKit.NToggle apparatus = UiKit.NToggle.builder(
 				Component.literal("Use Apparatus instead of robot parts for stats"), this.font)
 				.pos(panelX1() + 8, this.height - 28).selected(NucleusMod.CONFIG.nucleusUsesApparatus)
@@ -158,8 +184,20 @@ public class RunHistoryScreen extends Screen {
 					NucleusMod.CONFIG.save();
 				}).build();
 			apparatus.setTooltip(net.minecraft.client.gui.components.Tooltip.create(Component.literal(
-				"Run cost = Jungle Key + the 6 robot parts.\nTurn on to count a Precursor Apparatus\ninstead of the robot parts in profit stats.\n(Applies to runs without a stored cost.)")));
+				"Run cost = Jungle Key + the 6 robot parts.\nTurn on when you hand in a Precursor Apparatus\ninstead. New runs remember how they were done;\nfix an older run by clicking it.")));
 			addRenderableWidget(apparatus);
+			}
+		} else if (selected < view.size() && !view.get(selected).loot.isEmpty()) {
+			SpeedrunStore.RunRecord run = view.get(selected);
+			UiKit.NButton handIn = UiKit.NButton.create(handInLabel(run), btn -> {
+				RunProfit.setApparatus(run, !RunProfit.usedApparatus(run));
+				NucleusMod.SPEEDRUN.markRunsDirty();
+				NucleusMod.SPEEDRUN.flushRuns(true);
+				rebuildWidgets();
+			}).pos(panelX1() + 8, this.height - 28).size(150, 20).accent(0xFF8A80).build();
+			handIn.setTooltip(net.minecraft.client.gui.components.Tooltip.create(Component.literal(
+				"How this run's robot was done. Click to switch\nbetween the 6 robot parts and a Precursor\nApparatus; the cost and profit are counted\nagain with today's prices.")));
+			addRenderableWidget(handIn);
 		}
 		addRenderableWidget(UiKit.NButton.create(
 			Component.literal(selected >= 0 ? "Back to list" : "Back"),
@@ -176,6 +214,36 @@ public class RunHistoryScreen extends Screen {
 			}).pos(panelX2() - 108, this.height - 28).size(100, 20).accent(0xB8B8C8).build());
 	}
 
+	private static Component handInLabel(SpeedrunStore.RunRecord r) {
+		return Component.literal("Hand-in: " + (RunProfit.usedApparatus(r) ? "apparatus" : "robot parts"));
+	}
+
+	/** Writes the whole Run History as a CSV file and says where (click to open). */
+	private void exportCsv() {
+		Minecraft client = Minecraft.getInstance();
+		try {
+			java.nio.file.Path dir = client.gameDirectory.toPath().resolve("nut-exports");
+			java.nio.file.Files.createDirectories(dir);
+			String stamp = java.time.LocalDateTime.now().format(
+				java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd_HH-mm", Locale.ROOT));
+			java.nio.file.Path file = dir.resolve("run-history-" + stamp + ".csv");
+			java.nio.file.Files.writeString(file,
+				RunCsv.write(NucleusMod.SPEEDRUN.runHistory, java.time.ZoneId.systemDefault()),
+				java.nio.charset.StandardCharsets.UTF_8);
+			String path = file.toAbsolutePath().toString();
+			com.nucleus.client.ModChat.chat(client, Component.literal("§b[NUT] §7Saved "
+				+ String.format(Locale.ROOT, "%,d", runCount) + " runs to ").append(Component.literal("§e" + file.getFileName())
+					.withStyle(st -> st.withUnderlined(true)
+						.withClickEvent(new net.minecraft.network.chat.ClickEvent.OpenFile(path))
+						.withHoverEvent(new net.minecraft.network.chat.HoverEvent.ShowText(Component.literal(path)))))
+				.append(Component.literal(" §8(click to open)")));
+		} catch (Exception ex) {
+			com.nucleus.NucleusLog.ignored(ex);
+			com.nucleus.client.ModChat.chat(client, Component.literal("§b[NUT] §cCould not save the CSV file: "
+				+ ex.getMessage()));
+		}
+	}
+
 	@Override
 	public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
 		double max = maxScroll();
@@ -189,7 +257,7 @@ public class RunHistoryScreen extends Screen {
 	}
 
 	private double maxScroll() {
-		double content = selected >= 0 ? detailHeight() : view.size() * ROW_H;
+		double content = selected >= 0 ? detailHeight() : mode == Mode.SUMMARY ? summaryHeight() : view.size() * ROW_H;
 		return Math.max(0, content - (viewBottom() - viewTop()));
 	}
 
@@ -304,6 +372,10 @@ public class RunHistoryScreen extends Screen {
 		}
 		selected = -1;
 		drawStats(gfx, cx);
+		if (mode == Mode.SUMMARY) {
+			drawSummary(gfx, cx, mouseX, mouseY);
+			return;
+		}
 		if (view.isEmpty()) {
 			gfx.centeredText(this.font, mode == Mode.PROFIT ? "No runs with bundle loot yet." : "No runs yet.",
 				cx, viewTop() + 12, 0xFFAAAAAA);
@@ -383,11 +455,27 @@ public class RunHistoryScreen extends Screen {
 				pose.popMatrix();
 			}
 		}
-		String count = String.format(Locale.ROOT, "%,d", runCount) + " run" + (runCount == 1 ? "" : "s") + " recorded";
-		if (n > 0 && n < runCount) {
-			count += " §8• profit from the " + String.format(Locale.ROOT, "%,d", n) + " whose bundle was seen";
+		String count = String.format(Locale.ROOT, "%,d", runCount) + " run" + (runCount == 1 ? "" : "s");
+		String line;
+		if (totals.runs() == 0) {
+			line = "§8" + count + " recorded";
+		} else {
+			// Loot minus costs is the profit: spelled out so the TOTAL tile adds up.
+			line = "§8" + count + (totals.runs() < runCount ? " (" + String.format(Locale.ROOT, "%,d", totals.runs())
+				+ " with loot)" : "") + " §8• §7loot §a" + coins(totals.loot(), false) + " §8- §7costs §c"
+				+ coins(totals.costs(), false) + " §8= " + (totals.profit() < 0 ? "§c" : "§a")
+				+ coins(totals.profit(), true) + " §7profit";
 		}
-		gfx.centeredText(this.font, "§8" + count, cx, 78, 0xFFFFFFFF);
+		float ls = Math.min(1f, (panelX2() - panelX1() - 12) / (float) Math.max(1, this.font.width(line)));
+		var lp = gfx.pose();
+		lp.pushMatrix();
+		try {
+			lp.translate(cx, 78f);
+			lp.scale(ls, ls);
+			gfx.centeredText(this.font, line, 0, 0, 0xFFFFFFFF);
+		} finally {
+			lp.popMatrix();
+		}
 	}
 
 	private void drawRow(GuiGraphicsExtractor gfx, SpeedrunStore.RunRecord r, int i, int x1, int y, int x2,
@@ -436,7 +524,7 @@ public class RunHistoryScreen extends Screen {
 	private void drawDetail(GuiGraphicsExtractor gfx, SpeedrunStore.RunRecord r, int cx) {
 		Long p = profit(r);
 		long value = lootValue(r);
-		long cost = r.runCost >= 0 ? r.runCost : DropPrices.runCost();
+		long cost = RunProfit.cost(r);
 		boolean timeOnly = SpeedrunStore.isTimeOnly(r);
 		gfx.centeredText(this.font, "§f" + SpeedrunStore.fmt(r.totalMs) + " §8• §7"
 			+ (timeOnly ? "older run" : r.ids.size() + " splits")
@@ -455,7 +543,7 @@ public class RunHistoryScreen extends Screen {
 		}
 		if (p != null) {
 			gfx.centeredText(this.font, "§7loot §a" + coins(value, false) + " §8- §7costs §c" + coins(cost, false)
-				+ " §8(key + " + (NucleusMod.CONFIG.nucleusUsesApparatus && r.runCost < 0 ? "apparatus" : "robot parts")
+				+ " §8(key + " + (RunProfit.usedApparatus(r) ? "apparatus" : "robot parts")
 				+ ")", cx, 74, 0xFFFFFFFF);
 		}
 		int x1 = panelX1() + 12;
@@ -498,6 +586,116 @@ public class RunHistoryScreen extends Screen {
 			}
 		} finally {
 			gfx.disableScissor();
+		}
+	}
+
+	// ------------------------------------------------------------ summary page
+
+	/** Chart height: as tall as fits with the weeks table below it, between 36 and 80. */
+	private int chartH() {
+		int rest = 14 + 18 + 16 + 14 + weeks.size() * 12 + 16;
+		return Math.max(36, Math.min(80, viewBottom() - viewTop() - rest));
+	}
+
+	private double summaryHeight() {
+		return 14 + chartH() + 18 + 16 + 14 + weeks.size() * 12 + 16;
+	}
+
+	/** Profit per day for the last 14 days as bars, then the last 4 weeks, then where prices come from. */
+	private void drawSummary(GuiGraphicsExtractor gfx, int cx, int mouseX, int mouseY) {
+		int x1 = panelX1() + 12;
+		int x2 = panelX2() - 12;
+		int y = (int) (viewTop() - scroll);
+		String tip = null;
+		gfx.enableScissor(panelX1(), viewTop(), panelX2(), viewBottom());
+		try {
+			UiKit.header(gfx, this.font, "PROFIT PER DAY", cx, y, (x2 - x1) / 2, 0xC890FF);
+			y += 14;
+			long max = 1;
+			for (RunSummary.Period d : days) {
+				max = Math.max(max, Math.abs(d.profit()));
+			}
+			boolean anyLoss = days.stream().anyMatch(d -> d.profit() < 0);
+			int top = y;
+			final int CHART_H = chartH();
+			int zero = anyLoss ? top + CHART_H * 2 / 3 : top + CHART_H;
+			int up = zero - top;
+			int down = top + CHART_H - zero;
+			gfx.fill(x1, zero, x2, zero + 1, 0x40FFFFFF);
+			int slot = (x2 - x1) / days.size();
+			int bw = Math.max(3, slot - 6);
+			java.time.format.DateTimeFormatter dayFmt = java.time.format.DateTimeFormatter.ofPattern("d", Locale.ROOT);
+			java.time.LocalDate today = java.time.LocalDate.now();
+			for (int i = 0; i < days.size(); i++) {
+				RunSummary.Period d = days.get(i);
+				int bx = x1 + i * slot + (slot - bw) / 2;
+				if (d.priced() > 0 && d.profit() != 0) {
+					int h = (int) Math.max(1, Math.round(Math.abs(d.profit()) / (double) max
+						* (d.profit() > 0 ? up : Math.max(1, down))));
+					int col = d.profit() > 0 ? GREEN : RED;
+					if (d.profit() > 0) {
+						gfx.fillGradient(bx, zero - h, bx + bw, zero, 0xFF000000 | UiKit.lighten(col, 0.15f), 0xFF000000 | UiKit.darken(col, 0.3f));
+					} else {
+						gfx.fillGradient(bx, zero + 1, bx + bw, zero + 1 + h, 0xFF000000 | UiKit.darken(col, 0.3f), 0xFF000000 | col);
+					}
+				} else if (d.runs() > 0) {
+					gfx.fill(bx, zero - 1, bx + bw, zero, 0xFF8888AA);
+				}
+				boolean isToday = d.start().equals(today);
+				String lbl = isToday ? "today" : dayFmt.format(d.start());
+				int lw = this.font.width(lbl);
+				var pose = gfx.pose();
+				pose.pushMatrix();
+				try {
+					float sc = isToday ? 0.6f : 0.75f;
+					pose.translate(bx + bw / 2f, top + CHART_H + 4);
+					pose.scale(sc, sc);
+					gfx.text(this.font, lbl, -lw / 2, 0, isToday ? 0xFFFFFFFF : 0xFF8888AA, false);
+				} finally {
+					pose.popMatrix();
+				}
+				if (mouseX >= x1 + i * slot && mouseX < x1 + (i + 1) * slot && mouseY >= top && mouseY <= top + CHART_H + 12
+					&& mouseY >= viewTop() && mouseY <= viewBottom()) {
+					gfx.fill(x1 + i * slot, top, x1 + (i + 1) * slot, top + CHART_H, 0x18FFFFFF);
+					tip = d.start().format(java.time.format.DateTimeFormatter.ofPattern("EEEE d MMMM", Locale.ENGLISH))
+						+ "\n" + d.runs() + " run" + (d.runs() == 1 ? "" : "s")
+						+ (d.priced() > 0 ? "\nProfit " + coins(d.profit(), true) : "")
+						+ (d.avgMs() > 0 ? "\nAverage " + SpeedrunStore.fmt(d.avgMs()) : "");
+				}
+			}
+			y = top + CHART_H + 18;
+			long best = days.stream().mapToLong(RunSummary.Period::profit).max().orElse(0);
+			gfx.centeredText(this.font, "§8last 14 days • tallest bar " + coins(best, true) + " • hover a day", cx, y,
+				0xFFFFFFFF);
+			y += 16;
+			UiKit.header(gfx, this.font, "WEEKS (MONDAY TO SUNDAY)", cx, y, (x2 - x1) / 2, 0x5AA9FF);
+			y += 14;
+			java.time.format.DateTimeFormatter wk = java.time.format.DateTimeFormatter.ofPattern("d MMM", Locale.ENGLISH);
+			for (int i = weeks.size() - 1; i >= 0; i--) {
+				RunSummary.Period w = weeks.get(i);
+				String name = i == weeks.size() - 1 ? "This week" : i == weeks.size() - 2 ? "Last week"
+					: "Week of " + wk.format(w.start());
+				gfx.text(this.font, name, x1, y, 0xFFE8E8F0, false);
+				String runs = w.runs() + " run" + (w.runs() == 1 ? "" : "s");
+				gfx.text(this.font, "§7" + runs, x1 + 110, y, 0xFFFFFFFF, false);
+				String avg = w.avgMs() > 0 ? "avg " + SpeedrunStore.fmt(w.avgMs()) : "";
+				gfx.text(this.font, "§8" + avg, x1 + 170, y, 0xFFFFFFFF, false);
+				String pr = w.priced() > 0 ? coins(w.profit(), true) : "--";
+				int pc = w.priced() == 0 ? 0xFF8888AA : w.profit() < 0 ? 0xFF000000 | RED : 0xFF000000 | GREEN;
+				gfx.text(this.font, pr, x2 - this.font.width(pr), y, pc, true);
+				y += 12;
+			}
+			y += 6;
+			gfx.centeredText(this.font, "§8" + DropPrices.statusLine(), cx, y, 0xFFFFFFFF);
+		} finally {
+			gfx.disableScissor();
+		}
+		if (tip != null) {
+			java.util.List<net.minecraft.util.FormattedCharSequence> lines = new java.util.ArrayList<>();
+			for (String l : tip.split("\n")) {
+				lines.add(Component.literal(l).getVisualOrderText());
+			}
+			gfx.setTooltipForNextFrame(this.font, lines, mouseX, mouseY);
 		}
 	}
 

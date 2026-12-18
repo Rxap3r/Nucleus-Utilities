@@ -77,31 +77,20 @@ Run History. Building on that:
   recommended gear and a full guide to fast runs and routes.
 - [x] **Live profit HUD** (`ProfitHud`): session profit, runs and profit/hour
   in the Crystal Hollows, movable like the other HUDs; `/nut profit reset`.
-- **Show costs on the live profit HUD**: it only says "Session profit", so
-  it isn't clear that the Jungle Key and robot parts (or apparatus) are
-  already taken off. Add "Loot value" and "Costs (key + parts/apparatus)"
-  lines above the profit line, and mention it in the setting's hover text.
-- **Apparatus or robot parts per run**: each run already saves its cost
-  when it ends, using the Run History switch as it was set then. Let the
-  player change that for a past run in Run History (and recount its
-  profit), so a run done with the switch set wrong can be fixed.
-- **Drops page** (`/nut session`): Run History already lists each run's
-  bundle loot. Add a page that adds up every drop, with a **This session /
-  All time** switch. Shows the number of runs, then one row per item: how
-  many dropped, drop rate (share of runs it dropped in), coin value per
-  item and in total. Matches the profit HUD for the session view.
-- **Costs next to profit in Run History**: the top tiles show total profit
-  but not what it cost. Add total loot value and total costs (keys + robot
-  parts/apparatus) beside the profit, so loot minus costs = profit is clear.
-- **Daily/weekly summary** in Run History, with a small chart of profit per
-  day.
-- **CSV export** of run history (time, duration, splits, loot, value, cost,
-  profit) for spreadsheets.
-- **Price source status**: show when prices were last updated and whether
-  live or built-in fallback prices are in use (`DropPrices` already caches
-  and falls back).
-- **Custom item prices**: let the player override a price (e.g. for items
-  they keep instead of sell).
+- [x] **Show costs on the live profit HUD**: "Loot value" and "Costs (key +
+  parts/apparatus)" lines above the profit, and in the setting's hover text.
+- [x] **Apparatus or robot parts per run**: runs remember their hand-in;
+  "Hand-in" in a run's details switches it and prices the cost again.
+- [x] **Drops page** (`/nut session`, `DropsScreen`): This session / All
+  time, runs, then per item: amount, drop rate, coins each and in total.
+- [x] **Costs next to profit in Run History**: "loot - costs = profit"
+  under the tiles.
+- [x] **Daily/weekly summary**: Run History's Summary page, profit per day
+  chart (14 days) and the last 4 weeks.
+- [x] **CSV export** (`RunCsv`) from the Summary page into `nut-exports/`.
+- [x] **Price source status** (`DropPrices.status`) on the drops and Summary
+  pages.
+- [x] **Custom item prices**: click an item on the drops page.
 
 ## Bug: run timer can start far too late
 

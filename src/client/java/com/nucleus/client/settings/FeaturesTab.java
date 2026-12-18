@@ -228,7 +228,7 @@ public abstract class FeaturesTab extends WaypointsTab {
 				NucleusMod.CONFIG.profitHudEnabled = val;
 				NucleusMod.CONFIG.save();
 			}).build();
-		tip(profitHudBox, "Session profit, runs and profit per hour\nin the Crystal Hollows. A session starts\nwith the game; /nut profit reset starts a new one.");
+		tip(profitHudBox, "In the Crystal Hollows: this session's loot value,\nthe costs already taken off it (Jungle Key + robot\nparts or apparatus), profit, runs and profit per hour.\nA session starts with the game; /nut profit reset\nstarts a new one. Every drop: /nut session");
 		addRenderableWidget(profitHudBox);
 		y += rowH;
 

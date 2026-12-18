@@ -611,7 +611,8 @@ public final class SpeedrunManager {
 		record.segments = new ArrayList<>(segmentTimes);
 		record.loot = new ArrayList<>(runLoot);
 		record.lootValue = DropPrices.bundleValue(record.loot);
-		record.runCost = DropPrices.runCost();
+		record.apparatus = NucleusMod.CONFIG.nucleusUsesApparatus;
+		record.runCost = DropPrices.runCost(record.apparatus);
 		runLoot.clear();
 		boolean newBest = NucleusMod.SPEEDRUN.submitRun(total, new ArrayList<>(runOrder), new ArrayList<>(splitTimes), new ArrayList<>(segmentTimes), record);
 		lastFinished = record;

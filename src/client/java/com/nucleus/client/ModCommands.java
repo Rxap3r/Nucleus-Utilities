@@ -25,6 +25,7 @@ import com.nucleus.client.hollows.SkyBlockDetector;
 import com.nucleus.client.jackpot.JackpotAnimation;
 import com.nucleus.client.jackpot.JackpotView;
 import com.nucleus.client.jackpot.WheelStatsScreen;
+import com.nucleus.client.runs.DropsScreen;
 import com.nucleus.client.runs.ProfitHud;
 import com.nucleus.client.runs.RunHistoryScreen;
 import com.nucleus.client.runs.SpeedrunManager;
@@ -38,7 +39,7 @@ import com.nucleus.client.waypoints.Waypoints;
 /**
  * The only client command, /nut, and its subcommands: settings, help, runs
  * (Run History), stats (in chat), lobby (current lobby totals), checklist,
- * guide, wheelstats, profit reset, stop (cancel the run), safe [on|off]
+ * guide, wheelstats, session/drops (every drop), profit reset, stop (cancel the run), safe [on|off]
  * (SAFE MODE), the settings shortcuts (waypoints, alerts, hud, wheel,
  * sounds, timer, themes, achievements; see SettingsShortcuts),
  * sync (adopt the official run total) and debug (status dump for bug reports),
@@ -94,6 +95,14 @@ public final class ModCommands {
 					return 1;
 				}))
 				.then(ClientCommands.literal("wheelstats").executes(ModCommands::wheelStats))
+				.then(ClientCommands.literal("session").executes(ctx -> {
+					DropsScreen.open(null);
+					return 1;
+				}))
+				.then(ClientCommands.literal("drops").executes(ctx -> {
+					DropsScreen.open(null);
+					return 1;
+				}))
 				.then(ClientCommands.literal("profit")
 					.then(ClientCommands.literal("reset").executes(ModCommands::profitReset)))
 				.then(ClientCommands.literal("stop").executes(ModCommands::stop))
@@ -160,6 +169,7 @@ public final class ModCommands {
 			"§e/nut checklist §7- pre-run checklist (also the J key)",
 			"§e/nut guide §7- how to do fast Nucleus runs",
 			"§e/nut wheelstats §7- Wheel Stats (spins, biggest win, latest spins)",
+			"§e/nut session §7(or §e/nut drops§7) - every drop this session or all time",
 			"§e/nut profit reset §7- start a new profit HUD session",
 			"§e/nut stop §7- cancel the current run",
 			"§e/nut safe §7[on/off] - SAFE MODE (blocks every warp but /warp nucleus)",

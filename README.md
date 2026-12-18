@@ -15,9 +15,12 @@ the whole bundle.
 - **Wheel stats**: every real spin is saved: total won, biggest win, spins
   per drop and the latest 200 spins (Jackpot wheel tab, or `/nut wheelstats`).
 - **Profit tracking**: every bundle is priced from the Bazaar and auction BIN
-  prices, and Run History shows your most profitable runs and bundle loot.
-  A movable **profit HUD** in the Crystal Hollows shows this session's profit,
-  runs and profit per hour.
+  prices, and Run History shows your most profitable runs and bundle loot,
+  total loot minus costs, a profit-per-day chart and weekly totals, and can
+  export everything as a CSV file. A movable **profit HUD** in the Crystal
+  Hollows shows this session's loot value, costs, profit, runs and profit per
+  hour. The **drops page** (`/nut session`) adds up every drop for this
+  session or all time, and lets you set your own price for an item.
 - **Run checklist and guide** (press `J`, or `/nut checklist` and
   `/nut guide`): a live checklist of what a run needs from your inventory
   (Goblin Egg, robot parts or a Precursor Apparatus, Jungle Key, Mole pet)
@@ -62,6 +65,7 @@ heads and always look right).
 | `/nut checklist` | Pre-run checklist (also the `J` key) |
 | `/nut guide` | Guide to fast Nucleus runs and routes |
 | `/nut wheelstats` | Wheel Stats (spins, biggest win, latest spins) |
+| `/nut session` (or `/nut drops`) | Every drop this session or all time: amount, drop rate, value; set your own prices |
 | `/nut profit reset` | Start a new session for the profit HUD |
 | `/nut stop` | Cancel the current run |
 | `/nut safe [on\|off]` | Toggle SAFE MODE (blocks every `/warp` except `/warp nucleus`); says whether it's now on or off |

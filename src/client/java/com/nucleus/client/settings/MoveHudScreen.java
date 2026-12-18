@@ -196,7 +196,7 @@ public class MoveHudScreen extends Screen {
 			}));
 		ProfitHud.Session ps = ProfitHud.session();
 		entries.add(new Entry("Profit HUD", ProfitHud.lines(ps), ProfitHud.colors(ps),
-			HudText.ones(3),
+			HudText.ones(ProfitHud.lines(ps).length),
 			NucleusMod.CONFIG.profitHudX, NucleusMod.CONFIG.profitHudY,
 			clampScale(NucleusMod.CONFIG.profitHudScale),
 			e -> {

@@ -35,8 +35,38 @@
   sliding behind it. The previews are now exactly as big as the real HUDs
   (they were a few pixels too large), and the Done button moved to the top
   right corner to keep the bottom free (Esc also closes).
+- **Profit HUD shows its costs**: new "Loot value" and "Costs (key +
+  parts)" lines above the session profit, so it's clear the Jungle Key and
+  robot parts (or apparatus) are already taken off.
+- **Fix the hand-in of a past run**: each run now remembers whether it was
+  done with the six robot parts or a Precursor Apparatus. Click a run in
+  Run History and press "Hand-in" to switch it; its cost and profit are
+  counted again with today's prices.
+- **Drops page** (`/nut session` or `/nut drops`, or "Every drop..." in
+  Run History's Summary): every item your bundles dropped, for this session
+  (the same runs as the profit HUD) or all time: amount, drop rate, coins
+  each and in total.
+- **Your own prices**: click an item on the drops page and type a price
+  (2.5m, 750k ...) for items you keep instead of sell. It's used
+  everywhere, old runs included; "Market price" goes back.
+- **Run History adds up**: under the tiles, "loot - costs = profit" for all
+  your runs, so the TOTAL tile is explained.
+- **Summary page** in Run History: a bar chart of profit per day for the
+  last 14 days (hover a day for its runs, profit and average time) and the
+  last four weeks.
+- **CSV export** (Summary page): every run with time, splits, loot, value,
+  cost and profit, saved in the `nut-exports` folder; click the chat
+  message to open it.
+- **Price source** shown on the drops and Summary pages: live from the
+  bazaar (and when), saved from an earlier day, or the built-in estimates.
 
 ### Under the hood
+- New pure classes with tests (`ProfitPagesTest`): `DropTotals`,
+  `RunSummary`, `RunCsv`, `RunProfit.totals/cost/parseCoins`,
+  `DropPrices.parse/unitPrice`.
+- Runs save `apparatus` (null for older runs: the switch decides). Config
+  gains `customPrices` (item id to coins). The saved price file keeps
+  `_savedAt`, when it was fetched.
 - All HUDs keep their box on screen with one shared rule
   (`HudText.clamp`) based on their real size, instead of a fixed guess per
   HUD.

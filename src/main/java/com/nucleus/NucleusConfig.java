@@ -207,6 +207,11 @@ public class NucleusConfig {
 	 * volume (pack id -&gt; percent; packs not listed play at 100).
 	 */
 	public java.util.Map<String, Integer> soundPackVolume = new java.util.HashMap<>();
+	/**
+	 * The player's own item prices (SkyBlock item id -&gt; coins each), used
+	 * instead of market prices, e.g. for items they keep instead of sell.
+	 */
+	public java.util.Map<String, Long> customPrices = new java.util.HashMap<>();
 	/** Theme colours, light bands and particles behind the gambling animation. */
 	public boolean themedWheelFx = true;
 	/**
@@ -340,6 +345,10 @@ public class NucleusConfig {
 			soundPackVolume = new java.util.HashMap<>();
 		}
 		soundPackVolume.replaceAll((k, v) -> v == null ? 100 : range(v, 0, 200, 100));
+		if (customPrices == null) {
+			customPrices = new java.util.HashMap<>();
+		}
+		customPrices.values().removeIf(v -> v == null || v < 0L);
 		jackpotSpeedEarlyPct = range(jackpotSpeedEarlyPct, 50, 200, d.jackpotSpeedEarlyPct);
 		jackpotSpeedWheelPct = range(jackpotSpeedWheelPct, 50, 200, d.jackpotSpeedWheelPct);
 		jackpotSpeedCelebPct = range(jackpotSpeedCelebPct, 50, 200, d.jackpotSpeedCelebPct);
