@@ -28,8 +28,18 @@
 - **SAFE MODE says what it did**: `/nut safe` now answers "SAFE MODE is
   now ON: every /warp is blocked except /warp nucleus" (or OFF: all warps
   work again). `/nut safe on` and `/nut safe off` set it directly.
+- **HUD editor** (`/nut hud` or "Move GUI elements"): elements can now go
+  all the way to the bottom of the screen, and a light outline shows where
+  the hotbar and the hearts/XP row sit so you can keep clear of them. The
+  name label of an element at the top edge now shows below it instead of
+  sliding behind it. The previews are now exactly as big as the real HUDs
+  (they were a few pixels too large), and the Done button moved to the top
+  right corner to keep the bottom free (Esc also closes).
 
 ### Under the hood
+- All HUDs keep their box on screen with one shared rule
+  (`HudText.clamp`) based on their real size, instead of a fixed guess per
+  HUD.
 - `SettingsShortcuts` holds where each shortcut command opens the
   settings, so it's one table to change when the sections move.
 - `JackpotRolls` picks the power and luck numbers from a range per drop,

@@ -8,8 +8,8 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElement;
 
-import com.nucleus.NucleusLog;
 import com.nucleus.NucleusMod;
+import com.nucleus.client.ui.HudText;
 import com.nucleus.SpeedrunStore;
 import com.nucleus.client.hollows.HollowsDetector;
 import com.nucleus.client.jackpot.JackpotAnimation;
@@ -120,14 +120,6 @@ public final class ProfitHud implements HudElement {
 
 		int x = NucleusMod.CONFIG.profitHudX;
 		int y = NucleusMod.CONFIG.profitHudY;
-		try {
-			int maxX = Math.max(0, client.getWindow().getGuiScaledWidth() - 150);
-			int maxY = Math.max(0, client.getWindow().getGuiScaledHeight() - 40);
-			x = Math.min(Math.max(0, x), maxX);
-			y = Math.min(Math.max(0, y), maxY);
-		} catch (Exception ex) {
-			NucleusLog.ignored(ex);
-		}
 		int wmax = 0;
 		for (String l : lines) {
 			wmax = Math.max(wmax, client.font.width(l));
@@ -137,6 +129,8 @@ public final class ProfitHud implements HudElement {
 		if (scale < 0.5f || scale > 3.0f) {
 			scale = 1.0f;
 		}
+		x = HudText.clamp(x, wmax, pad, scale, client.getWindow().getGuiScaledWidth());
+		y = HudText.clamp(y, lines.length * 10 - 1, pad, scale, client.getWindow().getGuiScaledHeight());
 		var pose = gfx.pose();
 		pose.pushMatrix();
 		pose.translate((float) x, (float) y);

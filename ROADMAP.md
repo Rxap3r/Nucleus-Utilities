@@ -63,13 +63,10 @@ all of them too, so nobody loses the old path.
 
 ## Next up: HUD editor polish
 
-- **Name label at the top edge**: the label above each element (name and
-  size) stops at the editor's title line and slides behind the element when
-  it's dragged to the top. Put the label below the element when there's no
-  room above.
-- **Bottom edge**: elements stop about 40 pixels above the bottom (roughly the
-  XP bar), to keep them off the hotbar. Let them go all the way down, maybe
-  with a light outline of where the hotbar sits, so players can still avoid it.
+- [x] **Name label at the top edge**: shows below the element when there's
+  no room above (inside its top edge if neither fits).
+- [x] **Bottom edge**: elements go all the way down; a light outline marks
+  the hotbar and the hearts/XP row. The Done button moved to the top right.
 
 ## Next up: profit tracking
 

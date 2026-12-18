@@ -1,6 +1,5 @@
 package com.nucleus.client.bal;
 
-import com.nucleus.NucleusLog;
 
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
@@ -9,6 +8,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElement;
 
 import com.nucleus.NucleusMod;
+import com.nucleus.client.ui.HudText;
 import com.nucleus.client.hollows.HollowsDetector;
 import com.nucleus.client.jackpot.JackpotAnimation;
 import com.nucleus.client.settings.MoveHudScreen;
@@ -44,19 +44,12 @@ public final class TerrorStacksHud implements HudElement {
 		int width = client.font.width(text);
 		int x = NucleusMod.CONFIG.terrorStacksX;
 		int y = NucleusMod.CONFIG.terrorStacksY;
-		try {
-			int maxX = Math.max(0, client.getWindow().getGuiScaledWidth() - width - pad * 2);
-			int maxY = Math.max(0, client.getWindow().getGuiScaledHeight() - 10 - pad * 2);
-			x = Math.min(Math.max(0, x), maxX);
-			y = Math.min(Math.max(0, y), maxY);
-		} catch (Exception ex) {
-			NucleusLog.ignored(ex);
-		}
-
 		float s = NucleusMod.CONFIG.terrorStacksScale;
 		if (s < 0.5f || s > 3.0f) {
 			s = 1.0f;
 		}
+		x = HudText.clamp(x, width, pad, s, client.getWindow().getGuiScaledWidth());
+		y = HudText.clamp(y, 9, pad, s, client.getWindow().getGuiScaledHeight());
 		var pose = gfx.pose();
 		pose.pushMatrix();
 		pose.translate((float) x, (float) y);

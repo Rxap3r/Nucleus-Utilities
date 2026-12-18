@@ -1,6 +1,5 @@
 package com.nucleus.client.divan;
 
-import com.nucleus.NucleusLog;
 
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
@@ -9,6 +8,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElement;
 
 import com.nucleus.NucleusMod;
+import com.nucleus.client.ui.HudText;
 import com.nucleus.client.hollows.HollowsDetector;
 import com.nucleus.client.jackpot.JackpotAnimation;
 import com.nucleus.client.settings.MoveHudScreen;
@@ -60,21 +60,14 @@ public final class ScavengerHud implements HudElement {
 
 		int x = NucleusMod.CONFIG.scavengerX;
 		int y = NucleusMod.CONFIG.scavengerY;
-		try {
-			int maxX = Math.max(0, client.getWindow().getGuiScaledWidth() - 160);
-			int maxY = Math.max(0, client.getWindow().getGuiScaledHeight() - 40);
-			x = Math.min(Math.max(0, x), maxX);
-			y = Math.min(Math.max(0, y), maxY);
-		} catch (Exception ex) {
-			NucleusLog.ignored(ex);
-		}
-
 		int wmax = Math.max(client.font.width(line1), Math.max(client.font.width(line2), client.font.width(line3)));
 		int pad = 3;
 		float s = NucleusMod.CONFIG.scavengerScale;
 		if (s < 0.5f || s > 3.0f) {
 			s = 1.0f;
 		}
+		x = HudText.clamp(x, wmax, pad, s, client.getWindow().getGuiScaledWidth());
+		y = HudText.clamp(y, 3 * 10 - 1, pad, s, client.getWindow().getGuiScaledHeight());
 		var pose = gfx.pose();
 		pose.pushMatrix();
 		pose.translate((float) x, (float) y);
