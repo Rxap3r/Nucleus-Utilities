@@ -102,12 +102,17 @@ Run History. Building on that:
 Found while testing: a 5+ minute run was saved as about 30 seconds and
 unlocked the fastest-run achievement.
 
-Why: the timer starts when the player walks *out* of a small start area at
-the Nucleus (`SpeedrunManager` BOX_*), and only if they were inside it
-first. If the run didn't begin there, the timer starts the first time the
-player passes through that area later, often while placing the crystals,
-and the 5th placement ends the run right after.
+Why: the timer starts when the player walks *out* of the area where
+`/warp nucleus` drops them (`SpeedrunManager` BOX_*), but only once the mod
+knows it's in the Crystal Hollows. That check reads the sidebar and tab list
+once a second, and they arrive a moment after the warp. Leave the warp spot
+quickly and the start is missed; the timer then starts the next time the
+player passes through that area, often while placing the crystals, and the
+5th placement ends the run right after.
 
+- **Fix the start**: remember the moment the player left the warp area,
+  and start the run from that moment once the Crystal Hollows check catches
+  up (within a few seconds).
 - **Sanity check before saving**: a run where none of the splits before
   "place" were done (or that is impossibly short) is saved as "incomplete":
   no best time, no fast-run achievements, a chat note saying why.
