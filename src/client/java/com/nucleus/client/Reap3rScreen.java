@@ -19,7 +19,7 @@ import com.nucleus.NucleusMod;
  * Tabbed: "Temple waypoints" first, "More" second. Add more Tab enum
  * values to add more tabs in the future.
  */
-public class Reap3rScreen extends Reap3rTabs {
+public class Reap3rScreen extends Reap3rSoundsTab {
 
 	public static final String MOD_NAME = "Reap3r's Nucleus Utilities";
 
