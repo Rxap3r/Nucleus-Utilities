@@ -29,6 +29,8 @@ public final class Reap3rKeybinds {
 	public static KeyMapping REMOVE_LAST_CUSTOM;
 	/** Unbound by default; jumps the gambling wheel to its last second. */
 	public static KeyMapping QUICK_SPIN;
+	/** J by default; opens (and closes) the run checklist and guide window. */
+	public static KeyMapping OPEN_GUIDE;
 
 	private Reap3rKeybinds() {
 	}
@@ -66,6 +68,14 @@ public final class Reap3rKeybinds {
 				REAP3R_CATEGORY
 			)
 		);
+		OPEN_GUIDE = KeyMappingHelper.registerKeyMapping(
+			new KeyMapping(
+				"key.nucleus.open_guide",
+				InputConstants.Type.KEYSYM,
+				InputConstants.KEY_J,
+				REAP3R_CATEGORY
+			)
+		);
 	}
 
 	/** Called every client tick; captures waypoints when a hotkey is pressed. */
@@ -77,6 +87,11 @@ public final class Reap3rKeybinds {
 		}
 		if (client.player == null || client.level == null) {
 			return;
+		}
+		if (OPEN_GUIDE != null) {
+			while (OPEN_GUIDE.consumeClick()) {
+				RunGuideScreen.toggle(client);
+			}
 		}
 		if (!NucleusMod.CONFIG.reap3rEnabled) {
 			return;

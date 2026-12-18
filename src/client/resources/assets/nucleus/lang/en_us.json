@@ -3,6 +3,7 @@
   "key.nucleus.set_custom_waypoint": "Set Custom Waypoint",
   "key.nucleus.remove_last_custom": "Remove Last Custom Waypoint",
   "key.nucleus.quick_spin": "Quick-spin Gambling Wheel",
+  "key.nucleus.open_guide": "Run Checklist & Guide",
   "category.nucleus.reap3r": "Reap3r's Nucleus Utilities",
   "key.category.nucleus.reap3r": "Reap3r's Nucleus Utilities"
 }

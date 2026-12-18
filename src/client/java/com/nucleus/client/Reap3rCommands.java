@@ -15,7 +15,7 @@ import com.nucleus.NucleusMod;
 
 /**
  * The only client commands: /reap3r (config), /reap3r times|runs (run history),
- * /reap3r wheelstats, /reap3r profit reset,
+ * /reap3r wheelstats, /reap3r profit reset, /reap3r checklist|guide,
  * /reap3r stop (reset speedrun), /reap3r lobbyStats (current lobby totals),
  * /reap3r safe (safe mode), /reap3r syncRuns (adopt official run total),
  * /reap3rdebug (status dump for bug reports),
@@ -35,6 +35,14 @@ public final class Reap3rCommands {
 				.then(ClientCommands.literal("stats").executes(Reap3rCommands::history))
 				.then(ClientCommands.literal("runs").executes(Reap3rCommands::runsScreen))
 				.then(ClientCommands.literal("wheelstats").executes(Reap3rCommands::wheelStats))
+				.then(ClientCommands.literal("checklist").executes(ctx -> {
+					RunGuideScreen.open(RunGuideScreen.Page.CHECKLIST);
+					return 1;
+				}))
+				.then(ClientCommands.literal("guide").executes(ctx -> {
+					RunGuideScreen.open(RunGuideScreen.Page.GUIDE);
+					return 1;
+				}))
 				.then(ClientCommands.literal("profit")
 					.then(ClientCommands.literal("reset").executes(Reap3rCommands::profitReset)))
 				.then(ClientCommands.literal("stop").executes(Reap3rCommands::stop))
@@ -106,6 +114,8 @@ public final class Reap3rCommands {
 			"§b[RNU] §6§lCommands",
 			"§e/reap3r §7- open the settings",
 			"§e/reap3r runs §7- Run History (every run, sortable)",
+			"§e/reap3r checklist §7- pre-run checklist (also the J key)",
+			"§e/reap3r guide §7- how to do Nucleus runs, step by step",
 			"§e/reap3r wheelstats §7- Wheel Stats (spins, biggest win, latest spins)",
 			"§e/reap3r profit reset §7- start a new profit HUD session",
 			"§e/reap3r stats §7(or §e/reap3r times§7) - all-time, recent and today's run stats in chat",

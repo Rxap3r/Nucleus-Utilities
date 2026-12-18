@@ -18,6 +18,13 @@ the whole bundle.
   prices, and Run History shows your most profitable runs and bundle loot.
   A movable **profit HUD** in the Crystal Hollows shows this session's profit,
   runs and profit per hour.
+- **Run checklist and guide** (press `J`, or `/reap3r checklist` and
+  `/reap3r guide`): a live checklist of what a run needs from your inventory
+  (Goblin Egg, robot parts or a Precursor Apparatus, Jungle Key, Mole pet)
+  plus the recommended gear, and a full guide to fast runs: lobby choice,
+  setting up tunnels and routes between the crystals, each crystal step by
+  step, and killing Bal with Wither Cloak, Terminator and Terror armor.
+  Put your own guide in `config/nucleus/guide.txt` to replace it.
 - **Speedrun timer** with automatic splits, a splits HUD and full run history.
 - **Temple waypoints** (hotkey) for the jungle etherwarp and cheese, and
   custom waypoints per lobby that come back when you rejoin.
@@ -50,6 +57,8 @@ heads and always look right).
 | `/reap3r` | Open the settings |
 | `/reap3r help` | List the commands in chat |
 | `/reap3r runs` | Run History (every run, sortable) |
+| `/reap3r checklist` | Pre-run checklist (also the `J` key) |
+| `/reap3r guide` | Guide to fast Nucleus runs and routes |
 | `/reap3r wheelstats` | Wheel Stats (spins, biggest win, latest spins) |
 | `/reap3r profit reset` | Start a new session for the profit HUD |
 | `/reap3r stats` (or `times`) | All-time, recent and today's run stats in chat |

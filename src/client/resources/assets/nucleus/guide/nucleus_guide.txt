@@ -1,0 +1,107 @@
+# How a fast run works
+A run is five crystals placed in the Crystal Nucleus. Good runs take 2 to 5 minutes. Most of the time saved comes from three things: a good lobby, tunnels you dug once and reuse, and bringing every item so nothing is farmed during the run.
+- Saving time on travel helps every run. Shaving seconds off one crystal only helps that crystal. Set up routes first, then polish.
+- You can place crystals one at a time whenever you pass the Nucleus. You don't have to carry all five.
+> Open the Checklist tab before you go in: a missing item costs a whole trip.
+
+# Before you start
+- Requirements: Mining 12 and Heart of the Mountain tier 4.
+- Bring one of each per run, in bulk for a long session: Jungle Key, Goblin Egg and Precursor Apparatus. All three are on the Bazaar. 10 runs means 10 of each.
+- A Precursor Apparatus is much faster than farming the six robot parts during the run.
+- Bring several Wishing Compasses for finding the structures in a new lobby.
+- Movement: an Aspect of the Void with Etherwarp. Straight tunnels let you etherwarp end to end.
+- A mining tool that breaks Hard Stone, for digging your own tunnels.
+- Bal gear: Wither Cloak Sword, plus the fastest shortbow you have (Terminator is best) and Terror armor. See the Topaz section.
+- Pet: Mole. It raises the Scavenged Item and robot part chances, and at level 100 it gives one extra loot roll per run.
+- More loot per run: High Roller from the Diamond Essence Shop, and the Bigger Box attribute.
+- RNG Meter: each run gives 1,000 Crystal Nucleus RNG XP. Pick the drop you want, for example Divan's Alloy, before a long session.
+
+# The map
+- The Crystal Nucleus is in the middle at about 512, 106, 512. Four tunnels lead out of it, one into each quadrant, and the Magma Fields are directly below.
+- Quadrants (X goes east, Z goes south): Jungle north-west, Mithril Deposits north-east, Goblin Holdout south-west, Precursor Remnants south-east.
+- Everything at Y 64 or lower is the Magma Fields. Heat builds up there, so don't stand around.
+- The tunnels are the same in every lobby, but the structures are placed randomly. A route from one lobby won't fit the next.
+- Each quadrant's crystal is in its own structure: Jungle Temple (Amethyst), Mines of Divan (Jade), Goblin Queen's Den (Amber), Lost Precursor City (Sapphire). Khazad-dum (Topaz) can be anywhere down low, which makes it the hardest to find.
+
+# Finding a good lobby
+- Use a Wishing Compass in each zone. It points to that zone's structure: Mines of Divan, Lost Precursor City, Khazad-dum (in the Magma Fields).
+- In the Jungle it only points to the temple while you carry a Jungle Key. Without one it points to Odawa.
+- In the Goblin Holdout it points to King Yolkar first, and to the Queen's Den once you have King's Scent.
+- "The Wishing Compass can't seem to locate anything!" means the structure didn't spawn. The compass isn't used up. Skip that lobby.
+- A good lobby has all five structures close to the Nucleus, all four Keepers present in the Mines of Divan, and Khazad-dum near one of the Nucleus exits down.
+- A lobby closes to new players on day 20 and shuts down later. A fresh lobby gives you hours to reuse your tunnels. The mod warns when a lobby is over 14 days old.
+- With friends: split up to find the structures, then share the coordinates. Each player still has to get their own crystals.
+> Once you have a good lobby, stay. Every lobby switch means setting up again from scratch.
+
+# Setting up your routes
+This is the most important part. Do it once per lobby, then every run is the same loop.
+- First run: find every structure with the compass and write down its coordinates. Don't rush the first run.
+- Drop a custom waypoint (Waypoints tab, or its hotkey) at each crystal, and at every tunnel entrance and turn on the way, not only at the end points.
+- Dig straight tunnels through Hard Stone: Nucleus, then each structure in turn, then back. One big circle, so you never walk the same tunnel twice.
+- Make the tunnels straight and open so you can etherwarp the whole way. "Dim waypoints out of etherwarp range" shows which waypoints you can reach in one jump (61 blocks).
+- Keep the Goblin Holdout tunnel dry. Touching water removes King's Scent.
+- Put Khazad-dum last: it's below the Nucleus, so you finish next to where you place the crystals.
+- Example loop: Nucleus, Goblin Holdout (Amber), Precursor Remnants (Sapphire), Mithril Deposits (Jade), Jungle (Amethyst), Khazad-dum (Topaz), Nucleus. Go whichever way round is shorter in your lobby.
+- Then put your splits in the same order in the Speedruns tab, so the run timer follows your route.
+- Don't etherwarp hard into the Sapphire Crystal entrance: too much speed takes you through the door and locks you inside.
+
+# Amber Crystal: Goblin Holdout
+- Give King Yolkar one Goblin Egg (any type). He gives you King's Scent for 20 minutes.
+- Walk to the Goblin Queen's Den while the scent lasts and take the Amber Crystal. The guards ignore you.
+- The scent is gone if you touch water or once you claim the crystal.
+- Dig one tunnel straight from Yolkar's tower to the den. Then you skip the Holdout's mazes and its water.
+- Plan the path before you hand in the egg, because the scent is on a timer.
+
+# Sapphire Crystal: Lost Precursor City
+- Give Professor Robot a Precursor Apparatus. That opens the door next to him, and the crystal is inside.
+- The six parts also work: Control Switch, Electron Transmitter, FTX 3070, Robotron Reflector, Superlite Motor and Synthetic Heart. Farm them in bulk beforehand, not during a run.
+- Farming the parts: level 71 Automatons inside the city drop them twice as often as level 67 ones (5% each part). They respawn about every 2 minutes. Use the Mole pet.
+- If you hand in the Apparatus, turn on "Use Apparatus instead of robot parts" in Run History so the profit uses its price.
+
+# Jade Crystal: Mines of Divan
+- Talk to any Keeper for a Metal Detector. It shows the distance to the nearest buried treasure, and it beeps faster as you get closer.
+- Turn on the chest locator (Features tab). It works out the chest's position from the detector's readings, so you can dig straight down to it.
+- You need four Scavenged Items: Lapis Sword, Golden Hammer, Diamond Axe and Emerald Hammer. Give each one to its Keeper, then take the Jade Crystal in the middle.
+- Keep the items until you have all four. A chest never gives an item you're already carrying, so holding them raises the chance of getting a new one.
+- Each chest has about a 20% chance of a Scavenged Item, and about 45% with a level 100 Mole.
+- This is the slowest crystal. Do it while your route goes past, not as a detour.
+- Mute metal detector (Features tab) silences the beeping. The scavenger tracker shows tools per hour.
+
+# Amethyst Crystal: Jungle Temple
+- Give either Kalhuiki Door Guardian a Jungle Key. The door then stays open until you take the crystal.
+- Without a key the crystal is locked, even if you get inside another way.
+- Inside are 8 short parkour sections with traps. Lava sends you back to the entrance.
+- Speed and jump boosts are removed inside the temple, so don't plan around them. Go for clean, safe jumps, because one fall costs more time than slow jumping.
+- Temple waypoints (Waypoints tab): stand where the Door Guardian on the higher-X side stands and press G, or use Automatic mode. Then follow WP1, WP2 and WP3 to the crystal room.
+- Wither Cloak blocks the arrow-trap damage while you run through.
+- Jungle Keys come from Key Guardians, Odawa or the Bazaar.
+
+# Topaz Crystal: Bal
+- Bal spawns in the middle of Khazad-dum about once a minute while a player is nearby. When he dies, the Topaz Crystal appears nearby.
+- You must hit Bal at least once to claim the crystal. It stays claimable until he respawns.
+- Bal doesn't have normal health. He dies after a set number of hits (players count about 200), and he only takes one hit about every 0.3s. So damage per hit barely matters, but how many hits land does.
+- The fast way: turn on the Wither Cloak Sword's Creeper Veil (right click). While it's up, Bal's hit cooldown doesn't apply, and every arrow counts.
+- Then spam the fastest shortbow you have at him. Terminator is best: 3 arrows a shot, and all of them count while cloaked. With it, Bal dies in seconds.
+- Terror armor (Hydra Strike): at 10 stacks every shot fires 2 extra arrows. Stacks only build while the cloak is OFF, because cloaked hits don't count as hitting.
+- Cloak timing with Terror: shoot until 10 stacks, turn the cloak on and keep shooting, then turn it off after about 7 seconds. Turning it off by hand halves the 10s cooldown to 5s. Rebuild stacks, then cloak again.
+- No Terminator: Juju or a Duplex shortbow also works. Juju instantly kills the Fire Bats and Bald Blazes he summons, which helps while the cloak is down.
+- Bal knocks you back on contact, so knockback resistance helps. He also shoots a fireball every hop.
+- If he's still spawning when you arrive, wait in the middle; the fight starts as soon as he's out. If other players are already fighting him, join in and hit him.
+- If Bal doesn't respawn, everyone has to leave Khazad-dum for a moment.
+- The Bal timer (Features tab) shows when he can spawn again.
+
+# Placing and the loot
+- Place the five crystals in the Nucleus and open the loot bundle. Each run also gives 800 HotM XP, or powder once you're at HotM 10.
+- The loot is announced in chat and priced. Rare drops spin the wheel, and the run's profit goes into Run History.
+- Profit = loot value minus what the keys, egg and apparatus cost. Judge it by the average over many runs, not one lucky Divan's Alloy.
+- The profit HUD shows coins per hour for this session. /reap3r profit reset starts a new session.
+
+# Getting faster
+- Run History (Speedruns tab or /reap3r runs): open a run to compare each split with your best. The split you lose the most time on is the one to fix first, usually a tunnel.
+- Commissions: if you have a crystal commission, getting that crystal also counts for it.
+- Lobby warnings: the mod tells you when you're back in a lobby you already used, or one that's too old.
+- Wrong-pet alert: it warns you if something other than your Mole is out.
+- SAFE MODE (/reap3r safe) blocks every /warp except /warp nucleus, so a stray key can't pull you out mid-run.
+- Being consistent is faster than taking risks. A route you can repeat without mistakes beats a perfect route you fail half the time.
+
+> Sources: the Hypixel SkyBlock Wiki's Crystal Nucleus Runs tutorial, the Bal, Jungle Temple, Mines of Divan and Wither Cloak Sword pages, and Hypixel forum threads from 2022 to 2024. Game updates can change things. To use your own guide, put it in config/nucleus/guide.txt (# heading, - point, > note) and it replaces this one.

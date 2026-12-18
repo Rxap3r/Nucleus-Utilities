@@ -45,6 +45,8 @@ and **profit tracking** for Crystal Nucleus runs, so those come first.
 Per-run profit, today's profit and average profit already show in chat and in
 Run History. Building on that:
 
+- [x] **Run checklist and guide** (`RunGuideScreen`, `J` key): required items,
+  recommended gear and a full guide to fast runs and routes.
 - [x] **Live profit HUD** (`ProfitHud`): session profit, runs and profit/hour
   in the Crystal Hollows, movable like the other HUDs; `/reap3r profit reset`.
 - **Daily/weekly summary** in Run History, with a small chart of profit per
@@ -98,8 +100,6 @@ Next:
 
 ## Ideas (maybe)
 
-- Pre-run checklist: Jungle Key and Professor Robot parts in the inventory
-  before you start.
 - Session goals ("10 runs today") with a small progress bar.
 - More "share a lobby with X" achievements: add a line to
   `Achievements.LOBBY_PLAYER_ACHIEVEMENTS` plus an entry in `AchievementList`.

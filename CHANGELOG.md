@@ -3,6 +3,11 @@
 ## 3.0.0 (unreleased)
 
 ### For players
+- **Run checklist and guide**: press `J` (or `/reap3r checklist`,
+  `/reap3r guide`). The checklist shows live what you have for a run and
+  which recommended gear you carry. The guide covers lobby choice, tunnels
+  and routes between the crystals, each crystal step by step and fast Bal
+  kills. Replace it with your own text in `config/nucleus/guide.txt`.
 - **Wheel stats**: every real spin is saved (previews don't count). The new
   Wheel Stats screen (Gambling tab, or `/reap3r wheelstats`) shows spins,
   total won, biggest win, spins per drop and the latest 200 spins.
