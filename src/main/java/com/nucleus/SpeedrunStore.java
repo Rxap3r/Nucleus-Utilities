@@ -149,7 +149,7 @@ public class SpeedrunStore {
 	public long rngdleBestEp = 0;
 	/** All-time top RNGdle rolls as "number|ep", best first, capped at 100. */
 	public java.util.List<String> rngdleBests = new java.util.ArrayList<>();
-	/** One-time repair flag: purged /reap3r rngdleTest spam from the board. */
+	/** One-time repair flag: purged the old rngdleTest command spam from the board. */
 	public boolean rngdleTestPurged = false;
 	/** One finished speedrun: totals, per-split breakdown, bundle loot. */
 	public static class RunRecord {
@@ -214,7 +214,8 @@ public class SpeedrunStore {
 						new TypeToken<List<RunRecord>>() {
 						}.getType());
 				}
-			} catch (Exception ignored) {
+			} catch (Exception ex) {
+				NucleusLog.ignored(ex);
 			}
 			if (loaded.order != null && !loaded.order.isEmpty()) {
 				// Keep known ids in saved order; insert ids that are new
@@ -321,7 +322,7 @@ public class SpeedrunStore {
 		if (loaded.rngdleBests != null) {
 			rngdleBests = new java.util.ArrayList<>(loaded.rngdleBests);
 		}
-		// One-time repair: /reap3r rngdleTest used to record to the board, so
+		// One-time repair: the old rngdleTest command used to record to the board, so
 		// drop the 777777 spam it left behind (test rolls never record now).
 		boolean touched = false;
 		if (!rngdleTestPurged) {

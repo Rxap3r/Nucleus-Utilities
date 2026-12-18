@@ -2,8 +2,8 @@
 	"schemaVersion": 1,
 	"id": "nucleus",
 	"version": "${version}",
-	"name": "Reap3r's Nucleus Utilities",
-	"description": "Reap3r's Nucleus Utilities: gambling wheel for rare drops, profit tracking, speedrun timer, Temple waypoints and Bal timer for Crystal Nucleus runs.",
+	"name": "NUT - Nucleus Utilities",
+	"description": "NUT (Nucleus Utilities): gambling wheel for rare drops, profit tracking, speedrun timer, Temple waypoints and Bal timer for Crystal Nucleus runs.",
 	"authors": [
 		"Reap3r"
 	],

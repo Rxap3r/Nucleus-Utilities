@@ -28,7 +28,7 @@ public class NucleusConfig {
 		.resolve("nucleus")
 		.resolve("nucleus.json");
 
-	// --- Reap3r waypoints ---
+	// --- Waypoints ---
 	// Old configs stored this as "madoBrickEnabled"; still read so the setting carries over.
 	@SerializedName(value = "reap3rEnabled", alternate = {"madoBrickEnabled"})
 	public boolean reap3rEnabled = true;
@@ -87,8 +87,8 @@ public class NucleusConfig {
 	public int terrorStacksX = 10;
 	public int terrorStacksY = 140;
 	public float terrorStacksScale = 2.0f;
-	/** One-time 1.4.0 migration: the overlay's 1x default became 2x. */
-	public boolean terrorStacksScaleBumped = false;
+	/** Pre-versioning flag for migration 1; read from old files, never written. */
+	public Boolean terrorStacksScaleBumped;
 
 	// --- Divan chest locator (Mines of Divan, packet-driven) ---
 	public boolean divanChestEnabled = false;
@@ -157,6 +157,14 @@ public class NucleusConfig {
 	public int jackpotOddsFlawless = 1;
 	/** Precious Pearl wheel spin odds, 1-in-N (1 = every pearl spins). */
 	public int jackpotOddsPearl = 1;
+	/** Ends the reveal about a second after the counter locks instead of the full celebration. */
+	public boolean jackpotShortReveal = false;
+
+	// --- Profit HUD (Crystal Hollows) ---
+	public boolean profitHudEnabled = true;
+	public int profitHudX = 10;
+	public int profitHudY = 180;
+	public float profitHudScale = 1.0f;
 
 	/** Zoom level percent 0-100 for the wheel finale (0 = off). */
 	public int jackpotZoomPct = 50;
@@ -190,14 +198,20 @@ public class NucleusConfig {
 
 	/** SAFE MODE: blocks every /warp except /warp nucleus|cn. */
 	public boolean safeMode = false;
-	/** Config menu theme id (see NucleusTheme); locked themes fall back to "space". */
+	/** Config menu theme id (see MenuTheme); locked themes fall back to "space". */
 	public String menuTheme = "space";
-	/** Gambling wheel sound pack id (see NucleusSoundPack). */
+	/** Gambling wheel sound pack id (see SoundPack). */
 	public String gambleSoundPack = "classic";
 	/** Theme colours, light bands and particles behind the gambling animation. */
 	public boolean themedWheelFx = true;
-	/** Seasonal touches in the menu (snow at Christmas, bats at Halloween...). */
-	public boolean seasonalEffects = true;
+	/**
+	 * Holiday touches in the menu (snow at Christmas, bats at Halloween...):
+	 * "real" follows your computer's date, "skyblock" the SkyBlock calendar,
+	 * "off" shows none, and a season name (see MenuSeason) always shows that one.
+	 */
+	public String seasonMode = "real";
+	/** The on/off switch seasonMode replaced; read from old files, never written. */
+	public Boolean seasonalEffects;
 	/** Warn on entering a Hollows lobby you were already in, or one over 2 weeks old. */
 	public boolean badLobbyAlertEnabled = true;
 	/** Waypoints come back when you rejoin a Hollows lobby you set them in. */
@@ -222,22 +236,30 @@ public class NucleusConfig {
 	public boolean soundPlace = true;
 	public boolean soundChest = true;
 
-	/** One-time migration: switches the rule-risky automatic features off once. */
-	public boolean ruleSafeDefaultsApplied = false;
+	/** Pre-versioning flag for migration 2; read from old files, never written. */
+	public Boolean ruleSafeDefaultsApplied;
+
+	/** The schema version this build writes; see {@link #migrate()}. */
+	public static final int CONFIG_VERSION = 3;
+	/** Version of the loaded file. Files from before versioning read as 0. */
+	public int configVersion = 0;
 
 	/** Restores every setting to defaults (records like run history live elsewhere). */
 	public void reset() {
 		copyFrom(new NucleusConfig());
+		configVersion = CONFIG_VERSION;
 		save();
 	}
 
 	public void load() {
 		if (!Files.exists(CONFIG_PATH)) {
+			configVersion = CONFIG_VERSION;
 			return;
 		}
 		try (Reader reader = Files.newBufferedReader(CONFIG_PATH, StandardCharsets.UTF_8)) {
 			NucleusConfig loaded = GSON.fromJson(reader, NucleusConfig.class);
 			if (loaded != null) {
+				loaded.migrate();
 				loaded.sanitize();
 				copyFrom(loaded);
 			}
@@ -255,6 +277,33 @@ public class NucleusConfig {
 		}
 	}
 
+	/**
+	 * Brings a file written by an older version up to {@link #CONFIG_VERSION},
+	 * one numbered step at a time. Each step runs once: the version is saved
+	 * with the config. To add a step, raise CONFIG_VERSION and add the next
+	 * {@code if (configVersion < N)} block. Files from before versioning
+	 * (version 0) still carry the old per-migration flags, which decide
+	 * whether steps 1 and 2 already ran.
+	 */
+	void migrate() {
+		if (configVersion < 1 && !Boolean.TRUE.equals(terrorStacksScaleBumped)) {
+			// 1.4.0: the Terror stacks overlay's 1x default became 2x.
+			terrorStacksScale = new NucleusConfig().terrorStacksScale;
+		}
+		if (configVersion < 2 && !Boolean.TRUE.equals(ruleSafeDefaultsApplied)) {
+			// 3.0.0: rule-risky automation is switched off once.
+			templeAutoPlace = false;
+		}
+		if (configVersion < 3 && Boolean.FALSE.equals(seasonalEffects)) {
+			// 3.0.0: the holiday effects switch became a mode; off stays off.
+			seasonMode = "off";
+		}
+		terrorStacksScaleBumped = null;
+		ruleSafeDefaultsApplied = null;
+		seasonalEffects = null;
+		configVersion = CONFIG_VERSION;
+	}
+
 	/** Out-of-range or hand-broken values fall back to their defaults. */
 	private void sanitize() {
 		NucleusConfig d = new NucleusConfig();
@@ -268,18 +317,14 @@ public class NucleusConfig {
 		if (divanChestColor == 0 || divanChestColor == 0xFFFFAA00) {
 			divanChestColor = d.divanChestColor;
 		}
+		if (seasonMode == null || seasonMode.isBlank()) {
+			seasonMode = d.seasonMode;
+		}
 		balTimerScale = scale(balTimerScale);
 		lobbyDayScale = scale(lobbyDayScale);
 		scavengerScale = scale(scavengerScale);
 		terrorStacksScale = scale(terrorStacksScale);
-		if (!ruleSafeDefaultsApplied) {
-			templeAutoPlace = false;
-			ruleSafeDefaultsApplied = true;
-		}
-		if (!terrorStacksScaleBumped) {
-			terrorStacksScale = d.terrorStacksScale;
-			terrorStacksScaleBumped = true;
-		}
+		profitHudScale = scale(profitHudScale);
 		rngdleHudScale = scale(rngdleHudScale);
 		alertScale = scale(alertScale);
 		rngdleVolume = range(rngdleVolume, 0, 200, d.rngdleVolume);

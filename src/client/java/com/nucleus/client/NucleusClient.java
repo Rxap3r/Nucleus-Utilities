@@ -1,5 +1,7 @@
 package com.nucleus.client;
 
+import com.nucleus.NucleusLog;
+
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientEntityEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -15,11 +17,52 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.InteractionResult;
 
 import com.nucleus.NucleusMod;
+import com.nucleus.client.hollows.SkyBlockDetector;
+import com.nucleus.client.achievements.Achievements;
+import com.nucleus.client.bal.BalPetDrop;
+import com.nucleus.client.bal.BalTimer;
+import com.nucleus.client.bal.BalTimerHud;
+import com.nucleus.client.bal.BalWatch;
+import com.nucleus.client.bal.TerrorStacks;
+import com.nucleus.client.bal.TerrorStacksHud;
+import com.nucleus.client.divan.DivanChestRenderer;
+import com.nucleus.client.divan.DivanDetectorSolver;
+import com.nucleus.client.divan.DyeCelebration;
+import com.nucleus.client.divan.DyeHud;
+import com.nucleus.client.divan.Scavenger;
+import com.nucleus.client.divan.ScavengerHud;
+import com.nucleus.client.hollows.AlertHud;
+import com.nucleus.client.hollows.BadLobbyAlert;
+import com.nucleus.client.hollows.CrystalTracker;
+import com.nucleus.client.hollows.HideBundleBox;
+import com.nucleus.client.hollows.HollowsDetector;
+import com.nucleus.client.hollows.LobbyDay;
+import com.nucleus.client.hollows.LobbyDayHud;
+import com.nucleus.client.hollows.NpcHighlight;
+import com.nucleus.client.hollows.NpcHighlightRenderer;
+import com.nucleus.client.hollows.NpcMarkers;
+import com.nucleus.client.hollows.NpcTradeWatch;
+import com.nucleus.client.hollows.PetAlert;
+import com.nucleus.client.jackpot.JackpotAnimation;
+import com.nucleus.client.jackpot.JackpotDetector;
+import com.nucleus.client.jackpot.JackpotHud;
+import com.nucleus.client.rngdle.RngdleGame;
+import com.nucleus.client.rngdle.RngdleHud;
+import com.nucleus.client.runs.DropPrices;
+import com.nucleus.client.runs.ObjectiveSounds;
+import com.nucleus.client.runs.ProfitHud;
+import com.nucleus.client.runs.SpeedrunHud;
+import com.nucleus.client.runs.SpeedrunManager;
+import com.nucleus.client.ui.ItemPopup;
+import com.nucleus.client.waypoints.TempleAutoPlace;
+import com.nucleus.client.waypoints.WaypointRenderer;
+import com.nucleus.client.waypoints.Waypoints;
+import com.nucleus.client.waypoints.WorldChangeWatcher;
 
 public class NucleusClient implements ClientModInitializer {
 	@Override
 	public void onInitializeClient() {
-		Reap3rKeybinds.register();
+		ModKeybinds.register();
 
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
 			SkyBlockDetector.reset();
@@ -27,8 +70,8 @@ public class NucleusClient implements ClientModInitializer {
 			if (NucleusMod.CONFIG.safeMode) {
 				NucleusMod.CONFIG.safeMode = false;
 				NucleusMod.CONFIG.save();
-				Reap3rChat.chat(client, net.minecraft.network.chat.Component.literal(
-					"§b[RNU] §7Safe mode §cOFF §7(left lobby)."));
+				ModChat.chat(client, net.minecraft.network.chat.Component.literal(
+					"§b[NUT] §7Safe mode §cOFF §7(left lobby)."));
 			}
 		});
 		ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> {
@@ -51,7 +94,8 @@ public class NucleusClient implements ClientModInitializer {
 		UseEntityCallback.EVENT.register((player, world, hand, entity, hit) -> {
 			try {
 				NpcTradeWatch.onInteract(entity);
-			} catch (Exception ignored) {
+			} catch (Exception ex) {
+				NucleusLog.ignored(ex);
 			}
 			return InteractionResult.PASS;
 		});
@@ -59,7 +103,8 @@ public class NucleusClient implements ClientModInitializer {
 		AttackEntityCallback.EVENT.register((player, world, hand, entity, hit) -> {
 			try {
 				NpcTradeWatch.onInteract(entity);
-			} catch (Exception ignored) {
+			} catch (Exception ex) {
+				NucleusLog.ignored(ex);
 			}
 			return InteractionResult.PASS;
 		});
@@ -74,7 +119,8 @@ public class NucleusClient implements ClientModInitializer {
 						Achievements.unlockFun("nt");
 					}
 				}
-			} catch (Exception ignored) {
+			} catch (Exception ex) {
+				NucleusLog.ignored(ex);
 			}
 			return InteractionResult.PASS;
 		});
@@ -83,13 +129,15 @@ public class NucleusClient implements ClientModInitializer {
 		net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents.CLIENT_STOPPING.register(c -> {
 			try {
 				NucleusMod.SPEEDRUN.flushRuns(true);
-			} catch (Exception ignored) {
+			} catch (Exception ex) {
+				NucleusLog.ignored(ex);
 			}
 		});
 		ClientEntityEvents.ENTITY_LOAD.register((entity, world) -> {
 			try {
-				MobHighlight.onEntityLoad(entity, world);
-			} catch (Exception ignored) {
+				NpcHighlight.onEntityLoad(entity, world);
+			} catch (Exception ex) {
+				NucleusLog.ignored(ex);
 			}
 		});
 		Achievements.migrateOldAchievements();
@@ -98,18 +146,19 @@ public class NucleusClient implements ClientModInitializer {
 		HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(NucleusMod.MOD_ID, "speedrun"), SpeedrunHud.INSTANCE);
 		HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(NucleusMod.MOD_ID, "lobby-day"), LobbyDayHud.INSTANCE);
 		HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(NucleusMod.MOD_ID, "scavenger"), ScavengerHud.INSTANCE);
+		HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(NucleusMod.MOD_ID, "profit"), ProfitHud.INSTANCE);
 		HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(NucleusMod.MOD_ID, "terror-stacks"), TerrorStacksHud.INSTANCE);
 		HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(NucleusMod.MOD_ID, "rngdle"), RngdleHud.INSTANCE);
 		HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(NucleusMod.MOD_ID, "alerts"), AlertHud.INSTANCE);
 		HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(NucleusMod.MOD_ID, "dye"), DyeHud.INSTANCE);
 		HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(NucleusMod.MOD_ID, "bal-pet"), BalPetDrop.INSTANCE);
 
-		Reap3rWaypointRenderer.register();
+		WaypointRenderer.register();
 		HideBundleBox.register();
-		MobHighlightRenderer.register();
+		NpcHighlightRenderer.register();
 		DivanChestRenderer.register();
 
-		Reap3rCommands.register();
+		ModCommands.register();
 	}
 
 	/** Per-lobby state: wiped on both join and disconnect. */
@@ -117,8 +166,8 @@ public class NucleusClient implements ClientModInitializer {
 		HollowsDetector.reset();
 		BadLobbyAlert.onLeaveLobby();
 		LobbyDay.reset();
-		Reap3rWaypoints.clear();
-		Reap3rIslandWatcher.onLeave();
+		Waypoints.clear();
+		WorldChangeWatcher.onLeave();
 		JackpotDetector.reset();
 		JackpotAnimation.stop();
 		TerrorStacks.reset();
@@ -128,7 +177,7 @@ public class NucleusClient implements ClientModInitializer {
 		Scavenger.onLeave();
 		PetAlert.resetLobby();
 		CrystalTracker.reset();
-		MobMarkers.clear();
+		NpcMarkers.clear();
 		NpcTradeWatch.reset();
 		DyeCelebration.reset();
 		DivanDetectorSolver.onLeave();
@@ -184,8 +233,8 @@ public class NucleusClient implements ClientModInitializer {
 		HollowsDetector.tick(client);
 		LobbyDay.tick(client);
 		BadLobbyAlert.tick(client);
-		Reap3rKeybinds.tick(client);
-		Reap3rIslandWatcher.tick(client);
+		ModKeybinds.tick(client);
+		WorldChangeWatcher.tick(client);
 		BalTimer.tick(client);
 		BalWatch.tick(client);
 		JackpotAnimation.tick(client);
@@ -196,7 +245,7 @@ public class NucleusClient implements ClientModInitializer {
 		RngdleGame.tick();
 		PetAlert.tick(client);
 		Achievements.tick(client);
-		MobHighlight.tick(client);
+		NpcHighlight.tick(client);
 		TempleAutoPlace.tick(client);
 		NpcTradeWatch.tick(client);
 		DivanDetectorSolver.tick(client);

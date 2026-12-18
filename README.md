@@ -1,4 +1,4 @@
-# Reap3r's Nucleus Utilities
+# NUT - Nucleus Utilities
 
 A Fabric client mod for Hypixel SkyBlock Crystal Nucleus runs. The main
 attraction is the **gambling wheel**: when your Nucleus loot bundle contains a
@@ -9,9 +9,22 @@ the whole bundle.
 
 - **Gambling wheel** for rare drops (Divan's Alloy, Quick Claw, Jade Dye),
   plus a chance to spin on common bundle loot. Odds, speed, sound packs and
-  themes are all adjustable, and you can preview it any time.
+  themes are all adjustable, and you can preview it any time. One-click odds
+  presets (default, rare drops only, every drop), a short-reveal option, and
+  the quick-spin key skips the wheel or the reveal.
+- **Wheel stats**: every real spin is saved: total won, biggest win, spins
+  per drop and the latest 200 spins (Jackpot wheel tab, or `/nut wheelstats`).
 - **Profit tracking**: every bundle is priced from the Bazaar and auction BIN
   prices, and Run History shows your most profitable runs and bundle loot.
+  A movable **profit HUD** in the Crystal Hollows shows this session's profit,
+  runs and profit per hour.
+- **Run checklist and guide** (press `J`, or `/nut checklist` and
+  `/nut guide`): a live checklist of what a run needs from your inventory
+  (Goblin Egg, robot parts or a Precursor Apparatus, Jungle Key, Mole pet)
+  plus the recommended gear, and a full guide to fast runs: lobby choice,
+  setting up tunnels and routes between the crystals, each crystal step by
+  step, and killing Bal with Wither Cloak, Terminator and Terror armor.
+  Put your own guide in `config/nucleus/guide.txt` to replace it.
 - **Speedrun timer** with automatic splits, a splits HUD and full run history.
 - **Temple waypoints** (hotkey) for the jungle etherwarp and cheese, and
   custom waypoints per lobby that come back when you rejoin.
@@ -21,13 +34,18 @@ the whole bundle.
   tracker.
 - Fun **achievements** to keep you on the grind.
 
+The wheel itself always looks the same. The item icons on it use Hypixel's
+own item models, so they show the real items when you accept Hypixel's
+server resource pack, and plain paper without it (Quick Claw and Jade Dye are
+heads and always look right).
+
 ## Install
 
 1. Install [Fabric Loader](https://fabricmc.net/use/) 0.19.5 or newer for
    **Minecraft 26.2**.
 2. Put [Fabric API](https://modrinth.com/mod/fabric-api) for 26.2 in your
    `mods` folder.
-3. Put `Reap3rNucUtilities-mc26.2-<version>.jar` in your `mods` folder. Get it
+3. Put `NUT-mc26.2-<version>.jar` in your `mods` folder. Get it
    from the Releases page, or from the "Artifacts" of a build in the Actions
    tab for test builds.
 4. Needs Java 25 (the Minecraft launcher ships it).
@@ -36,21 +54,26 @@ the whole bundle.
 
 | Command | What it does |
 |---|---|
-| `/reap3r` | Open the settings |
-| `/reap3r help` | List the commands in chat |
-| `/reap3r runs` | Run History (every run, sortable) |
-| `/reap3r stats` (or `times`) | All-time, recent and today's run stats in chat |
-| `/reap3r lobbyStats` | Runs in this lobby so far |
-| `/reap3r stop` | Cancel the current run |
-| `/reap3r safe` | Toggle safe mode (blocks every `/warp` except `/warp nucleus`) |
-| `/reap3r syncRuns` | Take your run count from Hypixel's achievement menu |
-| `/reap3rdebug` | What the mod sees right now (for bug reports) |
-| `/reap3rdebug unlockThemes` | Testing: open every menu theme until the game closes |
-| `/reap3rdebug season <name\|auto>` | Testing: preview a seasonal look |
+| `/nut` (or `/nut settings`) | Open the settings |
+| `/nut help` | List the commands in chat |
+| `/nut runs` | Run History (every run, sortable) |
+| `/nut stats` | All-time, recent and today's run stats in chat |
+| `/nut lobby` | Runs in this lobby so far |
+| `/nut checklist` | Pre-run checklist (also the `J` key) |
+| `/nut guide` | Guide to fast Nucleus runs and routes |
+| `/nut wheelstats` | Wheel Stats (spins, biggest win, latest spins) |
+| `/nut profit reset` | Start a new session for the profit HUD |
+| `/nut stop` | Cancel the current run |
+| `/nut safe` | Toggle safe mode (blocks every `/warp` except `/warp nucleus`) |
+| `/nut sync` | Take your run count from Hypixel's achievement menu |
+| `/nut debug` | What the mod sees right now (for bug reports) |
+| `/nut debug unlockThemes` | Testing: open every menu theme until the game closes |
+| `/nut debug season <name\|auto>` | Testing: preview a seasonal look |
 
-Hotkeys (rebind them in Controls, under "Reap3r's Nucleus Utilities"): **G**
+Hotkeys (rebind them in Controls, under "NUT - Nucleus Utilities"): **G**
 places the temple waypoints, **H** sets a custom waypoint. "Remove last custom
-waypoint" and "Quick-spin gambling wheel" are unbound by default.
+waypoint" and "Quick-spin gambling wheel" are unbound by default. Quick-spin
+jumps the wheel to its last second, and during the reveal it skips the rest.
 
 ## Development
 
@@ -60,8 +83,32 @@ waypoint" and "Quick-spin gambling wheel" are unbound by default.
   that commit with the same version (e.g. `3.0.0`). The release workflow
   builds the jar and attaches it to a GitHub Release.
 - Build locally with `./gradlew build` (Java 25). The jar lands in
-  `build/libs/`.
-- Ideas and planned changes: see [ROADMAP.md](ROADMAP.md).
+  `build/libs/`. The build also runs the tests (`./gradlew test` for just
+  those); GitHub runs the same build on every push.
+- Tests live in `src/test/java` and cover the chat parsers, loot pricing and
+  settings migrations. When Hypixel changes a chat line, add the new wording
+  as a test case first.
+- Errors the mod recovers from go through `NucleusLog.ignored(ex)`, which
+  logs once per code location. Use it instead of an empty `catch`.
+- Settings changes that need a one-time fix for existing users: raise
+  `CONFIG_VERSION` in `NucleusConfig` and add the next numbered step to
+  `migrate()`.
+- Code layout: one package per feature under `com.nucleus.client`:
+  `hollows` (zone, lobby and crystal detection, alerts, NPC highlights, SAFE
+  MODE), `runs` (run timer, Run History, profit and prices, checklist and
+  guide), `bal`, `divan`, `waypoints`, `jackpot` (the wheel), `sound` (synth
+  and audio output), `rngdle`, `achievements`, `settings` (the settings
+  screen, one class per tab on `SettingsTabs`), `ui` (shared widgets, menu
+  theme and title) and `mixin`. The entry point, commands, keybinds and chat
+  helpers sit at the top. Saved settings and runs are in `com.nucleus`.
+- Changes per version: [CHANGELOG.md](CHANGELOG.md). Ideas and planned
+  changes: [ROADMAP.md](ROADMAP.md).
+
+## Troubleshooting
+
+If a feature stops working, look in `.minecraft/logs/latest.log` for lines
+with "Recovered from an error at". They name the spot in the code that failed;
+include them when reporting a bug.
 
 ## Hypixel rules
 

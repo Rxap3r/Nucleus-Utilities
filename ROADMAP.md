@@ -1,6 +1,6 @@
 # Project plan
 
-Ideas and planned changes for Reap3r's Nucleus Utilities. Nothing here is
+Ideas and planned changes for NUT - Nucleus Utilities. Nothing here is
 promised; it's a list to pick from. The mod's focus is the **gambling wheel**
 and **profit tracking** for Crystal Nucleus runs, so those come first.
 
@@ -23,32 +23,33 @@ and **profit tracking** for Crystal Nucleus runs, so those come first.
   to the local sound engine.
 - Relicensed to LGPL-3.0-or-later (the Divan solver comes from SkyHanni/NEU).
 - Ported to Minecraft 26.2.
-- Renamed to Reap3r's Nucleus Utilities (`/reap3r`, `[RNU]`).
+- Renamed to NUT - Nucleus Utilities (one `/nut` command, `[NUT]`).
+- Code sorted into one package per feature, with clearer class names.
 - Large files split along their sections (Rngdle, wheel, HUD, UI,
   achievements, settings screen).
-- Troll achievements: "the guy" (XReap3r) and "hidden" (hidden),
-  hidden on the named player's own game.
 
 ## Next up: gambling wheel
 
-- **Wheel stats page**: total spins, biggest win, best drop, spins per drop
-  type, and luck vs. expected odds.
-- **Spin log**: the last N spins with time, drop and payout, viewable in the
-  menu.
+- [x] **Wheel stats page** (`WheelStatsScreen`): spins, total won, average,
+  biggest win, edge spins, spins and coins per drop. Saved in
+  `config/nucleus/wheel.json`.
+- [x] **Spin log**: the latest 200 spins with time, drop and payout.
+- [x] **Odds presets** in the Gambling tab: default, rare drops only, every
+  drop.
+- [x] **Short reveal** toggle, and the quick-spin key skips the reveal.
 - **More sound packs and wheel themes**, plus a volume preview per pack.
-- **"Only big wins" preset** in the Gambling tab: one click to raise the odds
-  numbers so the wheel only spins on valuable loot (today each item's 1-in-N
-  odds are set one by one).
-- **Skip/shorten option** for the reveal after the wheel stops, for
-  back-to-back runs (Quick-spin only skips the wheel part).
+- Luck vs. expected odds on the stats page, once the real drop rates per
+  bundle are known (needs bundle counts, not just spins).
 
 ## Next up: profit tracking
 
 Per-run profit, today's profit and average profit already show in chat and in
 Run History. Building on that:
 
-- **Live profit HUD**: session profit and profit/hour on screen, movable like
-  the other HUDs.
+- [x] **Run checklist and guide** (`RunGuideScreen`, `J` key): required items,
+  recommended gear and a full guide to fast runs and routes.
+- [x] **Live profit HUD** (`ProfitHud`): session profit, runs and profit/hour
+  in the Crystal Hollows, movable like the other HUDs; `/nut profit reset`.
 - **Daily/weekly summary** in Run History, with a small chart of profit per
   day.
 - **CSV export** of run history (time, duration, splits, loot, value, cost,
@@ -61,16 +62,26 @@ Run History. Building on that:
 
 ## Reliability and code quality
 
-- **Stop hiding errors**: about 160 `catch (Exception ignored)` blocks swallow
-  failures. Log them (once, at debug/warn level) so a Hypixel chat change
-  doesn't silently break a feature.
-- **Automated tests** for the chat parsing (`JackpotDetector`,
-  `CrystalTracker`, `SafeMode.shouldBlock`, loot line pricing), run by the
-  existing build workflow, so a Hypixel wording change is caught early.
-- **Split further where it helps**: `Reap3rTabs` (~1,450 lines) could become
-  one class per tab; `JackpotAnimation` (~1,260) and `Synth` (~900) are next.
-- **Config versioning**: one `configVersion` number with numbered migration
-  steps, instead of a separate flag per migration.
+Done on dev after 3.0.0:
+
+- [x] **Errors are logged, not hidden**: the 155 empty catch blocks now call
+  `NucleusLog.ignored`, which writes one warning per code location to
+  latest.log (stack trace at debug level).
+- [x] **Automated tests** (JUnit, run by `gradlew build` and so by CI) for
+  bundle loot and rare-drop lines, crystal pickup texts, SAFE MODE's warp
+  rule, loot line pricing and the config migrations.
+- [x] **Further splits**: one class per settings tab; `Synth` →
+  `Synth` + `SynthVoices`; `JackpotAnimation` → `JackpotAnimation` +
+  `JackpotView`, `JackpotPreview`, `JackpotGeometry`.
+- [x] **Config versioning**: one `configVersion` with numbered migration
+  steps in `NucleusConfig.migrate()`.
+
+Next:
+
+- More tests as features change: the bundle-block state machine in
+  `JackpotDetector.onGameMessage`, `SpeedrunManager` chat lines.
+- Look through latest.log after a few real runs: each "Recovered from an
+  error" line is a spot to fix properly or to mark as expected.
 
 ## Minecraft versions
 
@@ -82,16 +93,14 @@ Run History. Building on that:
 
 ## Housekeeping
 
-- A `CHANGELOG.md`, filled in at each release (the release workflow can keep
-  generating notes from commits as well).
-- Decide whether `raw_assets/` (original art sources) should stay in the repo.
+- [x] `CHANGELOG.md` added; fill it in at each release (the release workflow
+  can keep generating notes from commits as well).
+- [x] `raw_assets/` removed: none of it was used by the build.
 - Review the remaining non-Nucleus extras (Rngdle, seasons, menu themes) and
   keep, trim or make them optional.
 
 ## Ideas (maybe)
 
-- Pre-run checklist: Jungle Key and Professor Robot parts in the inventory
-  before you start.
 - Session goals ("10 runs today") with a small progress bar.
 - More "share a lobby with X" achievements: add a line to
   `Achievements.LOBBY_PLAYER_ACHIEVEMENTS` plus an entry in `AchievementList`.

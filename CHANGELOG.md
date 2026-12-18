@@ -1,0 +1,66 @@
+# Changelog
+
+## 3.0.0 (unreleased)
+
+### For players
+- **Clearer settings**: unclear names renamed (RNGdle is now "Lucky roll
+  mini-game", "Highlight NPC's" is "Highlight quest NPCs", "Gambling
+  animation" is "Jackpot wheel" and so on), and every setting explains
+  itself when you hover over it.
+- **Holiday effects** setting (Misc tab): follow the real date, the SkyBlock
+  calendar (eggs during Hoppity's Hunt, Halloween at the Spooky Festival,
+  Christmas in Late Winter, fireworks at the New Year Celebration), always
+  show one holiday you pick, or turn them off. The Christmas lights now hang
+  as one unbroken string along the top edge, clear of the tab buttons, and the tab icons sit centred in their boxes. On smaller screens, where
+  the tabs show only icons, the open section's name shows under them.
+- **Run checklist and guide**: press `J` (or `/nut checklist`,
+  `/nut guide`). The checklist shows live what you have for a run and
+  which recommended gear you carry. The guide covers lobby choice, tunnels
+  and routes between the crystals, each crystal step by step and fast Bal
+  kills. Replace it with your own text in `config/nucleus/guide.txt`.
+- **Wheel stats**: every real spin is saved (previews don't count). The new
+  Wheel Stats screen (Jackpot wheel tab, or `/nut wheelstats`) shows spins,
+  total won, biggest win, spins per drop and the latest 200 spins.
+- **Profit HUD** in the Crystal Hollows: this session's profit, runs and
+  profit per hour. Move it with "Move GUI elements", turn it off in the
+  Bal & HUD tab, start over with `/nut profit reset`.
+- **Odds presets** in the Jackpot wheel tab: Default odds, Rare drops only, Every
+  drop.
+- **Short reveal** option: the celebration ends about a second after the
+  coin counter locks. The quick-spin key now also skips the reveal.
+- **Minecraft 26.2** (Fabric Loader 0.19.5, Fabric API 0.161.2+26.2, Java 25).
+- **New name**: NUT - Nucleus Utilities. Everything is one command, `/nut`
+  (`/nut help` lists the rest; debug and testing tools are under
+  `/nut debug`). Chat lines start with `[NUT]`. Old settings carry over.
+- **Rule-safe**: NPC highlights and the Divan chest locator no longer draw
+  through walls, the tracer lines are gone, temple auto-place is off by
+  default (switched off once on update), and the metal detector mute only
+  affects your own sound engine.
+- **Testing commands moved** under `/nut debug`: `unlockThemes` and
+  `season`.
+- Achievement "the guy" now means sharing a lobby with XReap3r.
+- When something inside the mod fails and it carries on, it now leaves one
+  warning per spot in `latest.log` ("Recovered from an error at …") instead
+  of failing silently. Handy for bug reports.
+
+### Under the hood
+- Code sorted into one package per feature (`hollows`, `runs`, `bal`,
+  `divan`, `waypoints`, `jackpot`, `sound`, `rngdle`, `achievements`,
+  `settings`, `ui`) with clearer class names (`SettingsScreen`, `FeaturesTab`,
+  `ModCommands`, `Waypoints`, `UiKit`, `MenuTheme` …). No behaviour change.
+- The jar is now `NUT-mc26.2-<version>.jar`.
+- Licence: LGPL-3.0-or-later (parts come from SkyHanni and NEU).
+- Mod metadata: client-only, links to this repository.
+- Large files split along their sections without changing behaviour: Rngdle,
+  the wheel (`JackpotAnimation`, `JackpotView`, `JackpotPreview`,
+  `JackpotGeometry`, `JackpotWheel`, `JackpotItems`, `JackpotSounds`), its HUD,
+  the menus, achievements, the synth (`Synth`, `SynthVoices`), and the settings
+  screen (one class per tab).
+- Settings file: one `configVersion` with numbered migration steps instead of
+  a flag per migration.
+- JUnit tests for the chat parsers, loot pricing and config migrations, run
+  by every build (also on GitHub).
+- GitHub Actions: builds on every push and pull request; tagging a version on
+  `main` publishes a release.
+- Removed `raw_assets/` (unused source images).
+- Profit maths moved out of the Run History screen into `RunProfit`.

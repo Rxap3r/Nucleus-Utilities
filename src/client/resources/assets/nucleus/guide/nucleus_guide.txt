@@ -1,0 +1,68 @@
+# Fast runs in short
+- Good runs take 2 to 4 minutes. Speed comes from the lobby and your tunnels, not from rushing the crystals.
+- Fix travel first: it's part of every run. A second saved on one crystal is worth much less.
+- Bring everything in bulk (keys, eggs, apparatus). Farm nothing during a run.
+- Consistency beats risk: a route you never mess up is faster than a perfect one you fail half the time.
+
+# Lobby
+- Pick a lobby where all five structures sit close to the Nucleus, all 4 Keepers are in Divan, and Khazad-dum is near a Nucleus exit down.
+- Only take fresh lobbies: it closes to new players on day 20, and you want hours of runs from one tunnel setup. The mod warns when a lobby is over 14 days old.
+- If a compass finds nothing (the structure didn't spawn) or a Keeper is missing, leave right away.
+- Scout with a party: one person per quadrant, then share the coordinates.
+> Once the tunnels are dug, stay. Switching lobby throws away the setup.
+
+# Routes
+- First run is a setup run: compass every structure and drop custom waypoints at each crystal, and at every entrance and turn on the way.
+- Dig straight Hard Stone tunnels in one loop: Nucleus, each structure, back. Never walk a tunnel twice.
+- Build the tunnels for etherwarp: straight, open, with line of sight. "Dim waypoints out of etherwarp range" shows what's within 61 blocks.
+- Khazad-dum goes last: it's under the Nucleus, so you place right after Bal.
+- Example loop: Goblin (Amber), Precursor (Sapphire), Mithril (Jade), Jungle (Amethyst), Khazad-dum (Topaz), Nucleus. Go whichever way is shorter.
+- Dig the Goblin tunnel straight from Yolkar's tower to the Den, with no water on the way. Water removes King's Scent.
+- Don't etherwarp at full speed into the Sapphire entrance: it carries you through the door and locks you in.
+- Put your splits in route order (Run timer tab). Run History then shows which leg is slow.
+
+# Amber
+- Hand the egg in only when your path to the Den is clear. The scent lasts 20 minutes and ends when you touch water or claim the crystal.
+- With a direct tunnel this is just walk in, give the egg, walk out, grab the crystal.
+
+# Sapphire
+- Always bring a Precursor Apparatus. Farming parts during a run is the slowest thing you can do.
+- If you farm parts anyway, do it in bulk beforehand: level 71 Automatons inside the city drop them twice as often as level 67 ones, with a Mole.
+- Turn on "Use Apparatus instead of robot parts" in Run History so the profit is right.
+
+# Jade
+- This is the slowest crystal. Use the Divan chest locator (Mines of Divan tab) and dig straight down to each chest.
+- Keep the Scavenged Items until you have all four. A chest never gives one you already carry, so holding them improves your odds.
+- Mole: about 20% per chest for an item, about 45% at level 100. That's the biggest single upgrade for Jade.
+- Hand everything in at once on the way out, not item by item.
+
+# Amethyst
+- Temple waypoints (Waypoints tab): press G where the higher-X Door Guardian stands, or use Automatic mode. Then go WP1, WP2, WP3 straight to the crystal room.
+- You still have to give a Jungle Key, otherwise the crystal is locked. The door then stays open until you claim it.
+- Speed and jump boosts don't work inside, so the parkour is all about safe, clean jumps. Lava sends you back to the door.
+- Wither Cloak blocks the arrow traps while you go through.
+
+# Topaz: Bal
+- Bal doesn't use health: he dies after a set number of hits (about 200), and normally takes only one hit every 0.3s. Hits matter, damage doesn't.
+- Wither Cloak Sword (Creeper Veil) removes that hit cooldown. Turn it on, then spam a shortbow: every arrow counts.
+- Terminator is best (3 arrows a shot). Terror armor adds 2 arrows at 10 Hydra Strike stacks. Together, Bal dies in seconds.
+- Stacks don't build while cloaked. Cycle: shoot to 10 stacks, cloak, keep shooting, turn the cloak off after about 7s (off by hand = 5s cooldown instead of 10s), rebuild, repeat.
+- No Terminator: a Juju or Duplex shortbow works. Juju also kills his bats and blazes in one hit while the cloak is down.
+- You only need one hit to claim the crystal. If someone else is fighting him, shoot once and take it.
+- Plan around the respawn: Bal comes back about a minute after a kill. The Bal timer shows when, so time your route to arrive just as he's up.
+- If he won't respawn, everyone has to leave Khazad-dum for a moment.
+
+# More loot per run
+- Mole pet at level 100: one extra loot roll every run.
+- High Roller (Diamond Essence Shop) and the Bigger Box attribute: more rolls.
+- Set the Crystal Nucleus RNG Meter (1,000 XP a run) to your target, for example Divan's Alloy, before a long session.
+- Do crystal commissions on the way: getting the crystal also counts.
+- Judge profit by the per-hour average over many runs (profit HUD), not by single drops.
+
+# Using the mod
+- Checklist (J) before every session.
+- Run History: compare each split with your best to find the slow leg.
+- SAFE MODE (/nut safe): only /warp nucleus gets through, so a misclick can't pull you out.
+- The wrong-pet alert catches a missing Mole. The lobby warnings catch an old lobby or one you already used.
+
+> Sources: the Hypixel SkyBlock Wiki (Crystal Nucleus Runs tutorial, Bal, Jungle Temple, Mines of Divan, Wither Cloak Sword) and Hypixel forum threads (2022 to 2024). Updates can change things. Your own config/nucleus/guide.txt (# heading, - point, > note) replaces this guide.
