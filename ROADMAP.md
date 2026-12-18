@@ -50,10 +50,22 @@ all of them too, so nobody loses the old path.
 - **`/nut waypoints`**: open the settings straight on the waypoints section
   (and maybe quick on/off).
 - **`/nut alerts`**: open the alerts section, or toggle alerts on/off.
+- **`/nut hud`**: open the HUD editor (move and resize HUD elements)
+  directly.
 - **`/nut safe`** already exists; check it says clearly whether SAFE MODE is
   now on or off.
 - Look for other often-used settings that deserve a shortcut, list every
   shortcut in `/nut help` and tab-complete them.
+
+## Next up: HUD editor polish
+
+- **Name label at the top edge**: the label above each element (name and
+  size) stops at the editor's title line and slides behind the element when
+  it's dragged to the top. Put the label below the element when there's no
+  room above.
+- **Bottom edge**: elements stop about 40 pixels above the bottom (roughly the
+  XP bar), to keep them off the hotbar. Let them go all the way down, maybe
+  with a light outline of where the hotbar sits, so players can still avoid it.
 
 ## Next up: profit tracking
 
