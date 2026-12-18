@@ -138,7 +138,7 @@ public final class AchievementScanner {
 		return null;
 	}
 
-	/** Same-lobby player achievements (Cosmixi / XReap3r). */
+	/** Same-lobby player achievements (Cosmixi and the {@link Achievements#LOBBY_PLAYER_ACHIEVEMENTS} ones). */
 	static void checkLobbyPlayers(Minecraft client) {
 		try {
 			var connection = client.getConnection();
@@ -160,8 +160,12 @@ public final class AchievementScanner {
 				}
 				if (name.equalsIgnoreCase("Cosmixi")) {
 					unlockFun("cosmixi");
-				} else if (name.equalsIgnoreCase("XReap3r")) {
-					unlockFun("theguy");
+				}
+				// unlockFun skips these on the named player's own client.
+				for (var lp : Achievements.LOBBY_PLAYER_ACHIEVEMENTS.entrySet()) {
+					if (name.equalsIgnoreCase(lp.getValue())) {
+						unlockFun(lp.getKey());
+					}
 				}
 			}
 		} catch (Exception ignored) {

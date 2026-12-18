@@ -552,6 +552,10 @@ public final class Achievements {
 	}
 
 	public static void unlockFun(String id) {
+		Entry hiddenCheck = entryById(id);
+		if (hiddenCheck != null && !shown(hiddenCheck)) {
+			return;
+		}
 		if (NucleusMod.SPEEDRUN.unlockedFun.add(id)) {
 			NucleusMod.SPEEDRUN.save();
 			NucleusMod.LOGGER.info("Achievement unlocked: {}", funName(id));
@@ -763,6 +767,42 @@ public final class Achievements {
 		} catch (Exception ignored) {
 			return false;
 		}
+	}
+
+	/**
+	 * "Share a lobby with X" achievements: id -> X. Each one is left out
+	 * entirely on X's own client (never unlocks, never listed, not counted),
+	 * since you'd otherwise unlock it just by being in your own lobby.
+	 */
+	static final java.util.Map<String, String> LOBBY_PLAYER_ACHIEVEMENTS = java.util.Map.of(
+		"theguy", "XReap3r",
+		"lobby3", AchievementList.plain("WmVhYWxvdA=="));
+
+	/** The logged-in account name, available in menus too (null when unknown). */
+	static String accountName() {
+		try {
+			Minecraft client = Minecraft.getInstance();
+			return client != null && client.getUser() != null ? client.getUser().getName() : null;
+		} catch (Exception ignored) {
+			return null;
+		}
+	}
+
+	/** Whether an achievement exists for this player (see {@link #LOBBY_PLAYER_ACHIEVEMENTS}). */
+	public static boolean shown(Entry e) {
+		String about = LOBBY_PLAYER_ACHIEVEMENTS.get(e.id());
+		return about == null || !about.equalsIgnoreCase(accountName());
+	}
+
+	/** Number of achievements that exist for this player (see {@link #shown}). */
+	public static int shownCount() {
+		int n = 0;
+		for (Entry e : ENTRIES) {
+			if (shown(e)) {
+				n++;
+			}
+		}
+		return n;
 	}
 
 	/** Our own username (null when unavailable). */

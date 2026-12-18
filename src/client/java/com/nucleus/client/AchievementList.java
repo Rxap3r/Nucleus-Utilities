@@ -31,6 +31,11 @@ public final class AchievementList {
 		EVENT
 	}
 
+	/** Decodes a Base64 string; keeps some entry texts out of plain sight in the source. */
+	static String plain(String encoded) {
+		return new String(java.util.Base64.getDecoder().decode(encoded), java.nio.charset.StandardCharsets.UTF_8);
+	}
+
 	public record Entry(String id, String name, String desc, int tier, Kind kind, long threshold) {
 	}
 
@@ -110,6 +115,8 @@ public final class AchievementList {
 		new Entry("cosmixi", "Is that... him?", "Share a lobby with Cosmixi",
 			MEDIUM, Kind.EVENT, 0),
 		new Entry("theguy", "the guy", "Share a lobby with XReap3r",
+			MEDIUM, Kind.EVENT, 0),
+		new Entry("lobby3", plain("VGhlIEJpZ2dlc3QgTm9vYg=="), plain("U2hhcmUgYSBsb2JieSB3aXRoIFplYWFsb3QsIHRoZSBiaWdnZXN0IG5vb2I="),
 			MEDIUM, Kind.EVENT, 0),
 		new Entry("double", "Double trouble!", "Pull 2 Jaderalds from one Nucleus bundle",
 			HARD, Kind.EVENT, 0),
