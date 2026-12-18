@@ -2,7 +2,7 @@ package com.nucleus.client.mixin;
 
 import com.nucleus.NucleusLog;
 
-import com.nucleus.client.ItemPopup;
+import com.nucleus.client.ui.ItemPopup;
 
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.renderer.GameRenderer;

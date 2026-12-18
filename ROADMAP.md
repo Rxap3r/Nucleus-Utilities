@@ -1,6 +1,6 @@
 # Project plan
 
-Ideas and planned changes for Reap3r's Nucleus Utilities. Nothing here is
+Ideas and planned changes for NUT - Nucleus Utilities. Nothing here is
 promised; it's a list to pick from. The mod's focus is the **gambling wheel**
 and **profit tracking** for Crystal Nucleus runs, so those come first.
 
@@ -23,7 +23,8 @@ and **profit tracking** for Crystal Nucleus runs, so those come first.
   to the local sound engine.
 - Relicensed to LGPL-3.0-or-later (the Divan solver comes from SkyHanni/NEU).
 - Ported to Minecraft 26.2.
-- Renamed to Reap3r's Nucleus Utilities (`/reap3r`, `[RNU]`).
+- Renamed to NUT - Nucleus Utilities (one `/nut` command, `[NUT]`).
+- Code sorted into one package per feature, with clearer class names.
 - Large files split along their sections (Rngdle, wheel, HUD, UI,
   achievements, settings screen).
 
@@ -48,7 +49,7 @@ Run History. Building on that:
 - [x] **Run checklist and guide** (`RunGuideScreen`, `J` key): required items,
   recommended gear and a full guide to fast runs and routes.
 - [x] **Live profit HUD** (`ProfitHud`): session profit, runs and profit/hour
-  in the Crystal Hollows, movable like the other HUDs; `/reap3r profit reset`.
+  in the Crystal Hollows, movable like the other HUDs; `/nut profit reset`.
 - **Daily/weekly summary** in Run History, with a small chart of profit per
   day.
 - **CSV export** of run history (time, duration, splits, loot, value, cost,

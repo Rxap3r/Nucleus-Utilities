@@ -16,12 +16,12 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-import com.nucleus.client.CrystalTracker;
-import com.nucleus.client.DivanDetectorSolver;
-import com.nucleus.client.NpcTradeWatch;
+import com.nucleus.client.hollows.CrystalTracker;
+import com.nucleus.client.divan.DivanDetectorSolver;
+import com.nucleus.client.hollows.NpcTradeWatch;
 import com.nucleus.client.NucleusClient;
-import com.nucleus.client.SafeMode;
-import com.nucleus.client.TerrorStacks;
+import com.nucleus.client.hollows.SafeMode;
+import com.nucleus.client.bal.TerrorStacks;
 
 /**
  * Two pre-filter hooks. Chat is seen here BEFORE other mods can hide it, so

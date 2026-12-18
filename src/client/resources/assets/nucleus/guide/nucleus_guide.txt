@@ -62,7 +62,7 @@
 # Using the mod
 - Checklist (J) before every session.
 - Run History: compare each split with your best to find the slow leg.
-- SAFE MODE (/reap3r safe): only /warp nucleus gets through, so a misclick can't pull you out.
+- SAFE MODE (/nut safe): only /warp nucleus gets through, so a misclick can't pull you out.
 - The wrong-pet alert catches a missing Mole. The lobby warnings catch an old lobby or one you already used.
 
 > Sources: the Hypixel SkyBlock Wiki (Crystal Nucleus Runs tutorial, Bal, Jungle Temple, Mines of Divan, Wither Cloak Sword) and Hypixel forum threads (2022 to 2024). Updates can change things. Your own config/nucleus/guide.txt (# heading, - point, > note) replaces this guide.

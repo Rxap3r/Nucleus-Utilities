@@ -28,7 +28,7 @@ public class NucleusConfig {
 		.resolve("nucleus")
 		.resolve("nucleus.json");
 
-	// --- Reap3r waypoints ---
+	// --- Waypoints ---
 	// Old configs stored this as "madoBrickEnabled"; still read so the setting carries over.
 	@SerializedName(value = "reap3rEnabled", alternate = {"madoBrickEnabled"})
 	public boolean reap3rEnabled = true;
@@ -198,9 +198,9 @@ public class NucleusConfig {
 
 	/** SAFE MODE: blocks every /warp except /warp nucleus|cn. */
 	public boolean safeMode = false;
-	/** Config menu theme id (see NucleusTheme); locked themes fall back to "space". */
+	/** Config menu theme id (see MenuTheme); locked themes fall back to "space". */
 	public String menuTheme = "space";
-	/** Gambling wheel sound pack id (see NucleusSoundPack). */
+	/** Gambling wheel sound pack id (see SoundPack). */
 	public String gambleSoundPack = "classic";
 	/** Theme colours, light bands and particles behind the gambling animation. */
 	public boolean themedWheelFx = true;

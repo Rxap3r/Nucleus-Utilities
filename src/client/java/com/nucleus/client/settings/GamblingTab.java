@@ -1,0 +1,214 @@
+package com.nucleus.client.settings;
+
+import com.nucleus.NucleusLog;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.AbstractWidget;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.components.Tooltip;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.network.chat.Component;
+import com.mojang.blaze3d.platform.InputConstants;
+import com.nucleus.NucleusConfig;
+import com.nucleus.NucleusMod;
+import com.nucleus.client.ModChat;
+import com.nucleus.client.ModKeybinds;
+import com.nucleus.client.jackpot.JackpotAnimation;
+import com.nucleus.client.jackpot.JackpotPreview;
+import com.nucleus.client.jackpot.WheelStatsScreen;
+import com.nucleus.client.ui.IntSlider;
+import com.nucleus.client.ui.UiKit;
+
+/**
+ * Gambling tab of the config menu. One layer of the {@link SettingsScreen}
+ * chain: SettingsTabs (shared helpers) &lt;- Speedrun &lt;- Waypoints &lt;- Features
+ * &lt;- Gambling &lt;- Sounds &lt;- SettingsScreen (navigation, input, saving).
+ */
+public abstract class GamblingTab extends FeaturesTab {
+	boolean listeningForQuickSpinKey = false;
+	Button quickSpinKeyButton;
+
+	protected GamblingTab(Component title) {
+		super(title);
+	}
+
+	void buildGamblingTab(int cx, int startY) {
+		int y = startY;
+		int rowH = 22;
+
+		// --- Gambling ---
+		catGamblingY = y;
+		y += 14;
+
+		UiKit.NToggle gamblingBox = UiKit.NToggle.builder(Component.literal("Gambling animation"), this.font)
+			.pos(cx - 150, y).selected(NucleusMod.CONFIG.jackpotEnabled)
+			.onValueChange((box, val) -> {
+				NucleusMod.CONFIG.jackpotEnabled = val;
+				NucleusMod.CONFIG.save();
+			}).build();
+		tip(gamblingBox, "Play the wheel animation on rare drops.");
+		addRenderableWidget(gamblingBox);
+		y += rowH;
+
+		quickSpinKeyButton = UiKit.NButton.create(quickSpinKeyLabel(), btn -> {
+			listeningForKey = false;
+			listeningForCustomKey = false;
+			listeningForRemoveLastKey = false;
+			listeningForQuickSpinKey = true;
+			btn.setMessage(quickSpinKeyLabel());
+		}).pos(cx - 150, y).size(300, 20).build();
+		tip(quickSpinKeyButton, "Press while the wheel is spinning to jump it\nto its last second. Esc cancels rebinding.");
+		addRenderableWidget(quickSpinKeyButton);
+		y += rowH;
+
+		IntSlider speedEarlySlider = new IntSlider(cx - 150, y, 300, "First part speed",
+			50, 200, NucleusMod.CONFIG.jackpotSpeedEarlyPct, "%", v -> NucleusMod.CONFIG.jackpotSpeedEarlyPct = v);
+		tip(speedEarlySlider, "Speed of the feature text, spin-power\nand luck stages. Higher is faster.\n100% is normal speed.");
+		addRenderableWidget(speedEarlySlider);
+		y += rowH;
+
+		IntSlider speedWheelSlider = new IntSlider(cx - 150, y, 300, "Second part speed",
+			50, 200, NucleusMod.CONFIG.jackpotSpeedWheelPct, "%", v -> NucleusMod.CONFIG.jackpotSpeedWheelPct = v);
+		tip(speedWheelSlider, "Speed of the wheel spin.\nHigher is faster.\n100% is normal speed.");
+		addRenderableWidget(speedWheelSlider);
+		y += rowH;
+
+		IntSlider speedCelebSlider = new IntSlider(cx - 150, y, 300, "Third part speed",
+			50, 200, NucleusMod.CONFIG.jackpotSpeedCelebPct, "%", v -> NucleusMod.CONFIG.jackpotSpeedCelebPct = v);
+		tip(speedCelebSlider, "Speed of the celebration screen.\nHigher is faster.\n100% is normal speed.");
+		addRenderableWidget(speedCelebSlider);
+		y += rowH;
+
+		UiKit.NToggle shortRevealBox = UiKit.NToggle.builder(Component.literal("Short reveal"), this.font)
+			.pos(cx - 150, y).selected(NucleusMod.CONFIG.jackpotShortReveal)
+			.onValueChange((box, val) -> {
+				NucleusMod.CONFIG.jackpotShortReveal = val;
+				NucleusMod.CONFIG.save();
+			}).build();
+		tip(shortRevealBox, "Ends the celebration about a second after\nthe coin counter locks, for back-to-back runs.\nThe quick-spin hotkey also skips the reveal.");
+		addRenderableWidget(shortRevealBox);
+		y += rowH;
+
+		Button previewButton = UiKit.NButton.create(Component.literal(
+				"Preview drop: " + JackpotPreview.previewLabel(NucleusMod.CONFIG.jackpotPreview)), btn -> {
+			String next = JackpotPreview.nextPreview(NucleusMod.CONFIG.jackpotPreview);
+			NucleusMod.CONFIG.jackpotPreview = next;
+			NucleusMod.CONFIG.save();
+			btn.setMessage(Component.literal(
+				"Preview drop: " + JackpotPreview.previewLabel(next)));
+		}).pos(cx - 150, y).size(300, 20).build();
+		tip(previewButton, "Which drop the test animation shows.\nRandom gambles like the real thing.");
+		addRenderableWidget(previewButton);
+		y += rowH;
+
+		Button testButton = UiKit.NButton.create(Component.literal("Test animation"), btn -> {
+			// Out of the config first so the stage has the full screen.
+			Minecraft.getInstance().gui.setScreen(null);
+			JackpotAnimation.DropType shown =
+				JackpotPreview.startPreview(NucleusMod.CONFIG.jackpotPreview);
+			ModChat.chat(Minecraft.getInstance(), Component.literal(
+				"§b[NUT] §7Spinning the wheel (" + shown.displayName + ")..."));
+		}).pos(cx - 150, y).size(300, 20).build();
+		tip(testButton, "Preview the jackpot animation.");
+		addRenderableWidget(testButton);
+		y += rowH;
+
+		Button statsButton = UiKit.NButton.create(Component.literal("Wheel stats..."),
+			btn -> WheelStatsScreen.open(this)).pos(cx - 150, y).size(300, 20).build();
+		tip(statsButton, "Every real spin: totals, biggest win,\nspins per drop and the latest spins.\nAlso: /nut wheelstats");
+		addRenderableWidget(statsButton);
+		y += rowH;
+
+		// Odds presets: fill the five 1-in-N fields below in one click.
+		int pw = 96;
+		addPreset(cx - 150, y, pw, "Default odds", "The odds the mod ships with:\nJaderald 1/3, Fragment 1/8, Mixture 1/3,\nFlawless and Pearl every time.",
+			new NucleusConfig());
+		addPreset(cx - 150 + pw + 6, y, pw, "Rare drops only", "Only Divan's Alloy, Quick Claw and Jade Dye\nspin the wheel (common loot: 1 in 1,000,000).",
+			1_000_000);
+		addPreset(cx - 150 + 2 * (pw + 6), y, pw, "Every drop", "Every Jaderald, Fragment, Mixture, Flawless\ngem and Pearl spins the wheel.", 1);
+		y += rowH;
+
+		y += 16; // room for the odds labels above the fields (label sits 12px above box)
+		oddsJaderaldBox = oddsBox(cx - 150, y, NucleusMod.CONFIG.jackpotOddsJaderald, "Jaderald 1-in-N odds.");
+		oddsFragmentBox = oddsBox(cx + 5, y, NucleusMod.CONFIG.jackpotOddsFragment, "Divan Fragment 1-in-N odds.");
+		y += rowH;
+		y += 16; // labels for the second row sit clear of the first boxes
+		oddsMixtureBox = oddsBox(cx - 150, y, NucleusMod.CONFIG.jackpotOddsMixture, "Gemstone Mixture 1-in-N odds.");
+		oddsFlawlessBox = oddsBox(cx + 5, y, NucleusMod.CONFIG.jackpotOddsFlawless, "Flawless Gemstone 1-in-N odds.");
+		y += rowH;
+		y += 16;
+		oddsPearlBox = oddsBox(cx - 150, y, NucleusMod.CONFIG.jackpotOddsPearl,
+			"Precious Pearl 1-in-N odds.\n1 = every pearl spins the wheel (the default).");
+		y += rowH;
+
+		IntSlider zoomSlider = new IntSlider(cx - 150, y, 300, "Zoom level",
+			0, 100, NucleusMod.CONFIG.jackpotZoomPct, "%", v -> NucleusMod.CONFIG.jackpotZoomPct = v);
+		tip(zoomSlider, "How hard the camera pushes in at the landing.\n0% turns the zoom off.");
+		addRenderableWidget(zoomSlider);
+		y += rowH;
+
+		UiKit.NToggle hideBundleBox = UiKit.NToggle.builder(Component.literal("Hide bundle"), this.font)
+			.pos(cx - 150, y).selected(NucleusMod.CONFIG.hideBundle)
+			.onValueChange((box, val) -> {
+				NucleusMod.CONFIG.hideBundle = val;
+				NucleusMod.CONFIG.save();
+			}).build();
+		tip(hideBundleBox, "Black 3D box over the Nucleus while\nthe wheel spins, gone at the reveal.");
+		addRenderableWidget(hideBundleBox);
+		y += rowH + 4;
+
+		finishScrollable(Tab.GAMBLING, cx, y);
+	}
+
+	/** One odds preset button: sets all five common-loot odds to {@code oneIn}. */
+	void addPreset(int x, int y, int w, String label, String tipText, int oneIn) {
+		addPreset(x, y, w, label, tipText, new int[] { oneIn, oneIn, oneIn, oneIn, oneIn });
+	}
+
+	/** One odds preset button with the default odds of {@code defaults}. */
+	void addPreset(int x, int y, int w, String label, String tipText, NucleusConfig defaults) {
+		addPreset(x, y, w, label, tipText, new int[] { defaults.jackpotOddsJaderald, defaults.jackpotOddsFragment,
+			defaults.jackpotOddsMixture, defaults.jackpotOddsFlawless, defaults.jackpotOddsPearl });
+	}
+
+	/** Odds order: Jaderald, Fragment, Mixture, Flawless, Pearl. */
+	void addPreset(int x, int y, int w, String label, String tipText, int[] odds) {
+		Button b = UiKit.NButton.create(Component.literal(label), btn -> {
+			NucleusMod.CONFIG.jackpotOddsJaderald = odds[0];
+			NucleusMod.CONFIG.jackpotOddsFragment = odds[1];
+			NucleusMod.CONFIG.jackpotOddsMixture = odds[2];
+			NucleusMod.CONFIG.jackpotOddsFlawless = odds[3];
+			NucleusMod.CONFIG.jackpotOddsPearl = odds[4];
+			NucleusMod.CONFIG.save();
+			EditBox[] boxes = { oddsJaderaldBox, oddsFragmentBox, oddsMixtureBox, oddsFlawlessBox, oddsPearlBox };
+			for (int i = 0; i < boxes.length; i++) {
+				if (boxes[i] != null) {
+					boxes[i].setValue(String.valueOf(odds[i]));
+				}
+			}
+		}).pos(x, y).size(w, 20).build();
+		tip(b, tipText);
+		addRenderableWidget(b);
+	}
+
+	/** Numeric 1-in-N field for one consolation lottery. */
+	EditBox oddsBox(int x, int y, int initial, String tipText) {
+		EditBox box = new UiKit.NEditBox(this.font, x, y, 145, 18, Component.literal("1 in N"));
+		box.setMaxLength(7);
+		box.setValue(String.valueOf(initial));
+		box.setHint(Component.literal("e.g. 13"));
+		tip(box, tipText);
+		addRenderableWidget(box);
+		return box;
+	}
+
+	Component quickSpinKeyLabel() {
+		if (listeningForQuickSpinKey) {
+			return Component.literal("> press a key <");
+		}
+		return Component.literal("Quick-spin hotkey: ").append(ModKeybinds.quickSpinBoundKeyLabel());
+	}
+
+}

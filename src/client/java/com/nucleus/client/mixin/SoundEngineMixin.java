@@ -10,7 +10,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-import com.nucleus.client.DetectorMute;
+import com.nucleus.client.divan.DetectorMute;
 
 /**
  * Metal-detector mute, done purely in the local sound engine: the server's

@@ -2,8 +2,8 @@ package com.nucleus.client.mixin;
 
 import com.nucleus.NucleusLog;
 
-import com.nucleus.client.JackpotAnimation;
-import com.nucleus.client.JackpotHud;
+import com.nucleus.client.jackpot.JackpotAnimation;
+import com.nucleus.client.jackpot.JackpotHud;
 
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;

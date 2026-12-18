@@ -3,36 +3,42 @@
 ## 3.0.0 (unreleased)
 
 ### For players
-- **Run checklist and guide**: press `J` (or `/reap3r checklist`,
-  `/reap3r guide`). The checklist shows live what you have for a run and
+- **Run checklist and guide**: press `J` (or `/nut checklist`,
+  `/nut guide`). The checklist shows live what you have for a run and
   which recommended gear you carry. The guide covers lobby choice, tunnels
   and routes between the crystals, each crystal step by step and fast Bal
   kills. Replace it with your own text in `config/nucleus/guide.txt`.
 - **Wheel stats**: every real spin is saved (previews don't count). The new
-  Wheel Stats screen (Gambling tab, or `/reap3r wheelstats`) shows spins,
+  Wheel Stats screen (Gambling tab, or `/nut wheelstats`) shows spins,
   total won, biggest win, spins per drop and the latest 200 spins.
 - **Profit HUD** in the Crystal Hollows: this session's profit, runs and
   profit per hour. Move it with "Move GUI elements", turn it off in the
-  Features tab, start over with `/reap3r profit reset`.
+  Features tab, start over with `/nut profit reset`.
 - **Odds presets** in the Gambling tab: Default odds, Rare drops only, Every
   drop.
 - **Short reveal** option: the celebration ends about a second after the
   coin counter locks. The quick-spin key now also skips the reveal.
 - **Minecraft 26.2** (Fabric Loader 0.19.5, Fabric API 0.161.2+26.2, Java 25).
-- **New name**: Reap3r's Nucleus Utilities. Commands are now `/reap3r`, chat
-  lines start with `[RNU]`. Old settings carry over.
+- **New name**: NUT - Nucleus Utilities. Everything is one command, `/nut`
+  (`/nut help` lists the rest; debug and testing tools are under
+  `/nut debug`). Chat lines start with `[NUT]`. Old settings carry over.
 - **Rule-safe**: NPC highlights and the Divan chest locator no longer draw
   through walls, the tracer lines are gone, temple auto-place is off by
   default (switched off once on update), and the metal detector mute only
   affects your own sound engine.
-- **Testing commands moved**: `/reap3runlock` is now
-  `/reap3rdebug unlockThemes`, `/reap3rseason` is now `/reap3rdebug season`.
+- **Testing commands moved** under `/nut debug`: `unlockThemes` and
+  `season`.
 - Achievement "the guy" now means sharing a lobby with XReap3r.
 - When something inside the mod fails and it carries on, it now leaves one
   warning per spot in `latest.log` ("Recovered from an error at …") instead
   of failing silently. Handy for bug reports.
 
 ### Under the hood
+- Code sorted into one package per feature (`hollows`, `runs`, `bal`,
+  `divan`, `waypoints`, `jackpot`, `sound`, `rngdle`, `achievements`,
+  `settings`, `ui`) with clearer class names (`SettingsScreen`, `FeaturesTab`,
+  `ModCommands`, `Waypoints`, `UiKit`, `MenuTheme` …). No behaviour change.
+- The jar is now `NUT-mc26.2-<version>.jar`.
 - Licence: LGPL-3.0-or-later (parts come from SkyHanni and NEU).
 - Mod metadata: client-only, links to this repository.
 - Large files split along their sections without changing behaviour: Rngdle,
