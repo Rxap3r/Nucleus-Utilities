@@ -33,6 +33,25 @@ dependencies {
 	// MP3 decoder for the bundled dye sting (LGPL, jar-in-jarred below).
 	implementation "com.googlecode.soundlibs:jlayer:1.0.1.4"
 	include "com.googlecode.soundlibs:jlayer:1.0.1.4"
+
+	// Unit tests for the chat parsers. fabric-loader-junit starts a real
+	// Fabric Loader for the tests, so classes that touch it still load.
+	testImplementation "net.fabricmc:fabric-loader-junit:${project.loader_version}"
+	testImplementation platform("org.junit:junit-bom:5.13.4")
+	testImplementation "org.junit.jupiter:junit-jupiter"
+	testRuntimeOnly "org.junit.platform:junit-platform-launcher"
+}
+
+// The parsers live in the client source set; let the tests see it.
+sourceSets {
+	test {
+		compileClasspath += sourceSets.client.compileClasspath + sourceSets.client.output
+		runtimeClasspath += sourceSets.client.runtimeClasspath + sourceSets.client.output
+	}
+}
+
+test {
+	useJUnitPlatform()
 }
 
 processResources {

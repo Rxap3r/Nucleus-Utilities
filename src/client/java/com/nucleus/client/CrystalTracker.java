@@ -59,21 +59,16 @@ public final class CrystalTracker {
 		if (!norm.contains("crystal")) {
 			return;
 		}
-		Matcher cm = ANY_COUNT.matcher(norm);
-		if (norm.contains("found") && cm.find()) {
-			try {
-				onFoundCounter(Integer.parseInt(cm.group(1)));
-			} catch (NumberFormatException ignored) {
-			}
+		int found = foundCounter(norm);
+		if (found >= 0) {
+			onFoundCounter(found);
 		} else if (loggedMisses.size() < 20 && loggedMisses.add(norm)) {
 			NucleusMod.LOGGER.info("Crystal title without found-counter: '{}'", norm);
 		}
-		for (String c : CRYSTALS) {
-			if (norm.contains(c + " crystal")) {
-				// Mark only — the counter owns the sound.
-				obtained.add(c);
-				return;
-			}
+		// Mark only — the counter owns the sound.
+		String c = crystalIn(norm);
+		if (c != null) {
+			obtained.add(c);
 		}
 	}
 
@@ -88,24 +83,41 @@ public final class CrystalTracker {
 		// The pickup block ("✦ CRYSTAL FOUND (x/5)") arrives as plain
 		// chat: same counter, same chime. lastFoundX keeps a simultaneous
 		// title packet from double-chiming.
-		Matcher cm = ANY_COUNT.matcher(norm);
-		if (norm.contains("found") && norm.contains("crystal") && cm.find()) {
-			try {
-				onFoundCounter(Integer.parseInt(cm.group(1)));
-			} catch (NumberFormatException ignored) {
-			}
+		int found = foundCounter(norm);
+		if (found >= 0) {
+			onFoundCounter(found);
 		}
 		// Mark only — but never placements: holding-to-place is not picking
 		// up, and it must not trip the pet alert. The counter owns that.
 		if (norm.contains("you placed the")) {
 			return;
 		}
+		String c = crystalIn(norm);
+		if (c != null) {
+			obtained.add(c);
+		}
+	}
+
+	/**
+	 * The x of a "crystal found (x/5)" text (lower case, no colour codes),
+	 * or -1 when the text isn't one.
+	 */
+	static int foundCounter(String norm) {
+		if (!norm.contains("found") || !norm.contains("crystal")) {
+			return -1;
+		}
+		Matcher cm = ANY_COUNT.matcher(norm);
+		return cm.find() ? cm.group(1).charAt(0) - '0' : -1;
+	}
+
+	/** The first crystal named as "<colour> crystal" in the text, or null. */
+	static String crystalIn(String norm) {
 		for (String c : CRYSTALS) {
 			if (norm.contains(c + " crystal")) {
-				obtained.add(c);
-				return;
+				return c;
 			}
 		}
+		return null;
 	}
 
 	/** Every sighting chimes; back-to-back doubles collapse in the per-trigger 700ms debounce. */

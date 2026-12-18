@@ -22,9 +22,11 @@ public final class SafeMode {
 
 	/** True when this outgoing command must be cancelled. */
 	public static boolean shouldBlock(String command) {
-		if (!NucleusMod.CONFIG.safeMode) {
-			return false;
-		}
+		return NucleusMod.CONFIG.safeMode && isBlockedWarp(command);
+	}
+
+	/** The rule itself, config aside: every /warp except /warp nucleus|cn. */
+	static boolean isBlockedWarp(String command) {
 		if (command == null) {
 			return false;
 		}

@@ -239,7 +239,7 @@ public final class DropPrices {
 	}
 
 	/** Bundle display name (lower case, no apostrophes) -> SkyBlock item id. */
-	private static String nameToId(String name) {
+	static String nameToId(String name) {
 		String n = name.replaceAll("\\s+", " ").trim();
 		if (n.isEmpty()) {
 			return null;

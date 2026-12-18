@@ -268,7 +268,7 @@ public final class JackpotDetector {
 	}
 
 	/** "flawless ruby x2" -> {"Flawless Ruby", "ruby"} for totem + model id. */
-	private static String[] flawlessParts(String colorlessNorm) {
+	static String[] flawlessParts(String colorlessNorm) {
 		Matcher m = FLAWLESS_GEM.matcher(colorlessNorm);
 		if (m.find()) {
 			String gem = m.group(1);
@@ -281,7 +281,7 @@ public final class JackpotDetector {
 	}
 
 	/** Stack size on a bundle loot line ("2x Jaderald" or "Jaderald x2", else 1). */
-	private static int lootAmount(String colorlessNorm) {
+	static int lootAmount(String colorlessNorm) {
 		Matcher m = LEADING_AMOUNT.matcher(colorlessNorm);
 		if (m.find()) {
 			try {
@@ -299,7 +299,8 @@ public final class JackpotDetector {
 		return 1;
 	}
 
-	private static boolean isDividerLine(String trimmed) {		if (trimmed.length() < 32) {
+	static boolean isDividerLine(String trimmed) {
+		if (trimmed.length() < 32) {
 			return false;
 		}
 		for (int i = 0; i < trimmed.length(); i++) {
