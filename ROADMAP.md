@@ -110,9 +110,17 @@ quickly and the start is missed; the timer then starts the next time the
 player passes through that area, often while placing the crystals, and the
 5th placement ends the run right after.
 
-- **Fix the start**: remember the moment the player left the warp area,
-  and start the run from that moment once the Crystal Hollows check catches
-  up (within a few seconds).
+- **New start rule (owner's choice)**: the timer no longer starts at the
+  warp spot, because players plan the route and get ready there first. It
+  starts at the first crystal step: the first crystal collected (or the
+  first quest step that leads to one, whichever comes first). That step
+  counts as the start, not as a split.
+- **Back-to-back runs**: when the 5th crystal is placed, the run is saved
+  and the timer resets right away, ready for the next run's first crystal.
+  No need to leave and warp back in.
+- Best times from the old start rule included the walk from the warp, so
+  they aren't comparable: keep them, but mark them "old timer" in Run
+  History and don't count them for new records.
 - **Sanity check before saving**: a run where none of the splits before
   "place" were done (or that is impossibly short) is saved as "incomplete":
   no best time, no fast-run achievements, a chat note saying why.
