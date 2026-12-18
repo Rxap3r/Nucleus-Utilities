@@ -71,7 +71,7 @@ public final class AchievementScanner {
 			return -1;
 		}
 		try {
-			if (!(client.screen instanceof net.minecraft.client.gui.screens.inventory.AbstractContainerScreen<?> gs)) {
+			if (!(client.gui.screen() instanceof net.minecraft.client.gui.screens.inventory.AbstractContainerScreen<?> gs)) {
 				return -1;
 			}
 			long official = -1;

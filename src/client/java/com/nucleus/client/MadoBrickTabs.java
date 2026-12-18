@@ -953,7 +953,7 @@ public abstract class MadoBrickTabs extends MadoBrickAchievementsTab {
 
 		Button testButton = NucleusUi.NButton.create(Component.literal("Test animation"), btn -> {
 			// Out of the config first so the stage has the full screen.
-			Minecraft.getInstance().setScreen(null);
+			Minecraft.getInstance().gui.setScreen(null);
 			JackpotAnimation.DropType shown =
 				JackpotAnimation.startPreview(NucleusMod.CONFIG.jackpotPreview);
 			MadoChat.chat(Minecraft.getInstance(), Component.literal(
@@ -1320,7 +1320,7 @@ public abstract class MadoBrickTabs extends MadoBrickAchievementsTab {
 			}
 		}
 		NucleusMod.CONFIG.save();
-		Minecraft.getInstance().setScreen(null);
+		Minecraft.getInstance().gui.setScreen(null);
 	}
 
 	/** Short hover hint for a config widget. */

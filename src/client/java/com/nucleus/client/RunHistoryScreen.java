@@ -63,7 +63,7 @@ public class RunHistoryScreen extends Screen {
 
 	public static void open(Screen parent) {
 		Minecraft client = Minecraft.getInstance();
-		client.execute(() -> client.setScreen(new RunHistoryScreen(parent)));
+		client.execute(() -> client.gui.setScreen(new RunHistoryScreen(parent)));
 	}
 
 	// ------------------------------------------------------------ profit
@@ -227,7 +227,7 @@ public class RunHistoryScreen extends Screen {
 					rebuildWidgets();
 				} else {
 					Minecraft client = Minecraft.getInstance();
-					client.setScreen(parent instanceof MadoBrickScreen
+					client.gui.setScreen(parent instanceof MadoBrickScreen
 						? new MadoBrickScreen() : parent);
 				}
 			}).pos(panelX2() - 108, this.height - 28).size(100, 20).accent(0xB8B8C8).build());

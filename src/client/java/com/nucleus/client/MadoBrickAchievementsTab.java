@@ -223,7 +223,7 @@ public abstract class MadoBrickAchievementsTab extends Screen {
 			case "phoenix" -> vanilla(net.minecraft.world.item.Items.TOTEM_OF_UNDYING);
 			case "decorator" -> vanilla(net.minecraft.world.item.Items.PAINTING);
 			case "seasons" -> vanilla(net.minecraft.world.item.Items.SNOWBALL);
-			case "nightshift" -> vanilla(net.minecraft.world.item.Items.BLACK_BED);
+			case "nightshift" -> vanilla(net.minecraft.world.item.Items.BED.black());
 			case "ouch" -> alloyIcon();
 			case "rng_top1", "rng_avg", "rng_trash" -> vanilla(net.minecraft.world.item.Items.EXPERIENCE_BOTTLE);
 			default -> {

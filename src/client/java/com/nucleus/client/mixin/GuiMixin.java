@@ -5,7 +5,7 @@ import com.nucleus.client.JackpotHud;
 
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.Gui;
+import net.minecraft.client.gui.Hud;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 import org.spongepowered.asm.mixin.Mixin;
@@ -16,9 +16,10 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 /**
  * Jackpot isolation: while the cinematic runs, the entire HUD pass —
  * vanilla layers AND every other mod's layers — is skipped and only our
- * wheel draws. Conditional, so nothing else is ever affected.
+ * wheel draws. Conditional, so nothing else is ever affected. Since
+ * 26.2 the HUD lives in {@code Hud} (it used to be part of {@code Gui}).
  */
-@Mixin(Gui.class)
+@Mixin(Hud.class)
 public class GuiMixin {
 	@Inject(method = "extractRenderState", at = @At("HEAD"), cancellable = true)
 	private void nucleus$jackpotIsolation(GuiGraphicsExtractor gfx, DeltaTracker deltaTracker, CallbackInfo ci) {

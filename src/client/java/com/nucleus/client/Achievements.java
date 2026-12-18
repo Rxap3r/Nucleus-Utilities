@@ -413,9 +413,9 @@ public final class Achievements {
 			if (client == null || client.gui == null || !MadoChat.allowed()) {
 				return;
 			}
-			client.gui.setTimes(3, 70, 20);
-			client.gui.setTitle(titleComponent(e));
-			client.gui.setSubtitle(Component.literal(e.desc()));
+			client.gui.hud.setTimes(3, 70, 20);
+			client.gui.hud.setTitle(titleComponent(e));
+			client.gui.hud.setSubtitle(Component.literal(e.desc()));
 		} catch (Exception ignored) {
 		}
 	}

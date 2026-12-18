@@ -44,7 +44,7 @@ public class MadoBrickScreen extends MadoBrickTabs {
 		NucleusTitle.onTitleScreenOpened();
 		Achievements.onMenuOpened();
 		// A new tip each time the menu is opened (not when moving between its own screens).
-		var prev = Minecraft.getInstance().screen;
+		var prev = Minecraft.getInstance().gui.screen();
 		if (prev instanceof MadoBrickScreen || prev instanceof RunHistoryScreen || prev instanceof MoveHudScreen
 			|| prev instanceof ConfirmResetScreen) {
 			tipLine = lastTipLine;
@@ -65,7 +65,7 @@ public class MadoBrickScreen extends MadoBrickTabs {
 
 	public static void open(Tab tab) {
 		Minecraft client = Minecraft.getInstance();
-		client.execute(() -> client.setScreen(new MadoBrickScreen(tab)));
+		client.execute(() -> client.gui.setScreen(new MadoBrickScreen(tab)));
 	}
 
 	/** Small label above an odds box (gambling tab). */
