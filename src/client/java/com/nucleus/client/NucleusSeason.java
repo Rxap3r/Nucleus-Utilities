@@ -14,7 +14,7 @@ import com.nucleus.NucleusMod;
  * ones. Each season adds a backdrop layer, a tint on the top of the title
  * letters, and a small decoration under the title.
  *
- * <p>Can be turned off in Misc. {@link #preview(Season)} (the /reap3rseason
+ * <p>Can be turned off in Misc. {@link #preview(Season)} (the /reap3rdebug season
  * test command) forces one until the game closes.
  */
 public final class NucleusSeason {
@@ -43,7 +43,7 @@ public final class NucleusSeason {
 
 	private static Season preview = null;
 
-	/** /reap3rseason: force a season until the game closes (null = back to the date). */
+	/** /reap3rdebug season: force a season until the game closes (null = back to the date). */
 	public static void preview(Season s) {
 		preview = s;
 	}
