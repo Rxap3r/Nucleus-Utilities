@@ -39,6 +39,12 @@
   twice) locks every achievement again, and right-clicking an unlocked one
   twice locks just that one. Hidden ones go back to hidden. Best-time and
   run-count ones your stats still earn come straight back.
+- **The wheel's border hovers go both ways**: when the wheel hovers on a
+  border, slipping over and rolling back are now a coin flip for every
+  drop. Before, it depended only on the wheel layout, so a field next to a
+  rare one always went the same way (Flawless always slipped over,
+  Jaderald and Mixture always rolled back) and Precious Pearl never
+  hovered. Borders next to a rare field are still picked more often.
 - **Power and luck now fit the drop**: the spin-power and luck numbers
   before the wheel spins follow what the wheel will land on. A Jade Dye,
   Divan's Alloy or Quick Claw always rolls Lucky or SUPER LUCKY with strong
@@ -97,6 +103,8 @@
   bazaar (and when), saved from an earlier day, or the built-in estimates.
 
 ### Under the hood
+- `EdgePick` chooses the wheel's border hover (or none), with tests
+  (`EdgePickTest`).
 - Settings tabs are now RUN, HOLLOWS, WHEEL, LOOK and ACHIEVEMENTS. Every
   section has its own builder method, and `SettingsScreen.init` puts them
   together per tab, so moving a section is one line. New `subLabel` for

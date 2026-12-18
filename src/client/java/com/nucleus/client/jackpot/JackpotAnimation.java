@@ -37,7 +37,7 @@ import com.nucleus.client.ui.ItemPopup;
  * <li>WHEEL — a segmented wheel (Claw / Alloy / Jaderald / Fragment /
  * Mixture / Flawless / Jade) spins fast, then eases out over ~12s and
  * lands inside the outcome segment. Peg clicks slow down with the wheel
- * for tension. Edge runs crawl longer onto a rare boundary under a stress
+ * for tension. Edge runs (see {@link EdgePick}) crawl longer onto a border under a stress
  * bed and a closing black vignette, then hold still for a beat.</li>
  * <li>MAXWIN — white flash, the 3D item pop, and a coin counter rolling up
  * to the drop's live price (see {@link WinRollup}).</li>
@@ -305,14 +305,12 @@ public final class JackpotAnimation {
 		SynthMixer.prepare();
 
 		// Predetermined landing spot inside one of the outcome's slices.
-		// Edging: ~65% of the time, when the result is a rare (Alloy / Claw
-		// / Jade) or sits next to one, the wheel parks a peg under the
-		// flapper with the flap levered right onto its tip, on the line
-		// between the rare and its neighbour, and teeters there. Then it
-		// either FLIPS over (the peg slides off, the flap snaps into the
-		// slice ending at that peg) or STAYS (the spring shoves the wheel
-		// back into the slice starting at it). Both are about equally
-		// likely; the outcome decides which one can tell the true story.
+		// Sometimes the wheel parks a peg under the flapper with the flap
+		// levered right onto its tip and teeters there, then either FLIPS
+		// over (the peg slides off, the flap snaps into the slice ending at
+		// that peg) or STAYS (the spring shoves the wheel back into the
+		// slice starting at it). EdgePick decides: a coin flip between the
+		// two for every drop, borders next to a rare picked more often.
 		edgeRun = false;
 		finale = null;
 		java.util.Random rnd = new java.util.Random();
@@ -325,28 +323,11 @@ public final class JackpotAnimation {
 			}
 		}
 		int n = SLICES.length;
-		java.util.List<Integer> stayOpts = new java.util.ArrayList<>();
-		java.util.List<Integer> flipOpts = new java.util.ArrayList<>();
-		for (int si : options) {
-			int mask = edgySides(si);
-			if ((mask & 1) != 0) {
-				stayOpts.add(si);
-			}
-			if ((mask & 2) != 0) {
-				flipOpts.add(si);
-			}
-		}
 		double targetRead;
-		boolean wantEdge = (!stayOpts.isEmpty() || !flipOpts.isEmpty()) && rnd.nextDouble() < 0.65;
-		if (wantEdge) {
-			boolean flip;
-			if (!stayOpts.isEmpty() && !flipOpts.isEmpty()) {
-				flip = rnd.nextBoolean();
-			} else {
-				flip = !flipOpts.isEmpty();
-			}
-			java.util.List<Integer> pool = flip ? flipOpts : stayOpts;
-			int si = pool.get(rnd.nextInt(pool.size()));
+		EdgePick edge = EdgePick.pick(options, JackpotGeometry::edgySides, rnd);
+		if (edge != null) {
+			boolean flip = edge.flip();
+			int si = edge.slice();
 			// The boundary peg the flap balances on, and the slice it
 			// balances in: a flip parks in the next slice and falls back into
 			// ours; a stay parks in ours and rolls back deeper into it.
