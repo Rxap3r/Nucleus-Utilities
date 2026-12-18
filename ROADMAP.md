@@ -41,6 +41,20 @@ and **profit tracking** for Crystal Nucleus runs, so those come first.
 - Luck vs. expected odds on the stats page, once the real drop rates per
   bundle are known (needs bundle counts, not just spins).
 
+## Next up: shortcut commands
+
+Everything is reachable through `/nut settings`, but the things players use
+all the time should have their own short command. The settings screen keeps
+all of them too, so nobody loses the old path.
+
+- **`/nut waypoints`**: open the settings straight on the waypoints section
+  (and maybe quick on/off).
+- **`/nut alerts`**: open the alerts section, or toggle alerts on/off.
+- **`/nut safe`** already exists; check it says clearly whether SAFE MODE is
+  now on or off.
+- Look for other often-used settings that deserve a shortcut, list every
+  shortcut in `/nut help` and tab-complete them.
+
 ## Next up: profit tracking
 
 Per-run profit, today's profit and average profit already show in chat and in
