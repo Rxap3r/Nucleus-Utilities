@@ -51,15 +51,15 @@ Everything is reachable through `/nut settings`, but the things players use
 all the time should have their own short command. The settings screen keeps
 all of them too, so nobody loses the old path.
 
-- **`/nut waypoints`**: open the settings straight on the waypoints section
-  (and maybe quick on/off).
-- **`/nut alerts`**: open the alerts section, or toggle alerts on/off.
-- **`/nut hud`**: open the HUD editor (move and resize HUD elements)
-  directly.
-- **`/nut safe`** already exists; check it says clearly whether SAFE MODE is
-  now on or off.
-- Look for other often-used settings that deserve a shortcut, list every
-  shortcut in `/nut help` and tab-complete them.
+- [x] **`/nut waypoints`**: opens the waypoints section; `on`/`off` shows or
+  hides every waypoint.
+- [x] **`/nut alerts`**: opens the alerts section; `on`/`off` switches all.
+- [x] **`/nut hud`**: opens the HUD editor.
+- [x] **`/nut safe`** now says plainly whether SAFE MODE is on or off
+  (`on`/`off` set it directly).
+- [x] Other shortcuts: `/nut wheel`, `/nut sounds`, `/nut timer`,
+  `/nut themes`, `/nut achievements`. All in `/nut help`; brigadier
+  tab-completes them. Targets live in `SettingsShortcuts`.
 
 ## Next up: HUD editor polish
 

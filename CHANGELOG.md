@@ -19,7 +19,19 @@
   pack in use plays, on top of the Jackpot wheel volume. Each pack keeps its
   own setting.
 
+- **Shortcut commands**: `/nut waypoints`, `/nut alerts`, `/nut hud`,
+  `/nut wheel`, `/nut sounds`, `/nut timer`, `/nut themes` and
+  `/nut achievements` open that part of the settings directly.
+  `/nut waypoints on|off` shows or hides every waypoint at once and
+  `/nut alerts on|off` switches all alerts. All listed in `/nut help` and
+  tab-complete.
+- **SAFE MODE says what it did**: `/nut safe` now answers "SAFE MODE is
+  now ON: every /warp is blocked except /warp nucleus" (or OFF: all warps
+  work again). `/nut safe on` and `/nut safe off` set it directly.
+
 ### Under the hood
+- `SettingsShortcuts` holds where each shortcut command opens the
+  settings, so it's one table to change when the sections move.
 - `JackpotRolls` picks the power and luck numbers from a range per drop,
   with tests (`JackpotRollsTest`).
 - New config map `soundPackVolume` (pack id to percent); packs not listed

@@ -28,7 +28,9 @@ import com.nucleus.client.jackpot.WheelStatsScreen;
 import com.nucleus.client.runs.ProfitHud;
 import com.nucleus.client.runs.RunHistoryScreen;
 import com.nucleus.client.runs.SpeedrunManager;
+import com.nucleus.client.settings.MoveHudScreen;
 import com.nucleus.client.settings.SettingsScreen;
+import com.nucleus.client.settings.SettingsShortcuts;
 import com.nucleus.client.ui.MenuSeason;
 import com.nucleus.client.ui.MenuTheme;
 import com.nucleus.client.waypoints.Waypoints;
@@ -36,7 +38,9 @@ import com.nucleus.client.waypoints.Waypoints;
 /**
  * The only client command, /nut, and its subcommands: settings, help, runs
  * (Run History), stats (in chat), lobby (current lobby totals), checklist,
- * guide, wheelstats, profit reset, stop (cancel the run), safe (SAFE MODE),
+ * guide, wheelstats, profit reset, stop (cancel the run), safe [on|off]
+ * (SAFE MODE), the settings shortcuts (waypoints, alerts, hud, wheel,
+ * sounds, timer, themes, achievements; see SettingsShortcuts),
  * sync (adopt the official run total) and debug (status dump for bug reports),
  * /nut debug disableTabwarn (wire for the [Don't show again] button),
  * /nut debug unlockThemes and /nut debug season (testing helpers).
@@ -93,7 +97,25 @@ public final class ModCommands {
 				.then(ClientCommands.literal("profit")
 					.then(ClientCommands.literal("reset").executes(ModCommands::profitReset)))
 				.then(ClientCommands.literal("stop").executes(ModCommands::stop))
-				.then(ClientCommands.literal("safe").executes(ModCommands::safe))
+				.then(ClientCommands.literal("safe").executes(ctx -> safe(ctx, !NucleusMod.CONFIG.safeMode))
+					.then(ClientCommands.literal("on").executes(ctx -> safe(ctx, true)))
+					.then(ClientCommands.literal("off").executes(ctx -> safe(ctx, false))))
+				// Shortcuts straight to the settings players change most.
+				.then(ClientCommands.literal("waypoints").executes(ctx -> section(SettingsShortcuts.WAYPOINTS))
+					.then(ClientCommands.literal("on").executes(ctx -> waypoints(ctx, true)))
+					.then(ClientCommands.literal("off").executes(ctx -> waypoints(ctx, false))))
+				.then(ClientCommands.literal("alerts").executes(ctx -> section(SettingsShortcuts.ALERTS))
+					.then(ClientCommands.literal("on").executes(ctx -> alerts(ctx, true)))
+					.then(ClientCommands.literal("off").executes(ctx -> alerts(ctx, false))))
+				.then(ClientCommands.literal("hud").executes(ctx -> {
+					MoveHudScreen.open(null);
+					return 1;
+				}))
+				.then(ClientCommands.literal("wheel").executes(ctx -> section(SettingsShortcuts.WHEEL)))
+				.then(ClientCommands.literal("sounds").executes(ctx -> section(SettingsShortcuts.SOUNDS)))
+				.then(ClientCommands.literal("timer").executes(ctx -> section(SettingsShortcuts.TIMER)))
+				.then(ClientCommands.literal("themes").executes(ctx -> section(SettingsShortcuts.THEMES)))
+				.then(ClientCommands.literal("achievements").executes(ctx -> section(SettingsShortcuts.ACHIEVEMENTS)))
 				.then(ClientCommands.literal("sync").executes(ModCommands::syncRuns))
 				.then(debugCmd));
 		});
@@ -140,7 +162,16 @@ public final class ModCommands {
 			"§e/nut wheelstats §7- Wheel Stats (spins, biggest win, latest spins)",
 			"§e/nut profit reset §7- start a new profit HUD session",
 			"§e/nut stop §7- cancel the current run",
-			"§e/nut safe §7- toggle safe mode",
+			"§e/nut safe §7[on/off] - SAFE MODE (blocks every warp but /warp nucleus)",
+			"§6Shortcuts to settings:",
+			"§e/nut waypoints §7[on/off] - waypoint settings, or show/hide all waypoints",
+			"§e/nut alerts §7[on/off] - alert settings, or turn all alerts on/off",
+			"§e/nut hud §7- move and resize the HUD elements",
+			"§e/nut wheel §7- jackpot wheel settings",
+			"§e/nut sounds §7- sound volumes",
+			"§e/nut timer §7- run timer settings",
+			"§e/nut themes §7- menu themes and wheel sound packs",
+			"§e/nut achievements §7- your achievements",
 			"§e/nut sync §7- take your run count from the Nucleus menu",
 			"§e/nut debug §7- what the mod sees right now (for bug reports)",
 		};
@@ -233,12 +264,44 @@ public final class ModCommands {
 		return 1;
 	}
 
-	private static int safe(CommandContext<FabricClientCommandSource> ctx) {
-		boolean next = !NucleusMod.CONFIG.safeMode;
-		NucleusMod.CONFIG.safeMode = next;
+	/** /nut safe [on|off]: says plainly what SAFE MODE does now. */
+	private static int safe(CommandContext<FabricClientCommandSource> ctx, boolean on) {
+		boolean was = NucleusMod.CONFIG.safeMode;
+		NucleusMod.CONFIG.safeMode = on;
 		NucleusMod.CONFIG.save();
+		String now = on
+			? "§aON§7: every /warp is blocked except /warp nucleus (and /warp cn)."
+			: "§cOFF§7: all warps work again.";
 		ModChat.feedback(ctx.getSource(), Component.literal(
-			"§b[NUT] §7Safe mode: " + (next ? "§aON §7(only /warp nucleus|cn)" : "§cOFF")));
+			"§b[NUT] §7SAFE MODE " + (was == on ? "is already " : "is now ") + now));
+		return 1;
+	}
+
+	private static int section(SettingsShortcuts.Shortcut s) {
+		SettingsShortcuts.open(s);
+		return 1;
+	}
+
+	/** /nut waypoints on|off: shows or hides all temple waypoints and the custom ones. */
+	private static int waypoints(CommandContext<FabricClientCommandSource> ctx, boolean on) {
+		NucleusMod.CONFIG.showWaypoint1 = on;
+		NucleusMod.CONFIG.showWaypoint2 = on;
+		NucleusMod.CONFIG.showWaypoint3 = on;
+		NucleusMod.CONFIG.showCustomWaypoint = on;
+		NucleusMod.CONFIG.save();
+		ModChat.feedback(ctx.getSource(), Component.literal("§b[NUT] §7Waypoints (temple 1-3 and custom): "
+			+ (on ? "§ashown" : "§chidden") + "§7. Each one can be set in §e/nut waypoints§7."));
+		return 1;
+	}
+
+	/** /nut alerts on|off: the wrong pet, low tools and bad lobby alerts together. */
+	private static int alerts(CommandContext<FabricClientCommandSource> ctx, boolean on) {
+		NucleusMod.CONFIG.petAlertEnabled = on;
+		NucleusMod.CONFIG.lowToolsAlertEnabled = on;
+		NucleusMod.CONFIG.badLobbyAlertEnabled = on;
+		NucleusMod.CONFIG.save();
+		ModChat.feedback(ctx.getSource(), Component.literal("§b[NUT] §7Alerts (wrong pet, low tools, bad lobby): "
+			+ (on ? "§aall on" : "§call off") + "§7. Each one can be set in §e/nut alerts§7."));
 		return 1;
 	}
 
