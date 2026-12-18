@@ -121,8 +121,8 @@ player passes through that area, often while placing the crystals, and the
   steps before it, like Yolkar's, don't start it: too fragile to detect.
   That pickup counts as the start, not as a split.
 - **Back-to-back runs**: when the 5th crystal is placed, the run is saved
-  and the timer resets right away, ready for the next run's first crystal.
-  No need to leave and warp back in.
+  and the timer resets right away and waits (looting doesn't count) until
+  the next run's first crystal. No need to leave and warp back in.
 - Best times from the old start rule included the walk from the warp, so
   they aren't comparable: keep them, but mark them "old timer" in Run
   History and don't count them for new records.
@@ -138,6 +138,20 @@ player passes through that area, often while placing the crystals, and the
   button that relocks all of them, behind a "click again to confirm" step,
   and a way to relock a single one (e.g. right-click). Hidden ones go back
   to hidden.
+
+## Last, after the features above: tidy the settings screen
+
+The look stays (same style, themes and polish), but 14 sections across
+Features, Waypoints, Gambling, Sounds, Speedruns and Achievements feel
+like a lot, and some groupings are random (e.g. "Bal & HUD", "Misc",
+Run History under Speedruns while profit lives in a HUD section).
+
+- Regroup into fewer, clearly named sections by what the player is doing
+  (e.g. Run, Mining & Hollows, HUD, Waypoints, Sounds & Wheel, Extras).
+- Propose the new layout to the owner as a screenshot mock-up before
+  building it; keep every setting reachable and the saved config keys.
+- Fit the new shortcut commands (`/nut waypoints`, `/nut alerts`,
+  `/nut hud`) to the new sections.
 
 ## Reliability and code quality
 
