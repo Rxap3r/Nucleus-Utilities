@@ -769,28 +769,29 @@ public final class Achievements {
 		}
 	}
 
-	/** Our own username (null when unavailable). */
-	/** The friend the "hidden" troll achievement is about. */
-	static final String NOOB_NAME = "hidden";
+	/**
+	 * "Share a lobby with X" achievements: id -> X. Each one is left out
+	 * entirely on X's own client (never unlocks, never listed, not counted),
+	 * since you'd otherwise unlock it just by being in your own lobby.
+	 */
+	static final java.util.Map<String, String> LOBBY_PLAYER_ACHIEVEMENTS = java.util.Map.of(
+		"theguy", "XReap3r",
+		"noob", "hidden");
 
-	/** True when this client is logged in as the noob himself. */
-	public static boolean isNoob() {
+	/** The logged-in account name, available in menus too (null when unknown). */
+	static String accountName() {
 		try {
 			Minecraft client = Minecraft.getInstance();
-			return client != null && client.getUser() != null
-				&& NOOB_NAME.equalsIgnoreCase(client.getUser().getName());
+			return client != null && client.getUser() != null ? client.getUser().getName() : null;
 		} catch (Exception ignored) {
-			return false;
+			return null;
 		}
 	}
 
-	/**
-	 * Whether an achievement exists for this player. "hidden" is
-	 * left out entirely on the noob's own client: it never unlocks, never
-	 * shows in the list and doesn't count towards totals.
-	 */
+	/** Whether an achievement exists for this player (see {@link #LOBBY_PLAYER_ACHIEVEMENTS}). */
 	public static boolean shown(Entry e) {
-		return !("noob".equals(e.id()) && isNoob());
+		String about = LOBBY_PLAYER_ACHIEVEMENTS.get(e.id());
+		return about == null || !about.equalsIgnoreCase(accountName());
 	}
 
 	/** Number of achievements that exist for this player (see {@link #shown}). */
@@ -804,6 +805,7 @@ public final class Achievements {
 		return n;
 	}
 
+	/** Our own username (null when unavailable). */
 	static String ownUsername() {
 		try {
 			Minecraft client = Minecraft.getInstance();

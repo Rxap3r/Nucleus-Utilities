@@ -160,10 +160,12 @@ public final class AchievementScanner {
 				}
 				if (name.equalsIgnoreCase("Cosmixi")) {
 					unlockFun("cosmixi");
-				} else if (name.equalsIgnoreCase("XReap3r")) {
-					unlockFun("theguy");
-				} else if (name.equalsIgnoreCase(Achievements.NOOB_NAME) && !Achievements.isNoob()) {
-					unlockFun("noob");
+				}
+				// unlockFun skips these on the named player's own client.
+				for (var lp : Achievements.LOBBY_PLAYER_ACHIEVEMENTS.entrySet()) {
+					if (name.equalsIgnoreCase(lp.getValue())) {
+						unlockFun(lp.getKey());
+					}
 				}
 			}
 		} catch (Exception ignored) {
