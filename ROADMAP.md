@@ -112,9 +112,9 @@ player passes through that area, often while placing the crystals, and the
 
 - **New start rule (owner's choice)**: the timer no longer starts at the
   warp spot, because players plan the route and get ready there first. It
-  starts at the first crystal step: the first crystal collected (or the
-  first quest step that leads to one, whichever comes first). That step
-  counts as the start, not as a split.
+  starts when the first crystal is collected (its pickup chat line). Quest
+  steps before it, like Yolkar's, don't start it: too fragile to detect.
+  That pickup counts as the start, not as a split.
 - **Back-to-back runs**: when the 5th crystal is placed, the run is saved
   and the timer resets right away, ready for the next run's first crystal.
   No need to leave and warp back in.
@@ -124,8 +124,8 @@ player passes through that area, often while placing the crystals, and the
 - **Sanity check before saving**: a run where none of the splits before
   "place" were done (or that is impossibly short) is saved as "incomplete":
   no best time, no fast-run achievements, a chat note saying why.
-- **Clearer start**: say in chat where the timer starts, and add a manual
-  start (keybind or `/nut start`) for runs that begin elsewhere.
+- **Manual start**: a hotkey and `/nut start` start (or restart) the timer
+  by hand, for anyone who wants to count from somewhere else.
 - **Remove a run** from Run History, so a bad run can be deleted (and its
   best time recalculated).
 - Decide what to do with achievements already unlocked by a bad run.
