@@ -106,6 +106,8 @@
 - **Chest found sound has its own volume**: a "Chest found volume" slider
   under its Preview button (0–200 %, starts at 80 %), so you can make it
   louder or quieter without touching the other sounds.
+- **Quest NPCs page tidied**: "NPC boxes through walls" and "Forget NPC
+  spots" only show while "Highlight quest NPCs" is on.
 - **Drop-down lists instead of clicking through**: settings with several
   choices now open a list under the button and you pick one: RNG goal,
   holiday effects, test spin drop, what happens when you leave the Hollows,

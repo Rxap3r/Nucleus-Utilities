@@ -280,10 +280,16 @@ public abstract class FeaturesTab extends WaypointsTab {
 			.onValueChange((box, val) -> {
 				NucleusMod.CONFIG.mobHighlightEnabled = val;
 				NucleusMod.CONFIG.save();
+				// Its other settings only show while it's on.
+				scrollMemory.put(sectionKey(), moreScroll);
+				rebuildWidgets();
 			}).build();
 		tip(mobBox, "Boxes around the NPCs you hand items to:\nKing Yolkar, Professor Robot, the Keepers\nand the Door Guardians. Remembered per lobby.");
 		addRenderableWidget(mobBox);
 		y += rowH;
+		if (!NucleusMod.CONFIG.mobHighlightEnabled) {
+			return y;
+		}
 
 		UiKit.NToggle npcWallsBox = UiKit.NToggle.builder(Component.literal("NPC boxes through walls"), this.font)
 			.pos(cx - 150, y).selected(NucleusMod.CONFIG.npcThroughWalls)
@@ -291,13 +297,13 @@ public abstract class FeaturesTab extends WaypointsTab {
 				NucleusMod.CONFIG.npcThroughWalls = val;
 				NucleusMod.CONFIG.save();
 			}).build();
-		tip(npcWallsBox, "The quest NPC boxes show through blocks.\nOff: they hide behind blocks like normal\nblocks. Needs \"Highlight quest NPCs\" on.");
+		tip(npcWallsBox, "The quest NPC boxes show through blocks.\nOff: they hide behind blocks like normal\nblocks.");
 		addRenderableWidget(npcWallsBox);
 		y += rowH;
 
 		Button mobClearButton = UiKit.NButton.create(Component.literal("Forget NPC spots"), btn -> {
 			NpcMarkers.clear();
-			ModChat.chat(Minecraft.getInstance(), Component.literal("§b[NUT] §7Mob markers cleared."));
+			ModChat.chat(Minecraft.getInstance(), Component.literal("§b[NUT] §7Quest NPC spots forgotten for this lobby."));
 		}).pos(cx - 150, y).size(300, 20).build();
 		tip(mobClearButton, "Clears the NPC positions remembered\nfor this lobby.");
 		addRenderableWidget(mobClearButton);
