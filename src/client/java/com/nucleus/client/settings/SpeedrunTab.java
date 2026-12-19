@@ -46,14 +46,15 @@ public abstract class SpeedrunTab extends SettingsTabs {
 		addRenderableWidget(timerBox);
 		y += rowH;
 
-		Button leaveButton = UiKit.NButton.create(leaveLabel(), btn -> {
-			NucleusMod.CONFIG.runLeaveRule = (NucleusMod.CONFIG.runLeaveRule + 1) % 3;
-			NucleusMod.CONFIG.save();
-			btn.setMessage(leaveLabel());
-		}).pos(cx - 150, y).size(300, 20).build();
-		tip(leaveButton, "What happens to a run when you leave the Crystal\nHollows (warp out, lobby change, disconnect).\nClick to switch:\n- Keep timing: the clock runs on; the run ends\n  if you're not back within 1 minute.\n- Pause: the clock stops while you're away; the\n  run ends if you're not back within 1 minute.\n- End the run: it ends right away, not saved.");
-		addRenderableWidget(leaveButton);
+		dropdownButton(cx - 150, y, 300, "leaveRule", leaveLabel(), "What happens to a run when you leave the Crystal\nHollows (warp out, lobby change, disconnect).");
 		y += rowH;
+		y = dropdownList(cx, y, "leaveRule", java.util.List.of(
+			new Choice("1", Component.literal("Keep timing for 1 min"),
+				"The clock runs on; the run ends if you're\nnot back within 1 minute."),
+			new Choice("2", Component.literal("Pause for 1 min"),
+				"The clock stops while you're away; the run\nends if you're not back within 1 minute."),
+			new Choice("0", Component.literal("End the run"), "It ends right away, not saved.")),
+			String.valueOf(NucleusMod.CONFIG.runLeaveRule), v -> NucleusMod.CONFIG.runLeaveRule = Integer.parseInt(v));
 
 		UiKit.NToggle lobbySummaryBox = UiKit.NToggle.builder(Component.literal("Lobby summary on leave"), this.font)
 			.pos(cx - 150, y).selected(NucleusMod.CONFIG.lobbySummary)

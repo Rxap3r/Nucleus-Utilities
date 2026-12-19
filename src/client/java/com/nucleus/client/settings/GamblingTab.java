@@ -91,17 +91,15 @@ public abstract class GamblingTab extends FeaturesTab {
 		addRenderableWidget(shortRevealBox);
 		y += rowH;
 
-		Button previewButton = UiKit.NButton.create(Component.literal(
-				"Test spin drop: " + JackpotPreview.previewLabel(NucleusMod.CONFIG.jackpotPreview)), btn -> {
-			String next = JackpotPreview.nextPreview(NucleusMod.CONFIG.jackpotPreview);
-			NucleusMod.CONFIG.jackpotPreview = next;
-			NucleusMod.CONFIG.save();
-			btn.setMessage(Component.literal(
-				"Test spin drop: " + JackpotPreview.previewLabel(next)));
-		}).pos(cx - 150, y).size(300, 20).build();
-		tip(previewButton, "Which drop the test animation shows.\nRandom gambles like the real thing.");
-		addRenderableWidget(previewButton);
+		dropdownButton(cx - 150, y, 300, "testDrop", Component.literal(
+			"Test spin drop: " + JackpotPreview.previewLabel(NucleusMod.CONFIG.jackpotPreview)),
+			"Which drop the test animation shows.\nRandom gambles like the real thing.");
 		y += rowH;
+		java.util.List<Choice> drops = new java.util.ArrayList<>();
+		for (String id : JackpotPreview.PREVIEW_OPTIONS) {
+			drops.add(new Choice(id, JackpotPreview.previewLabel(id)));
+		}
+		y = dropdownList(cx, y, "testDrop", drops, NucleusMod.CONFIG.jackpotPreview, v -> NucleusMod.CONFIG.jackpotPreview = v);
 
 		Button testButton = UiKit.NButton.create(Component.literal("Test spin"), btn -> {
 			// Out of the config first so the stage has the full screen.

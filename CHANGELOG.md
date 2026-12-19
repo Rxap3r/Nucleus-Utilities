@@ -106,6 +106,16 @@
 - **Chest found sound has its own volume**: a "Chest found volume" slider
   under its Preview button (0–200 %, starts at 80 %), so you can make it
   louder or quieter without touching the other sounds.
+- **Drop-down lists instead of clicking through**: settings with several
+  choices now open a list under the button and you pick one: RNG goal,
+  holiday effects, test spin drop, what happens when you leave the Hollows,
+  the Divan chest colour and every waypoint colour.
+- **Hide HUDs in menus**: new switch in Run → HUD (off by default). While
+  your inventory, a chest or any other menu is open, the mod's HUDs step
+  aside so they don't cover other mods' menu overlays. Chat keeps them,
+  and the jackpot wheel still plays.
+- **Right-click a HUD in Move GUI elements** to open its settings page
+  (for example the Bal timer opens Crystals → Topaz).
 - **Sound settings moved to where they belong**: there's no separate
   Sounds page any more. The Jackpot wheel volume and the wheel sound packs
   are on the Jackpot wheel page, the lucky roll volume sits with the

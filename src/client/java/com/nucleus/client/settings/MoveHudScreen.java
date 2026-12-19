@@ -314,8 +314,29 @@ public class MoveHudScreen extends Screen {
 		return null;
 	}
 
+	/** Where each HUD's settings are: right-click on it in the editor opens them. */
+	static SettingsShortcuts.Shortcut settingsOf(String hud) {
+		return switch (hud) {
+			case "Bal timer", "Terror stacks" -> new SettingsShortcuts.Shortcut(AchievementsTab.Tab.HOLLOWS, 0, 4);
+			case "Scavenger tracker" -> new SettingsShortcuts.Shortcut(AchievementsTab.Tab.HOLLOWS, 0, 0);
+			case "Speedrun timer" -> new SettingsShortcuts.Shortcut(AchievementsTab.Tab.RUN, 0);
+			case "Alerts" -> new SettingsShortcuts.Shortcut(AchievementsTab.Tab.RUN, 2);
+			case "RNGdle" -> new SettingsShortcuts.Shortcut(AchievementsTab.Tab.LOOK, 1);
+			default -> new SettingsShortcuts.Shortcut(AchievementsTab.Tab.RUN, 1);
+		};
+	}
+
 	@Override
 	public boolean mouseClicked(MouseButtonEvent event, boolean doubled) {
+		if (event.button() == 1 && grabbed == null) {
+			Entry hit = entryAt(event.x(), event.y());
+			if (hit != null) {
+				saveAll();
+				SettingsShortcuts.Shortcut sc = settingsOf(hit.name);
+				SettingsScreen.open(sc.tab(), sc.section(), sc.crystal());
+				return true;
+			}
+		}
 		if (event.button() == 0) {
 			Entry hit = entryAt(event.x(), event.y());
 			if (hit != null) {
@@ -367,7 +388,7 @@ public class MoveHudScreen extends Screen {
 		super.extractRenderState(gfx, mouseX, mouseY, partialTick);
 
 		gfx.centeredText(this.font, this.title, this.width / 2, 12, 0xFFFFD700);
-		gfx.centeredText(this.font, "Drag to move - scroll over an element to resize",
+		gfx.centeredText(this.font, "Drag to move - scroll over an element to resize - right-click for its settings",
 			this.width / 2, 24, 0xFFAAAAAA);
 
 		drawHotbarOutline(gfx);

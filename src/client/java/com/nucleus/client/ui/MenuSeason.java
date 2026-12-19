@@ -153,6 +153,58 @@ public final class MenuSeason {
 	 * The settings button's steps: real date, SkyBlock date, each holiday
 	 * in turn, off, then back to real date.
 	 */
+	/** Every setting value in menu order: real, skyblock, each holiday, off. */
+	public static java.util.List<String> modeOrder() {
+		java.util.List<String> order = new java.util.ArrayList<>();
+		order.add("real");
+		order.add("skyblock");
+		for (Season s : Season.values()) {
+			if (s != Season.NONE) {
+				order.add(s.name());
+			}
+		}
+		order.add("off");
+		return order;
+	}
+
+	/** A setting value's name for the menu. */
+	public static String modeLabel(String m) {
+		if ("real".equals(m)) {
+			return Mode.REAL.label;
+		}
+		if ("skyblock".equals(m)) {
+			return Mode.SKYBLOCK.label;
+		}
+		if ("off".equals(m)) {
+			return Mode.OFF.label;
+		}
+		for (Season s : Season.values()) {
+			if (s.name().equals(m)) {
+				return s.label;
+			}
+		}
+		return m;
+	}
+
+	/** What a setting value does, for its hover text. */
+	public static String modeDesc(String m) {
+		if ("real".equals(m)) {
+			return "Holidays by your computer's calendar.";
+		}
+		if ("skyblock".equals(m)) {
+			return "Holidays by the SkyBlock calendar.";
+		}
+		if ("off".equals(m)) {
+			return "No holiday effects.";
+		}
+		for (Season s : Season.values()) {
+			if (s.name().equals(m)) {
+				return "Always: " + s.desc;
+			}
+		}
+		return null;
+	}
+
 	public static String nextMode(String m) {
 		java.util.List<String> order = new java.util.ArrayList<>();
 		order.add("real");

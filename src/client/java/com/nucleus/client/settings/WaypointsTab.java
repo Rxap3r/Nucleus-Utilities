@@ -116,21 +116,20 @@ public abstract class WaypointsTab extends SpeedrunTab {
 		addRenderableWidget(show3Box);
 		y += rowH;
 
-		color1Button = UiKit.NButton.create(colorButtonLabel(1, NucleusMod.CONFIG.waypoint1Color), btn -> cycleColor(1))
-			.pos(cx - 150, y).size(145, 20).build();
-		tip(color1Button, "Change waypoint 1's color.");
-		addRenderableWidget(color1Button);
-		color2Button = UiKit.NButton.create(colorButtonLabel(2, NucleusMod.CONFIG.waypoint2Color), btn -> cycleColor(2))
-			.pos(cx + 5, y).size(145, 20).build();
-		tip(color2Button, "Change waypoint 2's color.");
-		addRenderableWidget(color2Button);
+		color1Button = dropdownButton(cx - 150, y, 145, "wp1Color",
+			colorButtonLabel(1, NucleusMod.CONFIG.waypoint1Color), "Change waypoint 1's color.");
+		color2Button = dropdownButton(cx + 5, y, 145, "wp2Color",
+			colorButtonLabel(2, NucleusMod.CONFIG.waypoint2Color), "Change waypoint 2's color.");
 		y += rowH;
-
-		color3Button = UiKit.NButton.create(colorButtonLabel(3, NucleusMod.CONFIG.waypoint3Color), btn -> cycleColor(3))
-			.pos(cx - 150, y).size(300, 20).build();
-		tip(color3Button, "Change waypoint 3's color.");
-		addRenderableWidget(color3Button);
+		y = dropdownList(cx, y, "wp1Color", colorChoices(), String.valueOf(NucleusMod.CONFIG.waypoint1Color),
+			v -> NucleusMod.CONFIG.waypoint1Color = Integer.parseInt(v));
+		y = dropdownList(cx, y, "wp2Color", colorChoices(), String.valueOf(NucleusMod.CONFIG.waypoint2Color),
+			v -> NucleusMod.CONFIG.waypoint2Color = Integer.parseInt(v));
+		color3Button = dropdownButton(cx - 150, y, 300, "wp3Color",
+			colorButtonLabel(3, NucleusMod.CONFIG.waypoint3Color), "Change waypoint 3's color.");
 		y += rowH;
+		y = dropdownList(cx, y, "wp3Color", colorChoices(), String.valueOf(NucleusMod.CONFIG.waypoint3Color),
+			v -> NucleusMod.CONFIG.waypoint3Color = Integer.parseInt(v));
 
 		subLabel(y, "Run-step sounds");
 		y += 13;
@@ -200,12 +199,11 @@ public abstract class WaypointsTab extends SpeedrunTab {
 		addRenderableWidget(removeAllButton);
 		y += rowH;
 
-		customColorButton = UiKit.NButton.create(customColorLabel(NucleusMod.CONFIG.customWaypointColor),
-			btn -> cycleCustomColor())
-			.pos(cx - 150, y).size(300, 20).build();
-		tip(customColorButton, "Change the custom waypoint color.");
-		addRenderableWidget(customColorButton);
+		customColorButton = dropdownButton(cx - 150, y, 300, "customColor",
+			customColorLabel(NucleusMod.CONFIG.customWaypointColor), "Change the custom waypoint color.");
 		y += rowH;
+		y = dropdownList(cx, y, "customColor", colorChoices(), String.valueOf(NucleusMod.CONFIG.customWaypointColor),
+			v -> NucleusMod.CONFIG.customWaypointColor = Integer.parseInt(v));
 
 		Button exportButton = UiKit.NButton.create(Component.literal("Export waypoints"), btn -> {
 			String data = Waypoints.exportCustom();
@@ -303,24 +301,6 @@ public abstract class WaypointsTab extends SpeedrunTab {
 			return Component.literal("> press a key <");
 		}
 		return Component.literal("Set waypoint hotkey: ").append(ModKeybinds.customBoundKeyLabel());
-	}
-
-	void cycleColor(int index) {
-		if (index == 1) {
-			NucleusMod.CONFIG.waypoint1Color = nextColor(NucleusMod.CONFIG.waypoint1Color);
-		} else if (index == 2) {
-			NucleusMod.CONFIG.waypoint2Color = nextColor(NucleusMod.CONFIG.waypoint2Color);
-		} else {
-			NucleusMod.CONFIG.waypoint3Color = nextColor(NucleusMod.CONFIG.waypoint3Color);
-		}
-		NucleusMod.CONFIG.save();
-		refreshColorButtons();
-	}
-
-	void cycleCustomColor() {
-		NucleusMod.CONFIG.customWaypointColor = nextColor(NucleusMod.CONFIG.customWaypointColor);
-		NucleusMod.CONFIG.save();
-		refreshColorButtons();
 	}
 
 	Component keybindLabel() {

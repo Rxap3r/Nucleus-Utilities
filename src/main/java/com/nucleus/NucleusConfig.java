@@ -198,6 +198,8 @@ public class NucleusConfig {
 	public boolean profitHudEnabled = true;
 	/** Profit HUD: one more line with the Crystal Nucleus RNG meter. */
 	public boolean rngMeterHudLine = true;
+	/** The mod's info HUDs hide while a menu (inventory, chest...) is open. */
+	public boolean hideHudsInMenus = false;
 	/**
 	 * RNG meter goal: the drop the mod tracks progress to (item id), even
 	 * when nothing is selected in Hypixel's menu. Empty: the selected drop.

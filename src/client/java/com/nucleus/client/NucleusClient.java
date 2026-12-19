@@ -62,6 +62,24 @@ import com.nucleus.client.waypoints.WorldChangeWatcher;
 public class NucleusClient implements ClientModInitializer {
 	/** When the last Metal Detector find line was hidden (its "PICK IT UP!" follows). */
 	private static volatile long lastHiddenFindMs = 0L;
+	/**
+	 * An info HUD that steps aside while a menu is open (inventory, chests,
+	 * any screen but chat) when "Hide HUDs in menus" is on, so it doesn't
+	 * sit on top of other mods' menu overlays.
+	 */
+	private static net.fabricmc.fabric.api.client.rendering.v1.hud.HudElement hiddenInMenus(
+		net.fabricmc.fabric.api.client.rendering.v1.hud.HudElement hud) {
+		return (gfx, delta) -> {
+			if (NucleusMod.CONFIG.hideHudsInMenus) {
+				var screen = Minecraft.getInstance().gui.screen();
+				if (screen != null && !(screen instanceof net.minecraft.client.gui.screens.ChatScreen)) {
+					return;
+				}
+			}
+			hud.extractRenderState(gfx, delta);
+		};
+	}
+
 	@Override
 	public void onInitializeClient() {
 		ModKeybinds.register();
@@ -167,16 +185,16 @@ public class NucleusClient implements ClientModInitializer {
 			}
 		});
 		Achievements.migrateOldAchievements();
-		HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(NucleusMod.MOD_ID, "bal-timer"), BalTimerHud.INSTANCE);
+		HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(NucleusMod.MOD_ID, "bal-timer"), hiddenInMenus(BalTimerHud.INSTANCE));
 		HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(NucleusMod.MOD_ID, "jackpot"), JackpotHud.INSTANCE);
-		HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(NucleusMod.MOD_ID, "speedrun"), SpeedrunHud.INSTANCE);
-		HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(NucleusMod.MOD_ID, "lobby-day"), LobbyDayHud.INSTANCE);
-		HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(NucleusMod.MOD_ID, "scavenger"), ScavengerHud.INSTANCE);
-		HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(NucleusMod.MOD_ID, "profit"), ProfitHud.INSTANCE);
-		HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(NucleusMod.MOD_ID, "rng"), com.nucleus.client.runs.RngHud.INSTANCE);
-		HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(NucleusMod.MOD_ID, "terror-stacks"), TerrorStacksHud.INSTANCE);
-		HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(NucleusMod.MOD_ID, "rngdle"), RngdleHud.INSTANCE);
-		HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(NucleusMod.MOD_ID, "alerts"), AlertHud.INSTANCE);
+		HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(NucleusMod.MOD_ID, "speedrun"), hiddenInMenus(SpeedrunHud.INSTANCE));
+		HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(NucleusMod.MOD_ID, "lobby-day"), hiddenInMenus(LobbyDayHud.INSTANCE));
+		HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(NucleusMod.MOD_ID, "scavenger"), hiddenInMenus(ScavengerHud.INSTANCE));
+		HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(NucleusMod.MOD_ID, "profit"), hiddenInMenus(ProfitHud.INSTANCE));
+		HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(NucleusMod.MOD_ID, "rng"), hiddenInMenus(com.nucleus.client.runs.RngHud.INSTANCE));
+		HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(NucleusMod.MOD_ID, "terror-stacks"), hiddenInMenus(TerrorStacksHud.INSTANCE));
+		HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(NucleusMod.MOD_ID, "rngdle"), hiddenInMenus(RngdleHud.INSTANCE));
+		HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(NucleusMod.MOD_ID, "alerts"), hiddenInMenus(AlertHud.INSTANCE));
 		HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(NucleusMod.MOD_ID, "dye"), DyeHud.INSTANCE);
 		HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(NucleusMod.MOD_ID, "bal-pet"), BalPetDrop.INSTANCE);
 

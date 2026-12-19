@@ -363,6 +363,86 @@ public abstract class SettingsTabs extends AchievementsTab {
 		return tab != Tab.ACHIEVEMENTS;
 	}
 
+	// ------------------------------------------------------------ drop-downs
+
+	/** The drop-down that is open (one at a time), by its key, or null. */
+	static String openDropdown = null;
+
+	/** One drop-down choice: the value it saves, its label and hover text. */
+	record Choice(String value, Component label, String tip) {
+		Choice(String value, String label) {
+			this(value, Component.literal(label), null);
+		}
+	}
+
+	/**
+	 * A drop-down's button: shows the current choice and an arrow, and
+	 * opens or closes its list (built by {@link #dropdownList} below the row).
+	 */
+	UiKit.NButton dropdownButton(int x, int y, int w, String key, Component label, String tipText) {
+		boolean open = key.equals(openDropdown);
+		Component shown = Component.empty().append(label).append(Component.literal(open ? "  \u25B2" : "  \u25BC")
+			.withColor(0xAAAAAA));
+		UiKit.NButton b = UiKit.NButton.create(shown, btn -> {
+			scrollMemory.put(sectionKey(), moreScroll);
+			openDropdown = open ? null : key;
+			rebuildWidgets();
+		}).pos(x, y).size(w, 20).build();
+		b.selected(open);
+		tip(b, tipText);
+		addRenderableWidget(b);
+		return b;
+	}
+
+	/**
+	 * The open list of a drop-down, one button per choice (two columns when
+	 * there are many). Picking one saves it through {@code pick} and closes
+	 * the list. Returns the next y; nothing is added while it's closed.
+	 */
+	int dropdownList(int cx, int y, String key, java.util.List<Choice> choices, String current,
+		java.util.function.Consumer<String> pick) {
+		if (!key.equals(openDropdown)) {
+			return y;
+		}
+		boolean twoCols = choices.size() > 4;
+		int w = twoCols ? 148 : 300;
+		for (int i = 0; i < choices.size(); i++) {
+			Choice c = choices.get(i);
+			int col = twoCols ? i % 2 : 0;
+			int x = cx - 150 + col * (w + 4);
+			boolean isCurrent = java.util.Objects.equals(c.value(), current);
+			Component label = isCurrent
+				? Component.empty().append(c.label()).append(Component.literal(" \u2714").withColor(0x62E06A))
+				: c.label();
+			UiKit.NButton b = UiKit.NButton.create(label, btn -> {
+				pick.accept(c.value());
+				NucleusMod.CONFIG.save();
+				scrollMemory.put(sectionKey(), moreScroll);
+				openDropdown = null;
+				rebuildWidgets();
+			}).pos(x, y).size(w, 20).build();
+			b.selected(isCurrent);
+			if (c.tip() != null) {
+				tip(b, c.tip());
+			}
+			addRenderableWidget(b);
+			if (!twoCols || col == 1 || i == choices.size() - 1) {
+				y += 22;
+			}
+		}
+		return y + 4;
+	}
+
+	/** The colour palette as drop-down choices, each name in its colour. */
+	static java.util.List<Choice> colorChoices() {
+		java.util.List<Choice> out = new java.util.ArrayList<>();
+		for (int i = 0; i < PALETTE.length; i++) {
+			out.add(new Choice(String.valueOf(PALETTE[i]),
+				Component.literal(PALETTE_NAMES[i]).withColor(PALETTE[i] & 0xFFFFFF), null));
+		}
+		return out;
+	}
+
 	/** The run step whose own-sound rows are open (one at a time), or null. */
 	static String openTriggerSound = null;
 

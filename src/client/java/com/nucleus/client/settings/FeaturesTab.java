@@ -196,12 +196,11 @@ public abstract class FeaturesTab extends WaypointsTab {
 		addRenderableWidget(trackRateButton);
 		y += rowH;
 
-		divanChestColorButton = UiKit.NButton.create(divanChestColorLabel(NucleusMod.CONFIG.divanChestColor),
-			btn -> cycleDivanChestColor())
-			.pos(cx - 150, y).size(300, 20).build();
-		tip(divanChestColorButton, "Colour of the treasure chest marker.");
-		addRenderableWidget(divanChestColorButton);
+		divanChestColorButton = dropdownButton(cx - 150, y, 300, "divanColor",
+			divanChestColorLabel(NucleusMod.CONFIG.divanChestColor), "Colour of the treasure chest marker.");
 		y += rowH;
+		y = dropdownList(cx, y, "divanColor", colorChoices(), String.valueOf(NucleusMod.CONFIG.divanChestColor),
+			v -> NucleusMod.CONFIG.divanChestColor = Integer.parseInt(v));
 
 		subLabel(y, "Tool farming in coins per hour");
 		y += 13;
@@ -417,16 +416,31 @@ public abstract class FeaturesTab extends WaypointsTab {
 		addRenderableWidget(rngHudBox);
 		y += rowH;
 
-		Button rngGoalBtn = UiKit.NButton.create(rngGoalLabel(), btn -> {
-			java.util.List<String> choices = com.nucleus.client.runs.RngMeter.goalChoices();
-			int i = choices.indexOf(NucleusMod.CONFIG.rngGoal == null ? "" : NucleusMod.CONFIG.rngGoal);
-			int step = com.mojang.blaze3d.platform.InputConstants.isKeyDown(Minecraft.getInstance().getWindow(), org.lwjgl.glfw.GLFW.GLFW_KEY_LEFT_SHIFT) ? -1 : 1;
-			NucleusMod.CONFIG.rngGoal = choices.get(Math.floorMod(i + step, choices.size()));
-			NucleusMod.CONFIG.save();
-			btn.setMessage(rngGoalLabel());
-		}).pos(cx - 150, y).size(300, 20).build();
-		tip(rngGoalBtn, "Which drop the RNG meter tracks. Pick one\nto follow your stored XP toward it without\nselecting it in Hypixel's menu; the mod tells\nyou in chat once you have enough. Selected\ndrop: follows what the menu has selected.\nClick: next, Shift-click: back.");
-		addRenderableWidget(rngGoalBtn);
+		dropdownButton(cx - 150, y, 300, "rngGoal", rngGoalLabel(), "Which drop the RNG meter tracks. Pick one\nto follow your stored XP toward it without\nselecting it in Hypixel's menu; the mod tells\nyou in chat once you have enough. Selected\ndrop: follows what the menu has selected.");
+		y += rowH;
+		java.util.List<Choice> goals = new java.util.ArrayList<>();
+		for (String id : com.nucleus.client.runs.RngMeter.goalChoices()) {
+			if (id.isEmpty()) {
+				goals.add(new Choice("", Component.literal("Selected drop"),
+					"Follow the drop selected in Hypixel's menu."));
+			} else {
+				long req = com.nucleus.client.runs.RngMeter.required(id);
+				goals.add(new Choice(id, Component.literal(shortDropName(id))
+					.append(Component.literal(" " + shortXp(req)).withColor(0x888888)),
+					com.nucleus.client.runs.BundleOdds.name(id) + String.format(java.util.Locale.ROOT, ": %,d Nucleus XP", req)));
+			}
+		}
+		y = dropdownList(cx, y, "rngGoal", goals, NucleusMod.CONFIG.rngGoal == null ? "" : NucleusMod.CONFIG.rngGoal,
+			v -> NucleusMod.CONFIG.rngGoal = v);
+
+		UiKit.NToggle hideInMenusBox = UiKit.NToggle.builder(Component.literal("Hide HUDs in menus"), this.font)
+			.pos(cx - 150, y).selected(NucleusMod.CONFIG.hideHudsInMenus)
+			.onValueChange((box, val) -> {
+				NucleusMod.CONFIG.hideHudsInMenus = val;
+				NucleusMod.CONFIG.save();
+			}).build();
+		tip(hideInMenusBox, "Hides the mod's HUDs while your inventory,\na chest or any other menu is open, so they\ndon't cover other mods' menu overlays.\nChat keeps them. The wheel still plays.");
+		addRenderableWidget(hideInMenusBox);
 		y += rowH;
 
 		IntSlider timerBgSlider = new IntSlider(cx - 150, y, 300, "HUD background", 0, 100,
@@ -541,6 +555,24 @@ public abstract class FeaturesTab extends WaypointsTab {
 	}
 
 	/** Opens one crystal's tab on the Crystals page. */
+	/** A drop's name short enough for a half-width button. */
+	static String shortDropName(String id) {
+		String n = com.nucleus.client.runs.BundleOdds.name(id);
+		if (n.startsWith("Enchanted Book (") && n.endsWith(")")) {
+			return n.substring("Enchanted Book (".length(), n.length() - 1) + " Book";
+		}
+		return n.replace("Dwarven O's Gemstone Grahams", "Gemstone Grahams");
+	}
+
+	/** "4k", "450k", "1M", "2.5M". */
+	static String shortXp(long xp) {
+		if (xp >= 1_000_000) {
+			return (xp % 1_000_000 == 0 ? String.valueOf(xp / 1_000_000)
+				: String.format(java.util.Locale.ROOT, "%.1f", xp / 1_000_000.0)) + "M";
+		}
+		return (xp / 1000) + "k";
+	}
+
 	static Component rngGoalLabel() {
 		String g = NucleusMod.CONFIG.rngGoal;
 		String name = g == null || g.isEmpty() ? "Selected drop"
@@ -727,15 +759,14 @@ public abstract class FeaturesTab extends WaypointsTab {
 		}
 		y += 4;
 
-		Button seasonButton = UiKit.NButton.create(seasonLabel(), btn -> {
-			NucleusMod.CONFIG.seasonMode = MenuSeason.nextMode(NucleusMod.CONFIG.seasonMode);
-			NucleusMod.CONFIG.save();
-			btn.setMessage(seasonLabel());
-			tip(btn, seasonTip());
-		}).pos(cx - 150, y).size(300, 20).build();
-		tip(seasonButton, seasonTip());
-		addRenderableWidget(seasonButton);
-		y += rowH + 6;
+		dropdownButton(cx - 150, y, 300, "season", seasonLabel(), seasonTip());
+		y += rowH;
+		java.util.List<Choice> seasons = new java.util.ArrayList<>();
+		for (String m : MenuSeason.modeOrder()) {
+			seasons.add(new Choice(m, Component.literal(MenuSeason.modeLabel(m)), MenuSeason.modeDesc(m)));
+		}
+		y = dropdownList(cx, y, "season", seasons, NucleusMod.CONFIG.seasonMode, v -> NucleusMod.CONFIG.seasonMode = v);
+		y += 6;
 
 		UiKit.NToggle wheelFxBox = UiKit.NToggle.builder(Component.literal("Themed wheel background"), this.font)
 			.pos(cx - 150, y).selected(NucleusMod.CONFIG.themedWheelFx)
@@ -790,12 +821,6 @@ public abstract class FeaturesTab extends WaypointsTab {
 		return y;
 	}
 
-	void cycleDivanChestColor() {
-		NucleusMod.CONFIG.divanChestColor = nextColor(NucleusMod.CONFIG.divanChestColor);
-		NucleusMod.CONFIG.save();
-		refreshColorButtons();
-	}
-
 	static Component trackRateLabel() {
 		return Component.literal("Track in: "
 			+ (NucleusMod.CONFIG.scavengerSetsPerHour ? "sets of tools" : "tools"));
@@ -810,7 +835,7 @@ public abstract class FeaturesTab extends WaypointsTab {
 	/** What each mode does, and what shows right now. */
 	static String seasonTip() {
 		MenuSeason.Season now = MenuSeason.bySetting();
-		StringBuilder t = new StringBuilder("Little extras on top of any theme. Click to switch:");
+		StringBuilder t = new StringBuilder("Little extras on top of any theme. Click to choose:");
 		t.append("\n\u00a77Real date: \u00a78your computer's calendar");
 		for (MenuSeason.Season se : MenuSeason.Season.values()) {
 			if (se != MenuSeason.Season.NONE) {
@@ -820,7 +845,7 @@ public abstract class FeaturesTab extends WaypointsTab {
 		t.append("\n\u00a77SkyBlock date: \u00a78Spring months eggs, Autumn 20+ Halloween,")
 			.append("\n\u00a78   Early Winter/Winter snow, Late Winter Christmas, Late Winter 29+ New Year")
 			.append("\n\u00a78   (now ").append(MenuSeason.skyBlockToday()).append(")");
-		t.append("\n\u00a77Then each holiday by hand, then Off.");
+		t.append("\n\u00a77Then each holiday by hand, or Off.");
 		t.append("\n\u00a7r").append(now == MenuSeason.Season.NONE ? "Nothing on right now." : "Now: " + now.label);
 		return t.toString();
 	}
