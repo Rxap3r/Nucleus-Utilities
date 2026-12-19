@@ -29,7 +29,6 @@ public abstract class SettingsTabs extends AchievementsTab {
 	boolean listeningForRemoveLastKey = false;
 	int catWaypointsCustomY = -1;
 	int catThemesY = -1;
-	int catPlaybackY = -1;
 	int catMiscY = -1;
 	int catGamblingY = -1;
 	int catBalY = -1;
@@ -331,7 +330,7 @@ public abstract class SettingsTabs extends AchievementsTab {
 	/** Section header Ys of a tab, in sidebar order (filled while the tab builds). */
 	int[] sectionHeaders(Tab tab) {
 		return switch (tab) {
-			case RUN -> new int[] { catRunY, catBalY, catAlertsY, catPlaybackY };
+			case RUN -> new int[] { catRunY, catBalY, catAlertsY };
 			case HOLLOWS -> new int[] { catCrystalsY, catNpcY, catWaypointsCustomY };
 			case WHEEL -> new int[] { catGamblingY };
 			case LOOK -> new int[] { catThemesY, catMiscY };
@@ -391,7 +390,7 @@ public abstract class SettingsTabs extends AchievementsTab {
 			rebuildWidgets();
 		}).pos(cx + 72, y).size(78, 20).build();
 		soundBtn.selected(open);
-		tip(soundBtn, "This step's own sound: which sound,\nyour own .wav file and its volume.\nWithout one it plays the run sound\n(Run, Run sounds).");
+		tip(soundBtn, "This step's own sound: which sound,\nyour own .wav file and its volume.\nWithout one it plays the run sound\n(Run, Run timer).");
 		addRenderableWidget(soundBtn);
 		y += 22;
 		if (open) {
@@ -412,7 +411,7 @@ public abstract class SettingsTabs extends AchievementsTab {
 				scrollMemory.put(sectionKey(), moreScroll);
 				rebuildWidgets();
 			}).build();
-		tip(ownBox, "On: this step plays the sound below.\nOff: it plays the run sound\n(Run, Run sounds).");
+		tip(ownBox, "On: this step plays the sound below.\nOff: it plays the run sound\n(Run, Run timer).");
 		addRenderableWidget(ownBox);
 		Button preview = UiKit.NButton.create(Component.literal("Preview"), btn ->
 			com.nucleus.client.runs.ObjectiveSounds.previewTrigger(id))

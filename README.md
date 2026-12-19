@@ -88,7 +88,7 @@ heads and always look right).
 | `/nut alerts [on\|off]` | Open the alert settings, or turn all alerts on/off at once |
 | `/nut hud` | Move and resize the HUD elements |
 | `/nut wheel` | Jackpot wheel settings |
-| `/nut sounds` | The run sound (Run, Run sounds) |
+| `/nut sounds` | The run sound (on the Run timer page) |
 | `/nut timer` | Run timer settings |
 | `/nut themes` | Menu themes and holiday effects |
 | `/nut achievements` | Your achievements |

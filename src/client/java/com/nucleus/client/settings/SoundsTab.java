@@ -28,13 +28,11 @@ public abstract class SoundsTab extends GamblingTab {
 		super(title);
 	}
 
-	/** Run tab, "Run sounds": the shared run-step sound, then the crystal triggers. */
-	int buildSoundsSection(int cx, int y) {
+	/** Run timer page, "Run sounds" group: the shared run-step sound, then the crystal triggers. */
+	int buildRunSoundRows(int cx, int y) {
 		int rowH = 22;
-
-		// --- Playback ---
-		catPlaybackY = y;
-		y += 14;
+		subLabel(y, "Run sounds");
+		y += 13;
 
 		Button soundToggleButton = UiKit.NButton.create(soundToggleLabel(), btn -> {
 			boolean next = !NucleusMod.CONFIG.objectiveSoundOn;

@@ -133,15 +133,13 @@ public class SettingsScreen extends SoundsTab {
 	 * {@link #sectionHeaders}); Run History opens its own screen.
 	 */
 	static final Section[] SECTIONS = {
-		new Section(Tab.RUN, 0, "Run timer", "The run timer and its splits.",
+		new Section(Tab.RUN, 0, "Run timer", "The run timer, its splits and the run sounds.",
 			net.minecraft.world.item.Items.CLOCK),
 		RUN_HISTORY,
 		new Section(Tab.RUN, 1, "HUD", "Lobby age, profit, Bal timer and Terror stacks on screen.",
 			net.minecraft.world.item.Items.ITEM_FRAME),
 		new Section(Tab.RUN, 2, "Alerts & safety", "Wrong pet, low tools, bad lobby alerts and SAFE MODE.",
 			net.minecraft.world.item.Items.BELL),
-		new Section(Tab.RUN, 3, "Run sounds", "The sound for run steps: which one, how loud, your own file.",
-			net.minecraft.world.item.Items.JUKEBOX),
 		new Section(Tab.HOLLOWS, 0, "Crystals", "One tab per crystal: Jade, Amber, Amethyst, Sapphire, Topaz.",
 			net.minecraft.world.item.Items.AMETHYST_SHARD),
 		new Section(Tab.HOLLOWS, 1, "Quest NPCs", "Boxes around the NPCs you hand items to.",
@@ -362,7 +360,6 @@ public class SettingsScreen extends SoundsTab {
 		soundPacksLabelY = -1;
 		catNpcY = -1;
 		catWaypointsCustomY = -1;
-		catPlaybackY = -1;
 		catRunY = -1;
 		subLabels.clear();
 		themeSwatches.clear();
@@ -422,9 +419,9 @@ public class SettingsScreen extends SoundsTab {
 		switch (currentTab) {
 			case RUN -> {
 				y = buildRunTimerSection(cx, y);
+				y = buildRunSoundRows(cx, y);
 				y = buildHudSection(cx, y);
 				y = buildAlertsSection(cx, y);
-				y = buildSoundsSection(cx, y);
 			}
 			case HOLLOWS -> {
 				y = buildCrystalsSection(cx, y);

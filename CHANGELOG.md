@@ -110,10 +110,10 @@
   Sounds page any more. The Jackpot wheel volume and the wheel sound packs
   are on the Jackpot wheel page, the lucky roll volume sits with the
   mini-game in Extras, and the shared run sound (with Crystal obtained and
-  Crystal placed) is its own "Run sounds" page in the Run tab. "Ignore
+  Crystal placed) is on the Run timer page under "Run sounds". "Ignore
   Minecraft volume sliders" and the achievement unlock volume are in
   Extras under "Sounds of the whole mod". The tab is now called "Jackpot
-  wheel". `/nut sounds` opens Run sounds.
+  wheel". `/nut sounds` opens the Run timer page.
 - **Every run-step sound can be its own**: each step (crystal obtained,
   crystal placed, keeper tool, Divan chest, King's Scent, apparatus, Bal,
   Jungle Key) has a "Sound" button next to its switch. It opens "Own sound
@@ -121,7 +121,7 @@
   with Preview. Steps without one keep playing the shared run sound, so
   nothing changes until you set one.
 - **Chest found sound can be your own .wav file**: "Custom sound file" with
-  a Browse button, like the run sound (Run → Run sounds).
+  a Browse button, like the run sound (Run → Run timer).
 - **Quest NPC boxes show through walls again** when "Highlight quest NPCs"
   is on (still off by default). New switch "NPC boxes through walls" in
   Quest NPCs, on by default. No lines.

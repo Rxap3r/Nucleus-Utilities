@@ -21,7 +21,7 @@ public final class SettingsShortcuts {
 	public static final Shortcut WAYPOINTS = new Shortcut(Tab.HOLLOWS, 0, SettingsTabs.AMETHYST);
 	public static final Shortcut ALERTS = new Shortcut(Tab.RUN, 2);
 	public static final Shortcut WHEEL = new Shortcut(Tab.WHEEL, 0);
-	public static final Shortcut SOUNDS = new Shortcut(Tab.RUN, 3);
+	public static final Shortcut SOUNDS = new Shortcut(Tab.RUN, 0);
 	public static final Shortcut TIMER = new Shortcut(Tab.RUN, 0);
 	public static final Shortcut THEMES = new Shortcut(Tab.LOOK, 0);
 	public static final Shortcut ACHIEVEMENTS = new Shortcut(Tab.ACHIEVEMENTS, 0);
