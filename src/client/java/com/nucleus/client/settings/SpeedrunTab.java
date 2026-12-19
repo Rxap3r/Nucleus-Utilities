@@ -46,26 +46,6 @@ public abstract class SpeedrunTab extends SettingsTabs {
 		addRenderableWidget(timerBox);
 		y += rowH;
 
-		dropdownButton(cx - 150, y, 300, "leaveRule", leaveLabel(), "What happens to a run when you leave the Crystal\nHollows (warp out, lobby change, disconnect).");
-		y += rowH;
-		y = dropdownList(cx, y, "leaveRule", java.util.List.of(
-			new Choice("1", Component.literal("Keep timing for 1 min"),
-				"The clock runs on; the run ends if you're\nnot back within 1 minute."),
-			new Choice("2", Component.literal("Pause for 1 min"),
-				"The clock stops while you're away; the run\nends if you're not back within 1 minute."),
-			new Choice("0", Component.literal("End the run"), "It ends right away, not saved.")),
-			String.valueOf(NucleusMod.CONFIG.runLeaveRule), v -> NucleusMod.CONFIG.runLeaveRule = Integer.parseInt(v));
-
-		UiKit.NToggle lobbySummaryBox = UiKit.NToggle.builder(Component.literal("Lobby summary on leave"), this.font)
-			.pos(cx - 150, y).selected(NucleusMod.CONFIG.lobbySummary)
-			.onValueChange((box, val) -> {
-				NucleusMod.CONFIG.lobbySummary = val;
-				NucleusMod.CONFIG.save();
-			}).build();
-		tip(lobbySummaryBox, "Prints average, fastest and runs/hour\nwhen leaving a lobby with 2+ runs.\nCheck anytime with /nut lobby.");
-		addRenderableWidget(lobbySummaryBox);
-		y += rowH;
-
 		UiKit.NToggle autoSplitsBox = UiKit.NToggle.builder(Component.literal("Automatic splits"), this.font)
 			.pos(cx - 150, y).selected(NucleusMod.CONFIG.autoSplits)
 			.onValueChange((box, val) -> {
@@ -111,6 +91,32 @@ public abstract class SpeedrunTab extends SettingsTabs {
 		tip(historyButton, "Every run you've finished: fastest,\nmost profitable, splits and bundle loot.\nAlso: /nut runs");
 		addRenderableWidget(historyButton);
 		y += rowH + 4;
+
+		return y;
+	}
+
+	/** Leaving the Hollows rule and the lobby summary (Run settings page). */
+	int buildLeaveRows(int cx, int y) {
+		int rowH = 22;
+		dropdownButton(cx - 150, y, 300, "leaveRule", leaveLabel(), "What happens to a run when you leave the Crystal\nHollows (warp out, lobby change, disconnect).");
+		y += rowH;
+		y = dropdownList(cx, y, "leaveRule", java.util.List.of(
+			new Choice("1", Component.literal("Keep timing for 1 min"),
+				"The clock runs on; the run ends if you're\nnot back within 1 minute."),
+			new Choice("2", Component.literal("Pause for 1 min"),
+				"The clock stops while you're away; the run\nends if you're not back within 1 minute."),
+			new Choice("0", Component.literal("End the run"), "It ends right away, not saved.")),
+			String.valueOf(NucleusMod.CONFIG.runLeaveRule), v -> NucleusMod.CONFIG.runLeaveRule = Integer.parseInt(v));
+
+		UiKit.NToggle lobbySummaryBox = UiKit.NToggle.builder(Component.literal("Lobby summary on leave"), this.font)
+			.pos(cx - 150, y).selected(NucleusMod.CONFIG.lobbySummary)
+			.onValueChange((box, val) -> {
+				NucleusMod.CONFIG.lobbySummary = val;
+				NucleusMod.CONFIG.save();
+			}).build();
+		tip(lobbySummaryBox, "Prints average, fastest and runs/hour\nwhen leaving a lobby with 2+ runs.\nCheck anytime with /nut lobby.");
+		addRenderableWidget(lobbySummaryBox);
+		y += rowH;
 
 		return y;
 	}

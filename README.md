@@ -85,7 +85,7 @@ heads and always look right).
 | `/nut stop` | Cancel the current run |
 | `/nut safe [on\|off]` | Toggle SAFE MODE (blocks every `/warp` except `/warp nucleus`); says whether it's now on or off |
 | `/nut waypoints [on\|off]` | Open the waypoint settings, or show/hide all waypoints at once |
-| `/nut alerts [on\|off]` | Open the alert settings, or turn all alerts on/off at once |
+| `/nut alerts [on\|off]` | Open the HUD page (where the bad lobby alert is), or turn all alerts on/off at once |
 | `/nut hud` | Move and resize the HUD elements (right-click one for its settings) |
 | `/nut wheel` | Jackpot wheel settings |
 | `/nut sounds` | The run sound (on the Run timer page) |

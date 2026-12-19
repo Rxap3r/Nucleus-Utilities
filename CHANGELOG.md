@@ -3,6 +3,13 @@
 ## 3.1.0 (not released yet)
 
 ### For players
+- **"Alerts & safety" is now "Run settings"**: it holds what happens
+  when you leave a lobby (the Leaving the Hollows rule and the lobby
+  summary, moved from the Run timer page) and SAFE MODE. The bad lobby
+  alert moved to the HUD page next to Lobby age HUD, since it shows on
+  screen. The HUD page is grouped into Lobby, Profit and RNG meter, and
+  All HUDs. `/nut alerts` and right-clicking the Alerts HUD open the HUD
+  page. Your settings are unchanged.
 - **Browse... for custom sounds no longer freezes the game.** The file
   picker now opens in its own window while the game keeps running, so
   Hypixel no longer sees a frozen client (which could send you to limbo).
@@ -53,7 +60,7 @@
   Fine gems get no row, because chat adds their stacks together.
 - **Tidier settings, with a page for each crystal**: 15 sections became 12,
   grouped by what you're doing and coloured by group. Run (Run timer, Run
-  History, HUD, Alerts & safety), Hollows (Crystals, Quest NPCs,
+  History, HUD, Run settings), Hollows (Crystals, Quest NPCs,
   Waypoints), Wheel & Sounds (Jackpot wheel, Sounds), Look & Extras
   (Themes, Extras) and Achievements. The new **Crystals** page has a tab
   for each crystal with everything that belongs to it: Jade (Divan chest

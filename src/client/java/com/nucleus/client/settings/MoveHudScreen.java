@@ -320,7 +320,7 @@ public class MoveHudScreen extends Screen {
 			case "Bal timer", "Terror stacks" -> new SettingsShortcuts.Shortcut(AchievementsTab.Tab.HOLLOWS, 0, 4);
 			case "Scavenger tracker" -> new SettingsShortcuts.Shortcut(AchievementsTab.Tab.HOLLOWS, 0, 0);
 			case "Speedrun timer" -> new SettingsShortcuts.Shortcut(AchievementsTab.Tab.RUN, 0);
-			case "Alerts" -> new SettingsShortcuts.Shortcut(AchievementsTab.Tab.RUN, 2);
+			case "Alerts" -> new SettingsShortcuts.Shortcut(AchievementsTab.Tab.RUN, 1);
 			case "RNGdle" -> new SettingsShortcuts.Shortcut(AchievementsTab.Tab.LOOK, 1);
 			default -> new SettingsShortcuts.Shortcut(AchievementsTab.Tab.RUN, 1);
 		};

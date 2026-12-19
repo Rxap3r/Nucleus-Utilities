@@ -311,22 +311,15 @@ public abstract class FeaturesTab extends WaypointsTab {
 		return y;
 	}
 
-	/** Run tab, "Alerts & safety": the alerts, then SAFE MODE. */
+	/** Run tab, "Run settings": leaving a lobby, then SAFE MODE. */
 	int buildAlertsSection(int cx, int y) {
 		int rowH = 22;
 		catAlertsY = y;
 		y += 14;
 
-		UiKit.NToggle badLobbyBox = UiKit.NToggle.builder(Component.literal("Bad lobby alert"), this.font)
-			.pos(cx - 150, y).selected(NucleusMod.CONFIG.badLobbyAlertEnabled)
-			.onValueChange((box, val) -> {
-				NucleusMod.CONFIG.badLobbyAlertEnabled = val;
-				NucleusMod.CONFIG.save();
-			}).build();
-		tip(badLobbyBox, "Warns when you warp into a Hollows lobby you were\nalready in, or one over 14 days old (day "
-			+ BadLobbyAlert.OLD_DAY + "+).");
-		addRenderableWidget(badLobbyBox);
-		y += rowH;
+		subLabel(y, "When you leave a lobby");
+		y += 13;
+		y = buildLeaveRows(cx, y);
 
 		subLabel(y, "Warp blocking");
 		y += 13;
@@ -381,6 +374,8 @@ public abstract class FeaturesTab extends WaypointsTab {
 		catBalY = y;
 		y += 14;
 
+		subLabel(y, "Lobby");
+		y += 13;
 		UiKit.NToggle lobbyDayBox = UiKit.NToggle.builder(Component.literal("Lobby age HUD"), this.font)
 			.pos(cx - 150, y).selected(NucleusMod.CONFIG.lobbyDayEnabled)
 			.onValueChange((box, val) -> {
@@ -390,6 +385,20 @@ public abstract class FeaturesTab extends WaypointsTab {
 		tip(lobbyDayBox, "Shows the lobby's day and in-game time.\nLobbies close to new players on day 20.");
 		addRenderableWidget(lobbyDayBox);
 		y += rowH;
+
+		UiKit.NToggle badLobbyBox = UiKit.NToggle.builder(Component.literal("Bad lobby alert"), this.font)
+			.pos(cx - 150, y).selected(NucleusMod.CONFIG.badLobbyAlertEnabled)
+			.onValueChange((box, val) -> {
+				NucleusMod.CONFIG.badLobbyAlertEnabled = val;
+				NucleusMod.CONFIG.save();
+			}).build();
+		tip(badLobbyBox, "Warns when you warp into a Hollows lobby you were\nalready in, or one over 14 days old (day "
+			+ BadLobbyAlert.OLD_DAY + "+).");
+		addRenderableWidget(badLobbyBox);
+		y += rowH;
+
+		subLabel(y, "Profit and RNG meter");
+		y += 13;
 
 		UiKit.NToggle profitHudBox = UiKit.NToggle.builder(Component.literal("Profit HUD"), this.font)
 			.pos(cx - 150, y).selected(NucleusMod.CONFIG.profitHudEnabled)
@@ -438,6 +447,8 @@ public abstract class FeaturesTab extends WaypointsTab {
 		y = dropdownList(cx, y, "rngGoal", goals, NucleusMod.CONFIG.rngGoal == null ? "" : NucleusMod.CONFIG.rngGoal,
 			v -> NucleusMod.CONFIG.rngGoal = v);
 
+		subLabel(y, "All HUDs");
+		y += 13;
 		UiKit.NToggle hideInMenusBox = UiKit.NToggle.builder(Component.literal("Hide HUDs in menus"), this.font)
 			.pos(cx - 150, y).selected(NucleusMod.CONFIG.hideHudsInMenus)
 			.onValueChange((box, val) -> {

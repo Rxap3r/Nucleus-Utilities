@@ -19,7 +19,7 @@ public final class SettingsShortcuts {
 
 	/** The temple waypoints: Crystals page, Amethyst tab. */
 	public static final Shortcut WAYPOINTS = new Shortcut(Tab.HOLLOWS, 0, SettingsTabs.AMETHYST);
-	public static final Shortcut ALERTS = new Shortcut(Tab.RUN, 2);
+	public static final Shortcut ALERTS = new Shortcut(Tab.RUN, 1);
 	public static final Shortcut WHEEL = new Shortcut(Tab.WHEEL, 0);
 	public static final Shortcut SOUNDS = new Shortcut(Tab.RUN, 0);
 	public static final Shortcut TIMER = new Shortcut(Tab.RUN, 0);
