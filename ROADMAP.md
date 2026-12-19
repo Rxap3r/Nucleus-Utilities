@@ -189,6 +189,24 @@ Next:
 - Review the remaining non-Nucleus extras (Rngdle, seasons, menu themes) and
   keep, trim or make them optional.
 
+## Next up: mod icon and description (owner's idea)
+
+- [ ] **Real mod icon.** The "Mod ID" picture launchers show (the Modrinth
+  app too) is the Fabric template's placeholder still in
+  `src/main/resources/assets/nucleus/icon.png` (128x128). Replace it with a
+  NUT icon, same path and size (square PNG). Ask the owner for the design
+  or to pick from a few drafts.
+- [ ] **Better description.** `fabric.mod.json` "description" is out of
+  date (it still leads with the gambling wheel and "speedrun timer"); write
+  one for Crystal Nucleus runs. Launchers and Mod Menu show it for any
+  installed jar. Check the "authors" entry with the owner, and add an
+  "issues" link under "contact".
+- [ ] **A page to click on.** A full page with text, pictures and links in
+  the Modrinth app (and on modrinth.com) only exists for mods published on
+  Modrinth; for a local jar the app only shows the name, icon and
+  description above. Publishing is the owner's decision (Hypixel rules
+  page, license, what to show).
+
 ## Ongoing: keep the settings tidy
 
 Every new feature adds switches, and over time the settings page gets
