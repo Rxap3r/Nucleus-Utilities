@@ -18,8 +18,11 @@ import com.nucleus.client.waypoints.WaypointRenderer;
 
 /**
  * Mines of Divan treasure renderer, same gizmo style as temple waypoints.
- * Box + distance label, solver spots only. Rule-safe: no tracer line and
- * no through-wall drawing, so boxes are depth-tested like normal blocks.
+ * Box + distance label, solver spots only, with an optional line from the
+ * crosshair and drawing through walls (both settings, on by default).
+ * The spot is worked out from the Metal Detector's own distance readings,
+ * the same as a waypoint you place yourself, so showing it through blocks
+ * reveals nothing the game didn't tell you (see README "Hypixel rules").
  */
 public final class DivanChestRenderer {
 	private DivanChestRenderer() {
@@ -52,6 +55,21 @@ public final class DivanChestRenderer {
 		}
 		boolean text = NucleusMod.CONFIG.divanChestText;
 		int color = NucleusMod.CONFIG.divanChestColor;
+		boolean walls = NucleusMod.CONFIG.divanThroughWalls;
+		boolean tracer = NucleusMod.CONFIG.divanTracer;
+		// Line end: a point just in front of the camera. Starting exactly
+		// at the camera gets cut off by the near plane and vanishes.
+		Vec3 crosshair = null;
+		if (tracer) {
+			try {
+				var cam = client.gameRenderer.mainCamera();
+				Vec3 camPos = cam.position();
+				org.joml.Vector3fc fwd = cam.forwardVector();
+				crosshair = new Vec3(camPos.x + fwd.x() * 2.0, camPos.y + fwd.y() * 2.0, camPos.z + fwd.z() * 2.0);
+			} catch (Exception ex) {
+				NucleusLog.ignored(ex);
+			}
+		}
 		float outlineWidth = NucleusMod.CONFIG.waypointOutlineWidth;
 		if (outlineWidth < 0.5f) {
 			outlineWidth = 0.5f;
@@ -83,15 +101,30 @@ public final class DivanChestRenderer {
 					Vec3 center = Vec3.atCenterOf(pos);
 					if (pos.equals(primary)) {
 						AABB box = new AABB(pos).inflate(0.02);
-						Gizmos.cuboid(box, GizmoStyle.strokeAndFill(color, outlineWidth, fill));
+						var boxProps = Gizmos.cuboid(box, GizmoStyle.strokeAndFill(color, outlineWidth, fill));
+						if (walls) {
+							boxProps.setAlwaysOnTop();
+						}
+						if (crosshair != null) {
+							var lineProps = Gizmos.line(center, crosshair, color);
+							if (walls) {
+								lineProps.setAlwaysOnTop();
+							}
+						}
 						if (text) {
 							double dist = eye.distanceTo(center);
 							String label = "Treasure §7(" + (int) dist + "m)";
-							Gizmos.billboardTextOverBlock(label, pos, 1, color, 1.0f);
+							var textProps = Gizmos.billboardTextOverBlock(label, pos, 1, color, 1.0f);
+							if (walls) {
+								textProps.setAlwaysOnTop();
+							}
 						}
 					} else {
 						AABB box = new AABB(pos).inflate(0.02);
-						Gizmos.cuboid(box, GizmoStyle.strokeAndFill(dimOutline, outlineWidth, dimFill));
+						var boxProps = Gizmos.cuboid(box, GizmoStyle.strokeAndFill(dimOutline, outlineWidth, dimFill));
+						if (walls) {
+							boxProps.setAlwaysOnTop();
+						}
 					}
 				} catch (Exception e) {
 					NucleusMod.LOGGER.debug("Divan predict gizmo failed: {}", e.getMessage());
@@ -115,7 +148,10 @@ public final class DivanChestRenderer {
 						AABB box = new AABB(
 							mid.x - 0.5, mid.y - 0.5, mid.z - 0.5,
 							mid.x + 0.5, mid.y + 0.5, mid.z + 0.5);
-						Gizmos.cuboid(box, GizmoStyle.strokeAndFill(dimOutline, outlineWidth, dimFill));
+						var midProps = Gizmos.cuboid(box, GizmoStyle.strokeAndFill(dimOutline, outlineWidth, dimFill));
+						if (walls) {
+							midProps.setAlwaysOnTop();
+						}
 					}
 				} catch (Exception ex) {
 					NucleusLog.ignored(ex);
@@ -134,7 +170,10 @@ public final class DivanChestRenderer {
 					int dimOutline = WaypointRenderer.dimColor(color, 0.35f);
 					int dimFill = (0x22 << 24) | (WaypointRenderer.dimColor(color, 0.35f) & 0x00FFFFFF);
 					AABB box = new AABB(ghost).inflate(0.02);
-					Gizmos.cuboid(box, GizmoStyle.strokeAndFill(dimOutline, outlineWidth, dimFill));
+					var ghostProps = Gizmos.cuboid(box, GizmoStyle.strokeAndFill(dimOutline, outlineWidth, dimFill));
+					if (walls) {
+						ghostProps.setAlwaysOnTop();
+					}
 				} catch (Exception ex) {
 					NucleusLog.ignored(ex);
 				}

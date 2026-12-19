@@ -136,11 +136,17 @@ include them when reporting a bug.
 
 This mod only shows information and plays sounds. It never clicks, moves,
 aims, sends chat or commands for you, and it doesn't change how your client
-talks to the server. Features that could look like ESP are built to stay
-inside the rules:
+talks to the server. It never reveals what the game hides: no outlines or
+lines through walls on players, mobs, NPCs or hidden loot.
 
-- NPC highlights and the Divan chest locator are off by default, have no
-  tracer lines, and are hidden behind blocks like normal blocks.
+- Waypoints can show through walls, because they mark spots you found or
+  worked out yourself.
+- The Divan chest locator works out the chest from the Metal Detector's
+  distance readings (what the game tells you), like a waypoint. Its line from
+  the crosshair and through-walls box are on by default; both can be turned
+  off in Mines & NPCs. The locator itself is off by default.
+- NPC highlights are off by default, have no lines, and are hidden behind
+  blocks like normal blocks.
 - Temple waypoints are placed by hotkey by default. The automatic mode
   (detecting the Door Guardians) is off by default.
 - "Mute metal detector" only stops the ding from playing in your own sound

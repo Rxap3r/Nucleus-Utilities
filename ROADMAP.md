@@ -7,10 +7,15 @@ and **profit tracking** for Crystal Nucleus runs, so those come first.
 ## Ground rules (apply to everything below)
 
 - **Hypixel rules first.** Only show information and play sounds. No clicking,
-  moving, aiming or sending chat/commands for the player, nothing drawn
-  through walls that reveals NPCs, mobs or loot, no tracer lines, and nothing
-  that changes how the client talks to the server. When in doubt, leave it out
-  or keep it off by default. See Hypixel's
+  moving, aiming or sending chat/commands for the player, and nothing that
+  changes how the client talks to the server. When in doubt, leave it out or
+  keep it off by default.
+- **Never reveal what the game hides.** Not allowed: ESP, meaning outlines or
+  lines through walls on players, mobs, NPCs or hidden loot that the client
+  knows about but the player can't see. Allowed: lines and through-wall
+  outlines for a spot the player placed or worked out from what the game
+  told them (waypoints, temple spots, the Divan chest worked out from the
+  Metal Detector's distance readings), like every waypoint mod does. See Hypixel's
   [Allowed Modifications](https://support.hypixel.net/hc/en-us/articles/6472550754962/).
 - Work on `dev`; `main` only gets versions that were tested in-game.
 - Keep saved data compatible: don't rename achievement ids or config keys
@@ -124,6 +129,9 @@ quick start was missed and the timer started later, often while placing.
   crystals and quest steps across lobbies, so a run started later skips them.
 - [x] **Tool farming in coins per hour** (owner's request): one set's
   farming time per run, measured or typed in by hand.
+- [x] **Divan chest locator**: the line from the crosshair and the
+  through-walls box are back (owner's decision, both on by default, each
+  with a setting). The ground rule now says what is and isn't okay.
 - The "under 30 seconds" joke achievement still unlocks from such a run
   (it's the only way to get it); nothing else does.
 

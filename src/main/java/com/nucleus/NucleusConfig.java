@@ -101,6 +101,10 @@ public class NucleusConfig {
 	// --- Divan chest locator (Mines of Divan, packet-driven) ---
 	public boolean divanChestEnabled = false;
 	public boolean divanChestText = true;
+	/** Divan chest locator: a line from the crosshair to the treasure. */
+	public boolean divanTracer = true;
+	/** Divan chest locator: box, line and label show through blocks. */
+	public boolean divanThroughWalls = true;
 	/** Mutes the metal-detector harp ding while the detector is held. */
 	public boolean divanMuteDetector = false;
 	/** RNGdle number-game overlay on every completed scavenged tool set. */

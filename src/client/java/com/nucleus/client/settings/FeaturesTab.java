@@ -56,7 +56,7 @@ public abstract class FeaturesTab extends WaypointsTab {
 				}
 				NucleusMod.CONFIG.save();
 			}).build();
-		tip(divanChestBox, "Works out where the buried treasure chest is\nfrom the Metal Detector's distance readings\nand marks it. Hides behind blocks (rule-safe).");
+		tip(divanChestBox, "Works out where the buried treasure chest is\nfrom the Metal Detector's distance readings\nand marks it.");
 		addRenderableWidget(divanChestBox);
 		y += rowH;
 
@@ -68,6 +68,26 @@ public abstract class FeaturesTab extends WaypointsTab {
 			}).build();
 		tip(divanTextBox, "Shows how far away the marked chest is.");
 		addRenderableWidget(divanTextBox);
+		y += rowH;
+
+		UiKit.NToggle divanTracerBox = UiKit.NToggle.builder(Component.literal("Line to the chest"), this.font)
+			.pos(cx - 150, y).selected(NucleusMod.CONFIG.divanTracer)
+			.onValueChange((box, val) -> {
+				NucleusMod.CONFIG.divanTracer = val;
+				NucleusMod.CONFIG.save();
+			}).build();
+		tip(divanTracerBox, "Draws a line from your crosshair to the\nmarked chest, so you can find it from afar.");
+		addRenderableWidget(divanTracerBox);
+		y += rowH;
+
+		UiKit.NToggle divanWallsBox = UiKit.NToggle.builder(Component.literal("Show chest through walls"), this.font)
+			.pos(cx - 150, y).selected(NucleusMod.CONFIG.divanThroughWalls)
+			.onValueChange((box, val) -> {
+				NucleusMod.CONFIG.divanThroughWalls = val;
+				NucleusMod.CONFIG.save();
+			}).build();
+		tip(divanWallsBox, "The chest's box, line and label show\nthrough blocks. Off: they hide behind\nblocks like normal blocks.");
+		addRenderableWidget(divanWallsBox);
 		y += rowH;
 
 		UiKit.NToggle divanMuteBox = UiKit.NToggle.builder(Component.literal("Mute metal detector"), this.font)

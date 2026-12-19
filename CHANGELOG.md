@@ -40,6 +40,11 @@
   ("4:30") in Mines & NPCs → "Tool farming in coins per hour". The profit
   HUD doesn't count farming twice if you farmed during its session. You can
   switch it off there too.
+- **Divan chest locator is easier to find from afar**: a line from your
+  crosshair to the chest, and the chest's box, line and label show through
+  blocks. Both are on by default, with their own switches in Mines & NPCs
+  ("Line to the chest", "Show chest through walls"). The chest is worked out
+  from the Metal Detector's readings, so it's like a waypoint.
 - **Divan's Alloy wheel win shows its pop-up again.** It used Hypixel's
   resource pack model, which can draw as nothing outside the inventory. It
   now shows your real Alloy from the inventory, or a stand-in ingot.
@@ -130,6 +135,8 @@
 - `CrystalMemory` keeps found and placed crystals and quest steps across
   lobbies (cleared on the 5th placement), and reads the tab list's crystal
   lines when Hypixel shows them. Tests in `CrystalMemoryTest`.
+- Config `divanTracer` and `divanThroughWalls` (default on). The ground
+  rule in CLAUDE.md and ROADMAP now spells out what's allowed.
 - Tool farming: `SpeedrunStore.toolFarmMs` / `toolFarmSets` (all-time,
   outside runs), config `profitCountsToolFarming` (default on) and
   `toolSetSeconds` (0 = measured). `Scavenger` now counts whenever either
