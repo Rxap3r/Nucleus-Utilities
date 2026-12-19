@@ -146,65 +146,75 @@ public abstract class WaypointsTab extends SpeedrunTab {
 		catWaypointsCustomY = y;
 		y += 14;
 
+		subLabel(y, "Place and remove (marks where you stand)");
+		y += 13;
 		// Full-width rebind so long key names never clip.
 		customKeybindButton = UiKit.NButton.create(customKeybindLabel(), btn -> {
 			listeningForKey = false;
 			listeningForRemoveLastKey = false;
 			listeningForCustomKey = true;
 		}).pos(cx - 150, y).size(300, 20).build();
-		tip(customKeybindButton, "Key that drops a waypoint at your feet.");
+		tip(customKeybindButton, "Click, then press a key: that key places a\nwaypoint where you stand, while you play.");
 		addRenderableWidget(customKeybindButton);
 		y += rowH;
-
-		Button setCustomButton = UiKit.NButton.create(Component.literal("Set custom waypoint"), btn -> {
-			Minecraft client = Minecraft.getInstance();
-			if (client.player != null) {
-				ModKeybinds.captureCustomFromPlayer(client);
-			}
-		}).pos(cx - 150, y).size(145, 20).build();
-		tip(setCustomButton, "Drop a waypoint where you stand.");
-		addRenderableWidget(setCustomButton);
-
-		UiKit.NToggle showCustomBox = UiKit.NToggle.builder(Component.literal("Show custom waypoints"), this.font)
-			.pos(cx + 5, y).selected(NucleusMod.CONFIG.showCustomWaypoint)
-			.onValueChange((box, val) -> {
-				NucleusMod.CONFIG.showCustomWaypoint = val;
-				NucleusMod.CONFIG.save();
-			}).build();
-		tip(showCustomBox, "Show your custom waypoints.");
-		addRenderableWidget(showCustomBox);
-		y += rowH;
-
 		removeLastKeybindButton = UiKit.NButton.create(removeLastKeybindLabel(), btn -> {
 			listeningForKey = false;
 			listeningForCustomKey = false;
 			listeningForRemoveLastKey = true;
 		}).pos(cx - 150, y).size(300, 20).build();
-		tip(removeLastKeybindButton, "Key that removes the newest waypoint.");
+		tip(removeLastKeybindButton, "Click, then press a key: that key removes\nthe waypoint you placed last.");
 		addRenderableWidget(removeLastKeybindButton);
 		y += rowH;
-
+		Button setCustomButton = UiKit.NButton.create(Component.literal("Place one here"), btn -> {
+			Minecraft client = Minecraft.getInstance();
+			if (client.player != null) {
+				ModKeybinds.captureCustomFromPlayer(client);
+			}
+		}).pos(cx - 150, y).size(145, 20).build();
+		tip(setCustomButton, "Marks the block you stand on, in this\nlobby: a route stop, a vein, a shortcut.\nShows as a box with its distance.");
+		addRenderableWidget(setCustomButton);
 		Button removeLastButton = UiKit.NButton.create(Component.literal("Remove last waypoint"), btn -> {
 			Minecraft client = Minecraft.getInstance();
 			ModKeybinds.removeLastCustom(client);
-		}).pos(cx - 150, y).size(145, 20).build();
-		tip(removeLastButton, "Remove the newest waypoint.");
+		}).pos(cx + 5, y).size(145, 20).build();
+		tip(removeLastButton, "Removes the waypoint you placed last.");
 		addRenderableWidget(removeLastButton);
+		y += rowH;
 		Button removeAllButton = UiKit.NButton.create(Component.literal("Remove all waypoints"), btn -> {
 			Waypoints.clearCustom();
 			NucleusMod.CONFIG.save();
 			ModChat.chat(Minecraft.getInstance(), Component.literal("§b[NUT] §fCustom waypoints cleared."));
-		}).pos(cx + 5, y).size(145, 20).build();
+		}).pos(cx - 150, y).size(300, 20).build();
 		tip(removeAllButton, "Remove all custom waypoints.");
 		addRenderableWidget(removeAllButton);
+		y += rowH + 4;
+		subLabel(y, "Show");
+		y += 13;
+		UiKit.NToggle showCustomBox = UiKit.NToggle.builder(Component.literal("Show custom waypoints"), this.font)
+			.pos(cx - 150, y).selected(NucleusMod.CONFIG.showCustomWaypoint)
+			.onValueChange((box, val) -> {
+				NucleusMod.CONFIG.showCustomWaypoint = val;
+				NucleusMod.CONFIG.save();
+			}).build();
+		tip(showCustomBox, "Show the waypoints you placed. Off: they\nstay saved but hidden.");
+		addRenderableWidget(showCustomBox);
 		y += rowH;
-
 		customColorButton = dropdownButton(cx - 150, y, 300, "customColor",
 			customColorLabel(NucleusMod.CONFIG.customWaypointColor), "Change the custom waypoint color.");
 		y += rowH;
 		y = dropdownList(cx, y, "customColor", colorChoices(), String.valueOf(NucleusMod.CONFIG.customWaypointColor),
 			v -> NucleusMod.CONFIG.customWaypointColor = Integer.parseInt(v));
-
+		UiKit.NToggle keepWpBox = UiKit.NToggle.builder(Component.literal("Keep waypoints when rejoining"), this.font)
+			.pos(cx - 150, y).selected(NucleusMod.CONFIG.keepWaypointsOnRejoin)
+			.onValueChange((box, val) -> {
+				NucleusMod.CONFIG.keepWaypointsOnRejoin = val;
+				NucleusMod.CONFIG.save();
+			}).build();
+		tip(keepWpBox, "Leaving a Hollows lobby saves its\nwaypoints. Come back to the same lobby\nwithin a day and they're put back.");
+		addRenderableWidget(keepWpBox);
+		y += rowH + 4;
+		subLabel(y, "Share with friends (copy as text)");
+		y += 13;
 		Button exportButton = UiKit.NButton.create(Component.literal("Export waypoints"), btn -> {
 			String data = Waypoints.exportCustom();
 			if (data.isEmpty()) {
@@ -221,7 +231,7 @@ public abstract class WaypointsTab extends SpeedrunTab {
 				NucleusLog.ignored(ex);
 			}
 		}).pos(cx - 150, y).size(145, 20).build();
-		tip(exportButton, "Copies your current waypoint data to clipboard.");
+		tip(exportButton, "Copies your waypoints as text, to\npaste in chat or Discord for a friend.");
 		addRenderableWidget(exportButton);
 		Button importButton = UiKit.NButton.create(Component.literal("Import waypoints"), btn -> {
 			String data = null;
@@ -239,19 +249,10 @@ public abstract class WaypointsTab extends SpeedrunTab {
 					"§b[NUT] §fImported §e" + n + " §fcustom waypoints."));
 			}
 		}).pos(cx + 5, y).size(145, 20).build();
-		tip(importButton, "Imports waypoints from your clipboard.");
+		tip(importButton, "Adds the waypoints a friend shared: copy\ntheir text first, then press this.");
 		addRenderableWidget(importButton);
 		y += rowH;
-
-		UiKit.NToggle keepWpBox = UiKit.NToggle.builder(Component.literal("Keep waypoints when rejoining"), this.font)
-			.pos(cx - 150, y).selected(NucleusMod.CONFIG.keepWaypointsOnRejoin)
-			.onValueChange((box, val) -> {
-				NucleusMod.CONFIG.keepWaypointsOnRejoin = val;
-				NucleusMod.CONFIG.save();
-			}).build();
-		tip(keepWpBox, "Leaving a Hollows lobby saves its waypoints. Come\nback to the same lobby within a day (same server,\nmatching day clock) and they're put back.");
-		addRenderableWidget(keepWpBox);
-		y += rowH + 4;
+		y += 4;
 		subLabel(y, "Look of all waypoints (temple and custom)");
 		y += 13;
 		UiKit.NToggle throughWallsBox = UiKit.NToggle.builder(Component.literal("Waypoints visible through walls"), this.font)
@@ -300,7 +301,7 @@ public abstract class WaypointsTab extends SpeedrunTab {
 		if (listeningForCustomKey) {
 			return Component.literal("> press a key <");
 		}
-		return Component.literal("Set waypoint hotkey: ").append(ModKeybinds.customBoundKeyLabel());
+		return Component.literal("Place hotkey: ").append(ModKeybinds.customBoundKeyLabel());
 	}
 
 	Component keybindLabel() {
@@ -314,7 +315,7 @@ public abstract class WaypointsTab extends SpeedrunTab {
 		if (listeningForRemoveLastKey) {
 			return Component.literal("> press a key <");
 		}
-		return Component.literal("Remove last waypoint hotkey: ").append(ModKeybinds.removeLastBoundKeyLabel());
+		return Component.literal("Remove-last hotkey: ").append(ModKeybinds.removeLastBoundKeyLabel());
 	}
 
 }

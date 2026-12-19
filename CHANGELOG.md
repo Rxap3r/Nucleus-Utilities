@@ -106,6 +106,9 @@
 - **Chest found sound has its own volume**: a "Chest found volume" slider
   under its Preview button (0–200 %, starts at 80 %), so you can make it
   louder or quieter without touching the other sounds.
+- **Waypoints page regrouped** into "Place and remove", "Show", "Share
+  with friends" and "Look of all waypoints", with clearer names ("Place
+  hotkey", "Place one here") and hover text that says what each one is for.
 - **Quest NPCs moved to a "General" tab** on the Crystals page (first of
   the tabs, for settings that cover all crystals), so the Hollows tab no
   longer has a page with one switch. "NPC boxes through walls" and
