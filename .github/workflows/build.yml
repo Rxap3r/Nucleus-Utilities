@@ -28,3 +28,5 @@ jobs:
         with:
           name: Artifacts
           path: build/libs/
+          # Test builds only; releases keep their own jar. Old ones fill the storage quota.
+          retention-days: 14
