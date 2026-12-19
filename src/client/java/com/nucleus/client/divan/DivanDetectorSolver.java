@@ -207,11 +207,11 @@ public final class DivanDetectorSolver {
 		tickCounter = 0;
 	}
 
-	/** The spot the "chest found" sound already played for this hunt. */
-	private static BlockPos announced = null;
+	/** True once the "chest found" sound played for this treasure. */
+	private static boolean announced = false;
 
 	private static void resetHunt() {
-		announced = null;
+		announced = false;
 		PREDICTED.clear();
 		VISIBLE.clear();
 		READINGS.clear();
@@ -648,10 +648,11 @@ public final class DivanDetectorSolver {
 		if (nearest != null) {
 			lastRealSpot = nearest;
 		}
-		// Settled on one spot: one sound per spot, so the next treasure (or
-		// a corrected spot) plays again.
-		if (VISIBLE.size() == 1 && !VISIBLE.get(0).equals(announced)) {
-			announced = VISIBLE.get(0);
+		// The first marker for this treasure appeared: one sound per
+		// treasure, as soon as the boxes show (usually two or three possible
+		// spots at first, narrowing to one as you get close).
+		if (!VISIBLE.isEmpty() && !announced) {
+			announced = true;
 			if (com.nucleus.NucleusMod.CONFIG.divanFoundSound && com.nucleus.NucleusMod.CONFIG.divanChestEnabled) {
 				com.nucleus.client.runs.ObjectiveSounds.playId(com.nucleus.NucleusMod.CONFIG.divanFoundSoundId, false);
 			}

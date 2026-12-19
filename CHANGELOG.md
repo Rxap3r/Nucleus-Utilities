@@ -45,8 +45,8 @@
   blocks. Both are on by default, with their own switches in Mines & NPCs
   ("Line to the chest", "Show chest through walls"). The chest is worked out
   from the Metal Detector's readings, so it's like a waypoint.
-- **Sound when the Divan chest is found**: once the locator settles on one
-  spot it plays a sound (note block pling by default). Pick any Minecraft
+- **Sound when the Divan chest is found**: as soon as the locator marks the
+  chest it plays a sound, once per treasure (note block pling by default). Pick any Minecraft
   sound in Mines & NPCs, with a Preview button; switch it off there too.
 - **Quest NPC boxes show through walls again** when "Highlight quest NPCs"
   is on (still off by default). New switch "NPC boxes through walls" in

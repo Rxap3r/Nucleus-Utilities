@@ -105,7 +105,7 @@ public class NucleusConfig {
 	public boolean divanTracer = true;
 	/** Divan chest locator: box, line and label show through blocks. */
 	public boolean divanThroughWalls = true;
-	/** Divan chest locator: a sound once it settles on one spot. */
+	/** Divan chest locator: a sound as soon as it marks the chest (once per treasure). */
 	public boolean divanFoundSound = true;
 	/** Which Minecraft sound that is (its id). */
 	public String divanFoundSoundId = "minecraft:block.note_block.pling";

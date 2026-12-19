@@ -96,7 +96,7 @@ public abstract class FeaturesTab extends WaypointsTab {
 				NucleusMod.CONFIG.divanFoundSound = val;
 				NucleusMod.CONFIG.save();
 			}).build();
-		tip(divanSoundBox, "Plays a sound once the locator settles\non one spot for the chest. Volume: the\nrun sound volume (Sounds section).");
+		tip(divanSoundBox, "Plays a sound as soon as the locator\nmarks the chest, once per treasure.\nVolume: the run sound volume (Sounds\nsection).");
 		addRenderableWidget(divanSoundBox);
 		y += rowH;
 
