@@ -45,6 +45,9 @@
   blocks. Both are on by default, with their own switches in Mines & NPCs
   ("Line to the chest", "Show chest through walls"). The chest is worked out
   from the Metal Detector's readings, so it's like a waypoint.
+- **Sound when the Divan chest is found**: once the locator settles on one
+  spot it plays a sound (note block pling by default). Pick any Minecraft
+  sound in Mines & NPCs, with a Preview button; switch it off there too.
 - **Quest NPC boxes show through walls again** when "Highlight quest NPCs"
   is on (still off by default). New switch "NPC boxes through walls" in
   Mines & NPCs, on by default. No lines.
@@ -138,7 +141,9 @@
 - `CrystalMemory` keeps found and placed crystals and quest steps across
   lobbies (cleared on the 5th placement), and reads the tab list's crystal
   lines when Hypixel shows them. Tests in `CrystalMemoryTest`.
-- Config `divanTracer`, `divanThroughWalls` and `npcThroughWalls` (default on). The ground
+- Config `divanTracer`, `divanThroughWalls` and `npcThroughWalls` (default on),
+  `divanFoundSound` and `divanFoundSoundId`. `ObjectiveSounds.playId` plays
+  any sound id at the run-sound volume. The ground
   rule in CLAUDE.md and ROADMAP now spells out what's allowed.
 - Tool farming: `SpeedrunStore.toolFarmMs` / `toolFarmSets` (all-time,
   outside runs), config `profitCountsToolFarming` (default on) and

@@ -105,6 +105,10 @@ public class NucleusConfig {
 	public boolean divanTracer = true;
 	/** Divan chest locator: box, line and label show through blocks. */
 	public boolean divanThroughWalls = true;
+	/** Divan chest locator: a sound once it settles on one spot. */
+	public boolean divanFoundSound = true;
+	/** Which Minecraft sound that is (its id). */
+	public String divanFoundSoundId = "minecraft:block.note_block.pling";
 	/** Mutes the metal-detector harp ding while the detector is held. */
 	public boolean divanMuteDetector = false;
 	/** RNGdle number-game overlay on every completed scavenged tool set. */
@@ -389,6 +393,9 @@ public class NucleusConfig {
 		jackpotZoomPct = range(jackpotZoomPct, 0, 100, d.jackpotZoomPct);
 		timerBg = range(timerBg, 0, 100, d.timerBg);
 		autoSafeModeRuns = range(autoSafeModeRuns, 1, 20, d.autoSafeModeRuns);
+		if (divanFoundSoundId == null || divanFoundSoundId.isBlank()) {
+			divanFoundSoundId = d.divanFoundSoundId;
+		}
 		if (objectiveSoundId == null || objectiveSoundId.isBlank()) {
 			objectiveSoundId = d.objectiveSoundId;
 		}

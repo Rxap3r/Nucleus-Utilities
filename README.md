@@ -144,7 +144,8 @@ lines through walls on players, mobs, NPCs or hidden loot.
 - The Divan chest locator works out the chest from the Metal Detector's
   distance readings (what the game tells you), like a waypoint. Its line from
   the crosshair and through-walls box are on by default; both can be turned
-  off in Mines & NPCs. The locator itself is off by default.
+  off in Mines & NPCs. The locator itself is off by default. It plays a
+  sound (your choice) once it has found the chest.
 - Quest NPC highlights (Yolkar, Professor Robot, the Keepers, the Door
   Guardians) are off by default and have no lines. When on, their boxes
   show through walls, since every player knows where these NPCs stand; turn

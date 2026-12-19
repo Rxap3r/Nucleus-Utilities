@@ -90,6 +90,34 @@ public abstract class FeaturesTab extends WaypointsTab {
 		addRenderableWidget(divanWallsBox);
 		y += rowH;
 
+		UiKit.NToggle divanSoundBox = UiKit.NToggle.builder(Component.literal("Sound when the chest is found"), this.font)
+			.pos(cx - 150, y).selected(NucleusMod.CONFIG.divanFoundSound)
+			.onValueChange((box, val) -> {
+				NucleusMod.CONFIG.divanFoundSound = val;
+				NucleusMod.CONFIG.save();
+			}).build();
+		tip(divanSoundBox, "Plays a sound once the locator settles\non one spot for the chest. Volume: the\nrun sound volume (Sounds section).");
+		addRenderableWidget(divanSoundBox);
+		y += rowH;
+
+		EditBox divanSoundIdBox = new UiKit.NEditBox(this.font, cx - 150, y + 1, 218, 18, Component.literal("Chest found sound"));
+		divanSoundIdBox.setMaxLength(80);
+		divanSoundIdBox.setValue(NucleusMod.CONFIG.divanFoundSoundId);
+		divanSoundIdBox.setHint(Component.literal("minecraft:block.note_block.pling"));
+		divanSoundIdBox.setResponder(text -> {
+			String v = text.trim();
+			NucleusMod.CONFIG.divanFoundSoundId = v.isEmpty() ? "minecraft:block.note_block.pling" : v;
+			NucleusMod.CONFIG.save();
+		});
+		tip(divanSoundIdBox, "Which Minecraft sound plays, by its id,\nfor example minecraft:entity.player.levelup.\nEmpty: the note block pling.");
+		addRenderableWidget(divanSoundIdBox);
+		Button divanSoundPreview = UiKit.NButton.create(Component.literal("Preview"), btn ->
+			com.nucleus.client.runs.ObjectiveSounds.playId(NucleusMod.CONFIG.divanFoundSoundId, true))
+			.pos(cx + 72, y).size(78, 20).build();
+		tip(divanSoundPreview, "Hear the chest found sound right now.");
+		addRenderableWidget(divanSoundPreview);
+		y += rowH;
+
 		UiKit.NToggle divanMuteBox = UiKit.NToggle.builder(Component.literal("Mute metal detector"), this.font)
 			.pos(cx - 150, y).selected(NucleusMod.CONFIG.divanMuteDetector)
 			.onValueChange((box, val) -> {

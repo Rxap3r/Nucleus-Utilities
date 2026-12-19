@@ -135,6 +135,7 @@ quick start was missed and the timer started later, often while placing.
 - [x] **Divan chest locator**: the line from the crosshair and the
   through-walls box are back (owner's decision, both on by default, each
   with a setting). The ground rule now says what is and isn't okay.
+- [x] **Divan chest found sound** (owner's request), with a choice of sound.
 - [x] **Quest NPC boxes through walls** again (switch on by default; the
   NPC boxes themselves stay off by default). No lines.
 - The "under 30 seconds" joke achievement still unlocks from such a run

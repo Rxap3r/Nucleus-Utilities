@@ -93,6 +93,22 @@ public final class ObjectiveSounds {
 		play(trigger, false, 1.0f);
 	}
 
+	/**
+	 * Plays one Minecraft sound by id at the run-sound volume (same bypass
+	 * rules). {@code force} plays even at 0% (the settings Preview button).
+	 */
+	public static void playId(String id, boolean force) {
+		Minecraft client = Minecraft.getInstance();
+		if (client == null || client.player == null) {
+			return;
+		}
+		float volume = NucleusMod.CONFIG.objectiveSoundVolume / 100f;
+		if (volume <= 0f && !force) {
+			return;
+		}
+		playVanilla(client, id, Math.max(0.01f, volume), 1.0f);
+	}
+
 	/** Config preview button: plays regardless of toggles. */
 	public static void preview() {
 		play(null, true, 1.0f);
@@ -198,11 +214,10 @@ public final class ObjectiveSounds {
 		if (NucleusMod.CONFIG.customSoundEnabled && playFile(volume, pitch)) {
 			return;
 		}
-		playVanilla(client, Math.max(0.01f, volume), pitch);
+		playVanilla(client, NucleusMod.CONFIG.objectiveSoundId, Math.max(0.01f, volume), pitch);
 	}
 
-	private static void playVanilla(Minecraft client, float volume, float pitch) {
-		String rawId = NucleusMod.CONFIG.objectiveSoundId;
+	private static void playVanilla(Minecraft client, String rawId, float volume, float pitch) {
 		Identifier loc;
 		try {
 			loc = (rawId == null || rawId.isBlank()) ? null : Identifier.parse(rawId.trim());
