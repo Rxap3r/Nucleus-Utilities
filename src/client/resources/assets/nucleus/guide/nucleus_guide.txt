@@ -38,7 +38,8 @@
 
 # Amethyst
 - Temple waypoints (settings: Crystals, Amethyst tab): press G where the higher-X Door Guardian stands, or use Automatic mode. Then go WP1, WP2, WP3 straight to the crystal room.
-- Armadillo cheese skips the parkour: ride your Armadillo pet into the wall, spam jump to reach the corner inside it, then get off the pet and keep jumping until you are out.
+- Armadillo cheese skips the parkour. Set up two Autopet rules, both on casting a fishing rod: one equips the Armadillo (except when it's already equipped), the other equips any other pet (except when that one is equipped). Casting the rod then swaps between the two.
+- Ride the Armadillo into the corner and cast the rod: the Armadillo is unequipped and you glitch into the wall. Inside it, cast again, get back on the Armadillo and cast once more to pass the second block (the wall is 2 blocks thick).
 - You still have to give a Jungle Key, otherwise the crystal is locked. The door then stays open until you claim it.
 - Speed and jump boosts don't work inside, so the parkour is all about safe, clean jumps. Lava sends you back to the door.
 - Wither Cloak blocks the arrow traps while you go through.
