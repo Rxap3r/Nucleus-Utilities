@@ -148,6 +148,10 @@ public final class Scavenger {
 		int afterTotal = totalCount(current);
 		if (afterTotal > beforeTotal) {
 			toolEvents += afterTotal - beforeTotal;
+			if (farming) {
+				NucleusMod.SPEEDRUN.toolFarmTools += afterTotal - beforeTotal;
+				farmDirty = true;
+			}
 		}
 		boolean fullNow = distinctCount(current) >= 4;
 		if (fullNow && !hadFullSet) {
@@ -168,6 +172,7 @@ public final class Scavenger {
 			return;
 		}
 		NucleusMod.SPEEDRUN.toolFarmMs = Math.max(0L, NucleusMod.SPEEDRUN.toolFarmMs + ms);
+		NucleusMod.SPEEDRUN.toolFarmToolMs = Math.max(0L, NucleusMod.SPEEDRUN.toolFarmToolMs + ms);
 		farmDirty = true;
 		long[] last = farmLog.peekLast();
 		if (last != null && now - last[0] < 60_000L) {
@@ -220,12 +225,16 @@ public final class Scavenger {
 		return setsCompleted * 3_600_000.0 / active;
 	}
 
-	/** Mean active time per completed full set (-1 when no set yet). */
+	/**
+	 * Mean active time per set of four tools this session (-1 before the
+	 * first four). By tools, not by "all four kinds held", so leftovers
+	 * from earlier don't make a set look a minute long.
+	 */
 	public static long avgSetMs() {
-		if (setsCompleted <= 0) {
+		if (toolEvents < 4) {
 			return -1L;
 		}
-		return activeMs() / setsCompleted;
+		return activeMs() * 4L / toolEvents;
 	}
 
 	public static int toolEvents() {

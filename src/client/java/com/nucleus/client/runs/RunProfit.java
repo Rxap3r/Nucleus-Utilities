@@ -122,17 +122,21 @@ public final class RunProfit {
 			return 0L;
 		}
 		return toolMsPerRun(com.nucleus.NucleusMod.CONFIG.toolSetSeconds,
-			com.nucleus.NucleusMod.SPEEDRUN.toolFarmMs, com.nucleus.NucleusMod.SPEEDRUN.toolFarmSets);
+			com.nucleus.NucleusMod.SPEEDRUN.toolFarmToolMs, com.nucleus.NucleusMod.SPEEDRUN.toolFarmTools);
 	}
 
-	static long toolMsPerRun(int ownSeconds, long farmedMs, int farmedSets) {
+	/** Tools needed for one run (one of each of the four kinds). */
+	public static final int TOOLS_PER_SET = 4;
+
+	/** Your own time, else measured farming time per four tools picked up, else 0. */
+	static long toolMsPerRun(int ownSeconds, long farmedMs, int farmedTools) {
 		if (ownSeconds > 0) {
 			return ownSeconds * 1000L;
 		}
-		if (farmedSets <= 0 || farmedMs <= 0L) {
+		if (farmedTools < TOOLS_PER_SET || farmedMs <= 0L) {
 			return 0L;
 		}
-		return farmedMs / farmedSets;
+		return farmedMs * TOOLS_PER_SET / farmedTools;
 	}
 
 	/**

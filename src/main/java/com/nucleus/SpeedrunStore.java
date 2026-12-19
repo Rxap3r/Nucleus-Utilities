@@ -159,6 +159,14 @@ public class SpeedrunStore {
 	public long toolFarmMs = 0;
 	public int toolFarmSets = 0;
 	/**
+	 * Tools picked up while farming, and the farming time counted since
+	 * this was added. A set is four tools: counting "a 4th kind appeared"
+	 * (toolFarmSets) made leftover tools from earlier look like a whole set
+	 * in a minute, so coins per hour uses these instead.
+	 */
+	public int toolFarmTools = 0;
+	public long toolFarmToolMs = 0;
+	/**
 	 * Crystal Nucleus RNG meter, read from Hypixel's RNG Meter menu and
 	 * counted on from there (+1,000 per finished run). {@code rngXp} -1 =
 	 * never synced. {@code rngTarget}: the selected drop's item id, or null.

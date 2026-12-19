@@ -227,7 +227,7 @@ public abstract class FeaturesTab extends WaypointsTab {
 				NucleusMod.CONFIG.save();
 			}
 		});
-		tip(setTimeBox, "Your own time to farm one full set\nof the four Scavenged tools, like\n4:30 or 5m. Leave it empty to use\nyour measured average (needs one set\nfarmed with this version).");
+		tip(setTimeBox, "Your own time to farm one full set\nof the four Scavenged tools, like\n4:30 or 5m. Leave it empty to use\nyour measured average: farming time\nper 4 tools picked up, saved for good\n(needs 4 tools farmed with this version).");
 		addRenderableWidget(setTimeBox);
 		Button measuredButton = UiKit.NButton.create(Component.literal("Use measured"), btn -> {
 			setTimeBox.setValue("");
@@ -363,12 +363,13 @@ public abstract class FeaturesTab extends WaypointsTab {
 
 	/** The measured tool-set time, as the box's grey hint. */
 	static String measuredSetHint() {
-		int sets = NucleusMod.SPEEDRUN.toolFarmSets;
-		if (sets <= 0) {
-			return "Measured: no set yet";
+		int tools = NucleusMod.SPEEDRUN.toolFarmTools;
+		if (tools < com.nucleus.client.runs.RunProfit.TOOLS_PER_SET) {
+			return "Measured: needs 4 tools";
 		}
-		return "Measured: " + com.nucleus.client.runs.RunProfit.minSec(NucleusMod.SPEEDRUN.toolFarmMs / sets)
-			+ " (" + sets + " set" + (sets == 1 ? "" : "s") + ")";
+		return "Measured: " + com.nucleus.client.runs.RunProfit.minSec(
+			NucleusMod.SPEEDRUN.toolFarmToolMs * com.nucleus.client.runs.RunProfit.TOOLS_PER_SET / tools)
+			+ " (" + tools + " tools)";
 	}
 
 	int buildHudSection(int cx, int y) {

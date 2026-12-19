@@ -14,6 +14,12 @@
   is right now (the meter makes it up to 3x likelier). Hypixel shows the
   meter only in that menu (no chat line, no tab widget), so opening it now
   and then keeps the count exact.
+- **Tool set time fixed**: the measured time per Scavenged tool set
+  counted a "set" whenever you held all four kinds again, so tools left
+  over from earlier made a set look about a minute long. It now counts
+  farming time per four tools picked up (one run's worth), saved for good.
+  It starts measuring again with this version; the box shows it as
+  "Measured: 5m 12s (123 tools)".
 - **RNG goal**: track a drop without selecting it in Hypixel's menu, so you
   can save up XP while still getting it normally. Pick it with "RNG goal"
   in Run → HUD (click: next, Shift-click: back; "Selected drop" follows the
