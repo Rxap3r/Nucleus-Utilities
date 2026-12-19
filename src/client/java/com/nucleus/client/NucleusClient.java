@@ -65,13 +65,18 @@ public class NucleusClient implements ClientModInitializer {
 	/**
 	 * An info HUD that steps aside while a menu is open (inventory, chests,
 	 * any screen but chat) when "Hide HUDs in menus" is on, so it doesn't
-	 * sit on top of other mods' menu overlays.
+	 * sit on top of other mods' menu overlays, and while the player list
+	 * (Tab) is held when "Hide HUDs on the player list" is on.
 	 */
 	private static net.fabricmc.fabric.api.client.rendering.v1.hud.HudElement hiddenInMenus(
 		net.fabricmc.fabric.api.client.rendering.v1.hud.HudElement hud) {
 		return (gfx, delta) -> {
+			Minecraft mc = Minecraft.getInstance();
+			if (NucleusMod.CONFIG.hideHudsOnTab && mc.options.keyPlayerList.isDown()) {
+				return;
+			}
 			if (NucleusMod.CONFIG.hideHudsInMenus) {
-				var screen = Minecraft.getInstance().gui.screen();
+				var screen = mc.gui.screen();
 				if (screen != null && !(screen instanceof net.minecraft.client.gui.screens.ChatScreen)) {
 					return;
 				}

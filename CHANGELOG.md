@@ -114,6 +114,9 @@
   your inventory, a chest or any other menu is open, the mod's HUDs step
   aside so they don't cover other mods' menu overlays. Chat keeps them,
   and the jackpot wheel still plays.
+- **Hide HUDs on the player list**: another switch next to it (off by
+  default) hides the mod's HUDs while you hold Tab, so the player list and
+  scoreboard aren't covered.
 - **Right-click a HUD in Move GUI elements** to open its settings page
   (for example the Bal timer opens Crystals → Topaz).
 - **Sound settings moved to where they belong**: there's no separate

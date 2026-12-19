@@ -200,6 +200,8 @@ public class NucleusConfig {
 	public boolean rngMeterHudLine = true;
 	/** The mod's info HUDs hide while a menu (inventory, chest...) is open. */
 	public boolean hideHudsInMenus = false;
+	/** The mod's info HUDs hide while the player list (Tab) is held. */
+	public boolean hideHudsOnTab = false;
 	/**
 	 * RNG meter goal: the drop the mod tracks progress to (item id), even
 	 * when nothing is selected in Hypixel's menu. Empty: the selected drop.

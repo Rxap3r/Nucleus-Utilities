@@ -416,7 +416,7 @@ public abstract class FeaturesTab extends WaypointsTab {
 		addRenderableWidget(rngHudBox);
 		y += rowH;
 
-		dropdownButton(cx - 150, y, 300, "rngGoal", rngGoalLabel(), "Which drop the RNG meter tracks. Pick one\nto follow your stored XP toward it without\nselecting it in Hypixel's menu; the mod tells\nyou in chat once you have enough. Selected\ndrop: follows what the menu has selected.");
+		dropdownButton(cx - 150, y, 300, "rngGoal", rngGoalLabel(), "Which drop the RNG meter tracks. Pick one\nto follow your stored XP toward it without\nselecting it in Hypixel's menu; the mod tells\nyou in chat once you have enough.\nSelected drop: follows the menu's choice.");
 		y += rowH;
 		java.util.List<Choice> goals = new java.util.ArrayList<>();
 		for (String id : com.nucleus.client.runs.RngMeter.goalChoices()) {
@@ -441,6 +441,16 @@ public abstract class FeaturesTab extends WaypointsTab {
 			}).build();
 		tip(hideInMenusBox, "Hides the mod's HUDs while your inventory,\na chest or any other menu is open, so they\ndon't cover other mods' menu overlays.\nChat keeps them. The wheel still plays.");
 		addRenderableWidget(hideInMenusBox);
+		y += rowH;
+
+		UiKit.NToggle hideOnTabBox = UiKit.NToggle.builder(Component.literal("Hide HUDs on the player list"), this.font)
+			.pos(cx - 150, y).selected(NucleusMod.CONFIG.hideHudsOnTab)
+			.onValueChange((box, val) -> {
+				NucleusMod.CONFIG.hideHudsOnTab = val;
+				NucleusMod.CONFIG.save();
+			}).build();
+		tip(hideOnTabBox, "Hides the mod's HUDs while you hold the\nplayer list key (Tab), so the list and\nscoreboard aren't covered. The wheel\nstill plays.");
+		addRenderableWidget(hideOnTabBox);
 		y += rowH;
 
 		IntSlider timerBgSlider = new IntSlider(cx - 150, y, 300, "HUD background", 0, 100,
