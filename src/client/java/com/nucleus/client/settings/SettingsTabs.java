@@ -536,16 +536,15 @@ public abstract class SettingsTabs extends AchievementsTab {
 		tip(pathBox, "Path to your .wav file.");
 		addRenderableWidget(pathBox);
 		Button browse = UiKit.NButton.create(Component.literal("Browse..."), btn -> {
-			String picked = com.nucleus.client.runs.ObjectiveSounds.browseWav();
-			if (picked != null) {
+			com.nucleus.client.runs.ObjectiveSounds.browseWavAsync(picked -> {
 				pathBox.setValue(picked);
 				ts.filePath = picked;
 				ts.customFile = true;
 				fileBox.setSelected(true);
 				NucleusMod.CONFIG.save();
-			}
+			});
 		}).pos(cx + 72, y).size(78, 20).build();
-		tip(browse, "Pick a .wav file from your computer.");
+		tip(browse, "Pick a .wav file from your computer. The picker opens in its own window; the game keeps running.");
 		addRenderableWidget(browse);
 		y += 22;
 		com.nucleus.client.ui.IntSlider vol = new com.nucleus.client.ui.IntSlider(x, y, 290, "Volume", 0, 200,

@@ -79,17 +79,16 @@ public abstract class SoundsTab extends GamblingTab {
 		tip(customPathBox, "Path to your .wav file.");
 		addRenderableWidget(customPathBox);
 		Button browseButton = UiKit.NButton.create(Component.literal("Browse..."), btn -> {
-			String picked = ObjectiveSounds.browseWav();
-			if (picked != null) {
+			com.nucleus.client.runs.ObjectiveSounds.browseWavAsync(picked -> {
 				customPathBox.setValue(picked);
 				NucleusMod.CONFIG.customSoundPath = picked;
 				NucleusMod.CONFIG.customSoundEnabled = true;
 				NucleusMod.CONFIG.save();
 				ModChat.chat(Minecraft.getInstance(), Component.literal(
 					"§b[NUT] §7Custom sound set. Press Preview to hear it."));
-			}
+			});
 		}).pos(cx + 5, y).size(145, 20).build();
-		tip(browseButton, "Pick a .wav file from your computer.");
+		tip(browseButton, "Pick a .wav file from your computer. The picker opens in its own window; the game keeps running.");
 		addRenderableWidget(browseButton);
 		y += rowH;
 

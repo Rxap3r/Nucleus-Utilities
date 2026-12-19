@@ -137,16 +137,15 @@ public abstract class FeaturesTab extends WaypointsTab {
 		tip(divanPathBox, "Path to your .wav file.");
 		addRenderableWidget(divanPathBox);
 		Button divanBrowse = UiKit.NButton.create(Component.literal("Browse..."), btn -> {
-			String picked = com.nucleus.client.runs.ObjectiveSounds.browseWav();
-			if (picked != null) {
+			com.nucleus.client.runs.ObjectiveSounds.browseWavAsync(picked -> {
 				divanPathBox.setValue(picked);
 				NucleusMod.CONFIG.divanFoundCustomPath = picked;
 				NucleusMod.CONFIG.divanFoundCustomEnabled = true;
 				divanCustomBox.setSelected(true);
 				NucleusMod.CONFIG.save();
-			}
+			});
 		}).pos(cx + 72, y).size(78, 20).build();
-		tip(divanBrowse, "Pick a .wav file from your computer.");
+		tip(divanBrowse, "Pick a .wav file from your computer. The picker opens in its own window; the game keeps running.");
 		addRenderableWidget(divanBrowse);
 		y += rowH;
 

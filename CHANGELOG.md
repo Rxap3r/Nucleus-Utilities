@@ -3,6 +3,11 @@
 ## 3.1.0 (not released yet)
 
 ### For players
+- **Browse... for custom sounds no longer freezes the game.** The file
+  picker now opens in its own window while the game keeps running, so
+  Hypixel no longer sees a frozen client (which could send you to limbo).
+  A chat line tells you it opened; Alt+Tab to it if it's behind the game.
+  Only one picker opens at a time.
 - **`/nut stats` is easier to read**: the stats come in groups (Times,
   Today, Profit, Splits) with a blank line between them, and the numbers
   line up in one column.
@@ -238,6 +243,9 @@
   bazaar (and when), saved from an earlier day, or the built-in estimates.
 
 ### Under the hood
+- `ObjectiveSounds.browseWavAsync(onPicked)` runs TinyFileDialogs on a
+  daemon thread and hands the path back with `Minecraft.execute`; all
+  three Browse buttons use it. `browseWav()` is now private.
 - `RngMeter` reads the RNG Meter menu's tooltips ("Stored Nucleus XP",
   "Nucleus XP: a/b", the selected drop), counts +1,000 per bundle and
   resets on the selected drop. XP per drop and the weight boost are from

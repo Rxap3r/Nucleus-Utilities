@@ -363,7 +363,41 @@ public final class ObjectiveSounds {
 	 * LWJGL's TinyFileDialogs (shipped with Minecraft) instead of AWT, which
 	 * can freeze or crash inside the game window, especially on macOS.
 	 */
-	public static String browseWav() {
+	private static final java.util.concurrent.atomic.AtomicBoolean PICKER_OPEN =
+		new java.util.concurrent.atomic.AtomicBoolean();
+
+	/**
+	 * Opens the file picker on its own thread so the game keeps running (and
+	 * keeps answering the server) while it's open. The picked path is handed
+	 * to {@code onPicked} on the game thread; nothing happens on cancel. Only
+	 * one picker can be open at a time.
+	 */
+	public static void browseWavAsync(java.util.function.Consumer<String> onPicked) {
+		net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getInstance();
+		if (!PICKER_OPEN.compareAndSet(false, true)) {
+			com.nucleus.client.ModChat.chat(mc, net.minecraft.network.chat.Component.literal(
+				"§b[NUT] §7The file picker is already open. Alt+Tab to it if you can't see it."));
+			return;
+		}
+		com.nucleus.client.ModChat.chat(mc, net.minecraft.network.chat.Component.literal(
+			"§b[NUT] §7File picker opened in its own window. Alt+Tab to it if you can't see it."));
+		Thread thread = new Thread(() -> {
+			String picked = null;
+			try {
+				picked = browseWav();
+			} finally {
+				PICKER_OPEN.set(false);
+			}
+			if (picked != null) {
+				String path = picked;
+				mc.execute(() -> onPicked.accept(path));
+			}
+		}, "nucleus-file-picker");
+		thread.setDaemon(true);
+		thread.start();
+	}
+
+	private static String browseWav() {
 		try (org.lwjgl.system.MemoryStack stack = org.lwjgl.system.MemoryStack.stackPush()) {
 			File desktop = new File(System.getProperty("user.home"), "Desktop");
 			String start = (desktop.isDirectory() ? desktop : new File(System.getProperty("user.home")))
