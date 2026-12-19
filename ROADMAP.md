@@ -15,7 +15,10 @@ and **profit tracking** for Crystal Nucleus runs, so those come first.
   knows about but the player can't see. Allowed: lines and through-wall
   outlines for a spot the player placed or worked out from what the game
   told them (waypoints, temple spots, the Divan chest worked out from the
-  Metal Detector's distance readings), like every waypoint mod does. See Hypixel's
+  Metal Detector's distance readings), like every waypoint mod does.
+  One exception (owner's decision): boxes, no lines, through walls on the
+  fixed quest NPCs (Yolkar, Robot, Keepers, Door Guardians), whose spots
+  every player knows. The NPC boxes themselves stay off by default. See Hypixel's
   [Allowed Modifications](https://support.hypixel.net/hc/en-us/articles/6472550754962/).
 - Work on `dev`; `main` only gets versions that were tested in-game.
 - Keep saved data compatible: don't rename achievement ids or config keys
@@ -132,6 +135,8 @@ quick start was missed and the timer started later, often while placing.
 - [x] **Divan chest locator**: the line from the crosshair and the
   through-walls box are back (owner's decision, both on by default, each
   with a setting). The ground rule now says what is and isn't okay.
+- [x] **Quest NPC boxes through walls** again (switch on by default; the
+  NPC boxes themselves stay off by default). No lines.
 - The "under 30 seconds" joke achievement still unlocks from such a run
   (it's the only way to get it); nothing else does.
 

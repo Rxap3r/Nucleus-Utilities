@@ -12,7 +12,8 @@ import com.nucleus.client.jackpot.JackpotAnimation;
 
 /**
  * Renders the mob markers as hitbox-sized boxes (Gizmos, same style as the
- * waypoint renderer). Rule-safe: depth-tested, never drawn through walls. Colors
+ * waypoint renderer), through blocks unless "NPC boxes through walls" is
+ * off. Only the fixed quest NPCs everyone knows the spots of. Colors
  * follow the speedrun splits: Yolkar orange, Robot light blue, Keepers
  * green (Jade), Door Guardian purple (Amethyst).
  */
@@ -59,8 +60,11 @@ public final class NpcHighlightRenderer {
 			try {
 				int color = colorFor(entry.getKey());
 				int fill = (0x55 << 24) | (color & 0x00FFFFFF);
-				// Fill only, no outline, depth-tested (hidden behind blocks).
-				Gizmos.cuboid(entry.getValue(), GizmoStyle.fill(fill));
+				// Fill only, no outline. Through blocks unless switched off.
+				var props = Gizmos.cuboid(entry.getValue(), GizmoStyle.fill(fill));
+				if (NucleusMod.CONFIG.npcThroughWalls) {
+					props.setAlwaysOnTop();
+				}
 			} catch (Exception e) {
 				// One bad marker must never hide the rest.
 				NucleusMod.LOGGER.debug("Mob marker gizmo failed: {}", e.getMessage());

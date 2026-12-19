@@ -145,8 +145,10 @@ lines through walls on players, mobs, NPCs or hidden loot.
   distance readings (what the game tells you), like a waypoint. Its line from
   the crosshair and through-walls box are on by default; both can be turned
   off in Mines & NPCs. The locator itself is off by default.
-- NPC highlights are off by default, have no lines, and are hidden behind
-  blocks like normal blocks.
+- Quest NPC highlights (Yolkar, Professor Robot, the Keepers, the Door
+  Guardians) are off by default and have no lines. When on, their boxes
+  show through walls, since every player knows where these NPCs stand; turn
+  that off with "NPC boxes through walls".
 - Temple waypoints are placed by hotkey by default. The automatic mode
   (detecting the Door Guardians) is off by default.
 - "Mute metal detector" only stops the ding from playing in your own sound

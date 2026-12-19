@@ -168,8 +168,18 @@ public abstract class FeaturesTab extends WaypointsTab {
 				NucleusMod.CONFIG.mobHighlightEnabled = val;
 				NucleusMod.CONFIG.save();
 			}).build();
-		tip(mobBox, "Boxes around the NPCs you hand items to:\nKing Yolkar, Professor Robot, the Keepers\nand the Door Guardians. Remembered per lobby.\nBoxes hide behind blocks (rule-safe).");
+		tip(mobBox, "Boxes around the NPCs you hand items to:\nKing Yolkar, Professor Robot, the Keepers\nand the Door Guardians. Remembered per lobby.");
 		addRenderableWidget(mobBox);
+		y += rowH;
+
+		UiKit.NToggle npcWallsBox = UiKit.NToggle.builder(Component.literal("NPC boxes through walls"), this.font)
+			.pos(cx - 150, y).selected(NucleusMod.CONFIG.npcThroughWalls)
+			.onValueChange((box, val) -> {
+				NucleusMod.CONFIG.npcThroughWalls = val;
+				NucleusMod.CONFIG.save();
+			}).build();
+		tip(npcWallsBox, "The quest NPC boxes show through blocks.\nOff: they hide behind blocks like normal\nblocks. Needs \"Highlight quest NPCs\" on.");
+		addRenderableWidget(npcWallsBox);
 		y += rowH;
 
 		Button mobClearButton = UiKit.NButton.create(Component.literal("Forget NPC spots"), btn -> {

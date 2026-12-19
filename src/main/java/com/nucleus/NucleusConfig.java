@@ -150,6 +150,8 @@ public class NucleusConfig {
 
 	// --- Mob highlights (colors follow the speedrun splits) ---
 	public boolean mobHighlightEnabled = false;
+	/** Quest NPC boxes show through blocks (the NPC boxes themselves stay off by default). */
+	public boolean npcThroughWalls = true;
 
 	// --- Jackpot rare-drop animation ---
 	public boolean jackpotEnabled = true;
