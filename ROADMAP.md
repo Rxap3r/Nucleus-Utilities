@@ -200,11 +200,10 @@ Sapphire tabs are still short; new features for those crystals go there.
 
 ## Ideas (maybe)
 
-- **RNG meter tracker** (owner's idea): keep track of the Crystal Nucleus
-  RNG meter: XP so far, XP still needed for the chosen drop (like Divan's
-  Alloy), and how many more runs that is at your average XP per run. Show
-  it in Run History and maybe a small HUD line. Needs: where Hypixel shows
-  the meter (menu or chat line after a bundle) to read the numbers from.
+- [x] **RNG meter tracker** (owner's idea, `RngMeter`): synced from
+  Hypixel's RNG Meter menu, then +1,000 Nucleus XP per run; profit HUD line
+  and `/nut rng`. Maybe later: a Run History tile, and a reminder to open
+  the menu after many runs without a sync.
 
 - Session goals ("10 runs today") with a small progress bar.
 - More "share a lobby with X" achievements: add a line to

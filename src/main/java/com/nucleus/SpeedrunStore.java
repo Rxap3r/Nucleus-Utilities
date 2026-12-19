@@ -158,6 +158,16 @@ public class SpeedrunStore {
 	 */
 	public long toolFarmMs = 0;
 	public int toolFarmSets = 0;
+	/**
+	 * Crystal Nucleus RNG meter, read from Hypixel's RNG Meter menu and
+	 * counted on from there (+1,000 per finished run). {@code rngXp} -1 =
+	 * never synced. {@code rngTarget}: the selected drop's item id, or null.
+	 */
+	public long rngXp = -1;
+	public String rngTarget = null;
+	public long rngSyncedAt = 0;
+	/** Runs counted since the menu was last read (the sync gets less sure with time). */
+	public int rngRunsSinceSync = 0;
 	/** One finished speedrun: totals, per-split breakdown, bundle loot. */
 	public static class RunRecord {
 		public long finishedAt = 0;

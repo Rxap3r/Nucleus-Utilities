@@ -1,0 +1,83 @@
+package com.nucleus.client.runs;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.util.List;
+
+import org.junit.jupiter.api.Test;
+
+/** Reading the Crystal Nucleus RNG Meter menu, and the runs-left maths. */
+class RngMeterTest {
+	private static RngMeter.MenuItem item(String name, String... lore) {
+		return new RngMeter.MenuItem(name, List.of(lore));
+	}
+
+	/** Tooltip text as in the wiki's copy of the menu (colours already removed). */
+	private static final RngMeter.MenuItem HEADER_NONE = item("RNG Meter", "Crystal Nucleus", "",
+		"Your Crystal Nucleus RNG Meter fills", "with 1,000 Nucleus XP every time you", "complete the Crystal Nucleus!", "",
+		"You don't have an RNG drop", "selected. Choose one to start", "progressing towards it!", "", "Stored Nucleus XP: 0");
+
+	@Test
+	void readsAnEmptyMeterWithNothingSelected() {
+		RngMeter.MenuRead r = RngMeter.readMenu(List.of(HEADER_NONE,
+			item("Pickonimbus 2000", "Odds: Rare (3.2551%)", "", "Nucleus XP: 0/4,000", "", "Click to select!")));
+		assertEquals(0, r.xp());
+		assertNull(r.target());
+		assertTrue(r.noneSelected());
+	}
+
+	@Test
+	void readsTheSelectedDropFromItsTooltip() {
+		RngMeter.MenuRead r = RngMeter.readMenu(List.of(
+			item("RNG Meter", "Crystal Nucleus", "Stored Nucleus XP: 312,000"),
+			item("Pickonimbus 2000", "Nucleus XP: 4,000/4,000", "Click to select!"),
+			item("Divan's Alloy", "Odds: RNGesus Incarnate (0.0055%)", "Nucleus XP: 312,000/1,000,000", "",
+				"SELECTED", "Click to deselect!")));
+		assertEquals(312_000, r.xp());
+		assertEquals("DIVAN_ALLOY", r.target());
+		assertFalse(r.noneSelected());
+	}
+
+	@Test
+	void readsASelectedDropLine() {
+		RngMeter.MenuRead r = RngMeter.readMenu(List.of(
+			item("Crystal Nucleus", "Selected Drop: Quick Claw", "Stored Nucleus XP: 45,000")));
+		assertEquals("PET_ITEM_QUICK_CLAW", r.target());
+		assertEquals(45_000, r.xp());
+	}
+
+	@Test
+	void ignoresOtherRngMeters() {
+		// Dungeon and slayer meters show other XP, never Nucleus XP.
+		assertNull(RngMeter.readMenu(List.of(item("Catacombs (F7)", "Stored Dungeon Score: 1,200"),
+			item("Revenant Horror", "Slayer XP: 500/1,000"))));
+	}
+
+	@Test
+	void runsLeftAndBoost() {
+		RngMeter.Status st = new RngMeter.Status(312_000, "DIVAN_ALLOY", 1_000_000);
+		assertEquals(688, st.runsLeft());
+		assertEquals(0.312, st.progress(), 1e-9);
+		assertEquals(1.624, st.boost(), 1e-9);
+		assertEquals("RNG: Divan's Alloy 31% • 688 runs", RngMeter.hudLine(st));
+		RngMeter.Status full = new RngMeter.Status(1_004_000, "DIVAN_ALLOY", 1_000_000);
+		assertEquals(0, full.runsLeft());
+		assertEquals(3.0, full.boost());
+		assertEquals("RNG: Divan's Alloy 100% • guaranteed", RngMeter.hudLine(full));
+		// 999 XP short still needs a whole run.
+		assertEquals(1, new RngMeter.Status(3_001, "PICKONIMBUS", 4_000).runsLeft());
+		assertEquals("RNG meter: open it once to sync", RngMeter.hudLine(new RngMeter.Status(-1, null, -1)));
+		assertEquals(688 * 300_000L / 3_600_000.0, RngMeter.hoursLeft(st, 300_000L), 1e-9);
+	}
+
+	@Test
+	void everyMeterDropHasOddsAndAName() {
+		for (String id : RngMeter.REQUIRED.keySet()) {
+			assertTrue(BundleOdds.perRoll(id) > 0, id);
+			assertFalse(BundleOdds.name(id).equals(id), id);
+		}
+	}
+}

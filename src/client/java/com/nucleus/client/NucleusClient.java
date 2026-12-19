@@ -264,6 +264,7 @@ public class NucleusClient implements ClientModInitializer {
 		NpcTradeWatch.tick(client);
 		DivanDetectorSolver.tick(client);
 		com.nucleus.client.divan.DetectorMute.tick(client);
+		com.nucleus.client.runs.RngMeter.tick(client);
 		// No outside-GUI text besides waypoints + timers + jackpot by design.
 	}
 }

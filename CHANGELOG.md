@@ -3,6 +3,17 @@
 ## 3.1.0 (not released yet)
 
 ### For players
+- **RNG meter tracker**: the mod now follows your Crystal Nucleus RNG
+  meter. Open Hypixel's RNG Meter menu once (Heart of the Mountain → RNG
+  Meter → Crystal Nucleus) and it reads your stored Nucleus XP and selected
+  drop; after that each finished run adds 1,000 XP, and getting the
+  selected drop starts it from 0. A new line on the profit HUD shows it
+  ("RNG: Divan's Alloy 31% • 688 runs"; switch "RNG meter on the profit
+  HUD" in HUD). `/nut rng` gives the full readout: XP, runs left, about how
+  many hours of runs that is at your pace, and how much likelier the drop
+  is right now (the meter makes it up to 3x likelier). Hypixel shows the
+  meter only in that menu (no chat line, no tab widget), so opening it now
+  and then keeps the count exact.
 - **Luck vs. the official odds**: the drops page (`/nut session`) has a new
   **Luck** button. For every item it shows how many you got, how many the
   bundle's official odds give over the same runs, your luck (2x = twice as
@@ -165,6 +176,11 @@
   bazaar (and when), saved from an earlier day, or the built-in estimates.
 
 ### Under the hood
+- `RngMeter` reads the RNG Meter menu's tooltips ("Stored Nucleus XP",
+  "Nucleus XP: a/b", the selected drop), counts +1,000 per bundle and
+  resets on the selected drop. XP per drop and the weight boost are from
+  the wiki. Saved in `SpeedrunStore` (`rngXp`, `rngTarget`); tests in
+  `RngMeterTest`. New config `rngMeterHudLine`.
 - `BundleOdds` holds the wiki's Crystal Nucleus drop table (total weight
   307,212), works out rolls per bundle from the items whose rolls can be
   counted, and gives got/expected rows and an average bundle's value. Tests

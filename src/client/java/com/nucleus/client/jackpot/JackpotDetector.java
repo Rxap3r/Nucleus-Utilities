@@ -132,6 +132,8 @@ public final class JackpotDetector {
 			// Run history keeps the latest bundle only: a new block wipes
 			// whatever the previous one collected.
 			SpeedrunManager.noteBundleBlockStart();
+			// Every bundle means a finished run: +1,000 Nucleus XP on the RNG meter.
+			com.nucleus.client.runs.RngMeter.onBundle();
 			return;
 		}
 		if (line.timedOut()) {
@@ -165,6 +167,7 @@ public final class JackpotDetector {
 			// Run history: every framed loot line, verbatim (amounts included).
 			// Recorded even with the wheel switched off.
 			SpeedrunManager.noteBundleLoot(HollowsDetector.stripFormatting(raw).trim());
+			com.nucleus.client.runs.RngMeter.onLoot(HollowsDetector.stripFormatting(raw).trim());
 		}
 
 		if (!NucleusMod.CONFIG.jackpotEnabled) {

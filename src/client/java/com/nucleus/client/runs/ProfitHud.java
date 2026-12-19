@@ -114,7 +114,7 @@ public final class ProfitHud implements HudElement {
 		Long perHour = s.perHour(System.currentTimeMillis(), RunProfit.toolMsPerRun(),
 			s.firstStart() > 0L ? com.nucleus.client.divan.Scavenger.farmMsSince(s.firstStart()) : 0L);
 		boolean none = s.priced == 0;
-		return new String[] {
+		String[] base = new String[] {
 			"Loot value: " + (none ? "--" : RunProfit.coins(s.loot, false)),
 			"Costs (key + " + (NucleusMod.CONFIG.nucleusUsesApparatus ? "apparatus" : "parts") + "): "
 				+ (none ? "--" : RunProfit.coins(-s.costs, true)),
@@ -122,13 +122,25 @@ public final class ProfitHud implements HudElement {
 			"Runs: " + s.runs,
 			"Profit/hour: " + (perHour == null ? "--" : RunProfit.coins(perHour, true)),
 		};
+		if (!NucleusMod.CONFIG.rngMeterHudLine) {
+			return base;
+		}
+		String[] withRng = java.util.Arrays.copyOf(base, base.length + 1);
+		withRng[base.length] = RngMeter.hudLine(RngMeter.status());
+		return withRng;
 	}
 
 	public static int[] colors(Session s) {
 		boolean none = s.priced == 0;
 		int money = none ? 0xFFAAAAAA : s.profit < 0 ? 0xFFFF5A5A : 0xFF62E06A;
-		return new int[] { none ? 0xFFAAAAAA : 0xFFE8E8F0, none ? 0xFFAAAAAA : 0xFFFF8A80, money, 0xFFFFFFFF,
+		int[] base = { none ? 0xFFAAAAAA : 0xFFE8E8F0, none ? 0xFFAAAAAA : 0xFFFF8A80, money, 0xFFFFFFFF,
 			0xFFFFD34A };
+		if (!NucleusMod.CONFIG.rngMeterHudLine) {
+			return base;
+		}
+		int[] withRng = java.util.Arrays.copyOf(base, base.length + 1);
+		withRng[base.length] = RngMeter.status().synced() ? 0xFFFF77FF : 0xFFAAAAAA;
+		return withRng;
 	}
 
 	@Override

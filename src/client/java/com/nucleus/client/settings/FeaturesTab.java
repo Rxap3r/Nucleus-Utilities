@@ -356,6 +356,16 @@ public abstract class FeaturesTab extends WaypointsTab {
 		addRenderableWidget(profitHudBox);
 		y += rowH;
 
+		UiKit.NToggle rngLineBox = UiKit.NToggle.builder(Component.literal("RNG meter on the profit HUD"), this.font)
+			.pos(cx - 150, y).selected(NucleusMod.CONFIG.rngMeterHudLine)
+			.onValueChange((box, val) -> {
+				NucleusMod.CONFIG.rngMeterHudLine = val;
+				NucleusMod.CONFIG.save();
+			}).build();
+		tip(rngLineBox, "Adds your Crystal Nucleus RNG meter to the\nprofit HUD: selected drop, % and runs left.\nOpen Hypixel's RNG Meter menu once to sync;\nthen each run adds 1,000 XP. Also: /nut rng");
+		addRenderableWidget(rngLineBox);
+		y += rowH;
+
 		IntSlider timerBgSlider = new IntSlider(cx - 150, y, 300, "HUD background", 0, 100,
 			NucleusMod.CONFIG.timerBg, "%", v -> NucleusMod.CONFIG.timerBg = v);
 		tip(timerBgSlider, "How dark the box behind the HUD text is.");

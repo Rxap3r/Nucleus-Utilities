@@ -191,6 +191,8 @@ public class NucleusConfig {
 
 	// --- Profit HUD (Crystal Hollows) ---
 	public boolean profitHudEnabled = true;
+	/** Profit HUD: one more line with the Crystal Nucleus RNG meter. */
+	public boolean rngMeterHudLine = true;
 	public int profitHudX = 10;
 	public int profitHudY = 180;
 	public float profitHudScale = 1.0f;
