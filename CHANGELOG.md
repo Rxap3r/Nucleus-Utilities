@@ -48,6 +48,10 @@
 - **Sound when the Divan chest is found**: as soon as the locator marks the
   chest it plays a sound, once per treasure (note block pling by default). Pick any Minecraft
   sound in Mines & NPCs, with a Preview button; switch it off there too.
+- **"Mute metal detector" no longer lets a ding slip through** right after
+  you switch items, open a chest or warp: the mute now holds for 2 seconds
+  after the detector was last in your hand. The mod's own sounds (like the
+  chest found pling) are never muted by it.
 - **Hide Metal Detector finds in chat**: new switch in Mines & NPCs (off by
   default) that hides the "You found ... with your Metal Detector!" lines.
   The locator, sounds and stats still see them.
@@ -147,6 +151,9 @@
 - `CrystalMemory` keeps found and placed crystals and quest steps across
   lobbies (cleared on the 5th placement), and reads the tab list's crystal
   lines when Hypixel shows them. Tests in `CrystalMemoryTest`.
+- `DetectorMute` keeps a 2 s grace after the detector was last held
+  (`isRecent`, test in `DetectorMuteTest`) and skips the mod's own sounds
+  (`ownSound`, set by `ObjectiveSounds.playVanilla`).
 - Config `divanTracer`, `divanThroughWalls` and `npcThroughWalls` (default on),
   `divanFoundSound`, `divanFoundSoundId` and `hideDetectorFinds` (hidden
   through Fabric's `ALLOW_GAME`, after the packet hook has read the line;

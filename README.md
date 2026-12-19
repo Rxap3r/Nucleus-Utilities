@@ -158,6 +158,29 @@ lines through walls on players, mobs, NPCs or hidden loot.
 Using any mod on Hypixel is at your own risk. See Hypixel's
 [Allowed Modifications](https://support.hypixel.net/hc/en-us/articles/6472550754962/).
 
+## History
+
+NUT started in September 2026 as a fork of **Mado's Nucleus Utilities**
+(CC0): temple waypoints, a Bal timer, the jackpot wheel, a basic run timer
+and achievements, configured with `/madobrick`.
+
+Since then it has been audited (no malware), rebuilt and grown into its own
+mod under **XReap3r** ([Rxap3r](https://github.com/Rxap3r)). The main steps:
+
+- **3.0.0** (2026-12-18): new name (NUT), Minecraft 26.2, rule-safe
+  features, clearer settings with hover help, the run checklist and guide,
+  profit tracking (profit HUD, drops page, your own prices, Run History
+  summary and CSV export), wheel stats, themes and sound packs, the HUD
+  editor, shortcut commands and holiday effects.
+- **3.1.0** (coming): a run timer that starts at the first crystal and
+  survives warping out, skips crystals you already have and flags
+  impossible runs; coins per hour that counts tool farming; a clearer Divan
+  chest locator (line, through walls, found sound); fairer wheel power,
+  luck and border hovers; tidier settings in 12 sections.
+
+Every change since 3.0.0 is listed in [CHANGELOG.md](CHANGELOG.md), and the
+full dated record is the repository's commit history.
+
 ## License
 
 Licensed under the GNU Lesser General Public License v3.0 or later (see

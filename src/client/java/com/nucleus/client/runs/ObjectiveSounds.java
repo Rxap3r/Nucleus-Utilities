@@ -249,9 +249,13 @@ public final class ObjectiveSounds {
 			return;
 		}
 		try {
+			// The mod's own sounds are never caught by "Mute metal detector".
+			com.nucleus.client.divan.DetectorMute.ownSound = true;
 			client.player.playSound(event, volume, pitch);
 		} catch (Exception ex) {
 			NucleusLog.ignored(ex);
+		} finally {
+			com.nucleus.client.divan.DetectorMute.ownSound = false;
 		}
 	}
 
