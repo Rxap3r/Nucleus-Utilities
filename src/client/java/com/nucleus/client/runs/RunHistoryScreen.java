@@ -486,7 +486,7 @@ public class RunHistoryScreen extends Screen {
 		long[] st = stats;
 		int n = (int) st[3];
 		long avgMs = NucleusMod.SPEEDRUN.trimmedAverageMs();
-		Long perHour = n == 0 ? null : coinsPerHour(st[0], avgMs);
+		Long perHour = n == 0 ? null : coinsPerHour(st[0], avgMs, RunProfit.toolMsPerRun());
 		String[][] tiles = {
 			{ "PROFIT / RUN", n == 0 ? "--" : coins(st[0], true) },
 			{ "COINS / HOUR", perHour == null ? "--" : coins(perHour, true) },
@@ -524,6 +524,20 @@ public class RunHistoryScreen extends Screen {
 				gfx.centeredText(this.font, tiles[i][1], 0, 0, vc);
 			} finally {
 				pose.popMatrix();
+			}
+			// Coins per hour counts one tool set's farming per run: say so.
+			long tool = RunProfit.toolMsPerRun();
+			if (i == 1 && perHour != null && tool > 0) {
+				String note = "§7incl. " + RunProfit.minSec(tool) + " tools/run";
+				float ns = Math.min(0.6f, (tw - 4) / (float) Math.max(1, this.font.width(note)));
+				pose.pushMatrix();
+				try {
+					pose.translate(tx + tw / 2f, 68.5f);
+					pose.scale(ns, ns);
+					gfx.centeredText(this.font, note, 0, 0, 0xFFFFFFFF);
+				} finally {
+					pose.popMatrix();
+				}
 			}
 		}
 		String count = String.format(Locale.ROOT, "%,d", runCount) + " run" + (runCount == 1 ? "" : "s");

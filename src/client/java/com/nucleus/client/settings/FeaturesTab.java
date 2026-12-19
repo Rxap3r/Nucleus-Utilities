@@ -107,6 +107,39 @@ public abstract class FeaturesTab extends WaypointsTab {
 		addRenderableWidget(divanChestColorButton);
 		y += rowH;
 
+		subLabel(y, "Tool farming in coins per hour");
+		y += 13;
+		UiKit.NToggle farmBox = UiKit.NToggle.builder(Component.literal("Count tool farming in coins/hour"), this.font)
+			.pos(cx - 150, y).selected(NucleusMod.CONFIG.profitCountsToolFarming)
+			.onValueChange((box, val) -> {
+				NucleusMod.CONFIG.profitCountsToolFarming = val;
+				NucleusMod.CONFIG.save();
+			}).build();
+		tip(farmBox, "Every run uses one set of Scavenged\ntools, and farming it takes time too.\nOn: coins per hour (Run History, profit\nHUD, /nut runs) adds one set's farming\ntime to every run. Measured in the\nMines of Divan outside runs, or type\nyour own time below.");
+		addRenderableWidget(farmBox);
+		y += rowH;
+
+		EditBox setTimeBox = new UiKit.NEditBox(this.font, cx - 150, y + 1, 168, 18, Component.literal("Time per tool set"));
+		setTimeBox.setMaxLength(10);
+		setTimeBox.setValue(NucleusMod.CONFIG.toolSetSeconds > 0 ? minSecTyped(NucleusMod.CONFIG.toolSetSeconds) : "");
+		setTimeBox.setHint(Component.literal(measuredSetHint()));
+		setTimeBox.setResponder(text -> {
+			Integer sec = com.nucleus.client.runs.RunProfit.parseSetSeconds(text);
+			setTimeBox.setTextColor(sec == null ? 0xFFFF5555 : 0xFFFFFFFF);
+			if (sec != null && sec != NucleusMod.CONFIG.toolSetSeconds) {
+				NucleusMod.CONFIG.toolSetSeconds = sec;
+				NucleusMod.CONFIG.save();
+			}
+		});
+		tip(setTimeBox, "Your own time to farm one full set\nof the four Scavenged tools, like\n4:30 or 5m. Leave it empty to use\nyour measured average (needs one set\nfarmed with this version).");
+		addRenderableWidget(setTimeBox);
+		Button measuredButton = UiKit.NButton.create(Component.literal("Use measured"), btn -> {
+			setTimeBox.setValue("");
+		}).pos(cx + 22, y).size(128, 20).build();
+		tip(measuredButton, "Clear your own time and use\nthe measured average:\n" + measuredSetHint().replace("Measured: ", "") + ".");
+		addRenderableWidget(measuredButton);
+		y += rowH;
+
 		subLabel(y, "Quest NPCs");
 		y += 13;
 		UiKit.NToggle mobBox = UiKit.NToggle.builder(Component.literal("Highlight quest NPCs"), this.font)
@@ -199,6 +232,21 @@ public abstract class FeaturesTab extends WaypointsTab {
 	}
 
 	/** Run tab, "HUD": everything drawn on screen during a run. */
+	/** Seconds as "4:30" for the tool-set box. */
+	static String minSecTyped(int sec) {
+		return (sec / 60) + ":" + String.format("%02d", sec % 60);
+	}
+
+	/** The measured tool-set time, as the box's grey hint. */
+	static String measuredSetHint() {
+		int sets = NucleusMod.SPEEDRUN.toolFarmSets;
+		if (sets <= 0) {
+			return "Measured: no set yet";
+		}
+		return "Measured: " + com.nucleus.client.runs.RunProfit.minSec(NucleusMod.SPEEDRUN.toolFarmMs / sets)
+			+ " (" + sets + " set" + (sets == 1 ? "" : "s") + ")";
+	}
+
 	int buildHudSection(int cx, int y) {
 		int rowH = 22;
 		catBalY = y;

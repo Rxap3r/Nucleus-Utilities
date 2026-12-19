@@ -42,11 +42,20 @@ public final class ProfitHud implements HudElement {
 	public record Session(int runs, int priced, long profit, long firstStart, long loot, long costs) {
 		/** Profit per hour of wall time since the first run started, or null under a minute in. */
 		Long perHour(long now) {
+			return perHour(now, 0L, 0L);
+		}
+
+		/**
+		 * Same, with one tool set's farming time per run added (minus the
+		 * farming already done since the first run, which is on the clock).
+		 */
+		Long perHour(long now, long toolMsPerRun, long farmedInsideMs) {
 			long elapsed = now - firstStart;
 			if (priced == 0 || firstStart <= 0L || elapsed < 60_000L) {
 				return null;
 			}
-			return Math.round(profit * 3_600_000.0 / elapsed);
+			long spread = RunProfit.sessionMs(elapsed, runs, toolMsPerRun, farmedInsideMs);
+			return Math.round(profit * 3_600_000.0 / spread);
 		}
 	}
 
@@ -102,7 +111,8 @@ public final class ProfitHud implements HudElement {
 
 	/** The HUD's lines and colours (also used by the move-HUD preview). */
 	public static String[] lines(Session s) {
-		Long perHour = s.perHour(System.currentTimeMillis());
+		Long perHour = s.perHour(System.currentTimeMillis(), RunProfit.toolMsPerRun(),
+			s.firstStart() > 0L ? com.nucleus.client.divan.Scavenger.farmMsSince(s.firstStart()) : 0L);
 		boolean none = s.priced == 0;
 		return new String[] {
 			"Loot value: " + (none ? "--" : RunProfit.coins(s.loot, false)),

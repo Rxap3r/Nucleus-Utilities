@@ -31,6 +31,15 @@
   earlier count toward the five. Chat says what was skipped. Crystals found
   before the game was started can't be known; their splits tick off when
   you place them.
+- **Coins per hour now counts tool farming.** Every run uses one set of
+  Scavenged tools for the Jade Crystal, and farming it takes time too, even
+  when you do it before your runs. Run History's COINS / HOUR tile, the
+  profit HUD and `/nut runs` now add one set's farming time to every run
+  (the tile says how much). The time is measured in the Mines of Divan
+  outside runs and kept across lobbies and restarts, or type your own
+  ("4:30") in Mines & NPCs → "Tool farming in coins per hour". The profit
+  HUD doesn't count farming twice if you farmed during its session. You can
+  switch it off there too.
 - **Divan's Alloy wheel win shows its pop-up again.** It used Hypixel's
   resource pack model, which can draw as nothing outside the inventory. It
   now shows your real Alloy from the inventory, or a stand-in ingot.
@@ -121,6 +130,12 @@
 - `CrystalMemory` keeps found and placed crystals and quest steps across
   lobbies (cleared on the 5th placement), and reads the tab list's crystal
   lines when Hypixel shows them. Tests in `CrystalMemoryTest`.
+- Tool farming: `SpeedrunStore.toolFarmMs` / `toolFarmSets` (all-time,
+  outside runs), config `profitCountsToolFarming` (default on) and
+  `toolSetSeconds` (0 = measured). `Scavenger` now counts whenever either
+  the tracker HUD or this setting is on. Maths in `RunProfit`
+  (`toolMsPerRun`, `sessionMs`, `parseSetSeconds`), tests in
+  `ToolFarmingTest`.
 - New config `runLeaveRule` (0 end, 1 keep timing, 2 pause; default 1).
   `SpeedrunManager.onLeave` keeps a running run for `AWAY_MS` (60 s);
   turning the timer off uses the new `stopTimer`.

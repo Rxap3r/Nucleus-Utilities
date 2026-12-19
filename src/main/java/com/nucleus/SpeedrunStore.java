@@ -151,6 +151,13 @@ public class SpeedrunStore {
 	public java.util.List<String> rngdleBests = new java.util.ArrayList<>();
 	/** One-time repair flag: purged the old rngdleTest command spam from the board. */
 	public boolean rngdleTestPurged = false;
+	/**
+	 * Tool farming (Scavenged tools in the Mines of Divan, outside runs),
+	 * all-time: active time spent and full sets of four collected. Each
+	 * run uses one set, so coins per hour can count the farming time.
+	 */
+	public long toolFarmMs = 0;
+	public int toolFarmSets = 0;
 	/** One finished speedrun: totals, per-split breakdown, bundle loot. */
 	public static class RunRecord {
 		public long finishedAt = 0;

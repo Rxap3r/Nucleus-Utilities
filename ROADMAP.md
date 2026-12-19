@@ -122,6 +122,8 @@ quick start was missed and the timer started later, often while placing.
   run goes on.
 - [x] **Already-held crystals** (owner's request): `CrystalMemory` keeps
   crystals and quest steps across lobbies, so a run started later skips them.
+- [x] **Tool farming in coins per hour** (owner's request): one set's
+  farming time per run, measured or typed in by hand.
 - The "under 30 seconds" joke achievement still unlocks from such a run
   (it's the only way to get it); nothing else does.
 

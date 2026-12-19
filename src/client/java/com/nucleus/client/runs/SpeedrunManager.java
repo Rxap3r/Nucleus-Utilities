@@ -456,10 +456,13 @@ public final class SpeedrunManager {
 			ModChat.chat(client, Component.literal("§7Avg profit/run: " + (profit[0] < 0 ? "§c" : "§a")
 				+ RunProfit.coins(profit[0], true) + " §8(" + profit[3] + " runs, total "
 				+ RunProfit.coins(profit[2], true) + ")"));
-			Long perHour = RunProfit.coinsPerHour(profit[0], NucleusMod.SPEEDRUN.trimmedAverageMs());
+			long tool = RunProfit.toolMsPerRun();
+			Long perHour = RunProfit.coinsPerHour(profit[0], NucleusMod.SPEEDRUN.trimmedAverageMs(), tool);
 			if (perHour != null) {
 				ModChat.chat(client, Component.literal("§7Coins/hour: " + (perHour < 0 ? "§c" : "§a")
-					+ RunProfit.coins(perHour, true) + " §8(1h / avg time x avg profit)"));
+					+ RunProfit.coins(perHour, true) + (tool > 0
+						? " §8(avg time + " + RunProfit.minSec(tool) + " tool farming per run)"
+						: " §8(1h / avg time x avg profit)")));
 			}
 		}
 		for (String id : NucleusMod.SPEEDRUN.order) {

@@ -82,6 +82,14 @@ public class NucleusConfig {
 	/** Tracker rate line: false = tools/hour, true = sets/hour. */
 	public boolean scavengerSetsPerHour = false;
 
+	/**
+	 * Coins per hour counts the time spent farming one set of Scavenged
+	 * tools per run (every run uses a set for the Jade Crystal).
+	 */
+	public boolean profitCountsToolFarming = true;
+	/** Your own time per tool set in seconds; 0 = use the measured average. */
+	public int toolSetSeconds = 0;
+
 	// --- Terror (Hydra Strike) armor stacks (Crimson Isles) ---
 	public boolean terrorStacksEnabled = false;
 	public int terrorStacksX = 10;
@@ -335,6 +343,9 @@ public class NucleusConfig {
 		// 0 is unset; the old orange default migrates to green.
 		if (divanChestColor == 0 || divanChestColor == 0xFFFFAA00) {
 			divanChestColor = d.divanChestColor;
+		}
+		if (toolSetSeconds < 0 || toolSetSeconds > 3 * 3600) {
+			toolSetSeconds = d.toolSetSeconds;
 		}
 		if (runLeaveRule < 0 || runLeaveRule > 2) {
 			runLeaveRule = d.runLeaveRule;

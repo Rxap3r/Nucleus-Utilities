@@ -20,7 +20,9 @@ the whole bundle.
   export everything as a CSV file. A movable **profit HUD** in the Crystal
   Hollows shows this session's loot value, costs, profit, runs and profit per
   hour. The **drops page** (`/nut session`) adds up every drop for this
-  session or all time, and lets you set your own price for an item.
+  session or all time, and lets you set your own price for an item. Coins
+  per hour also count the time to farm each run's set of Scavenged tools
+  (measured, or your own time).
 - **Run checklist and guide** (press `J`, or `/nut checklist` and
   `/nut guide`): a live checklist of what a run needs from your inventory
   (Goblin Egg, robot parts or a Precursor Apparatus, Jungle Key, Mole pet)

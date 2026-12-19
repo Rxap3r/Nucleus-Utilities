@@ -102,6 +102,89 @@ public final class RunProfit {
 	}
 
 	/**
+	 * Coins per hour with {@code extraMsPerRun} of other time each run
+	 * needs (farming its tool set) added to the run time.
+	 */
+	static Long coinsPerHour(long avgProfit, long avgRunMs, long extraMsPerRun) {
+		if (avgRunMs <= 0) {
+			return null;
+		}
+		return coinsPerHour(avgProfit, avgRunMs + Math.max(0L, extraMsPerRun));
+	}
+
+	/**
+	 * Time to farm one set of Scavenged tools, counted once per run in
+	 * coins per hour: your own time when set, else your measured average,
+	 * else nothing (no set measured yet). 0 when the setting is off.
+	 */
+	public static long toolMsPerRun() {
+		if (!com.nucleus.NucleusMod.CONFIG.profitCountsToolFarming) {
+			return 0L;
+		}
+		return toolMsPerRun(com.nucleus.NucleusMod.CONFIG.toolSetSeconds,
+			com.nucleus.NucleusMod.SPEEDRUN.toolFarmMs, com.nucleus.NucleusMod.SPEEDRUN.toolFarmSets);
+	}
+
+	static long toolMsPerRun(int ownSeconds, long farmedMs, int farmedSets) {
+		if (ownSeconds > 0) {
+			return ownSeconds * 1000L;
+		}
+		if (farmedSets <= 0 || farmedMs <= 0L) {
+			return 0L;
+		}
+		return farmedMs / farmedSets;
+	}
+
+	/**
+	 * Wall time a session's profit is spread over: the time since its first
+	 * run plus one tool set per run, minus farming already done inside that
+	 * time (it's already on the clock).
+	 */
+	static long sessionMs(long sinceFirstRunMs, int runs, long toolMsPerRun, long farmedInsideMs) {
+		long extra = Math.max(0L, runs * Math.max(0L, toolMsPerRun) - Math.max(0L, farmedInsideMs));
+		return Math.max(0L, sinceFirstRunMs) + extra;
+	}
+
+	/** "4m 30s" for a tool-set time. */
+	public static String minSec(long ms) {
+		long s = Math.max(0L, ms) / 1000L;
+		return s >= 60 ? (s / 60) + "m " + (s % 60) + "s" : s + "s";
+	}
+
+	/**
+	 * Reads a typed tool-set time: "4:30", "4m30s", "4.5" (minutes) or
+	 * "270s". Null when it isn't a time; 0 for blank (use the measured one).
+	 */
+	public static Integer parseSetSeconds(String text) {
+		if (text == null) {
+			return null;
+		}
+		String t = text.trim().toLowerCase(Locale.ROOT).replace(" ", "");
+		if (t.isEmpty()) {
+			return 0;
+		}
+		try {
+			double sec;
+			java.util.regex.Matcher m;
+			if ((m = java.util.regex.Pattern.compile("(\\d+):(\\d{1,2})").matcher(t)).matches()) {
+				sec = Integer.parseInt(m.group(1)) * 60.0 + Integer.parseInt(m.group(2));
+			} else if ((m = java.util.regex.Pattern.compile("(?:(\\d+(?:\\.\\d+)?)m)?(?:(\\d+)s)?").matcher(t)).matches()
+				&& (m.group(1) != null || m.group(2) != null)) {
+				sec = (m.group(1) == null ? 0 : Double.parseDouble(m.group(1)) * 60.0)
+					+ (m.group(2) == null ? 0 : Integer.parseInt(m.group(2)));
+			} else {
+				sec = Double.parseDouble(t) * 60.0;
+			}
+			if (Double.isNaN(sec) || sec < 0 || sec > 3 * 3600) {
+				return null;
+			}
+			return (int) Math.round(sec);
+		} catch (NumberFormatException e) {
+			return null;
+		}
+	}
+
+	/**
 	 * Reads a typed coin amount: "2500000", "2,500,000", "2.5m", "750k",
 	 * "1.2b". Null when it isn't a number of coins.
 	 */
