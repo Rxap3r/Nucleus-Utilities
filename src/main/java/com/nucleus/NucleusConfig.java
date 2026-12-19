@@ -111,8 +111,12 @@ public class NucleusConfig {
 	public String divanFoundSoundId = "minecraft:block.note_block.pling";
 	/** Mutes the metal-detector harp ding while the detector is held. */
 	public boolean divanMuteDetector = false;
-	/** RNGdle number-game overlay on every completed scavenged tool set. */
-	public boolean rngdleEnabled = true;
+	/**
+	 * Lucky roll mini-game (RNGdle) on completed scavenged tool sets. Off
+	 * by default for new installs: it's just for fun. Saved configs keep
+	 * their value.
+	 */
+	public boolean rngdleEnabled = false;
 	/** RNGdle dopamine sound volume 0-200 percent. */
 	public int rngdleVolume = 100;
 	/** RNGdle card top-left (-1 = centered); scale 0.5-3.0. */

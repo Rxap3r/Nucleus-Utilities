@@ -51,6 +51,9 @@
 - **Quest NPC boxes show through walls again** when "Highlight quest NPCs"
   is on (still off by default). New switch "NPC boxes through walls" in
   Mines & NPCs, on by default. No lines.
+- **Lucky roll mini-game is off by default** for new installs, since it's
+  just for fun and could confuse new players. If you already use the mod,
+  your setting stays as it is. Turn it on in Extras → "Lucky roll mini-game".
 - **Divan's Alloy wheel win shows its pop-up again.** It used Hypixel's
   resource pack model, which can draw as nothing outside the inventory. It
   now shows your real Alloy from the inventory, or a stand-in ingot.
