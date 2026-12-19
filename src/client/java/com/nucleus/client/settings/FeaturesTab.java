@@ -94,7 +94,7 @@ public abstract class FeaturesTab extends WaypointsTab {
 				NucleusMod.CONFIG.divanFoundSound = val;
 				NucleusMod.CONFIG.save();
 			}).build();
-		tip(divanSoundBox, "Plays a sound as soon as the locator\nmarks the chest, once per treasure.\nVolume: the run sound volume (Sounds\nsection).");
+		tip(divanSoundBox, "Plays a sound as soon as the locator\nmarks the chest, once per treasure.\nVolume: the slider below.");
 		addRenderableWidget(divanSoundBox);
 		y += rowH;
 
@@ -110,10 +110,17 @@ public abstract class FeaturesTab extends WaypointsTab {
 		tip(divanSoundIdBox, "Which Minecraft sound plays, by its id,\nfor example minecraft:entity.player.levelup.\nEmpty: the note block pling.");
 		addRenderableWidget(divanSoundIdBox);
 		Button divanSoundPreview = UiKit.NButton.create(Component.literal("Preview"), btn ->
-			com.nucleus.client.runs.ObjectiveSounds.playId(NucleusMod.CONFIG.divanFoundSoundId, true))
+			com.nucleus.client.runs.ObjectiveSounds.playId(NucleusMod.CONFIG.divanFoundSoundId,
+				NucleusMod.CONFIG.divanFoundSoundVolume, true))
 			.pos(cx + 72, y).size(78, 20).build();
 		tip(divanSoundPreview, "Hear the chest found sound right now.");
 		addRenderableWidget(divanSoundPreview);
+		y += rowH;
+
+		IntSlider divanVolumeSlider = new IntSlider(cx - 150, y, 300, "Chest found volume", 0, 200,
+			NucleusMod.CONFIG.divanFoundSoundVolume, "%", v -> NucleusMod.CONFIG.divanFoundSoundVolume = v);
+		tip(divanVolumeSlider, "How loud the chest found sound plays,\nonly this sound. 0% silences it.");
+		addRenderableWidget(divanVolumeSlider);
 		y += rowH;
 
 		UiKit.NToggle divanMuteBox = UiKit.NToggle.builder(Component.literal("Mute metal detector"), this.font)

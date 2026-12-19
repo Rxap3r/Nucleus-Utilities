@@ -654,7 +654,8 @@ public final class DivanDetectorSolver {
 		if (!VISIBLE.isEmpty() && !announced) {
 			announced = true;
 			if (com.nucleus.NucleusMod.CONFIG.divanFoundSound && com.nucleus.NucleusMod.CONFIG.divanChestEnabled) {
-				com.nucleus.client.runs.ObjectiveSounds.playId(com.nucleus.NucleusMod.CONFIG.divanFoundSoundId, false);
+				com.nucleus.client.runs.ObjectiveSounds.playId(com.nucleus.NucleusMod.CONFIG.divanFoundSoundId,
+					com.nucleus.NucleusMod.CONFIG.divanFoundSoundVolume, false);
 			}
 		}
 	}

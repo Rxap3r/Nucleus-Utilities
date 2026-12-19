@@ -60,6 +60,8 @@ import com.nucleus.client.waypoints.Waypoints;
 import com.nucleus.client.waypoints.WorldChangeWatcher;
 
 public class NucleusClient implements ClientModInitializer {
+	/** When the last Metal Detector find line was hidden (its "PICK IT UP!" follows). */
+	private static volatile long lastHiddenFindMs = 0L;
 	@Override
 	public void onInitializeClient() {
 		ModKeybinds.register();
@@ -92,7 +94,17 @@ public class NucleusClient implements ClientModInitializer {
 			}
 			try {
 				dispatchGameMessage(message.getString());
-				return !ChatLines.isDetectorFind(HollowsDetector.stripFormatting(message.getString()));
+				String stripped = HollowsDetector.stripFormatting(message.getString());
+				long now = System.currentTimeMillis();
+				if (ChatLines.isDetectorFind(stripped)) {
+					lastHiddenFindMs = now;
+					return false;
+				}
+				// The "PICK IT UP!" line that comes with a find.
+				// Alone on its line it's always the detector's; inside a longer
+				// line (pet drops) only right after a find.
+				boolean alone = stripped.trim().equalsIgnoreCase("pick it up!");
+				return !(ChatLines.isPickItUp(stripped) && (alone || now - lastHiddenFindMs < 3000));
 			} catch (Exception ex) {
 				NucleusLog.ignored(ex);
 				return true;

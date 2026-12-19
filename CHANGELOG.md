@@ -82,7 +82,11 @@
   chest found pling) are never muted by it.
 - **Hide Metal Detector finds in chat**: new switch in Crystals → Jade (off by
   default) that hides the "You found ... with your Metal Detector!" lines.
-  The locator, sounds and stats still see them.
+  The locator, sounds and stats still see them. It also hides the
+  "PICK IT UP!" line that comes with each find.
+- **Chest found sound has its own volume**: a "Chest found volume" slider
+  under its Preview button (0–200 %, starts at 80 %), so you can make it
+  louder or quieter without touching the other sounds.
 - **Quest NPC boxes show through walls again** when "Highlight quest NPCs"
   is on (still off by default). New switch "NPC boxes through walls" in
   Quest NPCs, on by default. No lines.

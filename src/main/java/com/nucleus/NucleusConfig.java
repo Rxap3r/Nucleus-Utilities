@@ -116,6 +116,8 @@ public class NucleusConfig {
 	public boolean hideDetectorFinds = false;
 	/** Which Minecraft sound that is (its id). */
 	public String divanFoundSoundId = "minecraft:block.note_block.pling";
+	/** Volume of the chest found sound, 0-200 % (0 silences it). */
+	public int divanFoundSoundVolume = 80;
 	/** Mutes the metal-detector harp ding while the detector is held. */
 	public boolean divanMuteDetector = false;
 	/**
@@ -388,6 +390,7 @@ public class NucleusConfig {
 		alertScale = scale(alertScale);
 		rngdleVolume = range(rngdleVolume, 0, 200, d.rngdleVolume);
 		objectiveSoundVolume = range(objectiveSoundVolume, 0, 200, d.objectiveSoundVolume);
+		divanFoundSoundVolume = range(divanFoundSoundVolume, 0, 200, d.divanFoundSoundVolume);
 		achievementVolume = range(achievementVolume, 0, 200, d.achievementVolume);
 		jackpotVolume = range(jackpotVolume, 0, 200, d.jackpotVolume);
 		if (soundPackVolume == null) {

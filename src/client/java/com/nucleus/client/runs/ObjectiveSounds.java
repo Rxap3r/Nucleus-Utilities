@@ -98,11 +98,16 @@ public final class ObjectiveSounds {
 	 * rules). {@code force} plays even at 0% (the settings Preview button).
 	 */
 	public static void playId(String id, boolean force) {
+		playId(id, NucleusMod.CONFIG.objectiveSoundVolume, force);
+	}
+
+	/** Plays a sound by id at its own volume (percent, 0-200). */
+	public static void playId(String id, int volumePercent, boolean force) {
 		Minecraft client = Minecraft.getInstance();
 		if (client == null || client.player == null) {
 			return;
 		}
-		float volume = NucleusMod.CONFIG.objectiveSoundVolume / 100f;
+		float volume = volumePercent / 100f;
 		if (volume <= 0f && !force) {
 			return;
 		}

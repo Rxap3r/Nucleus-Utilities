@@ -21,4 +21,13 @@ class ChatLinesTest {
 		assertFalse(ChatLines.isDetectorFind("TREASURE: 12.3m"));
 		assertFalse(ChatLines.isDetectorFind(null));
 	}
+
+	@Test
+	void pickItUpLine() {
+		assertTrue(ChatLines.isPickItUp("PICK IT UP!"));
+		assertTrue(ChatLines.isPickItUp("  PICK IT UP!  "));
+		assertFalse(ChatLines.isPickItUp("Steve: pick it up"));
+		assertFalse(ChatLines.isPickItUp("You found Jade with your Metal Detector!"));
+		assertFalse(ChatLines.isPickItUp(null));
+	}
 }

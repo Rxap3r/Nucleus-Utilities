@@ -39,6 +39,19 @@ public final class ChatLines {
 	}
 
 	/**
+	 * True for the "PICK IT UP!" line Hypixel sends with a Metal Detector
+	 * find. Only hidden right after a find line, so other "pick it up"
+	 * lines (pet drops) still show.
+	 */
+	public static boolean isPickItUp(String stripped) {
+		if (stripped == null) {
+			return false;
+		}
+		String s = stripped.trim().toLowerCase(java.util.Locale.ROOT);
+		return s.contains("pick it up") && !isPlayerChat(s);
+	}
+
+	/**
 	 * True when the stripped line looks like something a player typed
 	 * (public, party/guild/officer/co-op, or DM chat). NPC lines and
 	 * second-person server lines ("You ...") return false.
