@@ -34,7 +34,7 @@ public abstract class GamblingTab extends FeaturesTab {
 		super(title);
 	}
 
-	/** Wheel & Sounds tab, "Jackpot wheel". */
+	/** Jackpot wheel tab, "Jackpot wheel" (its sounds and sound packs too). */
 	int buildWheelSection(int cx, int y) {
 		int rowH = 22;
 
@@ -159,6 +159,15 @@ public abstract class GamblingTab extends FeaturesTab {
 		addRenderableWidget(hideBundleBox);
 		y += rowH;
 		y = buildBalPetRow(cx, y);
+
+		subLabel(y, "Sound");
+		y += 13;
+		IntSlider gamblingVolumeSlider = new IntSlider(cx - 150, y, 300, "Jackpot wheel volume", 0, 200,
+			NucleusMod.CONFIG.jackpotVolume, "%", v -> NucleusMod.CONFIG.jackpotVolume = v);
+		tip(gamblingVolumeSlider, "How loud the wheel's sounds play.\nWith \"Ignore Minecraft volume sliders\" ON\n(Look, Extras), MC sliders are ignored.");
+		addRenderableWidget(gamblingVolumeSlider);
+		y += rowH + 4;
+		y = buildSoundPackRows(cx, y);
 		return y + 4;
 	}
 

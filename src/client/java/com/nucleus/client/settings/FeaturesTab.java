@@ -630,6 +630,12 @@ public abstract class FeaturesTab extends WaypointsTab {
 		addRenderableWidget(rngdleBox);
 		y += rowH;
 
+		IntSlider rngdleVolumeSlider = new IntSlider(cx - 150, y, 300, "Lucky roll volume", 0, 200,
+			NucleusMod.CONFIG.rngdleVolume, "%", v -> NucleusMod.CONFIG.rngdleVolume = v);
+		tip(rngdleVolumeSlider, "Sounds of the lucky roll mini-game.\n0% silences them.");
+		addRenderableWidget(rngdleVolumeSlider);
+		y += rowH;
+
 		if (NucleusMod.CONFIG.rngdleEnabled) {
 			UiKit.NToggle rngdleDescBox = UiKit.NToggle.builder(Component.literal("Roll: badge descriptions"), this.font)
 				.pos(cx - 150, y).selected(NucleusMod.CONFIG.rngdleShowDescriptions)
@@ -662,6 +668,24 @@ public abstract class FeaturesTab extends WaypointsTab {
 			y += rowH;
 		}
 
+		subLabel(y, "Sounds of the whole mod");
+		y += 13;
+		UiKit.NToggle bypassBox = UiKit.NToggle.builder(Component.literal("Ignore Minecraft volume sliders"), this.font)
+			.pos(cx - 150, y).selected(NucleusMod.CONFIG.bypassMinecraftVolume)
+			.onValueChange((box, val) -> {
+				NucleusMod.CONFIG.bypassMinecraftVolume = val;
+				NucleusMod.CONFIG.save();
+			}).build();
+		tip(bypassBox, "ON: mod sounds ignore Minecraft's volume sliders\nand use only the mod's own sliders.\nOFF: sounds go through the vanilla mixer\n(Master and category sliders apply).\nCustom .wav files always play directly.");
+		addRenderableWidget(bypassBox);
+		y += rowH;
+
+		IntSlider achVolumeSlider = new IntSlider(cx - 150, y, 300, "Achievement unlock volume", 0, 200,
+			NucleusMod.CONFIG.achievementVolume, "%", v -> NucleusMod.CONFIG.achievementVolume = v);
+		tip(achVolumeSlider, "How loud the achievement unlock jingle plays.\nWith the bypass above ON, MC sliders are ignored.\n0% silences it.");
+		addRenderableWidget(achVolumeSlider);
+		y += rowH;
+
 		y += 4;
 		Button resetButton = UiKit.NButton.create(Component.literal("Reset to defaults"), btn ->
 			ConfirmResetScreen.open(this)).pos(cx - 155, y).size(150, 20).build();
@@ -676,7 +700,7 @@ public abstract class FeaturesTab extends WaypointsTab {
 		return y;
 	}
 
-	/** Look tab, "Themes": menu themes, holiday effects and wheel sound packs. */
+	/** Look tab, "Themes": menu themes and holiday effects. */
 	int buildThemesSection(int cx, int y) {
 		int rowH = 22;
 		catThemesY = y;
@@ -723,7 +747,12 @@ public abstract class FeaturesTab extends WaypointsTab {
 		addRenderableWidget(wheelFxBox);
 		y += rowH + 6;
 
-		// --- Gambling sound packs: same unlock shares as the themes ---
+		return y;
+	}
+
+	/** Wheel sound packs (same unlock shares as the themes) and the pack's volume. */
+	int buildSoundPackRows(int cx, int y) {
+		int rowH = 22;
 		soundPacksLabelY = y;
 		y += 13;
 		SoundPack.Pack activePack = SoundPack.current();
@@ -754,7 +783,7 @@ public abstract class FeaturesTab extends WaypointsTab {
 		// The pack in use gets its own volume, since some packs are louder than others.
 		IntSlider packVolume = new IntSlider(cx - 150, y, 300, activePack.name() + " volume", 0, 200,
 			SoundPack.volumePct(activePack), "%", v -> SoundPack.setVolumePct(activePack, v));
-		tip(packVolume, "How loud the wheel plays with this pack, on top\nof the Jackpot wheel volume (Sounds).\nEach pack remembers its own. Press \u25B6 to hear it.");
+		tip(packVolume, "How loud the wheel plays with this pack, on top\nof the Jackpot wheel volume above.\nEach pack remembers its own. Press \u25B6 to hear it.");
 		addRenderableWidget(packVolume);
 		y += rowH;
 

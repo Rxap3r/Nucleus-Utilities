@@ -28,7 +28,7 @@ public abstract class SoundsTab extends GamblingTab {
 		super(title);
 	}
 
-	/** Wheel & Sounds tab, "Sounds": volumes first, then which run steps play one. */
+	/** Run tab, "Run sounds": the shared run-step sound, then the crystal triggers. */
 	int buildSoundsSection(int cx, int y) {
 		int rowH = 22;
 
@@ -46,39 +46,11 @@ public abstract class SoundsTab extends GamblingTab {
 		addRenderableWidget(soundToggleButton);
 		y += rowH;
 
-		IntSlider volumeSlider = new IntSlider(cx - 150, y, 300, "Objective sound volume", 0, 200,
+		IntSlider volumeSlider = new IntSlider(cx - 150, y, 300, "Run sound volume", 0, 200,
 			NucleusMod.CONFIG.objectiveSoundVolume, "%", v -> NucleusMod.CONFIG.objectiveSoundVolume = v);
 		tip(volumeSlider, "How loud the objective sound plays.\nWith the bypass below ON, MC sliders are ignored.");
 		addRenderableWidget(volumeSlider);
 		y += rowH;
-
-		UiKit.NToggle bypassBox = UiKit.NToggle.builder(Component.literal("Ignore Minecraft volume sliders"), this.font)
-			.pos(cx - 150, y).selected(NucleusMod.CONFIG.bypassMinecraftVolume)
-			.onValueChange((box, val) -> {
-				NucleusMod.CONFIG.bypassMinecraftVolume = val;
-				NucleusMod.CONFIG.save();
-			}).build();
-		tip(bypassBox, "ON: mod sounds ignore Minecraft's volume sliders\nand use only the mod's own sliders.\nOFF: sounds go through the vanilla mixer\n(Master and category sliders apply).\nCustom .wav files always play directly.");
-		addRenderableWidget(bypassBox);
-		y += rowH;
-
-		IntSlider gamblingVolumeSlider = new IntSlider(cx - 150, y, 300, "Jackpot wheel volume", 0, 200,
-			NucleusMod.CONFIG.jackpotVolume, "%", v -> NucleusMod.CONFIG.jackpotVolume = v);
-		tip(gamblingVolumeSlider, "How loud the gambling animation sounds play.\nWith the bypass above ON, MC sliders are ignored.");
-		addRenderableWidget(gamblingVolumeSlider);
-		y += rowH;
-
-		IntSlider rngdleVolumeSlider = new IntSlider(cx - 150, y, 300, "Lucky roll volume", 0, 200,
-			NucleusMod.CONFIG.rngdleVolume, "%", v -> NucleusMod.CONFIG.rngdleVolume = v);
-		tip(rngdleVolumeSlider, "Sounds of the lucky roll mini-game.\n0% silences them.");
-		addRenderableWidget(rngdleVolumeSlider);
-		y += rowH;
-
-		IntSlider achVolumeSlider = new IntSlider(cx - 150, y, 300, "Achievement unlock volume", 0, 200,
-			NucleusMod.CONFIG.achievementVolume, "%", v -> NucleusMod.CONFIG.achievementVolume = v);
-		tip(achVolumeSlider, "How loud the achievement unlock jingle plays.\nWith the bypass above ON, MC sliders are ignored.\n0% silences it.");
-		addRenderableWidget(achVolumeSlider);
-		y += rowH + 10; // room for the sound label above the field
 
 		soundIdBox = new UiKit.NEditBox(this.font, cx - 150, y, 300, 18, Component.literal("Minecraft sound"));
 		soundIdBox.setMaxLength(80);
@@ -125,7 +97,7 @@ public abstract class SoundsTab extends GamblingTab {
 
 		// --- Triggers (each one gateable, like the run splits) ---
 		y += 4;
-		subLabel(y, "Sound triggers (more on each crystal's tab)");
+		subLabel(y, "Crystal sounds (each step's own sound is on its crystal's tab)");
 		y += 13;
 
 		y = addTriggerRow(cx, y, "Crystal obtained", "crystal",

@@ -140,19 +140,19 @@ public class SettingsScreen extends SoundsTab {
 			net.minecraft.world.item.Items.ITEM_FRAME),
 		new Section(Tab.RUN, 2, "Alerts & safety", "Wrong pet, low tools, bad lobby alerts and SAFE MODE.",
 			net.minecraft.world.item.Items.BELL),
+		new Section(Tab.RUN, 3, "Run sounds", "The sound for run steps: which one, how loud, your own file.",
+			net.minecraft.world.item.Items.JUKEBOX),
 		new Section(Tab.HOLLOWS, 0, "Crystals", "One tab per crystal: Jade, Amber, Amethyst, Sapphire, Topaz.",
 			net.minecraft.world.item.Items.AMETHYST_SHARD),
 		new Section(Tab.HOLLOWS, 1, "Quest NPCs", "Boxes around the NPCs you hand items to.",
 			net.minecraft.world.item.Items.NAME_TAG),
 		new Section(Tab.HOLLOWS, 2, "Waypoints", "Your own per-lobby waypoints and how all waypoints look.",
 			net.minecraft.world.item.Items.MAP),
-		new Section(Tab.WHEEL, 0, "Jackpot wheel", "The wheel for rare drops: speeds, odds, test spins.",
+		new Section(Tab.WHEEL, 0, "Jackpot wheel", "The wheel for rare drops: speeds, odds, test spins, sounds.",
 			net.minecraft.world.item.Items.GOLD_INGOT),
-		new Section(Tab.WHEEL, 1, "Sounds", "Volumes, run-step sounds and your own sound file.",
-			net.minecraft.world.item.Items.JUKEBOX),
-		new Section(Tab.LOOK, 0, "Themes", "Menu themes, wheel sound packs, holiday effects.",
+		new Section(Tab.LOOK, 0, "Themes", "Menu themes and holiday effects.",
 			net.minecraft.world.item.Items.PAINTING),
-		new Section(Tab.LOOK, 1, "Extras", "Master switch, chat lines, tips, lucky roll, resets.",
+		new Section(Tab.LOOK, 1, "Extras", "Master switch, chat lines, tips, lucky roll, mod sounds, resets.",
 			net.minecraft.world.item.Items.COMPARATOR),
 		new Section(Tab.ACHIEVEMENTS, 0, "Achievements", "Every achievement and your progress.",
 			net.minecraft.world.item.Items.NETHER_STAR),
@@ -424,6 +424,7 @@ public class SettingsScreen extends SoundsTab {
 				y = buildRunTimerSection(cx, y);
 				y = buildHudSection(cx, y);
 				y = buildAlertsSection(cx, y);
+				y = buildSoundsSection(cx, y);
 			}
 			case HOLLOWS -> {
 				y = buildCrystalsSection(cx, y);
@@ -432,7 +433,6 @@ public class SettingsScreen extends SoundsTab {
 			}
 			case WHEEL -> {
 				y = buildWheelSection(cx, y);
-				y = buildSoundsSection(cx, y);
 			}
 			case LOOK -> {
 				y = buildThemesSection(cx, y);

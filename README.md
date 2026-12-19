@@ -88,9 +88,9 @@ heads and always look right).
 | `/nut alerts [on\|off]` | Open the alert settings, or turn all alerts on/off at once |
 | `/nut hud` | Move and resize the HUD elements |
 | `/nut wheel` | Jackpot wheel settings |
-| `/nut sounds` | Sound volumes |
+| `/nut sounds` | The run sound (Run, Run sounds) |
 | `/nut timer` | Run timer settings |
-| `/nut themes` | Menu themes, wheel sound packs and holiday effects |
+| `/nut themes` | Menu themes and holiday effects |
 | `/nut achievements` | Your achievements |
 | `/nut sync` | Take your run count from Hypixel's achievement menu |
 | `/nut debug` | What the mod sees right now (for bug reports) |

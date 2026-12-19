@@ -75,7 +75,7 @@ public abstract class AchievementsTab extends Screen {
 	public enum Tab {
 		RUN("Run"),
 		HOLLOWS("Hollows"),
-		WHEEL("Wheel & Sounds"),
+		WHEEL("Jackpot wheel"),
 		LOOK("Look & Extras"),
 		ACHIEVEMENTS("Achievements");
 
