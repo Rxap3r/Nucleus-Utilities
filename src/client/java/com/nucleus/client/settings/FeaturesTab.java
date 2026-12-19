@@ -270,10 +270,10 @@ public abstract class FeaturesTab extends WaypointsTab {
 	}
 
 	/** Hollows tab, "Quest NPCs": boxes around the NPCs you hand items to. */
-	int buildQuestNpcSection(int cx, int y) {
+	int buildQuestNpcRows(int cx, int y) {
 		int rowH = 22;
-		catNpcY = y;
-		y += 14;
+		subLabel(y, "Quest NPCs");
+		y += 13;
 
 		UiKit.NToggle mobBox = UiKit.NToggle.builder(Component.literal("Highlight quest NPCs"), this.font)
 			.pos(cx - 150, y).selected(NucleusMod.CONFIG.mobHighlightEnabled)
@@ -544,30 +544,52 @@ public abstract class FeaturesTab extends WaypointsTab {
 	int buildCrystalsSection(int cx, int y) {
 		catCrystalsY = y;
 		y += 14;
-		int n = CRYSTAL_NAMES.length;
+		// General first, then the five crystals; each tab as wide as its name.
+		int[] order = { GENERAL, 0, 1, 2, 3, 4 };
 		int gap = 2;
-		int w = (300 - gap * (n - 1)) / n;
+		int textSum = 0;
+		for (int idx : order) {
+			textSum += this.font.width(tabName(idx));
+		}
+		int spare = 300 - gap * (order.length - 1) - textSum;
 		int x = cx - 150;
-		for (int i = 0; i < n; i++) {
-			final int idx = i;
+		for (int k = 0; k < order.length; k++) {
+			final int idx = order[k];
+			int w = this.font.width(tabName(idx)) + spare / order.length;
+			if (k == order.length - 1) {
+				w = cx + 150 - x;
+			}
 			UiKit.NButton b = UiKit.NButton.create(
-				Component.literal(CRYSTAL_NAMES[i]).withColor(CRYSTAL_COLORS[i]), btn -> setCrystal(idx))
-				.pos(x, y).size(i == n - 1 ? cx + 150 - x : w, 20).accent(CRYSTAL_COLORS[i]).build();
-			b.selected(i == crystalTab);
-			tip(b, CRYSTAL_NAMES[i] + " Crystal: " + CRYSTAL_AREAS[i] + ".");
+				Component.literal(tabName(idx)).withColor(tabColor(idx)), btn -> setCrystal(idx))
+				.pos(x, y).size(w, 20).accent(tabColor(idx)).build();
+			b.selected(idx == crystalTab);
+			tip(b, idx == GENERAL ? "Settings for all crystals: the quest NPCs."
+				: CRYSTAL_NAMES[idx] + " Crystal: " + CRYSTAL_AREAS[idx] + ".");
 			addRenderableWidget(b);
 			x += w + gap;
 		}
 		y += 26;
-		subLabel(y, CRYSTAL_AREAS[crystalTab]);
-		y += 13;
+		// General's groups carry their own labels; a crystal tab names its area.
+		if (crystalTab != GENERAL) {
+			subLabel(y, CRYSTAL_AREAS[crystalTab]);
+			y += 13;
+		}
 		return switch (crystalTab) {
+			case GENERAL -> buildQuestNpcRows(cx, y);
 			case 1 -> buildAmberRows(cx, y);
 			case 2 -> buildTempleRows(cx, y);
 			case 3 -> buildSapphireRows(cx, y);
 			case 4 -> buildTopazRows(cx, y);
 			default -> buildJadeRows(cx, y);
 		};
+	}
+
+	static String tabName(int idx) {
+		return idx == GENERAL ? "General" : CRYSTAL_NAMES[idx];
+	}
+
+	static int tabColor(int idx) {
+		return idx == GENERAL ? GENERAL_COLOR : CRYSTAL_COLORS[idx];
 	}
 
 	/** Opens one crystal's tab on the Crystals page. */

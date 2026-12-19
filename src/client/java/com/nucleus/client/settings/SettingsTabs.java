@@ -35,7 +35,6 @@ public abstract class SettingsTabs extends AchievementsTab {
 	int catAlertsY = -1;
 	int catRunY = -1;
 	int catCrystalsY = -1;
-	int catNpcY = -1;
 
 	/** The five crystal tabs on the Crystals page, in run order. */
 	static final String[] CRYSTAL_NAMES = { "Jade", "Amber", "Amethyst", "Sapphire", "Topaz" };
@@ -44,6 +43,9 @@ public abstract class SettingsTabs extends AchievementsTab {
 	static final int[] CRYSTAL_COLORS = { 0x55FF55, 0xFFAA00, 0xAA55FF, 0x55AAFF, 0xFFFF55 };
 	static final int JADE = 0;
 	static final int AMETHYST = 2;
+	/** The Crystals page's first tab: settings for all crystals (quest NPCs). */
+	static final int GENERAL = 5;
+	static final int GENERAL_COLOR = 0xE8E8F0;
 	/** The open crystal tab, kept while the game runs. */
 	static int crystalTab = JADE;
 
@@ -331,7 +333,7 @@ public abstract class SettingsTabs extends AchievementsTab {
 	int[] sectionHeaders(Tab tab) {
 		return switch (tab) {
 			case RUN -> new int[] { catRunY, catBalY, catAlertsY };
-			case HOLLOWS -> new int[] { catCrystalsY, catNpcY, catWaypointsCustomY };
+			case HOLLOWS -> new int[] { catCrystalsY, catWaypointsCustomY };
 			case WHEEL -> new int[] { catGamblingY };
 			case LOOK -> new int[] { catThemesY, catMiscY };
 			default -> new int[0];

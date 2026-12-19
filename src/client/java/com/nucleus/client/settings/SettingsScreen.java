@@ -86,7 +86,7 @@ public class SettingsScreen extends SoundsTab {
 	public static void open(Tab tab, int section, int crystal) {
 		Minecraft client = Minecraft.getInstance();
 		client.execute(() -> {
-			if (crystal >= 0 && crystal < CRYSTAL_NAMES.length) {
+			if (crystal >= 0 && crystal <= GENERAL) {
 				crystalTab = crystal;
 			}
 			lastTab = tab;
@@ -140,11 +140,9 @@ public class SettingsScreen extends SoundsTab {
 			net.minecraft.world.item.Items.ITEM_FRAME),
 		new Section(Tab.RUN, 2, "Alerts & safety", "Wrong pet, low tools, bad lobby alerts and SAFE MODE.",
 			net.minecraft.world.item.Items.BELL),
-		new Section(Tab.HOLLOWS, 0, "Crystals", "One tab per crystal: Jade, Amber, Amethyst, Sapphire, Topaz.",
+		new Section(Tab.HOLLOWS, 0, "Crystals", "General (quest NPCs), then one tab per crystal.",
 			net.minecraft.world.item.Items.AMETHYST_SHARD),
-		new Section(Tab.HOLLOWS, 1, "Quest NPCs", "Boxes around the NPCs you hand items to.",
-			net.minecraft.world.item.Items.NAME_TAG),
-		new Section(Tab.HOLLOWS, 2, "Waypoints", "Your own per-lobby waypoints and how all waypoints look.",
+		new Section(Tab.HOLLOWS, 1, "Waypoints", "Your own per-lobby waypoints and how all waypoints look.",
 			net.minecraft.world.item.Items.MAP),
 		new Section(Tab.WHEEL, 0, "Jackpot wheel", "The wheel for rare drops: speeds, odds, test spins, sounds.",
 			net.minecraft.world.item.Items.GOLD_INGOT),
@@ -358,7 +356,6 @@ public class SettingsScreen extends SoundsTab {
 		catThemesY = -1;
 		themesLabelY = -1;
 		soundPacksLabelY = -1;
-		catNpcY = -1;
 		catWaypointsCustomY = -1;
 		catRunY = -1;
 		subLabels.clear();
@@ -425,7 +422,6 @@ public class SettingsScreen extends SoundsTab {
 			}
 			case HOLLOWS -> {
 				y = buildCrystalsSection(cx, y);
-				y = buildQuestNpcSection(cx, y);
 				y = buildCustomWaypointsSection(cx, y);
 			}
 			case WHEEL -> {
