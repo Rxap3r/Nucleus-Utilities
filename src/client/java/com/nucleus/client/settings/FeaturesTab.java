@@ -110,11 +110,44 @@ public abstract class FeaturesTab extends WaypointsTab {
 		tip(divanSoundIdBox, "Which Minecraft sound plays, by its id,\nfor example minecraft:entity.player.levelup.\nEmpty: the note block pling.");
 		addRenderableWidget(divanSoundIdBox);
 		Button divanSoundPreview = UiKit.NButton.create(Component.literal("Preview"), btn ->
-			com.nucleus.client.runs.ObjectiveSounds.playId(NucleusMod.CONFIG.divanFoundSoundId,
-				NucleusMod.CONFIG.divanFoundSoundVolume, true))
+			com.nucleus.client.runs.ObjectiveSounds.playChestFound(true))
 			.pos(cx + 72, y).size(78, 20).build();
 		tip(divanSoundPreview, "Hear the chest found sound right now.");
 		addRenderableWidget(divanSoundPreview);
+		y += rowH;
+
+		UiKit.NToggle divanCustomBox = UiKit.NToggle.builder(Component.literal("Custom sound file"), this.font)
+			.pos(cx - 150, y).selected(NucleusMod.CONFIG.divanFoundCustomEnabled)
+			.onValueChange((box, val) -> {
+				NucleusMod.CONFIG.divanFoundCustomEnabled = val;
+				NucleusMod.CONFIG.save();
+			}).build();
+		tip(divanCustomBox, "Play your own .wav file as the chest\nfound sound instead of the Minecraft\nsound above.");
+		addRenderableWidget(divanCustomBox);
+		y += rowH;
+
+		EditBox divanPathBox = new UiKit.NEditBox(this.font, cx - 150, y + 1, 218, 18, Component.literal("Chest sound file"));
+		divanPathBox.setMaxLength(260);
+		divanPathBox.setValue(NucleusMod.CONFIG.divanFoundCustomPath);
+		divanPathBox.setHint(Component.literal("C:\\...\\sound.wav"));
+		divanPathBox.setResponder(text -> {
+			NucleusMod.CONFIG.divanFoundCustomPath = text.trim();
+			NucleusMod.CONFIG.save();
+		});
+		tip(divanPathBox, "Path to your .wav file.");
+		addRenderableWidget(divanPathBox);
+		Button divanBrowse = UiKit.NButton.create(Component.literal("Browse..."), btn -> {
+			String picked = com.nucleus.client.runs.ObjectiveSounds.browseWav();
+			if (picked != null) {
+				divanPathBox.setValue(picked);
+				NucleusMod.CONFIG.divanFoundCustomPath = picked;
+				NucleusMod.CONFIG.divanFoundCustomEnabled = true;
+				divanCustomBox.setSelected(true);
+				NucleusMod.CONFIG.save();
+			}
+		}).pos(cx + 72, y).size(78, 20).build();
+		tip(divanBrowse, "Pick a .wav file from your computer.");
+		addRenderableWidget(divanBrowse);
 		y += rowH;
 
 		IntSlider divanVolumeSlider = new IntSlider(cx - 150, y, 300, "Chest found volume", 0, 200,

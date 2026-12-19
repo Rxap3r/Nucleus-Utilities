@@ -118,6 +118,9 @@ public class NucleusConfig {
 	public String divanFoundSoundId = "minecraft:block.note_block.pling";
 	/** Volume of the chest found sound, 0-200 % (0 silences it). */
 	public int divanFoundSoundVolume = 80;
+	/** Chest found sound: play this .wav file instead of the Minecraft sound. */
+	public boolean divanFoundCustomEnabled = false;
+	public String divanFoundCustomPath = "";
 	/** Mutes the metal-detector harp ding while the detector is held. */
 	public boolean divanMuteDetector = false;
 	/**
@@ -417,6 +420,9 @@ public class NucleusConfig {
 		}
 		if (objectiveSoundId == null || objectiveSoundId.isBlank()) {
 			objectiveSoundId = d.objectiveSoundId;
+		}
+		if (divanFoundCustomPath == null) {
+			divanFoundCustomPath = d.divanFoundCustomPath;
 		}
 		if (customSoundPath == null) {
 			customSoundPath = d.customSoundPath;

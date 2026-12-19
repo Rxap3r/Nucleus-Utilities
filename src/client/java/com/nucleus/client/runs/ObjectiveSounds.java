@@ -114,6 +114,27 @@ public final class ObjectiveSounds {
 		playVanilla(client, id, Math.max(0.01f, volume), 1.0f);
 	}
 
+	/**
+	 * The Divan chest found sound: its own .wav file when set, else its
+	 * Minecraft sound, at its own volume. {@code force}: Preview button.
+	 */
+	public static void playChestFound(boolean force) {
+		Minecraft client = Minecraft.getInstance();
+		if (client == null || client.player == null) {
+			return;
+		}
+		int percent = NucleusMod.CONFIG.divanFoundSoundVolume;
+		float volume = percent / 100f;
+		if (volume <= 0f && !force) {
+			return;
+		}
+		if (NucleusMod.CONFIG.divanFoundCustomEnabled
+			&& playFile(NucleusMod.CONFIG.divanFoundCustomPath, Math.max(0.01f, volume), 1.0f)) {
+			return;
+		}
+		playId(NucleusMod.CONFIG.divanFoundSoundId, percent, force);
+	}
+
 	/** Config preview button: plays regardless of toggles. */
 	public static void preview() {
 		play(null, true, 1.0f);
@@ -216,7 +237,7 @@ public final class ObjectiveSounds {
 		if (volume <= 0f && !force) {
 			return;
 		}
-		if (NucleusMod.CONFIG.customSoundEnabled && playFile(volume, pitch)) {
+		if (NucleusMod.CONFIG.customSoundEnabled && playFile(NucleusMod.CONFIG.customSoundPath, volume, pitch)) {
 			return;
 		}
 		playVanilla(client, NucleusMod.CONFIG.objectiveSoundId, Math.max(0.01f, volume), pitch);
@@ -279,11 +300,10 @@ public final class ObjectiveSounds {
 	}
 
 	/** Custom .wav from disk (OS mixer, background thread, same 0-200% curve). */
-	private static boolean playFile(float volume, float pitch) {
+	private static boolean playFile(String path, float volume, float pitch) {
 		if (volume <= 0.001f) {
 			return true;
 		}
-		String path = NucleusMod.CONFIG.customSoundPath;
 		if (path == null || path.isBlank()) {
 			return false;
 		}

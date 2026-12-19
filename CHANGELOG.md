@@ -87,6 +87,8 @@
 - **Chest found sound has its own volume**: a "Chest found volume" slider
   under its Preview button (0–200 %, starts at 80 %), so you can make it
   louder or quieter without touching the other sounds.
+- **Chest found sound can be your own .wav file**: "Custom sound file" with
+  a Browse button, like the run sound in Wheel & Sounds → Sounds.
 - **Quest NPC boxes show through walls again** when "Highlight quest NPCs"
   is on (still off by default). New switch "NPC boxes through walls" in
   Quest NPCs, on by default. No lines.
