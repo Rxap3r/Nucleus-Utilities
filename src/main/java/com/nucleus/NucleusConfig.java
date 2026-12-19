@@ -291,6 +291,39 @@ public class NucleusConfig {
 	public boolean soundPlace = true;
 	public boolean soundChest = true;
 
+	/**
+	 * Each run step's own sound, by trigger id (crystal, place, tool, chest,
+	 * yolkar, apparatus, bal, key). A step without an entry, or with
+	 * {@code own} off, plays the shared run sound as before.
+	 */
+	public java.util.Map<String, TriggerSound> triggerSounds = new java.util.HashMap<>();
+
+	/** One run step's own sound settings. */
+	public static final class TriggerSound {
+		/** Off: this step plays the shared run sound. */
+		public boolean own = false;
+		public String soundId = "minecraft:block.bone_block.place";
+		public boolean customFile = false;
+		public String filePath = "";
+		/** 0-200 %. */
+		public int volume = 80;
+	}
+
+	/** The step's own sound entry, made from the shared run sound when missing. */
+	public TriggerSound triggerSound(String id) {
+		if (triggerSounds == null) {
+			triggerSounds = new java.util.HashMap<>();
+		}
+		return triggerSounds.computeIfAbsent(id, k -> {
+			TriggerSound t = new TriggerSound();
+			t.soundId = objectiveSoundId;
+			t.customFile = customSoundEnabled;
+			t.filePath = customSoundPath == null ? "" : customSoundPath;
+			t.volume = objectiveSoundVolume;
+			return t;
+		});
+	}
+
 	/** Pre-versioning flag for migration 2; read from old files, never written. */
 	public Boolean ruleSafeDefaultsApplied;
 
@@ -420,6 +453,19 @@ public class NucleusConfig {
 		}
 		if (objectiveSoundId == null || objectiveSoundId.isBlank()) {
 			objectiveSoundId = d.objectiveSoundId;
+		}
+		if (triggerSounds == null) {
+			triggerSounds = new java.util.HashMap<>();
+		}
+		triggerSounds.values().removeIf(java.util.Objects::isNull);
+		for (TriggerSound t : triggerSounds.values()) {
+			if (t.soundId == null || t.soundId.isBlank()) {
+				t.soundId = d.objectiveSoundId;
+			}
+			if (t.filePath == null) {
+				t.filePath = "";
+			}
+			t.volume = range(t.volume, 0, 200, 80);
 		}
 		if (divanFoundCustomPath == null) {
 			divanFoundCustomPath = d.divanFoundCustomPath;

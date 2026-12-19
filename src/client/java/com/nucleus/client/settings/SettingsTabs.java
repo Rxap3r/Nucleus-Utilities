@@ -12,6 +12,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.network.chat.Component;
 import com.mojang.blaze3d.platform.InputConstants;
+import com.nucleus.NucleusConfig;
 import com.nucleus.NucleusMod;
 import com.nucleus.client.ui.UiKit;
 
@@ -363,18 +364,114 @@ public abstract class SettingsTabs extends AchievementsTab {
 		return tab != Tab.ACHIEVEMENTS;
 	}
 
-	/** One sound trigger row: a plain checkbox, one per run step. */
+	/** The run step whose own-sound rows are open (one at a time), or null. */
+	static String openTriggerSound = null;
+
+	/**
+	 * One sound trigger row: a switch for the run step, a "Sound" button at
+	 * the right that opens its own sound settings below it.
+	 */
 	int addTriggerRow(int cx, int y, String label, String id,
 		boolean initial, String tipText) {
 		UiKit.NToggle box = UiKit.NToggle.builder(Component.literal(label), this.font)
-			.pos(cx - 150, y).selected(initial)
+			.pos(cx - 150, y).selected(initial).maxWidth(218)
 			.onValueChange((b, val) -> {
 				writeTrigger(id, val);
 				NucleusMod.CONFIG.save();
 			}).build();
 		tip(box, tipText);
 		addRenderableWidget(box);
-		return y + 22;
+		boolean open = id.equals(openTriggerSound);
+		NucleusConfig.TriggerSound ts = NucleusMod.CONFIG.triggerSounds == null ? null
+			: NucleusMod.CONFIG.triggerSounds.get(id);
+		boolean hasOwn = ts != null && ts.own;
+		UiKit.NButton soundBtn = UiKit.NButton.create(Component.literal(hasOwn ? "Own sound" : "Sound"), btn -> {
+			scrollMemory.put(sectionKey(), moreScroll);
+			openTriggerSound = open ? null : id;
+			rebuildWidgets();
+		}).pos(cx + 72, y).size(78, 20).build();
+		soundBtn.selected(open);
+		tip(soundBtn, "This step's own sound: which sound,\nyour own .wav file and its volume.\nWithout one it plays the run sound\n(Wheel & Sounds, Sounds).");
+		addRenderableWidget(soundBtn);
+		y += 22;
+		if (open) {
+			y = addTriggerSoundRows(cx, y, id);
+		}
+		return y;
+	}
+
+	/** The open step's own sound: switch, sound id, .wav file, volume. */
+	private int addTriggerSoundRows(int cx, int y, String id) {
+		NucleusConfig.TriggerSound ts = NucleusMod.CONFIG.triggerSound(id);
+		int x = cx - 140;
+		UiKit.NToggle ownBox = UiKit.NToggle.builder(Component.literal("Own sound for this step"), this.font)
+			.pos(x, y).selected(ts.own)
+			.onValueChange((b, val) -> {
+				ts.own = val;
+				NucleusMod.CONFIG.save();
+				scrollMemory.put(sectionKey(), moreScroll);
+				rebuildWidgets();
+			}).build();
+		tip(ownBox, "On: this step plays the sound below.\nOff: it plays the run sound\n(Wheel & Sounds, Sounds).");
+		addRenderableWidget(ownBox);
+		Button preview = UiKit.NButton.create(Component.literal("Preview"), btn ->
+			com.nucleus.client.runs.ObjectiveSounds.previewTrigger(id))
+			.pos(cx + 72, y).size(78, 20).build();
+		tip(preview, "Hear this step's sound right now.");
+		addRenderableWidget(preview);
+		y += 22;
+		if (!ts.own) {
+			return y + 4;
+		}
+		EditBox idBox = new UiKit.NEditBox(this.font, x, y + 1, 290, 18, Component.literal("Step sound"));
+		idBox.setMaxLength(80);
+		idBox.setValue(ts.soundId);
+		idBox.setHint(Component.literal("minecraft:block.bone_block.place"));
+		idBox.setResponder(text -> {
+			String v = text.trim();
+			ts.soundId = v.isEmpty() ? NucleusMod.CONFIG.objectiveSoundId : v;
+			NucleusMod.CONFIG.save();
+		});
+		tip(idBox, "Which Minecraft sound plays, by its id,\nfor example minecraft:entity.player.levelup.");
+		addRenderableWidget(idBox);
+		y += 22;
+		UiKit.NToggle fileBox = UiKit.NToggle.builder(Component.literal("Custom sound file"), this.font)
+			.pos(x, y).selected(ts.customFile)
+			.onValueChange((b, val) -> {
+				ts.customFile = val;
+				NucleusMod.CONFIG.save();
+			}).build();
+		tip(fileBox, "Play your own .wav file instead of\nthe Minecraft sound above.");
+		addRenderableWidget(fileBox);
+		y += 22;
+		EditBox pathBox = new UiKit.NEditBox(this.font, x, y + 1, 208, 18, Component.literal("Step sound file"));
+		pathBox.setMaxLength(260);
+		pathBox.setValue(ts.filePath);
+		pathBox.setHint(Component.literal("C:\\...\\sound.wav"));
+		pathBox.setResponder(text -> {
+			ts.filePath = text.trim();
+			NucleusMod.CONFIG.save();
+		});
+		tip(pathBox, "Path to your .wav file.");
+		addRenderableWidget(pathBox);
+		Button browse = UiKit.NButton.create(Component.literal("Browse..."), btn -> {
+			String picked = com.nucleus.client.runs.ObjectiveSounds.browseWav();
+			if (picked != null) {
+				pathBox.setValue(picked);
+				ts.filePath = picked;
+				ts.customFile = true;
+				fileBox.setSelected(true);
+				NucleusMod.CONFIG.save();
+			}
+		}).pos(cx + 72, y).size(78, 20).build();
+		tip(browse, "Pick a .wav file from your computer.");
+		addRenderableWidget(browse);
+		y += 22;
+		com.nucleus.client.ui.IntSlider vol = new com.nucleus.client.ui.IntSlider(x, y, 290, "Volume", 0, 200,
+			ts.volume, "%", v -> ts.volume = v);
+		tip(vol, "How loud this step's sound plays.\n0% silences it.");
+		addRenderableWidget(vol);
+		return y + 26;
 	}
 
 	static void writeTrigger(String id, boolean value) {

@@ -15,6 +15,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvent;
 
 
+import com.nucleus.NucleusConfig;
 import com.nucleus.NucleusMod;
 import com.nucleus.client.ChatLines;
 import com.nucleus.client.achievements.Achievements;
@@ -233,14 +234,29 @@ public final class ObjectiveSounds {
 			}
 			lastPlayAt.put(trigger, now);
 		}
-		float volume = NucleusMod.CONFIG.objectiveSoundVolume / 100f;
+		// A step with its own sound uses it; the rest share the run sound.
+		NucleusConfig.TriggerSound own = trigger == null || NucleusMod.CONFIG.triggerSounds == null ? null
+			: NucleusMod.CONFIG.triggerSounds.get(trigger.name().toLowerCase(java.util.Locale.ROOT));
+		boolean useOwn = own != null && own.own;
+		float volume = (useOwn ? own.volume : NucleusMod.CONFIG.objectiveSoundVolume) / 100f;
 		if (volume <= 0f && !force) {
 			return;
 		}
-		if (NucleusMod.CONFIG.customSoundEnabled && playFile(NucleusMod.CONFIG.customSoundPath, volume, pitch)) {
+		boolean file = useOwn ? own.customFile : NucleusMod.CONFIG.customSoundEnabled;
+		String path = useOwn ? own.filePath : NucleusMod.CONFIG.customSoundPath;
+		if (file && playFile(path, Math.max(0.01f, volume), pitch)) {
 			return;
 		}
-		playVanilla(client, NucleusMod.CONFIG.objectiveSoundId, Math.max(0.01f, volume), pitch);
+		playVanilla(client, useOwn ? own.soundId : NucleusMod.CONFIG.objectiveSoundId, Math.max(0.01f, volume), pitch);
+	}
+
+	/** Settings Preview for one run step: its own sound, or the shared one. */
+	public static void previewTrigger(String id) {
+		try {
+			play(Trigger.valueOf(id.toUpperCase(java.util.Locale.ROOT)), true, 1.0f);
+		} catch (IllegalArgumentException ex) {
+			NucleusLog.ignored(ex);
+		}
 	}
 
 	private static void playVanilla(Minecraft client, String rawId, float volume, float pitch) {

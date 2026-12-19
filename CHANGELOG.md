@@ -87,6 +87,12 @@
 - **Chest found sound has its own volume**: a "Chest found volume" slider
   under its Preview button (0–200 %, starts at 80 %), so you can make it
   louder or quieter without touching the other sounds.
+- **Every run-step sound can be its own**: each step (crystal obtained,
+  crystal placed, keeper tool, Divan chest, King's Scent, apparatus, Bal,
+  Jungle Key) has a "Sound" button next to its switch. It opens "Own sound
+  for this step": its own Minecraft sound or .wav file and its own volume,
+  with Preview. Steps without one keep playing the shared run sound, so
+  nothing changes until you set one.
 - **Chest found sound can be your own .wav file**: "Custom sound file" with
   a Browse button, like the run sound in Wheel & Sounds → Sounds.
 - **Quest NPC boxes show through walls again** when "Highlight quest NPCs"

@@ -50,4 +50,15 @@ class NucleusConfigTest {
 		NucleusConfig on = migrated("{\"configVersion\": 2, \"seasonalEffects\": true}");
 		assertEquals("real", on.seasonMode);
 	}
+
+	@Test
+	void oldFileHasNoStepSoundsAndANewOneCopiesTheRunSound() {
+		NucleusConfig c = new Gson().fromJson("{\"objectiveSoundId\": \"minecraft:a.b\","
+			+ " \"objectiveSoundVolume\": 120}", NucleusConfig.class);
+		assertEquals(null, c.triggerSounds.get("tool"));
+		NucleusConfig.TriggerSound t = c.triggerSound("tool");
+		assertFalse(t.own);
+		assertEquals("minecraft:a.b", t.soundId);
+		assertEquals(120, t.volume);
+	}
 }
