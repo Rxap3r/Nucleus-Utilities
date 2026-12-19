@@ -79,8 +79,16 @@ public class SettingsScreen extends SoundsTab {
 
 	/** Opens the settings straight on one sidebar section (shortcut commands). */
 	public static void open(Tab tab, int section) {
+		open(tab, section, -1);
+	}
+
+	/** Same, and on the Crystals page opens one crystal's tab (-1 keeps the last one). */
+	public static void open(Tab tab, int section, int crystal) {
 		Minecraft client = Minecraft.getInstance();
 		client.execute(() -> {
+			if (crystal >= 0 && crystal < CRYSTAL_NAMES.length) {
+				crystalTab = crystal;
+			}
 			lastTab = tab;
 			lastSection = section;
 			client.gui.setScreen(new SettingsScreen(tab));
@@ -132,11 +140,11 @@ public class SettingsScreen extends SoundsTab {
 			net.minecraft.world.item.Items.ITEM_FRAME),
 		new Section(Tab.RUN, 2, "Alerts & safety", "Wrong pet, low tools, bad lobby alerts and SAFE MODE.",
 			net.minecraft.world.item.Items.BELL),
-		new Section(Tab.HOLLOWS, 0, "Mines & NPCs", "Divan chest locator, tool tracker, quest NPC boxes.",
-			net.minecraft.world.item.Items.GOLDEN_PICKAXE),
-		new Section(Tab.HOLLOWS, 1, "Jungle Temple", "Preset temple waypoints and their look.",
-			net.minecraft.world.item.Items.COMPASS),
-		new Section(Tab.HOLLOWS, 2, "Custom waypoints", "Your own per-lobby waypoints.",
+		new Section(Tab.HOLLOWS, 0, "Crystals", "One tab per crystal: Jade, Amber, Amethyst, Sapphire, Topaz.",
+			net.minecraft.world.item.Items.AMETHYST_SHARD),
+		new Section(Tab.HOLLOWS, 1, "Quest NPCs", "Boxes around the NPCs you hand items to.",
+			net.minecraft.world.item.Items.NAME_TAG),
+		new Section(Tab.HOLLOWS, 2, "Waypoints", "Your own per-lobby waypoints and how all waypoints look.",
 			net.minecraft.world.item.Items.MAP),
 		new Section(Tab.WHEEL, 0, "Jackpot wheel", "The wheel for rare drops: speeds, odds, test spins.",
 			net.minecraft.world.item.Items.GOLD_INGOT),
@@ -346,14 +354,13 @@ public class SettingsScreen extends SoundsTab {
 		customPathBox = null;
 		catBalY = -1;
 		catGamblingY = -1;
-		catMinesY = -1;
+		catCrystalsY = -1;
 		catAlertsY = -1;
 		catMiscY = -1;
 		catThemesY = -1;
-		moreCustomNoteY = -1;
 		themesLabelY = -1;
 		soundPacksLabelY = -1;
-		catTempleY = -1;
+		catNpcY = -1;
 		catWaypointsCustomY = -1;
 		catPlaybackY = -1;
 		catRunY = -1;
@@ -419,8 +426,8 @@ public class SettingsScreen extends SoundsTab {
 				y = buildAlertsSection(cx, y);
 			}
 			case HOLLOWS -> {
-				y = buildMinesSection(cx, y);
-				y = buildTempleSection(cx, y);
+				y = buildCrystalsSection(cx, y);
+				y = buildQuestNpcSection(cx, y);
 				y = buildCustomWaypointsSection(cx, y);
 			}
 			case WHEEL -> {
@@ -678,13 +685,6 @@ public class SettingsScreen extends SoundsTab {
 			drawButtonPreview(gfx, color1Button, NucleusMod.CONFIG.waypoint1Color);
 			drawButtonPreview(gfx, color2Button, NucleusMod.CONFIG.waypoint2Color);
 			drawButtonPreview(gfx, color3Button, NucleusMod.CONFIG.waypoint3Color);
-			if (moreCustomNoteY >= sectionStart && moreCustomNoteY < sectionEnd) {
-				int ny = moreCustomNoteY - sectionShift - moreScroll;
-				if (ny >= contentTop - 10 && ny <= moreViewportBottom()) {
-					gfx.centeredText(this.font, "Custom waypoints use the same settings as Jungle Temple Waypoints",
-						contentCx(), ny, 0xFFAAAAAA);
-				}
-			}
 			drawButtonPreview(gfx, customColorButton, NucleusMod.CONFIG.customWaypointColor);
 		}
 		{

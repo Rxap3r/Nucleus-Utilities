@@ -3,15 +3,22 @@
 ## 3.1.0 (not released yet)
 
 ### For players
-- **Tidier settings**: 15 sections became 12, grouped by what you're doing
-  and coloured by group. Run (Run timer, Run History, HUD, Alerts &
-  safety), Hollows (Mines & NPCs, Jungle Temple, Custom waypoints), Wheel &
-  Sounds (Jackpot wheel, Sounds), Look & Extras (Themes, Extras) and
-  Achievements. SAFE MODE now sits with the alerts, quest NPC boxes with
-  the Mines, the Bal pet pop-up with the Jackpot wheel, the sound triggers
-  under the volumes, and the lucky roll mini-game in Extras. Nothing was
-  removed and your settings are kept. The shortcut commands open the new
-  sections.
+- **Tidier settings, with a page for each crystal**: 15 sections became 12,
+  grouped by what you're doing and coloured by group. Run (Run timer, Run
+  History, HUD, Alerts & safety), Hollows (Crystals, Quest NPCs,
+  Waypoints), Wheel & Sounds (Jackpot wheel, Sounds), Look & Extras
+  (Themes, Extras) and Achievements. The new **Crystals** page has a tab
+  for each crystal with everything that belongs to it: Jade (Divan chest
+  locator, Metal Detector, tool farming, Mole and low tools alerts), Amber
+  (King Yolkar), Amethyst (temple waypoints), Sapphire (apparatus or robot
+  parts) and Topaz (Bal timer, Bal state, Terror stacks). Each tab also has
+  that crystal's run-step sounds. How waypoints look (through walls,
+  dimming, labels, outline) now sits on the Waypoints page, since it
+  applies to custom waypoints too. Nothing was removed and your settings
+  are kept. The shortcut commands open the new places (`/nut waypoints`
+  opens the Amethyst tab).
+- **Guide: the armadillo cheese** for the Jungle Temple parkour is in the
+  Amethyst part of the run guide.
 - **Run timer fixed: it starts at your first crystal.** The timer used to
   start when you walked out of the `/warp nucleus` spot, but only once the
   mod knew it was in the Crystal Hollows, which can lag a second behind the
@@ -37,27 +44,27 @@
   profit HUD and `/nut runs` now add one set's farming time to every run
   (the tile says how much). The time is measured in the Mines of Divan
   outside runs and kept across lobbies and restarts, or type your own
-  ("4:30") in Mines & NPCs → "Tool farming in coins per hour". The profit
+  ("4:30") in Crystals → Jade → "Tool farming in coins per hour". The profit
   HUD doesn't count farming twice if you farmed during its session. You can
   switch it off there too.
 - **Divan chest locator is easier to find from afar**: a line from your
   crosshair to the chest, and the chest's box, line and label show through
-  blocks. Both are on by default, with their own switches in Mines & NPCs
+  blocks. Both are on by default, with their own switches in Crystals → Jade
   ("Line to the chest", "Show chest through walls"). The chest is worked out
   from the Metal Detector's readings, so it's like a waypoint.
 - **Sound when the Divan chest is found**: as soon as the locator marks the
   chest it plays a sound, once per treasure (note block pling by default). Pick any Minecraft
-  sound in Mines & NPCs, with a Preview button; switch it off there too.
+  sound in Crystals → Jade, with a Preview button; switch it off there too.
 - **"Mute metal detector" no longer lets a ding slip through** right after
   you switch items, open a chest or warp: the mute now holds for 2 seconds
   after the detector was last in your hand. The mod's own sounds (like the
   chest found pling) are never muted by it.
-- **Hide Metal Detector finds in chat**: new switch in Mines & NPCs (off by
+- **Hide Metal Detector finds in chat**: new switch in Crystals → Jade (off by
   default) that hides the "You found ... with your Metal Detector!" lines.
   The locator, sounds and stats still see them.
 - **Quest NPC boxes show through walls again** when "Highlight quest NPCs"
   is on (still off by default). New switch "NPC boxes through walls" in
-  Mines & NPCs, on by default. No lines.
+  Quest NPCs, on by default. No lines.
 - **Lucky roll mini-game is off by default** for new installs, since it's
   just for fun and could confuse new players. If you already use the mod,
   your setting stays as it is. Turn it on in Extras → "Lucky roll mini-game".
@@ -148,6 +155,13 @@
   bazaar (and when), saved from an earlier day, or the built-in estimates.
 
 ### Under the hood
+- Crystals page: `buildCrystalsSection` draws the five crystal tabs and
+  calls `buildJadeRows`, `buildAmberRows`, `buildTempleRows`,
+  `buildSapphireRows` or `buildTopazRows`. The open tab is
+  `SettingsTabs.crystalTab`; scroll is remembered per crystal. Shortcuts
+  can name a crystal (`Shortcut(tab, section, crystal)`). The run-step
+  sound rows (`addTriggerRow`) moved to `SettingsTabs` so every tab can use
+  them.
 - `CrystalMemory` keeps found and placed crystals and quest steps across
   lobbies (cleared on the 5th placement), and reads the tab list's crystal
   lines when Hypixel shows them. Tests in `CrystalMemoryTest`.

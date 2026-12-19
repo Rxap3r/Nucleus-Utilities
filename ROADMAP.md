@@ -193,9 +193,9 @@ Next:
 Every new feature adds switches, and over time the settings page gets
 cluttered. Whenever a bigger change or several features land at once, stop
 and quickly discuss with the owner whether a section should be split,
-regrouped or simplified. Right now: Mines & NPCs has grown long (chest
-locator, its line, walls and sound, detector mute and chat hiding, tool
-farming and its coins per hour time, quest NPCs) and is the first candidate.
+regrouped or simplified. Done so far: Mines & NPCs and Jungle Temple became
+the Crystals page (one tab per crystal) and a Quest NPCs page. Amber and
+Sapphire tabs are still short; new features for those crystals go there.
 
 ## Ideas (maybe)
 

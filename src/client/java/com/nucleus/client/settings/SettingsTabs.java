@@ -28,14 +28,24 @@ public abstract class SettingsTabs extends AchievementsTab {
 	boolean listeningForRemoveLastKey = false;
 	int catWaypointsCustomY = -1;
 	int catThemesY = -1;
-	int catTempleY = -1;
 	int catPlaybackY = -1;
 	int catMiscY = -1;
-	int catMinesY = -1;
 	int catGamblingY = -1;
 	int catBalY = -1;
 	int catAlertsY = -1;
 	int catRunY = -1;
+	int catCrystalsY = -1;
+	int catNpcY = -1;
+
+	/** The five crystal tabs on the Crystals page, in run order. */
+	static final String[] CRYSTAL_NAMES = { "Jade", "Amber", "Amethyst", "Sapphire", "Topaz" };
+	static final String[] CRYSTAL_AREAS = { "Mines of Divan", "Goblin Holdout: King Yolkar",
+		"Jungle Temple", "Precursor City: Professor Robot", "Khazad-d\u00fbm: Bal" };
+	static final int[] CRYSTAL_COLORS = { 0x55FF55, 0xFFAA00, 0xAA55FF, 0x55AAFF, 0xFFFF55 };
+	static final int JADE = 0;
+	static final int AMETHYST = 2;
+	/** The open crystal tab, kept while the game runs. */
+	static int crystalTab = JADE;
 
 	/** A small label over a group of settings inside a section (base Y in the tab, text). */
 	record SubLabel(int y, String text) {
@@ -321,7 +331,7 @@ public abstract class SettingsTabs extends AchievementsTab {
 	int[] sectionHeaders(Tab tab) {
 		return switch (tab) {
 			case RUN -> new int[] { catRunY, catBalY, catAlertsY };
-			case HOLLOWS -> new int[] { catMinesY, catTempleY, catWaypointsCustomY };
+			case HOLLOWS -> new int[] { catCrystalsY, catNpcY, catWaypointsCustomY };
 			case WHEEL -> new int[] { catGamblingY, catPlaybackY };
 			case LOOK -> new int[] { catThemesY, catMiscY };
 			default -> new int[0];
@@ -329,6 +339,10 @@ public abstract class SettingsTabs extends AchievementsTab {
 	}
 
 	int sectionKey() {
+		// The Crystals page remembers its scroll per crystal (keys 20-24 of the tab).
+		if (currentTab == Tab.HOLLOWS && currentSection == 0) {
+			return currentTab.ordinal() * 32 + 20 + crystalTab;
+		}
 		return currentTab.ordinal() * 32 + currentSection;
 	}
 
@@ -347,6 +361,33 @@ public abstract class SettingsTabs extends AchievementsTab {
 
 	static boolean scrollable(Tab tab) {
 		return tab != Tab.ACHIEVEMENTS;
+	}
+
+	/** One sound trigger row: a plain checkbox, one per run step. */
+	int addTriggerRow(int cx, int y, String label, String id,
+		boolean initial, String tipText) {
+		UiKit.NToggle box = UiKit.NToggle.builder(Component.literal(label), this.font)
+			.pos(cx - 150, y).selected(initial)
+			.onValueChange((b, val) -> {
+				writeTrigger(id, val);
+				NucleusMod.CONFIG.save();
+			}).build();
+		tip(box, tipText);
+		addRenderableWidget(box);
+		return y + 22;
+	}
+
+	static void writeTrigger(String id, boolean value) {
+		switch (id) {
+			case "yolkar" -> NucleusMod.CONFIG.soundYolkar = value;
+			case "crystal" -> NucleusMod.CONFIG.soundCrystal = value;
+			case "apparatus" -> NucleusMod.CONFIG.soundApparatus = value;
+			case "tool" -> NucleusMod.CONFIG.soundTool = value;
+			case "key" -> NucleusMod.CONFIG.soundKey = value;
+			case "bal" -> NucleusMod.CONFIG.soundBal = value;
+			case "place" -> NucleusMod.CONFIG.soundPlace = value;
+			default -> NucleusMod.CONFIG.soundChest = value;
+		}
 	}
 
 }

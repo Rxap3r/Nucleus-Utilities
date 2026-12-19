@@ -125,62 +125,17 @@ public abstract class SoundsTab extends GamblingTab {
 
 		// --- Triggers (each one gateable, like the run splits) ---
 		y += 4;
-		subLabel(y, "Sound triggers");
+		subLabel(y, "Sound triggers (more on each crystal's tab)");
 		y += 13;
 
-		y = addTriggerRow(cx, y, "King's Scent received", "yolkar",
-			NucleusMod.CONFIG.soundYolkar,
-			"Sound for the foul stench handover.");
-		y = addTriggerRow(cx, y, "Apparatus delivered", "apparatus",
-			NucleusMod.CONFIG.soundApparatus,
-			"Sound for giving Robot the apparatus or parts.");
-		y = addTriggerRow(cx, y, "Keeper tool returned", "tool",
-			NucleusMod.CONFIG.soundTool,
-			"Sound for each scavenged tool handover.");
-		y = addTriggerRow(cx, y, "Jungle Key delivered", "key",
-			NucleusMod.CONFIG.soundKey,
-			"Sound for opening the Jungle Temple door.");
-		y = addTriggerRow(cx, y, "Bal defeated", "bal",
-			NucleusMod.CONFIG.soundBal,
-			"Sound for the Bal kill.");
 		y = addTriggerRow(cx, y, "Crystal obtained", "crystal",
 			NucleusMod.CONFIG.soundCrystal,
 			"Sound for picking up any of the 5 crystals.");
 		y = addTriggerRow(cx, y, "Crystal placed", "place",
 			NucleusMod.CONFIG.soundPlace,
 			"Sound for each crystal placed in the Nucleus.");
-		y = addTriggerRow(cx, y, "Divan treasure chest", "chest",
-			NucleusMod.CONFIG.soundChest,
-			"Sound for opening a Mines of Divan treasure chest.");
 
 		return y;
-	}
-
-	/** One trigger row: a plain checkbox, one per sound element. */
-	int addTriggerRow(int cx, int y, String label, String id,
-		boolean initial, String tipText) {
-		UiKit.NToggle box = UiKit.NToggle.builder(Component.literal(label), this.font)
-			.pos(cx - 150, y).selected(initial)
-			.onValueChange((b, val) -> {
-				writeTrigger(id, val);
-				NucleusMod.CONFIG.save();
-			}).build();
-		tip(box, tipText);
-		addRenderableWidget(box);
-		return y + 22;
-	}
-
-	static void writeTrigger(String id, boolean value) {
-		switch (id) {
-			case "yolkar" -> NucleusMod.CONFIG.soundYolkar = value;
-			case "crystal" -> NucleusMod.CONFIG.soundCrystal = value;
-			case "apparatus" -> NucleusMod.CONFIG.soundApparatus = value;
-			case "tool" -> NucleusMod.CONFIG.soundTool = value;
-			case "key" -> NucleusMod.CONFIG.soundKey = value;
-			case "bal" -> NucleusMod.CONFIG.soundBal = value;
-			case "place" -> NucleusMod.CONFIG.soundPlace = value;
-			default -> NucleusMod.CONFIG.soundChest = value;
-		}
 	}
 
 	static Component soundToggleLabel() {

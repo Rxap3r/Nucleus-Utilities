@@ -31,13 +31,14 @@
 - Turn on "Use Apparatus instead of robot parts" in Run History so the profit is right.
 
 # Jade
-- This is the slowest crystal. Use the Divan chest locator (Mines of Divan tab) and dig straight down to each chest.
+- This is the slowest crystal. Use the Divan chest locator (settings: Crystals, Jade tab) and dig straight down to each chest.
 - Keep the Scavenged Items until you have all four. A chest never gives one you already carry, so holding them improves your odds.
 - Mole: about 20% per chest for an item, about 45% at level 100. That's the biggest single upgrade for Jade.
 - Hand everything in at once on the way out, not item by item.
 
 # Amethyst
-- Temple waypoints (settings: Jungle Temple): press G where the higher-X Door Guardian stands, or use Automatic mode. Then go WP1, WP2, WP3 straight to the crystal room.
+- Temple waypoints (settings: Crystals, Amethyst tab): press G where the higher-X Door Guardian stands, or use Automatic mode. Then go WP1, WP2, WP3 straight to the crystal room.
+- Armadillo cheese skips the parkour: ride your Armadillo pet into the wall, spam jump to reach the corner inside it, then get off the pet and keep jumping until you are out.
 - You still have to give a Jungle Key, otherwise the crystal is locked. The door then stays open until you claim it.
 - Speed and jump boosts don't work inside, so the parkour is all about safe, clean jumps. Lava sends you back to the door.
 - Wither Cloak blocks the arrow traps while you go through.

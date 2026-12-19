@@ -26,8 +26,8 @@ import com.nucleus.client.ui.MenuSeason;
 import com.nucleus.client.ui.UiKit;
 
 /**
- * Section builders for HUD, Alerts &amp; SAFE MODE, Mines &amp; NPCs, Themes and
- * Extras. One layer of the {@link SettingsScreen}
+ * Section builders for HUD, Alerts &amp; SAFE MODE, Crystals, Quest NPCs, Themes
+ * and Extras. One layer of the {@link SettingsScreen}
  * chain: SettingsTabs (shared helpers) &lt;- Speedrun &lt;- Waypoints &lt;- Features
  * &lt;- Gambling &lt;- Sounds &lt;- SettingsScreen (navigation, input, saving).
  */
@@ -41,11 +41,9 @@ public abstract class FeaturesTab extends WaypointsTab {
 		super(title);
 	}
 
-	/** Hollows tab, "Mines & NPCs": the Divan chest and tool tracker, then the quest NPC boxes. */
-	int buildMinesSection(int cx, int y) {
+	/** Crystals page, Jade tab: the Divan chest locator, the tool tracker, its alerts and sounds. */
+	int buildJadeRows(int cx, int y) {
 		int rowH = 22;
-		catMinesY = y;
-		y += 14;
 
 		UiKit.NToggle divanChestBox = UiKit.NToggle.builder(Component.literal("Divan chest locator"), this.font)
 			.pos(cx - 150, y).selected(NucleusMod.CONFIG.divanChestEnabled)
@@ -198,8 +196,46 @@ public abstract class FeaturesTab extends WaypointsTab {
 		addRenderableWidget(measuredButton);
 		y += rowH;
 
-		subLabel(y, "Quest NPCs");
+		subLabel(y, "Alerts");
 		y += 13;
+		UiKit.NToggle petAlertBox = UiKit.NToggle.builder(Component.literal("Wrong pet alert"), this.font)
+			.pos(cx - 150, y).selected(NucleusMod.CONFIG.petAlertEnabled)
+			.onValueChange((box, val) -> {
+				NucleusMod.CONFIG.petAlertEnabled = val;
+				NucleusMod.CONFIG.save();
+			}).build();
+		tip(petAlertBox, "Warns in the Mines of Divan and the Nucleus\nwhen your pet isn't a Mole. Needs the Pet\nwidget in the tab list (/tab to turn it on).");
+		addRenderableWidget(petAlertBox);
+		y += rowH;
+
+		UiKit.NToggle lowToolsBox = UiKit.NToggle.builder(Component.literal("Low Scavenged tools alert"), this.font)
+			.pos(cx - 150, y).selected(NucleusMod.CONFIG.lowToolsAlertEnabled)
+			.onValueChange((box, val) -> {
+				NucleusMod.CONFIG.lowToolsAlertEnabled = val;
+				NucleusMod.CONFIG.save();
+			}).build();
+		tip(lowToolsBox, "Warns when you're about to run out\nof Scavenged tools for the Jade Crystal.");
+		addRenderableWidget(lowToolsBox);
+		y += rowH;
+
+		subLabel(y, "Run-step sounds");
+		y += 13;
+		y = addTriggerRow(cx, y, "Keeper tool returned", "tool",
+			NucleusMod.CONFIG.soundTool,
+			"Sound for each scavenged tool handover.");
+		y = addTriggerRow(cx, y, "Divan treasure chest", "chest",
+			NucleusMod.CONFIG.soundChest,
+			"Sound for opening a Mines of Divan treasure chest.");
+
+		return y;
+	}
+
+	/** Hollows tab, "Quest NPCs": boxes around the NPCs you hand items to. */
+	int buildQuestNpcSection(int cx, int y) {
+		int rowH = 22;
+		catNpcY = y;
+		y += 14;
+
 		UiKit.NToggle mobBox = UiKit.NToggle.builder(Component.literal("Highlight quest NPCs"), this.font)
 			.pos(cx - 150, y).selected(NucleusMod.CONFIG.mobHighlightEnabled)
 			.onValueChange((box, val) -> {
@@ -236,26 +272,6 @@ public abstract class FeaturesTab extends WaypointsTab {
 		int rowH = 22;
 		catAlertsY = y;
 		y += 14;
-
-		UiKit.NToggle petAlertBox = UiKit.NToggle.builder(Component.literal("Wrong pet alert"), this.font)
-			.pos(cx - 150, y).selected(NucleusMod.CONFIG.petAlertEnabled)
-			.onValueChange((box, val) -> {
-				NucleusMod.CONFIG.petAlertEnabled = val;
-				NucleusMod.CONFIG.save();
-			}).build();
-		tip(petAlertBox, "Warns you in the Crystal Hollows when your\npet isn't a Mole. Needs the Pet widget in\nthe tab list (/tab to turn it on).");
-		addRenderableWidget(petAlertBox);
-		y += rowH;
-
-		UiKit.NToggle lowToolsBox = UiKit.NToggle.builder(Component.literal("Low Scavenged tools alert"), this.font)
-			.pos(cx - 150, y).selected(NucleusMod.CONFIG.lowToolsAlertEnabled)
-			.onValueChange((box, val) -> {
-				NucleusMod.CONFIG.lowToolsAlertEnabled = val;
-				NucleusMod.CONFIG.save();
-			}).build();
-		tip(lowToolsBox, "Warns when you're about to run out\nof Scavenged tools for the Jade Crystal.");
-		addRenderableWidget(lowToolsBox);
-		y += rowH;
 
 		UiKit.NToggle badLobbyBox = UiKit.NToggle.builder(Component.literal("Bad lobby alert"), this.font)
 			.pos(cx - 150, y).selected(NucleusMod.CONFIG.badLobbyAlertEnabled)
@@ -340,6 +356,18 @@ public abstract class FeaturesTab extends WaypointsTab {
 		addRenderableWidget(profitHudBox);
 		y += rowH;
 
+		IntSlider timerBgSlider = new IntSlider(cx - 150, y, 300, "HUD background", 0, 100,
+			NucleusMod.CONFIG.timerBg, "%", v -> NucleusMod.CONFIG.timerBg = v);
+		tip(timerBgSlider, "How dark the box behind the HUD text is.");
+		addRenderableWidget(timerBgSlider);
+		y += rowH;
+
+		return y;
+	}
+
+	/** Crystals page, Topaz tab: Bal. */
+	int buildTopazRows(int cx, int y) {
+		int rowH = 22;
 		UiKit.NToggle balTimerBox = UiKit.NToggle.builder(Component.literal("Bal timer"), this.font)
 			.pos(cx - 150, y).selected(NucleusMod.CONFIG.balTimerEnabled)
 			.onValueChange((box, val) -> {
@@ -370,13 +398,83 @@ public abstract class FeaturesTab extends WaypointsTab {
 		addRenderableWidget(terrorStacksBox);
 		y += rowH;
 
-		IntSlider timerBgSlider = new IntSlider(cx - 150, y, 300, "HUD background", 0, 100,
-			NucleusMod.CONFIG.timerBg, "%", v -> NucleusMod.CONFIG.timerBg = v);
-		tip(timerBgSlider, "How dark the box behind the HUD text is.");
-		addRenderableWidget(timerBgSlider);
+		subLabel(y, "Run-step sounds");
+		y += 13;
+		y = addTriggerRow(cx, y, "Bal defeated", "bal",
+			NucleusMod.CONFIG.soundBal,
+			"Sound for the Bal kill.");
+		return y;
+	}
+
+	/** Crystals page, Amber tab: King Yolkar. */
+	int buildAmberRows(int cx, int y) {
+		subLabel(y, "Run-step sounds");
+		y += 13;
+		y = addTriggerRow(cx, y, "King's Scent received", "yolkar",
+			NucleusMod.CONFIG.soundYolkar,
+			"Sound for the foul stench handover.");
+		return y;
+	}
+
+	/** Crystals page, Sapphire tab: Professor Robot. */
+	int buildSapphireRows(int cx, int y) {
+		int rowH = 22;
+		UiKit.NToggle apparatusBox = UiKit.NToggle.builder(Component.literal("I hand in a Precursor Apparatus"), this.font)
+			.pos(cx - 150, y).selected(NucleusMod.CONFIG.nucleusUsesApparatus)
+			.onValueChange((box, val) -> {
+				NucleusMod.CONFIG.nucleusUsesApparatus = val;
+				NucleusMod.CONFIG.save();
+			}).build();
+		tip(apparatusBox, "Run profit takes off one Precursor Apparatus\ninstead of the six robot parts. Same switch\nas in Run History.");
+		addRenderableWidget(apparatusBox);
 		y += rowH;
 
+		subLabel(y, "Run-step sounds");
+		y += 13;
+		y = addTriggerRow(cx, y, "Apparatus delivered", "apparatus",
+			NucleusMod.CONFIG.soundApparatus,
+			"Sound for giving Robot the apparatus or parts.");
 		return y;
+	}
+
+	/** Hollows tab, "Crystals": a tab row with the five crystals, then the open crystal's settings. */
+	int buildCrystalsSection(int cx, int y) {
+		catCrystalsY = y;
+		y += 14;
+		int n = CRYSTAL_NAMES.length;
+		int gap = 2;
+		int w = (300 - gap * (n - 1)) / n;
+		int x = cx - 150;
+		for (int i = 0; i < n; i++) {
+			final int idx = i;
+			UiKit.NButton b = UiKit.NButton.create(
+				Component.literal(CRYSTAL_NAMES[i]).withColor(CRYSTAL_COLORS[i]), btn -> setCrystal(idx))
+				.pos(x, y).size(i == n - 1 ? cx + 150 - x : w, 20).accent(CRYSTAL_COLORS[i]).build();
+			b.selected(i == crystalTab);
+			tip(b, CRYSTAL_NAMES[i] + " Crystal: " + CRYSTAL_AREAS[i] + ".");
+			addRenderableWidget(b);
+			x += w + gap;
+		}
+		y += 26;
+		subLabel(y, CRYSTAL_AREAS[crystalTab]);
+		y += 13;
+		return switch (crystalTab) {
+			case 1 -> buildAmberRows(cx, y);
+			case 2 -> buildTempleRows(cx, y);
+			case 3 -> buildSapphireRows(cx, y);
+			case 4 -> buildTopazRows(cx, y);
+			default -> buildJadeRows(cx, y);
+		};
+	}
+
+	/** Opens one crystal's tab on the Crystals page. */
+	void setCrystal(int idx) {
+		if (idx == crystalTab) {
+			return;
+		}
+		scrollMemory.put(sectionKey(), moreScroll);
+		crystalTab = idx;
+		rebuildWidgets();
 	}
 
 	/** The Bal pet pop-up row (in the Jackpot wheel section, with the other drop animations). */

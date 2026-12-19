@@ -24,7 +24,6 @@ import com.nucleus.client.waypoints.Waypoints;
  */
 public abstract class WaypointsTab extends SpeedrunTab {
 	Button removeLastKeybindButton;
-	int moreCustomNoteY = -1;
 	// Temple tab widgets
 	Button keybindButton;
 	// More tab widgets
@@ -34,13 +33,9 @@ public abstract class WaypointsTab extends SpeedrunTab {
 		super(title);
 	}
 
-	/** Hollows tab, "Jungle Temple". */
-	int buildTempleSection(int cx, int y) {
+	/** Crystals page, Amethyst tab: the Jungle Temple waypoints. */
+	int buildTempleRows(int cx, int y) {
 		int rowH = 22;
-
-		// --- Jungle Temple ---
-		catTempleY = y;
-		y += 14;
 
 		boolean auto = NucleusMod.CONFIG.templeAutoPlace;
 		Button modeButton = UiKit.NButton.create(
@@ -80,45 +75,6 @@ public abstract class WaypointsTab extends SpeedrunTab {
 			addRenderableWidget(clearButton);
 			y += rowH;
 		}
-
-		UiKit.NToggle throughWallsBox = UiKit.NToggle.builder(Component.literal("Waypoints visible through walls"), this.font)
-			.pos(cx - 150, y).selected(NucleusMod.CONFIG.waypointsThroughWalls)
-			.onValueChange((box, val) -> {
-				NucleusMod.CONFIG.waypointsThroughWalls = val;
-				NucleusMod.CONFIG.save();
-			}).build();
-		tip(throughWallsBox, "See waypoints through blocks.");
-		addRenderableWidget(throughWallsBox);
-		y += rowH;
-
-		UiKit.NToggle dimFarBox = UiKit.NToggle.builder(Component.literal("Dim waypoints out of etherwarp range"), this.font)
-			.pos(cx - 150, y).selected(NucleusMod.CONFIG.waypointDimBeyondEtherwarp)
-			.onValueChange((box, val) -> {
-				NucleusMod.CONFIG.waypointDimBeyondEtherwarp = val;
-				NucleusMod.CONFIG.save();
-			}).build();
-		tip(dimFarBox, "Waypoints further than 61 blocks\nrender darker.");
-		addRenderableWidget(dimFarBox);
-		y += rowH;
-
-		y += 16; // extra room for the Outline thickness label above the field
-
-		UiKit.NToggle textBox = UiKit.NToggle.builder(Component.literal("Waypoint text labels"), this.font)
-			.pos(cx - 150, y).selected(NucleusMod.CONFIG.waypointText)
-			.onValueChange((box, val) -> {
-				NucleusMod.CONFIG.waypointText = val;
-				NucleusMod.CONFIG.save();
-			}).build();
-		tip(textBox, "Show distance labels on waypoints.");
-		addRenderableWidget(textBox);
-
-		outlineBox = new UiKit.NEditBox(this.font, cx + 5, y, 145, 18, Component.literal("Outline width"));
-		outlineBox.setMaxLength(4);
-		outlineBox.setValue(String.valueOf(NucleusMod.CONFIG.waypointOutlineWidth));
-		outlineBox.setHint(Component.literal("e.g. 3.0"));
-		tip(outlineBox, "Thickness of the waypoint boxes.");
-		addRenderableWidget(outlineBox);
-		y += rowH;
 
 		UiKit.NToggle linkBox = UiKit.NToggle.builder(Component.literal("Link jungle waypoints"), this.font)
 			.pos(cx - 150, y).selected(NucleusMod.CONFIG.templeLinkLines)
@@ -176,10 +132,16 @@ public abstract class WaypointsTab extends SpeedrunTab {
 		addRenderableWidget(color3Button);
 		y += rowH;
 
+		subLabel(y, "Run-step sounds");
+		y += 13;
+		y = addTriggerRow(cx, y, "Jungle Key delivered", "key",
+			NucleusMod.CONFIG.soundKey,
+			"Sound for opening the Jungle Temple door.");
+
 		return y;
 	}
 
-	/** Hollows tab, "Custom waypoints" (same line settings as Jungle Temple). */
+	/** Hollows tab, "Waypoints": your own waypoints, then how every waypoint looks. */
 	int buildCustomWaypointsSection(int cx, int y) {
 		int rowH = 22;
 		catWaypointsCustomY = y;
@@ -245,10 +207,6 @@ public abstract class WaypointsTab extends SpeedrunTab {
 		addRenderableWidget(customColorButton);
 		y += rowH;
 
-		// Footnote for this section, drawn right above the next header.
-		moreCustomNoteY = y;
-		y += 14;
-
 		Button exportButton = UiKit.NButton.create(Component.literal("Export waypoints"), btn -> {
 			String data = Waypoints.exportCustom();
 			if (data.isEmpty()) {
@@ -296,6 +254,47 @@ public abstract class WaypointsTab extends SpeedrunTab {
 		tip(keepWpBox, "Leaving a Hollows lobby saves its waypoints. Come\nback to the same lobby within a day (same server,\nmatching day clock) and they're put back.");
 		addRenderableWidget(keepWpBox);
 		y += rowH + 4;
+		subLabel(y, "Look of all waypoints (temple and custom)");
+		y += 13;
+		UiKit.NToggle throughWallsBox = UiKit.NToggle.builder(Component.literal("Waypoints visible through walls"), this.font)
+			.pos(cx - 150, y).selected(NucleusMod.CONFIG.waypointsThroughWalls)
+			.onValueChange((box, val) -> {
+				NucleusMod.CONFIG.waypointsThroughWalls = val;
+				NucleusMod.CONFIG.save();
+			}).build();
+		tip(throughWallsBox, "See waypoints through blocks.");
+		addRenderableWidget(throughWallsBox);
+		y += rowH;
+
+		UiKit.NToggle dimFarBox = UiKit.NToggle.builder(Component.literal("Dim waypoints out of etherwarp range"), this.font)
+			.pos(cx - 150, y).selected(NucleusMod.CONFIG.waypointDimBeyondEtherwarp)
+			.onValueChange((box, val) -> {
+				NucleusMod.CONFIG.waypointDimBeyondEtherwarp = val;
+				NucleusMod.CONFIG.save();
+			}).build();
+		tip(dimFarBox, "Waypoints further than 61 blocks\nrender darker.");
+		addRenderableWidget(dimFarBox);
+		y += rowH;
+
+		y += 16; // extra room for the Outline thickness label above the field
+
+		UiKit.NToggle textBox = UiKit.NToggle.builder(Component.literal("Waypoint text labels"), this.font)
+			.pos(cx - 150, y).selected(NucleusMod.CONFIG.waypointText)
+			.onValueChange((box, val) -> {
+				NucleusMod.CONFIG.waypointText = val;
+				NucleusMod.CONFIG.save();
+			}).build();
+		tip(textBox, "Show distance labels on waypoints.");
+		addRenderableWidget(textBox);
+
+		outlineBox = new UiKit.NEditBox(this.font, cx + 5, y, 145, 18, Component.literal("Outline width"));
+		outlineBox.setMaxLength(4);
+		outlineBox.setValue(String.valueOf(NucleusMod.CONFIG.waypointOutlineWidth));
+		outlineBox.setHint(Component.literal("e.g. 3.0"));
+		tip(outlineBox, "Thickness of the waypoint boxes.");
+		addRenderableWidget(outlineBox);
+		y += rowH;
+
 		return y;
 	}
 

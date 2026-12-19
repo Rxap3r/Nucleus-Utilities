@@ -144,7 +144,7 @@ lines through walls on players, mobs, NPCs or hidden loot.
 - The Divan chest locator works out the chest from the Metal Detector's
   distance readings (what the game tells you), like a waypoint. Its line from
   the crosshair and through-walls box are on by default; both can be turned
-  off in Mines & NPCs. The locator itself is off by default. It plays a
+  off in Crystals → Jade. The locator itself is off by default. It plays a
   sound (your choice) once it has found the chest.
 - Quest NPC highlights (Yolkar, Professor Robot, the Keepers, the Door
   Guardians) are off by default and have no lines. When on, their boxes
@@ -176,7 +176,8 @@ mod under **XReap3r** ([Rxap3r](https://github.com/Rxap3r)). The main steps:
   survives warping out, skips crystals you already have and flags
   impossible runs; coins per hour that counts tool farming; a clearer Divan
   chest locator (line, through walls, found sound); fairer wheel power,
-  luck and border hovers; tidier settings in 12 sections.
+  luck and border hovers; tidier settings in 12 sections, with a tab for
+  each crystal.
 
 Every change since 3.0.0 is listed in [CHANGELOG.md](CHANGELOG.md), and the
 full dated record is the repository's commit history.
