@@ -204,6 +204,17 @@ public class MoveHudScreen extends Screen {
 				NucleusMod.CONFIG.profitHudY = e.y;
 				NucleusMod.CONFIG.profitHudScale = e.scale;
 			}));
+		com.nucleus.client.runs.RngMeter.Status rs = com.nucleus.client.runs.RngMeter.status();
+		String[] rmLines = com.nucleus.client.runs.RngMeter.hudLines(rs);
+		entries.add(new Entry("RNG meter", rmLines, com.nucleus.client.runs.RngHud.colors(rmLines, rs),
+			HudText.ones(rmLines.length),
+			NucleusMod.CONFIG.rngHudX, NucleusMod.CONFIG.rngHudY,
+			clampScale(NucleusMod.CONFIG.rngHudScale),
+			e -> {
+				NucleusMod.CONFIG.rngHudX = e.x;
+				NucleusMod.CONFIG.rngHudY = e.y;
+				NucleusMod.CONFIG.rngHudScale = e.scale;
+			}));
 		float rngScale = clampScale(NucleusMod.CONFIG.rngdleHudScale);
 		String[] rngLines = new String[] {
 			"RNGDLE", "482,913", "Rare 12,000 EP", "Top 8%", "- Even +200", "Best today: 482,913 (Rare)"

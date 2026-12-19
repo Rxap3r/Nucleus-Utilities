@@ -80,4 +80,27 @@ class RngMeterTest {
 			assertFalse(BundleOdds.name(id).equals(id), id);
 		}
 	}
+
+	@Test
+	void goalTracksStoredXpWithoutASelectedDrop() {
+		RngMeter.Status st = RngMeter.status(312_000, null, "DIVAN_ALLOY");
+		assertEquals("DIVAN_ALLOY", st.target());
+		assertEquals(false, st.selected());
+		assertEquals(1.0, st.boost());
+		assertEquals(688, st.runsLeft());
+		assertEquals("RNG goal: Divan's Alloy 31% \u2022 688 runs", RngMeter.hudLine(st));
+		RngMeter.Status ready = RngMeter.status(1_000_000, null, "DIVAN_ALLOY");
+		assertEquals(true, ready.ready());
+		assertEquals("RNG goal: Divan's Alloy ready, select it", RngMeter.hudLine(ready));
+	}
+
+	@Test
+	void noGoalFollowsTheSelectedDrop() {
+		RngMeter.Status st = RngMeter.status(10_000, "JADERALD", "");
+		assertEquals("JADERALD", st.target());
+		assertEquals(true, st.selected());
+		assertEquals(2.0, st.boost(), 1e-9);
+		assertEquals(true, RngMeter.status(10_000, "DIVAN_ALLOY", "DIVAN_ALLOY").selected());
+		assertEquals("", RngMeter.goalChoices().get(0));
+	}
 }

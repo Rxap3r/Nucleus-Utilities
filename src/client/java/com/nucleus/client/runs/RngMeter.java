@@ -67,9 +67,16 @@ public final class RngMeter {
 
 	/**
 	 * Where the meter stands. {@code xp} -1 = never synced; {@code target}
-	 * null = no drop selected; {@code required} -1 = unknown drop.
+	 * null = no drop selected and no goal; {@code required} -1 = unknown
+	 * drop. {@code selected}: the target is the drop picked in Hypixel's
+	 * menu (only then are its odds boosted); false for a goal you're
+	 * saving XP for without selecting it.
 	 */
-	public record Status(long xp, String target, long required) {
+	public record Status(long xp, String target, long required, boolean selected) {
+		public Status(long xp, String target, long required) {
+			this(xp, target, required, true);
+		}
+
 		public boolean synced() {
 			return xp >= 0;
 		}
@@ -88,9 +95,14 @@ public final class RngMeter {
 			return (missing + XP_PER_RUN - 1) / XP_PER_RUN;
 		}
 
-		/** How much likelier the drop is right now: 1x empty, 3x full. */
+		/** Enough stored XP for the goal: selecting it would guarantee it. */
+		public boolean ready() {
+			return required > 0 && xp >= required;
+		}
+
+		/** How much likelier the drop is right now: 1x empty or not selected, 3x full. */
 		public double boost() {
-			if (required <= 0 || xp < 0) {
+			if (required <= 0 || xp < 0 || !selected) {
 				return 1;
 			}
 			return 1 + Math.min(2.0 * xp / required, 2.0);
@@ -99,7 +111,22 @@ public final class RngMeter {
 
 	public static Status status() {
 		var s = NucleusMod.SPEEDRUN;
-		return new Status(s.rngXp, s.rngTarget, required(s.rngTarget));
+		return status(s.rngXp, s.rngTarget, NucleusMod.CONFIG.rngGoal);
+	}
+
+	/** The goal (when set) wins over the selected drop. */
+	static Status status(long xp, String selectedDrop, String goal) {
+		String g = goal == null || goal.isBlank() || required(goal) <= 0 ? null : goal;
+		String target = g != null ? g : selectedDrop;
+		return new Status(xp, target, required(target), target != null && target.equals(selectedDrop));
+	}
+
+	/** Goal choices for the settings button: "" (selected drop), then cheapest first. */
+	public static List<String> goalChoices() {
+		List<String> ids = new ArrayList<>(REQUIRED.keySet());
+		ids.sort(java.util.Comparator.comparingLong((String id) -> REQUIRED.get(id)).thenComparing(BundleOdds::name));
+		ids.add(0, "");
+		return ids;
 	}
 
 	/** Short HUD line, e.g. "RNG: Divan's Alloy 31% • 688 runs". */
@@ -110,12 +137,44 @@ public final class RngMeter {
 		if (st.target() == null) {
 			return "RNG meter: no drop selected";
 		}
+		String head = (st.selected() ? "RNG: " : "RNG goal: ") + BundleOdds.name(st.target()) + " ";
 		if (st.required() <= 0) {
-			return "RNG: " + BundleOdds.name(st.target()) + " " + String.format(Locale.ROOT, "%,d XP", st.xp());
+			return head + String.format(Locale.ROOT, "%,d XP", st.xp());
+		}
+		if (!st.selected() && st.ready()) {
+			return head + "ready, select it";
 		}
 		long left = st.runsLeft();
-		return "RNG: " + BundleOdds.name(st.target()) + " " + Math.round(st.progress() * 100) + "% • "
+		return head + Math.round(st.progress() * 100) + "% • "
 			+ (left == 0 ? "guaranteed" : String.format(Locale.ROOT, "%,d run%s", left, left == 1 ? "" : "s"));
+	}
+
+	/** Lines of the own RNG meter HUD. */
+	public static String[] hudLines(Status st) {
+		if (!st.synced()) {
+			return new String[] { "RNG METER", "Open Hypixel's RNG Meter", "menu once to sync" };
+		}
+		if (st.target() == null) {
+			return new String[] { "RNG METER", String.format(Locale.ROOT, "Stored: %,d XP", st.xp()),
+				"No drop or goal set" };
+		}
+		String name = BundleOdds.name(st.target()) + (st.selected() ? "" : " (goal)");
+		if (st.required() <= 0) {
+			return new String[] { "RNG METER", name, String.format(Locale.ROOT, "%,d XP", st.xp()) };
+		}
+		String xpLine = String.format(Locale.ROOT, "%,d / %,d XP • %d%%", st.xp(), st.required(),
+			Math.round(st.progress() * 100));
+		String last;
+		if (st.ready()) {
+			last = st.selected() ? "Guaranteed next bundle" : "Ready: select it in the menu";
+		} else {
+			long left = st.runsLeft();
+			double hours = hoursLeft(st, avgRunMs(NucleusMod.SPEEDRUN.runHistory)
+				+ (NucleusMod.CONFIG.profitCountsToolFarming ? RunProfit.toolMsPerRun() : 0));
+			last = String.format(Locale.ROOT, "%,d run%s left", left, left == 1 ? "" : "s")
+				+ (hours > 0 ? String.format(Locale.ROOT, " • ~%.0f h", Math.max(1, hours)) : "");
+		}
+		return new String[] { "RNG METER", name, xpLine, last };
 	}
 
 	/** Average time of your last 20 finished runs, or 0. */
@@ -149,9 +208,15 @@ public final class RngMeter {
 		if (s.rngXp < 0) {
 			return;
 		}
+		Status before = status();
 		s.rngXp += XP_PER_RUN;
 		s.rngRunsSinceSync++;
 		s.save();
+		Status after = status();
+		if (!after.selected() && after.ready() && !before.ready()) {
+			ModChat.chat(Minecraft.getInstance(), Component.literal("§b[NUT] §7You have enough Nucleus XP for §d"
+				+ BundleOdds.name(after.target()) + "§7. Select it in the RNG Meter menu to get it from the next bundle."));
+		}
 	}
 
 	/** One bundle loot line: getting the selected drop empties the meter. */
@@ -326,17 +391,25 @@ public final class RngMeter {
 		}
 		if (st.target() == null) {
 			out.add("§7Stored: §d" + String.format(Locale.ROOT, "%,d", st.xp()) + " Nucleus XP§7, no drop selected.");
+			out.add("§8Set a goal drop in the settings (Run, HUD) to track one without selecting it.");
 			return out;
 		}
-		out.add("§7Selected: §d" + BundleOdds.name(st.target()));
+		out.add(st.selected() ? "§7Selected: §d" + BundleOdds.name(st.target())
+			: "§7Goal: §d" + BundleOdds.name(st.target()) + " §8(not selected in the menu)");
 		if (st.required() > 0) {
 			out.add("§7Nucleus XP: §d" + String.format(Locale.ROOT, "%,d / %,d", st.xp(), st.required()) + " §7("
 				+ Math.round(st.progress() * 100) + "%)");
 			long left = st.runsLeft();
 			double hours = hoursLeft(st, avgRunMs(NucleusMod.SPEEDRUN.runHistory) + (NucleusMod.CONFIG.profitCountsToolFarming ? RunProfit.toolMsPerRun() : 0));
-			out.add("§7Runs left: §e" + (left == 0 ? "none, the next bundle has it" : String.format(Locale.ROOT, "%,d", left))
+			out.add("§7Runs left: §e" + (left == 0 ? (st.selected() ? "none, the next bundle has it" : "none") : String.format(Locale.ROOT, "%,d", left))
 				+ (hours > 0 && left > 0 ? String.format(Locale.ROOT, " §8(about %.0f h of runs)", Math.max(1, hours)) : ""));
-			out.add("§7Odds right now: §a" + String.format(Locale.ROOT, "%.2fx", st.boost()) + " §7normal");
+			if (st.selected()) {
+				out.add("§7Odds right now: §a" + String.format(Locale.ROOT, "%.2fx", st.boost()) + " §7normal");
+			} else if (st.ready()) {
+				out.add("§aEnough XP: select it in the RNG Meter menu to get it from the next bundle.");
+			} else {
+				out.add("§8Not selected, so normal odds for now; your XP keeps adding up.");
+			}
 		} else {
 			out.add("§7Nucleus XP: §d" + String.format(Locale.ROOT, "%,d", st.xp()));
 		}

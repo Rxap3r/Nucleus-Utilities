@@ -25,8 +25,9 @@ the whole bundle.
   same runs (got, expected, how lucky, "1 in N runs") and shows your bundle
   value against an average bundle. The **RNG meter tracker** follows your
   Crystal Nucleus RNG meter (synced when you open Hypixel's RNG Meter menu,
-  then +1,000 XP per run): selected drop, progress and runs left on the
-  profit HUD and in `/nut rng`. Coins
+  then +1,000 XP per run): selected drop, or a goal drop you save XP for
+  without selecting it, with progress and runs left on the profit HUD, its
+  own RNG meter HUD and in `/nut rng`. Coins
   per hour also count the time to farm each run's set of Scavenged tools
   (measured, or your own time).
 - **Run checklist and guide** (press `J`, or `/nut checklist` and

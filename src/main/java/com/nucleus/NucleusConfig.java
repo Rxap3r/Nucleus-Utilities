@@ -198,6 +198,16 @@ public class NucleusConfig {
 	public boolean profitHudEnabled = true;
 	/** Profit HUD: one more line with the Crystal Nucleus RNG meter. */
 	public boolean rngMeterHudLine = true;
+	/**
+	 * RNG meter goal: the drop the mod tracks progress to (item id), even
+	 * when nothing is selected in Hypixel's menu. Empty: the selected drop.
+	 */
+	public String rngGoal = "";
+	/** Own RNG meter HUD (Crystal Hollows), movable like the others. */
+	public boolean rngHudEnabled = false;
+	public int rngHudX = 10;
+	public int rngHudY = 250;
+	public float rngHudScale = 1.0f;
 	public int profitHudX = 10;
 	public int profitHudY = 180;
 	public float profitHudScale = 1.0f;
@@ -422,6 +432,10 @@ public class NucleusConfig {
 		scavengerScale = scale(scavengerScale);
 		terrorStacksScale = scale(terrorStacksScale);
 		profitHudScale = scale(profitHudScale);
+		rngHudScale = scale(rngHudScale);
+		if (rngGoal == null) {
+			rngGoal = "";
+		}
 		rngdleHudScale = scale(rngdleHudScale);
 		alertScale = scale(alertScale);
 		rngdleVolume = range(rngdleVolume, 0, 200, d.rngdleVolume);

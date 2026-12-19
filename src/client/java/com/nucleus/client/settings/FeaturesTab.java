@@ -406,6 +406,28 @@ public abstract class FeaturesTab extends WaypointsTab {
 		addRenderableWidget(rngLineBox);
 		y += rowH;
 
+		UiKit.NToggle rngHudBox = UiKit.NToggle.builder(Component.literal("RNG meter HUD"), this.font)
+			.pos(cx - 150, y).selected(NucleusMod.CONFIG.rngHudEnabled)
+			.onValueChange((box, val) -> {
+				NucleusMod.CONFIG.rngHudEnabled = val;
+				NucleusMod.CONFIG.save();
+			}).build();
+		tip(rngHudBox, "Its own HUD for the RNG meter in the\nCrystal Hollows: drop, XP, % and runs\nleft. Move it with Move GUI elements.");
+		addRenderableWidget(rngHudBox);
+		y += rowH;
+
+		Button rngGoalBtn = UiKit.NButton.create(rngGoalLabel(), btn -> {
+			java.util.List<String> choices = com.nucleus.client.runs.RngMeter.goalChoices();
+			int i = choices.indexOf(NucleusMod.CONFIG.rngGoal == null ? "" : NucleusMod.CONFIG.rngGoal);
+			int step = com.mojang.blaze3d.platform.InputConstants.isKeyDown(Minecraft.getInstance().getWindow(), org.lwjgl.glfw.GLFW.GLFW_KEY_LEFT_SHIFT) ? -1 : 1;
+			NucleusMod.CONFIG.rngGoal = choices.get(Math.floorMod(i + step, choices.size()));
+			NucleusMod.CONFIG.save();
+			btn.setMessage(rngGoalLabel());
+		}).pos(cx - 150, y).size(300, 20).build();
+		tip(rngGoalBtn, "Which drop the RNG meter tracks. Pick one\nto follow your stored XP toward it without\nselecting it in Hypixel's menu; the mod tells\nyou in chat once you have enough. Selected\ndrop: follows what the menu has selected.\nClick: next, Shift-click: back.");
+		addRenderableWidget(rngGoalBtn);
+		y += rowH;
+
 		IntSlider timerBgSlider = new IntSlider(cx - 150, y, 300, "HUD background", 0, 100,
 			NucleusMod.CONFIG.timerBg, "%", v -> NucleusMod.CONFIG.timerBg = v);
 		tip(timerBgSlider, "How dark the box behind the HUD text is.");
@@ -518,6 +540,14 @@ public abstract class FeaturesTab extends WaypointsTab {
 	}
 
 	/** Opens one crystal's tab on the Crystals page. */
+	static Component rngGoalLabel() {
+		String g = NucleusMod.CONFIG.rngGoal;
+		String name = g == null || g.isEmpty() ? "Selected drop"
+			: com.nucleus.client.runs.BundleOdds.name(g) + " ("
+				+ String.format(java.util.Locale.ROOT, "%,d", com.nucleus.client.runs.RngMeter.required(g)) + " XP)";
+		return Component.literal("RNG goal: " + name);
+	}
+
 	void setCrystal(int idx) {
 		if (idx == crystalTab) {
 			return;

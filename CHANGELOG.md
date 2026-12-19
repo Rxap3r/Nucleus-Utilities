@@ -14,6 +14,14 @@
   is right now (the meter makes it up to 3x likelier). Hypixel shows the
   meter only in that menu (no chat line, no tab widget), so opening it now
   and then keeps the count exact.
+- **RNG goal**: track a drop without selecting it in Hypixel's menu, so you
+  can save up XP while still getting it normally. Pick it with "RNG goal"
+  in Run → HUD (click: next, Shift-click: back; "Selected drop" follows the
+  menu as before). The mod says in chat once you have enough XP, so you
+  can select it then and get it from the next bundle.
+- **RNG meter HUD**: its own HUD (off by default, "RNG meter HUD" in
+  Run → HUD) with the drop or goal, XP, percent, runs left and about how
+  many hours. Move it with Move GUI elements.
 - **Luck vs. the official odds**: the drops page (`/nut session`) has a new
   **Luck** button. For every item it shows how many you got, how many the
   bundle's official odds give over the same runs, your luck (2x = twice as
