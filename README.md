@@ -20,7 +20,10 @@ the whole bundle.
   export everything as a CSV file. A movable **profit HUD** in the Crystal
   Hollows shows this session's loot value, costs, profit, runs and profit per
   hour. The **drops page** (`/nut session`) adds up every drop for this
-  session or all time, and lets you set your own price for an item. Coins
+  session or all time, and lets you set your own price for an item. Its
+  **Luck** view puts your drops next to the bundle's official odds over the
+  same runs (got, expected, how lucky, "1 in N runs") and shows your bundle
+  value against an average bundle. Coins
   per hour also count the time to farm each run's set of Scavenged tools
   (measured, or your own time).
 - **Run checklist and guide** (press `J`, or `/nut checklist` and
@@ -71,7 +74,7 @@ heads and always look right).
 | `/nut checklist` | Pre-run checklist (also the `J` key) |
 | `/nut guide` | Guide to fast Nucleus runs and routes |
 | `/nut wheelstats` | Wheel Stats (spins, biggest win, latest spins) |
-| `/nut session` (or `/nut drops`) | Every drop this session or all time: amount, drop rate, value; set your own prices |
+| `/nut session` (or `/nut drops`) | Every drop this session or all time: amount, drop rate, value, luck vs. the official odds; set your own prices |
 | `/nut profit reset` | Start a new session for the profit HUD |
 | `/nut start` | Start (or restart) the run timer by hand |
 | `/nut stop` | Cancel the current run |

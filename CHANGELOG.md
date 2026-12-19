@@ -3,6 +3,16 @@
 ## 3.1.0 (not released yet)
 
 ### For players
+- **Luck vs. the official odds**: the drops page (`/nut session`) has a new
+  **Luck** button. For every item it shows how many you got, how many the
+  bundle's official odds give over the same runs, your luck (2x = twice as
+  many as average) and the odds ("1 in 1,063 runs" for Divan's Alloy). Items
+  you haven't got yet are listed too, rarest first. The top line compares
+  what your bundles were worth with the same number of average bundles. The
+  odds depend on your rolls per bundle (Miner's Blessing, High Roller and
+  the Mole add rolls): Auto works it out from your own bundles after 20
+  runs, or pick 17 to 20.65 yourself. Flawed gems, Treasurite and the free
+  Fine gems get no row, because chat adds their stacks together.
 - **Tidier settings, with a page for each crystal**: 15 sections became 12,
   grouped by what you're doing and coloured by group. Run (Run timer, Run
   History, HUD, Alerts & safety), Hollows (Crystals, Quest NPCs,
@@ -155,6 +165,10 @@
   bazaar (and when), saved from an earlier day, or the built-in estimates.
 
 ### Under the hood
+- `BundleOdds` holds the wiki's Crystal Nucleus drop table (total weight
+  307,212), works out rolls per bundle from the items whose rolls can be
+  counted, and gives got/expected rows and an average bundle's value. Tests
+  in `BundleOddsTest`. New config `bundleRolls` (hundredths, 0 = Auto).
 - Crystals page: `buildCrystalsSection` draws the five crystal tabs and
   calls `buildJadeRows`, `buildAmberRows`, `buildTempleRows`,
   `buildSapphireRows` or `buildTopazRows`. The open tab is

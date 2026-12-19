@@ -23,7 +23,8 @@ import static com.nucleus.client.runs.RunProfit.coins;
  * Every drop page ({@code /nut session}): each item the bundles dropped,
  * added up for this session (same runs as the profit HUD) or all time:
  * how many, in what share of runs, coins each and in total. Click an item
- * to set your own price for it.
+ * to set your own price for it. The luck view compares the drops with the
+ * bundle's official odds over the same runs ({@link BundleOdds}).
  */
 public class DropsScreen extends Screen {
 	static final int ROW_H = 12;
@@ -31,7 +32,15 @@ public class DropsScreen extends Screen {
 
 	private final Screen parent;
 	static boolean allTime = false;
+	/** Luck view: got vs expected from the official odds, instead of coins. */
+	static boolean luckView = false;
+	/** Rolls-per-bundle choices for the luck view, in hundredths (0 = Auto). */
+	static final int[] ROLL_CHOICES = { 0, 1700, 1800, 1900, 2000, 2065 };
 	private DropTotals.Result result = new DropTotals.Result(0, List.of(), 0);
+	private List<BundleOdds.Row> luckRows = List.of();
+	private double rolls = BundleOdds.DEFAULT_ROLLS;
+	private double measuredRolls = -1;
+	private double expectedValue = 0;
 	private int selected = -1;
 	private String selectedId = null;
 	private double scroll = 0;
@@ -67,6 +76,11 @@ public class DropsScreen extends Screen {
 	protected void init() {
 		List<SpeedrunStore.RunRecord> all = NucleusMod.SPEEDRUN.runHistory;
 		result = DropTotals.of(allTime ? all : DropTotals.since(all, ProfitHud.sessionStart()));
+		// Rolls are measured over every bundle, not just this session: more data.
+		measuredRolls = BundleOdds.measuredRolls(all);
+		rolls = BundleOdds.rollsToUse(NucleusMod.CONFIG.bundleRolls, measuredRolls);
+		luckRows = BundleOdds.rows(result, rolls);
+		expectedValue = result.runs() * BundleOdds.expectedBundleValue(rolls, DropPrices::unitPrice);
 		selected = -1;
 		for (int i = 0; i < result.rows().size(); i++) {
 			if (result.rows().get(i).id().equals(selectedId)) {
@@ -83,7 +97,7 @@ public class DropsScreen extends Screen {
 			allTime = false;
 			scroll = 0;
 			rebuildWidgets();
-		}).pos(cx - bw - 2, 36).size(bw, 20).accent(0x62E06A).icon(new ItemStack(Items.CLOCK)).build();
+		}).pos(cx - bw - bw / 2 - 4, 36).size(bw, 20).accent(0x62E06A).icon(new ItemStack(Items.CLOCK)).build();
 		session.selected(!allTime);
 		session.setTooltip(Tooltip.create(Component.literal(
 			"Runs since the game started (or since\n/nut profit reset): the same runs as\nthe profit HUD.")));
@@ -92,12 +106,39 @@ public class DropsScreen extends Screen {
 			allTime = true;
 			scroll = 0;
 			rebuildWidgets();
-		}).pos(cx + 2, 36).size(bw, 20).accent(0xFFD34A).icon(new ItemStack(Items.CHEST)).build();
+		}).pos(cx - bw / 2, 36).size(bw, 20).accent(0xFFD34A).icon(new ItemStack(Items.CHEST)).build();
 		ever.selected(allTime);
 		ever.setTooltip(Tooltip.create(Component.literal("Every run in Run History.")));
 		addRenderableWidget(ever);
+		UiKit.NButton luck = UiKit.NButton.create(Component.literal("Luck"), btn -> {
+			luckView = !luckView;
+			selectedId = null;
+			scroll = 0;
+			rebuildWidgets();
+		}).pos(cx + bw / 2 + 4, 36).size(bw, 20).accent(0xC77DFF).icon(new ItemStack(Items.RABBIT_FOOT)).build();
+		luck.selected(luckView);
+		luck.setTooltip(Tooltip.create(Component.literal(
+			"Your drops against the bundle's official\nodds over the same runs: how many you\ngot, how many were expected, and how\nlucky that is. Click again for coins.")));
+		addRenderableWidget(luck);
 
-		if (selected >= 0) {
+		if (luckView) {
+			priceBox = null;
+			UiKit.NButton rollsBtn = UiKit.NButton.create(rollsLabel(), btn -> {
+				int cur = 0;
+				for (int i = 0; i < ROLL_CHOICES.length; i++) {
+					if (ROLL_CHOICES[i] == NucleusMod.CONFIG.bundleRolls) {
+						cur = i;
+					}
+				}
+				NucleusMod.CONFIG.bundleRolls = ROLL_CHOICES[(cur + 1) % ROLL_CHOICES.length];
+				NucleusMod.CONFIG.save();
+				rebuildWidgets();
+			}).pos(panelX1() + 8, this.height - 28).size(190, 20).accent(0xC77DFF).build();
+			rollsBtn.setTooltip(Tooltip.create(Component.literal(
+				"Random rolls per bundle: 17 on average\nwithout perks. Miner's Blessing, High\nRoller and the Mole add about 1 each;\n20.65 is the most (box attributes).\nAuto works it out from your own bundles\n(after " + BundleOdds.MIN_BUNDLES_TO_MEASURE + " runs; "
+				+ (int) BundleOdds.DEFAULT_ROLLS + " until then).")));
+			addRenderableWidget(rollsBtn);
+		} else if (selected >= 0) {
 			DropTotals.Row row = result.rows().get(selected);
 			int x = panelX1() + 8;
 			priceBox = new UiKit.NEditBox(this.font, x, this.height - 27, 90, 18, Component.literal("Your price"));
@@ -143,6 +184,18 @@ public class DropsScreen extends Screen {
 		rebuildWidgets();
 	}
 
+	private Component rollsLabel() {
+		int set = NucleusMod.CONFIG.bundleRolls;
+		String v = set > 0 ? rollText(set / 100.0)
+			: "Auto (" + (measuredRolls > 0 ? rollText(measuredRolls) : "not enough runs, " + rollText(rolls)) + ")";
+		return Component.literal("Rolls per bundle: " + v);
+	}
+
+	private static String rollText(double r) {
+		return Math.abs(r - Math.round(r)) < 0.005 ? String.valueOf(Math.round(r))
+			: String.format(Locale.ROOT, "%.2f", r).replaceAll("0$", "");
+	}
+
 	@Override
 	public boolean keyPressed(net.minecraft.client.input.KeyEvent event) {
 		int k = event.key();
@@ -157,8 +210,12 @@ public class DropsScreen extends Screen {
 		return super.keyPressed(event);
 	}
 
+	private int rowCount() {
+		return luckView ? luckRows.size() : result.rows().size();
+	}
+
 	private double maxScroll() {
-		return Math.max(0, result.rows().size() * ROW_H - (viewBottom() - viewTop()));
+		return Math.max(0, rowCount() * ROW_H - (viewBottom() - viewTop()));
 	}
 
 	@Override
@@ -175,7 +232,7 @@ public class DropsScreen extends Screen {
 		if (super.mouseClicked(event, doubled)) {
 			return true;
 		}
-		if (event.button() == 0 && event.y() >= viewTop() && event.y() <= viewBottom()
+		if (!luckView && event.button() == 0 && event.y() >= viewTop() && event.y() <= viewBottom()
 			&& event.x() >= panelX1() && event.x() <= panelX2()) {
 			int idx = (int) ((event.y() - viewTop() + scroll) / ROW_H);
 			if (idx >= 0 && idx < result.rows().size()) {
@@ -191,7 +248,7 @@ public class DropsScreen extends Screen {
 	@Override
 	public void extractBackground(GuiGraphicsExtractor gfx, int mouseX, int mouseY, float partialTick) {
 		MenuBackdrop.backdrop(gfx, this.width, this.height, this.minecraft != null && this.minecraft.level != null);
-		UiKit.panel(gfx, panelX1(), 30, panelX2(), this.height - 32, allTime ? 0xFFD34A : 0x62E06A);
+		UiKit.panel(gfx, panelX1(), 30, panelX2(), this.height - 32, luckView ? 0xC77DFF : allTime ? 0xFFD34A : 0x62E06A);
 	}
 
 	/** Column right edges (rate, each, total) and the left of the count column. */
@@ -204,7 +261,11 @@ public class DropsScreen extends Screen {
 	public void extractRenderState(GuiGraphicsExtractor gfx, int mouseX, int mouseY, float partialTick) {
 		super.extractRenderState(gfx, mouseX, mouseY, partialTick);
 		int cx = this.width / 2;
-		MenuTitle.shimmer(gfx, this.font, "DROPS", cx, 10f, 1.6f);
+		MenuTitle.shimmer(gfx, this.font, luckView ? "LUCK" : "DROPS", cx, 10f, 1.6f);
+		if (luckView) {
+			renderLuck(gfx, mouseX, mouseY);
+			return;
+		}
 		int runs = result.runs();
 		String info = runs == 0
 			? (allTime ? "No runs with bundle loot yet." : "No runs with bundle loot this session yet.")
@@ -260,7 +321,7 @@ public class DropsScreen extends Screen {
 		if (maxScroll() > 0) {
 			int bx = panelX2() - 8 - BAR_W;
 			int track = viewBottom() - viewTop();
-			double content = result.rows().size() * ROW_H;
+			double content = rowCount() * ROW_H;
 			int h = (int) Math.max(14, track * (track / content));
 			int top = viewTop() + (int) ((track - h) * (scroll / maxScroll()));
 			gfx.fill(bx, viewTop(), bx + BAR_W, viewBottom(), 0x60000000);
@@ -282,6 +343,131 @@ public class DropsScreen extends Screen {
 		if (headTip != null) {
 			tipLines(gfx, headTip, mouseX, mouseY);
 		}
+	}
+
+	/** Luck view: got vs expected per item, rarest first, and luck on bundle value. */
+	private void renderLuck(GuiGraphicsExtractor gfx, int mouseX, int mouseY) {
+		int cx = this.width / 2;
+		int runs = result.runs();
+		String info;
+		if (runs == 0) {
+			info = allTime ? "No runs with bundle loot yet." : "No runs with bundle loot this session yet.";
+		} else {
+			info = String.format(Locale.ROOT, "%,d", runs) + " run" + (runs == 1 ? "" : "s");
+			if (expectedValue > 0) {
+				double pct = result.totalValue() / expectedValue * 100;
+				info += " §8• §7bundle value §" + luckColor(pct / 100) + Math.round(pct) + "%§7 of average";
+			}
+		}
+		gfx.centeredText(this.font, "§7" + info, cx, 61, 0xFFFFFFFF);
+		if (runs > 0 && expectedValue > 0 && mouseY >= 59 && mouseY <= 70
+			&& Math.abs(mouseX - cx) <= this.font.width(info) / 2) {
+			tipLines(gfx, "What your bundles were worth (" + coins(result.totalValue(), false) + ")\nagainst what the same number of\naverage bundles is worth ("
+				+ coins(Math.round(expectedValue), false) + "),\nat today's prices. Rare drops swing it a lot.", mouseX, mouseY);
+		}
+		int x1 = panelX1() + 12;
+		int x2 = panelX2() - 12 - BAR_W;
+		int[] c = { x2 - 182, x2 - 120, x2 - 72, x2 };
+		int hy = 74;
+		gfx.text(this.font, "§8ITEM", x1, hy, 0xFFFFFFFF, false);
+		rightText(gfx, "§8GOT", c[0], hy);
+		rightText(gfx, "§8EXPECTED", c[1], hy);
+		rightText(gfx, "§8LUCK", c[2], hy);
+		rightText(gfx, "§8ODDS", c[3], hy);
+		gfx.fill(x1, hy + 10, c[3], hy + 11, 0x30FFFFFF);
+		String tip = null;
+		if (mouseY >= hy - 2 && mouseY <= hy + 9) {
+			if (mouseX >= c[0] - 30 && mouseX <= c[0]) {
+				tip = "How many you got (in rolls: a stack\nof 20 Bob-ombs is one roll).";
+			} else if (mouseX >= c[1] - 50 && mouseX <= c[1]) {
+				tip = "How many the official odds give\nover the same number of runs.";
+			} else if (mouseX >= c[2] - 30 && mouseX <= c[2]) {
+				tip = "Got divided by expected. Above 1x:\nluckier than average. Shown once\nyou got one or at least one was due.";
+			} else if (mouseX >= c[3] - 50 && mouseX <= c[3]) {
+				tip = "One in how many runs drops it,\nat " + rollText(rolls) + " rolls per bundle.";
+			}
+		}
+		gfx.enableScissor(panelX1(), viewTop(), panelX2(), viewBottom());
+		try {
+			int first = Math.max(0, (int) (scroll / ROW_H) - 1);
+			int last = Math.min(luckRows.size() - 1, first + (viewBottom() - viewTop()) / ROW_H + 2);
+			for (int i = first; i <= last; i++) {
+				BundleOdds.Row r = luckRows.get(i);
+				int y = (int) (viewTop() + i * ROW_H - scroll);
+				boolean hover = mouseX >= panelX1() + 8 && mouseX <= panelX2() - 8 && mouseY >= y && mouseY < y + ROW_H
+					&& mouseY >= viewTop() && mouseY <= viewBottom();
+				if (hover) {
+					gfx.fill(panelX1() + 8, y - 1, panelX2() - 8, y + ROW_H - 1, 0x20FFFFFF);
+				}
+				double luck = r.luck();
+				gfx.text(this.font, UiKit.ellipsize(this.font, BundleOdds.name(r.id()), c[0] - x1 - 30), x1, y + 1,
+					r.got() > 0 ? 0xFFE8E8F0 : 0xFF8A8A96, false);
+				rightText(gfx, (r.got() > 0 ? "§f" : "§8") + String.format(Locale.ROOT, "%,d", r.got()), c[0], y + 1);
+				rightText(gfx, "§7" + expectedText(r.expected()), c[1], y + 1);
+				rightText(gfx, luck < 0 ? "§8—" : "§" + luckColor(luck) + luckText(luck), c[2], y + 1);
+				rightText(gfx, "§7" + oddsText(r.runsPerDrop()), c[3], y + 1);
+				if (hover && tip == null) {
+					tip = BundleOdds.name(r.id()) + "\nGot " + r.got() + ", expected " + expectedText(r.expected()) + " in "
+						+ String.format(Locale.ROOT, "%,d", runs) + " run" + (runs == 1 ? "" : "s") + ".\n"
+						+ (luck < 0 ? "Too early to say: not one was due yet." : luckText(luck) + " the average.");
+				}
+			}
+		} finally {
+			gfx.disableScissor();
+		}
+		if (maxScroll() > 0) {
+			int bx = panelX2() - 8 - BAR_W;
+			int track = viewBottom() - viewTop();
+			double content = rowCount() * ROW_H;
+			int h = (int) Math.max(14, track * (track / content));
+			int top = viewTop() + (int) ((track - h) * (scroll / maxScroll()));
+			gfx.fill(bx, viewTop(), bx + BAR_W, viewBottom(), 0x60000000);
+			gfx.fill(bx, top, bx + BAR_W, top + h, 0xFFC77DFF);
+		}
+		String foot = "§8Odds: SkyBlock wiki. Flawed gems, Treasurite and the free Fine gems have no row: chat adds their stacks up.";
+		float fs = Math.min(1f, (panelX2() - panelX1() - 16) / (float) Math.max(1, this.font.width(foot)));
+		var pose = gfx.pose();
+		pose.pushMatrix();
+		try {
+			pose.translate(cx, this.height - 43f);
+			pose.scale(fs, fs);
+			gfx.centeredText(this.font, foot, 0, 0, 0xFFFFFFFF);
+		} finally {
+			pose.popMatrix();
+		}
+		if (tip != null) {
+			tipLines(gfx, tip, mouseX, mouseY);
+		}
+	}
+
+	/** Colour code: green when clearly lucky, red when clearly unlucky. */
+	static char luckColor(double luck) {
+		return luck >= 1.15 ? 'a' : luck <= 0.85 ? 'c' : 'f';
+	}
+
+	static String luckText(double luck) {
+		return String.format(Locale.ROOT, luck < 10 ? "%.2fx" : "%.0fx", luck);
+	}
+
+	static String expectedText(double e) {
+		if (e < 0.1) {
+			return String.format(Locale.ROOT, "%.3f", e);
+		}
+		if (e < 10) {
+			return String.format(Locale.ROOT, "%.1f", e);
+		}
+		return String.format(Locale.ROOT, "%,d", Math.round(e));
+	}
+
+	static String oddsText(double runsPerDrop) {
+		if (runsPerDrop <= 0) {
+			return "—";
+		}
+		if (runsPerDrop < 1.05) {
+			return "every run";
+		}
+		return runsPerDrop < 10 ? String.format(Locale.ROOT, "1 in %.1f", runsPerDrop)
+			: String.format(Locale.ROOT, "1 in %,d", Math.round(runsPerDrop));
 	}
 
 	private void tipLines(GuiGraphicsExtractor gfx, String tip, int mouseX, int mouseY) {

@@ -89,6 +89,11 @@ public class NucleusConfig {
 	public boolean profitCountsToolFarming = true;
 	/** Your own time per tool set in seconds; 0 = use the measured average. */
 	public int toolSetSeconds = 0;
+	/**
+	 * Random rolls per loot bundle for the drops page's luck view, in
+	 * hundredths (1700 = 17). 0 = Auto: measured from your own bundles.
+	 */
+	public int bundleRolls = 0;
 
 	// --- Terror (Hydra Strike) armor stacks (Crimson Isles) ---
 	public boolean terrorStacksEnabled = false;
@@ -362,6 +367,9 @@ public class NucleusConfig {
 		}
 		if (toolSetSeconds < 0 || toolSetSeconds > 3 * 3600) {
 			toolSetSeconds = d.toolSetSeconds;
+		}
+		if (bundleRolls != 0 && (bundleRolls < 1400 || bundleRolls > 2400)) {
+			bundleRolls = d.bundleRolls;
 		}
 		if (runLeaveRule < 0 || runLeaveRule > 2) {
 			runLeaveRule = d.runLeaveRule;

@@ -52,8 +52,9 @@ and **profit tracking** for Crystal Nucleus runs, so those come first.
   a coin flip for every drop, near-miss borders preferred.
 - [x] **Power and luck follow the drop** (`JackpotRolls`): rare drops roll
   Lucky or better, cheap ones never do.
-- Luck vs. expected odds on the stats page, once the real drop rates per
-  bundle are known (needs bundle counts, not just spins).
+- [x] **Luck vs. expected odds** (`BundleOdds`): a Luck view on the drops
+  page, from the wiki's bundle weights and your rolls per bundle (measured
+  or picked).
 
 ## Next up: shortcut commands
 
