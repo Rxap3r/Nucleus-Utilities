@@ -3,6 +3,8 @@
 ## 3.1.0 (not released yet)
 
 ### For players
+- The settings title sits a few pixels lower, clear of the holiday
+  lights; in the narrow layout the tab row moved down with it.
 - **"Alerts & safety" is now "Run settings"**: it holds what happens
   when you leave a lobby (the Leaving the Hollows rule and the lobby
   summary, moved from the Run timer page) and SAFE MODE. The bad lobby

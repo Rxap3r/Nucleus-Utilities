@@ -250,7 +250,7 @@ public class SettingsScreen extends SoundsTab {
 
 	/** The big animated header: the full name, since NUT alone says little. */
 	static final String TITLE_TEXT = "NUCLEUS UTILITIES";
-	static final float TITLE_Y = 8f;
+	static final float TITLE_Y = 11f;
 
 	@Override
 	public boolean mouseClicked(net.minecraft.client.input.MouseButtonEvent event, boolean doubled) {
@@ -400,7 +400,7 @@ public class SettingsScreen extends SoundsTab {
 			int tabX = 6;
 			for (Section sec : SECTIONS) {
 				UiKit.NButton b = UiKit.NButton.create(Component.literal(sec.title()), btn -> setSection(sec))
-					.pos(tabX, 26).size(tabW, 20).accent(tabAccent(sec.tab()))
+					.pos(tabX, 29).size(tabW, 20).accent(tabAccent(sec.tab()))
 					.icon(new net.minecraft.world.item.ItemStack(sec.icon())).build();
 				b.selected(sec.tab() == currentTab && sec.index() == currentSection);
 				tip(b, sec.title() + ": " + sec.desc());

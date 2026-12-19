@@ -852,7 +852,7 @@ public abstract class AchievementsTab extends Screen {
 		sidebar = this.width >= SIDE_X + SIDE_W + 6 + CONTENT_MIN_W + 6;
 		contentX1 = sidebar ? SIDE_X + SIDE_W + 6 : 6;
 		contentX2 = this.width - 6;
-		panelTop = sidebar ? 46 : 58;
+		panelTop = sidebar ? 46 : 61;
 		contentTop = panelTop + 6;
 		contentZoom = pickZoom();
 	}
