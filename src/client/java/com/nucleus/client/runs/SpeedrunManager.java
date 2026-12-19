@@ -396,13 +396,45 @@ public final class SpeedrunManager {
 		ModChat.chat(client, Component.literal("§b[NUT] §7Speedrun reset. §8The timer starts at your next first crystal."));
 	}
 
+	/** Pixel width the labels of /nut stats are padded to, so values line up. */
+	private static final int STATS_LABEL_PX = 100;
+
+	/** "  Label      value": the label padded with spaces to a fixed pixel width. */
+	static Component statRow(String label, Component value) {
+		Minecraft client = Minecraft.getInstance();
+		String l = "  \u00a77" + label;
+		StringBuilder pad = new StringBuilder(l);
+		if (client != null && client.font != null) {
+			int space = Math.max(1, client.font.width(" "));
+			int w = client.font.width(l);
+			while (w + space <= STATS_LABEL_PX) {
+				pad.append(' ');
+				w += space;
+			}
+		} else {
+			pad.append("  ");
+		}
+		return Component.literal(pad.toString()).append(value);
+	}
+
+	static Component statRow(String label, String value) {
+		return statRow(label, Component.literal(value));
+	}
+
+	static Component statHeader(String text) {
+		return Component.literal("\u00a76\u00a7l" + text);
+	}
+
 	public static void printHistory() {
 		Minecraft client = Minecraft.getInstance();
 		int runs = NucleusMod.SPEEDRUN.runTotals.size();
-		ModChat.chat(client, Component.literal("§b[NUT] §6§lRun stats §7(§e"
-			+ String.format(java.util.Locale.ROOT, "%,d", runs) + " §7runs all-time)"));
-		Component bestLine = Component.literal(
-			"§7Best total: §e" + SpeedrunStore.fmt(NucleusMod.SPEEDRUN.bestTotalMs));
+		ModChat.chat(client, Component.literal("\u00a7b[NUT] \u00a76\u00a7lRun stats \u00a78\u2022 \u00a7e"
+			+ String.format(java.util.Locale.ROOT, "%,d", runs) + " \u00a77runs all-time"));
+
+		// --- Times ---
+		ModChat.chat(client, Component.literal(" "));
+		ModChat.chat(client, statHeader("Times"));
+		Component best = Component.literal("\u00a7e" + SpeedrunStore.fmt(NucleusMod.SPEEDRUN.bestTotalMs));
 		if (!NucleusMod.SPEEDRUN.bestRunSplits.isEmpty()) {
 			StringBuilder tip = new StringBuilder("Splits in best run:");
 			for (String id : NucleusMod.SPEEDRUN.order) {
@@ -417,12 +449,12 @@ public final class SpeedrunManager {
 				tip.append("\n").append(NucleusMod.SPEEDRUN.displayName("place"))
 					.append(": ").append(SpeedrunStore.fmt(place));
 			}
-			bestLine = AchievementText.hoverable(bestLine, tip.toString());
+			best = AchievementText.hoverable(Component.empty().append(best)
+				.append(Component.literal(" \u00a78(hover for splits)")), tip.toString());
 		}
-		ModChat.chat(client, bestLine);
-		ModChat.chat(client, Component.literal(
-			"§7Average (trimmed): §e" + SpeedrunStore.fmt(NucleusMod.SPEEDRUN.trimmedAverageMs())));
-		// Recent form and today, from the full history.
+		ModChat.chat(client, statRow("Best", best));
+		ModChat.chat(client, statRow("Average", "\u00a7e" + SpeedrunStore.fmt(NucleusMod.SPEEDRUN.trimmedAverageMs())
+			+ " \u00a78(slowest and fastest 1% left out)"));
 		List<Long> totals = NucleusMod.SPEEDRUN.runTotals;
 		if (totals.size() >= 2) {
 			int k = Math.min(10, totals.size());
@@ -430,8 +462,10 @@ public final class SpeedrunManager {
 			for (int i = totals.size() - k; i < totals.size(); i++) {
 				sum += totals.get(i);
 			}
-			ModChat.chat(client, Component.literal("§7Last " + k + " runs avg: §e" + SpeedrunStore.fmt(sum / k)));
+			ModChat.chat(client, statRow("Last " + k, "\u00a7e" + SpeedrunStore.fmt(sum / k) + " \u00a78(average)"));
 		}
+
+		// --- Today ---
 		long dayStart = java.time.LocalDate.now().atStartOfDay(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli();
 		List<SpeedrunStore.RunRecord> today = new ArrayList<>();
 		for (SpeedrunStore.RunRecord r : NucleusMod.SPEEDRUN.runHistory) {
@@ -447,42 +481,69 @@ public final class SpeedrunManager {
 				fastest = Math.min(fastest, r.totalMs);
 			}
 			long[] tp = RunProfit.profitStats(today);
-			ModChat.chat(client, Component.literal("§7Today: §e" + today.size() + " §7runs §8| §7avg §e"
-				+ SpeedrunStore.fmt(sum / today.size()) + " §8| §7fastest §e" + SpeedrunStore.fmt(fastest)
-				+ (tp[3] > 0 ? " §8| §7profit " + (tp[2] < 0 ? "§c" : "§a") + RunProfit.coins(tp[2], true) : "")));
+			ModChat.chat(client, Component.literal(" "));
+			ModChat.chat(client, statHeader("Today"));
+			ModChat.chat(client, statRow("Runs", "\u00a7e" + today.size()));
+			ModChat.chat(client, statRow("Average", "\u00a7e" + SpeedrunStore.fmt(sum / today.size())));
+			ModChat.chat(client, statRow("Fastest", "\u00a7e" + SpeedrunStore.fmt(fastest)));
+			if (tp[3] > 0) {
+				ModChat.chat(client, statRow("Profit", (tp[2] < 0 ? "\u00a7c" : "\u00a7a") + RunProfit.coins(tp[2], true)));
+			}
 		}
+
+		// --- Profit ---
 		long[] profit = RunProfit.profitStats(NucleusMod.SPEEDRUN.runHistory);
 		if (profit[3] > 0) {
-			ModChat.chat(client, Component.literal("§7Avg profit/run: " + (profit[0] < 0 ? "§c" : "§a")
-				+ RunProfit.coins(profit[0], true) + " §8(" + profit[3] + " runs, total "
-				+ RunProfit.coins(profit[2], true) + ")"));
+			ModChat.chat(client, Component.literal(" "));
+			ModChat.chat(client, statHeader("Profit"));
+			ModChat.chat(client, statRow("Per run", (profit[0] < 0 ? "\u00a7c" : "\u00a7a")
+				+ RunProfit.coins(profit[0], true) + " \u00a78(" + profit[3] + " runs)"));
+			ModChat.chat(client, statRow("Total", (profit[2] < 0 ? "\u00a7c" : "\u00a7a")
+				+ RunProfit.coins(profit[2], true)));
 			long tool = RunProfit.toolMsPerRun();
 			Long perHour = RunProfit.coinsPerHour(profit[0], NucleusMod.SPEEDRUN.trimmedAverageMs(), tool);
 			if (perHour != null) {
-				ModChat.chat(client, Component.literal("§7Coins/hour: " + (perHour < 0 ? "§c" : "§a")
+				ModChat.chat(client, statRow("Per hour", (perHour < 0 ? "\u00a7c" : "\u00a7a")
 					+ RunProfit.coins(perHour, true) + (tool > 0
-						? " §8(avg time + " + RunProfit.minSec(tool) + " tool farming per run)"
-						: " §8(1h / avg time x avg profit)")));
+						? " \u00a78(with " + RunProfit.minSec(tool) + " tool farming a run)"
+						: " \u00a78(average run time)")));
 			}
 		}
-		for (String id : NucleusMod.SPEEDRUN.order) {
+
+		// --- Splits ---
+		ModChat.chat(client, Component.literal(" "));
+		ModChat.chat(client, statHeader("Splits \u00a78\u00a7l(best / average)"));
+		List<String> ids = new ArrayList<>(NucleusMod.SPEEDRUN.order);
+		if (NucleusMod.SPEEDRUN.bestSegments.get("place") != null) {
+			ids.add("place");
+		}
+		for (String id : ids) {
 			Long segBest = NucleusMod.SPEEDRUN.bestSegments.get(id);
 			long segAvg = NucleusMod.SPEEDRUN.segmentAverageMs(id);
-			ModChat.chat(client, Component.literal("§7- ")
-				.append(Component.literal(NucleusMod.SPEEDRUN.displayName(id))
-					.withColor(SpeedrunStore.colorOf(id)))
-				.append(Component.literal(": §e" + SpeedrunStore.fmt(segBest == null ? -1 : segBest)
-					+ " §8(avg " + SpeedrunStore.fmt(segAvg) + ")")));
+			Component name = Component.literal("  ").append(Component.literal(NucleusMod.SPEEDRUN.displayName(id))
+				.withColor(SpeedrunStore.colorOf(id)));
+			ModChat.chat(client, padded(name).append(Component.literal("\u00a7e"
+				+ SpeedrunStore.fmt(segBest == null ? -1 : segBest) + " \u00a78/ \u00a77" + SpeedrunStore.fmt(segAvg))));
 		}
-		Long placeSeg = NucleusMod.SPEEDRUN.bestSegments.get("place");
-		if (placeSeg != null) {
-			long placeAvg = NucleusMod.SPEEDRUN.segmentAverageMs("place");
-			ModChat.chat(client, Component.literal("§7- ")
-				.append(Component.literal(NucleusMod.SPEEDRUN.displayName("place"))
-					.withColor(SpeedrunStore.colorOf("place")))
-				.append(Component.literal(": §e" + SpeedrunStore.fmt(placeSeg)
-					+ " §8(avg " + SpeedrunStore.fmt(placeAvg) + ")")));
+	}
+
+	/** A coloured split name padded like {@link #statRow}'s labels. */
+	private static net.minecraft.network.chat.MutableComponent padded(Component name) {
+		Minecraft client = Minecraft.getInstance();
+		net.minecraft.network.chat.MutableComponent out = Component.empty().append(name);
+		if (client != null && client.font != null) {
+			int space = Math.max(1, client.font.width(" "));
+			int w = client.font.width(name);
+			StringBuilder pad = new StringBuilder();
+			while (w + space <= STATS_LABEL_PX) {
+				pad.append(' ');
+				w += space;
+			}
+			out.append(Component.literal(pad.length() == 0 ? " " : pad.toString()));
+		} else {
+			out.append(Component.literal("  "));
 		}
+		return out;
 	}
 
 	public static void skipSplit() {

@@ -3,6 +3,9 @@
 ## 3.1.0 (not released yet)
 
 ### For players
+- **`/nut stats` is easier to read**: the stats come in groups (Times,
+  Today, Profit, Splits) with a blank line between them, and the numbers
+  line up in one column.
 - **RNG meter tracker**: the mod now follows your Crystal Nucleus RNG
   meter. Open Hypixel's RNG Meter menu once (Heart of the Mountain → RNG
   Meter → Crystal Nucleus) and it reads your stored Nucleus XP and selected
