@@ -26,6 +26,19 @@ public final class ChatLines {
 		"^(from|to)\\b.*", Pattern.CASE_INSENSITIVE);
 
 	/**
+	 * "You found Flawed Jade Gemstone with your Metal Detector!" and the
+	 * like (stripped, any case). Player chat never counts.
+	 */
+	public static boolean isDetectorFind(String stripped) {
+		if (stripped == null) {
+			return false;
+		}
+		String s = stripped.trim().toLowerCase(java.util.Locale.ROOT);
+		return s.startsWith("you found ") && s.contains(" with your ") && s.contains("metal detector")
+			&& !isPlayerChat(s);
+	}
+
+	/**
 	 * True when the stripped line looks like something a player typed
 	 * (public, party/guild/officer/co-op, or DM chat). NPC lines and
 	 * second-person server lines ("You ...") return false.

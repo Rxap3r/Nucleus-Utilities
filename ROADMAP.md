@@ -136,6 +136,7 @@ quick start was missed and the timer started later, often while placing.
   through-walls box are back (owner's decision, both on by default, each
   with a setting). The ground rule now says what is and isn't okay.
 - [x] **Divan chest found sound** (owner's request), with a choice of sound.
+- [x] **Hide Metal Detector finds in chat** (owner's request), off by default.
 - [x] **Quest NPC boxes through walls** again (switch on by default; the
   NPC boxes themselves stay off by default). No lines.
 - The "under 30 seconds" joke achievement still unlocks from such a run
@@ -187,7 +188,22 @@ Next:
 - Review the remaining non-Nucleus extras (Rngdle, seasons, menu themes) and
   keep, trim or make them optional.
 
+## Ongoing: keep the settings tidy
+
+Every new feature adds switches, and over time the settings page gets
+cluttered. Whenever a bigger change or several features land at once, stop
+and quickly discuss with the owner whether a section should be split,
+regrouped or simplified. Right now: Mines & NPCs has grown long (chest
+locator, its line, walls and sound, detector mute and chat hiding, tool
+farming and its coins per hour time, quest NPCs) and is the first candidate.
+
 ## Ideas (maybe)
+
+- **RNG meter tracker** (owner's idea): keep track of the Crystal Nucleus
+  RNG meter: XP so far, XP still needed for the chosen drop (like Divan's
+  Alloy), and how many more runs that is at your average XP per run. Show
+  it in Run History and maybe a small HUD line. Needs: where Hypixel shows
+  the meter (menu or chat line after a bundle) to read the numbers from.
 
 - Session goals ("10 runs today") with a small progress bar.
 - More "share a lobby with X" achievements: add a line to

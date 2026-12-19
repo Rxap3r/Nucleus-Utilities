@@ -107,6 +107,8 @@ public class NucleusConfig {
 	public boolean divanThroughWalls = true;
 	/** Divan chest locator: a sound as soon as it marks the chest (once per treasure). */
 	public boolean divanFoundSound = true;
+	/** Hide the "You found X with your Metal Detector!" chat lines (the mod still reads them). */
+	public boolean hideDetectorFinds = false;
 	/** Which Minecraft sound that is (its id). */
 	public String divanFoundSoundId = "minecraft:block.note_block.pling";
 	/** Mutes the metal-detector harp ding while the detector is held. */

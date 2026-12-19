@@ -128,6 +128,16 @@ public abstract class FeaturesTab extends WaypointsTab {
 		addRenderableWidget(divanMuteBox);
 		y += rowH;
 
+		UiKit.NToggle hideFindsBox = UiKit.NToggle.builder(Component.literal("Hide Metal Detector finds in chat"), this.font)
+			.pos(cx - 150, y).selected(NucleusMod.CONFIG.hideDetectorFinds)
+			.onValueChange((box, val) -> {
+				NucleusMod.CONFIG.hideDetectorFinds = val;
+				NucleusMod.CONFIG.save();
+			}).build();
+		tip(hideFindsBox, "Hides the \"You found ... with your Metal\nDetector!\" chat lines. The mod still\nreads them (locator, sounds, stats).");
+		addRenderableWidget(hideFindsBox);
+		y += rowH;
+
 		UiKit.NToggle scavengerBox = UiKit.NToggle.builder(Component.literal("Tool farming tracker"), this.font)
 			.pos(cx - 150, y).selected(NucleusMod.CONFIG.scavengerEnabled)
 			.onValueChange((box, val) -> {

@@ -48,6 +48,9 @@
 - **Sound when the Divan chest is found**: as soon as the locator marks the
   chest it plays a sound, once per treasure (note block pling by default). Pick any Minecraft
   sound in Mines & NPCs, with a Preview button; switch it off there too.
+- **Hide Metal Detector finds in chat**: new switch in Mines & NPCs (off by
+  default) that hides the "You found ... with your Metal Detector!" lines.
+  The locator, sounds and stats still see them.
 - **Quest NPC boxes show through walls again** when "Highlight quest NPCs"
   is on (still off by default). New switch "NPC boxes through walls" in
   Mines & NPCs, on by default. No lines.
@@ -145,7 +148,9 @@
   lobbies (cleared on the 5th placement), and reads the tab list's crystal
   lines when Hypixel shows them. Tests in `CrystalMemoryTest`.
 - Config `divanTracer`, `divanThroughWalls` and `npcThroughWalls` (default on),
-  `divanFoundSound` and `divanFoundSoundId`. `ObjectiveSounds.playId` plays
+  `divanFoundSound`, `divanFoundSoundId` and `hideDetectorFinds` (hidden
+  through Fabric's `ALLOW_GAME`, after the packet hook has read the line;
+  `ChatLines.isDetectorFind`, tests in `ChatLinesTest`). `ObjectiveSounds.playId` plays
   any sound id at the run-sound volume. The ground
   rule in CLAUDE.md and ROADMAP now spells out what's allowed.
 - Tool farming: `SpeedrunStore.toolFarmMs` / `toolFarmSets` (all-time,

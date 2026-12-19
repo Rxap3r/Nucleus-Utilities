@@ -84,6 +84,20 @@ public class NucleusClient implements ClientModInitializer {
 			DropPrices.refreshIfStale();
 		});
 
+		// "Hide Metal Detector finds": the line was already read by the
+		// packet hook (locator, sounds, stats), so hiding only skips showing it.
+		ClientReceiveMessageEvents.ALLOW_GAME.register((message, overlay) -> {
+			if (overlay || !NucleusMod.CONFIG.hideDetectorFinds) {
+				return true;
+			}
+			try {
+				dispatchGameMessage(message.getString());
+				return !ChatLines.isDetectorFind(HollowsDetector.stripFormatting(message.getString()));
+			} catch (Exception ex) {
+				NucleusLog.ignored(ex);
+				return true;
+			}
+		});
 		ClientReceiveMessageEvents.GAME.register((message, overlay) -> {
 			if (overlay) {
 				return;
