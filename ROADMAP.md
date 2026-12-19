@@ -117,6 +117,11 @@ quick start was missed and the timer started later, often while placing.
 - [x] Unlocked achievements stay unlocked (owner's choice); **reset
   achievements** in the Achievements tab ("Reset all", click twice) and
   right-click twice to relock one. Hidden ones go back to hidden.
+- [x] **Warp-out grace** (owner's request): "Leaving the Hollows" setting:
+  keep timing or pause for 1 minute, or end at once. Back in time and the
+  run goes on.
+- [x] **Already-held crystals** (owner's request): `CrystalMemory` keeps
+  crystals and quest steps across lobbies, so a run started later skips them.
 - The "under 30 seconds" joke achievement still unlocks from such a run
   (it's the only way to get it); nothing else does.
 

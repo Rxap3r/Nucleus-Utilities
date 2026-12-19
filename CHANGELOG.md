@@ -19,6 +19,21 @@
   saved as 30 seconds. Now the timer starts the moment you pick up the first
   crystal of the run, so planning at the warp spot doesn't count. That
   first crystal is the start, not a split.
+- **Warping out no longer throws the run away.** New setting "Leaving the
+  Hollows" (Run timer section): keep timing for 1 minute (default), pause
+  for 1 minute, or end the run right away like before. Come back to the
+  Crystal Hollows within the minute and the run goes on; the HUD counts
+  down meanwhile ("Back to the Hollows in 42s").
+- **The timer knows the crystals you already have.** Hypixel keeps your
+  crystals when you change lobby, and now the mod remembers them too: a run
+  started after a warp skips crystals you already hold or placed (and the
+  egg and tool steps that go with Amber and Jade), and crystals placed
+  earlier count toward the five. Chat says what was skipped. Crystals found
+  before the game was started can't be known; their splits tick off when
+  you place them.
+- **Divan's Alloy wheel win shows its pop-up again.** It used Hypixel's
+  resource pack model, which can draw as nothing outside the inventory. It
+  now shows your real Alloy from the inventory, or a stand-in ingot.
 - **Back-to-back runs**: when the 5th crystal is placed the run is saved
   and the timer waits for the next run's first crystal. No need to leave
   and warp back in. The HUD shows "Next: first crystal" meanwhile.
@@ -103,6 +118,12 @@
   bazaar (and when), saved from an earlier day, or the built-in estimates.
 
 ### Under the hood
+- `CrystalMemory` keeps found and placed crystals and quest steps across
+  lobbies (cleared on the 5th placement), and reads the tab list's crystal
+  lines when Hypixel shows them. Tests in `CrystalMemoryTest`.
+- New config `runLeaveRule` (0 end, 1 keep timing, 2 pause; default 1).
+  `SpeedrunManager.onLeave` keeps a running run for `AWAY_MS` (60 s);
+  turning the timer off uses the new `stopTimer`.
 - `EdgePick` chooses the wheel's border hover (or none), with tests
   (`EdgePickTest`).
 - Settings tabs are now RUN, HOLLOWS, WHEEL, LOOK and ACHIEVEMENTS. Every

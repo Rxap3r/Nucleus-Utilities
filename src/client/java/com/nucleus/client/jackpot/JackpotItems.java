@@ -71,25 +71,57 @@ public final class JackpotItems {
 		}
 	}
 
+	/** When {@link #alloyStack} last looked for the real item. */
+	static long alloyCheckedAt = 0L;
+
+	/**
+	 * The pop-up item for a Divan's Alloy win. Your real Alloy from the
+	 * inventory when you have one (right after the bundle it's there), so
+	 * it looks exactly like Hypixel's; otherwise a netherite ingot named
+	 * Divan's Alloy. Hypixel's resource pack model is not used on its own:
+	 * outside the inventory it can draw as nothing, which left the win
+	 * with no pop-up. Looked up again every couple of seconds, since the
+	 * item can land in the inventory after the first use.
+	 */
 	static ItemStack alloyStack() {
 		synchronized (JackpotAnimation.class) {
-			if (alloyStack == null) {
-				// NEU DIVAN_ALLOY: paper base wearing Hypixel's own alloy
-				// model. With the server pack on Hypixel this renders as the
-				// actual Divan's Alloy; without it, plain paper (same as the
-				// real item behaves).
-				ItemStack s = new ItemStack(Items.PAPER);
-				s.set(DataComponents.CUSTOM_NAME, Component.literal("§6Divan's Alloy"));
-				try {
-					s.set(DataComponents.ITEM_MODEL, net.minecraft.resources.Identifier.fromNamespaceAndPath(
-						"hypixel_skyblock", "item/uncategorized/divans_alloy"));
-				} catch (Exception ex) {
-					NucleusLog.ignored(ex);
-				}
-				alloyStack = s;
+			long now = System.currentTimeMillis();
+			if (alloyStack != null && now - alloyCheckedAt < 2000L) {
+				return alloyStack;
 			}
+			alloyCheckedAt = now;
+			ItemStack real = alloyFromInventory();
+			if (real != null) {
+				alloyStack = real;
+				return alloyStack;
+			}
+			ItemStack s = new ItemStack(Items.NETHERITE_INGOT);
+			s.set(DataComponents.CUSTOM_NAME, Component.literal("§6Divan's Alloy"));
+			alloyStack = s;
 			return alloyStack;
 		}
+	}
+
+	/** A copy (one item) of a Divan's Alloy in the player's inventory, or null. */
+	static ItemStack alloyFromInventory() {
+		try {
+			var player = Minecraft.getInstance().player;
+			if (player == null) {
+				return null;
+			}
+			var inv = player.getInventory();
+			for (int i = 0; i < inv.getContainerSize(); i++) {
+				ItemStack st = inv.getItem(i);
+				if (!st.isEmpty() && st.getHoverName().getString().toLowerCase(java.util.Locale.ROOT).contains("divan's alloy")) {
+					ItemStack one = st.copy();
+					one.setCount(1);
+					return one;
+				}
+			}
+		} catch (Exception ex) {
+			NucleusLog.ignored(ex);
+		}
+		return null;
 	}
 
 	static ItemStack clawStack() {

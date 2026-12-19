@@ -187,6 +187,15 @@ public class NucleusConfig {
 	/** Master switch for the crystal-run speedrun timer. */
 	public boolean speedrunEnabled = true;
 
+	/**
+	 * What happens to a running run when you leave the Crystal Hollows
+	 * (warp out, lobby change, disconnect): 0 = it ends right away,
+	 * 1 = the clock keeps counting and the run ends if you're not back
+	 * within a minute, 2 = the clock pauses and the run ends if you're not
+	 * back within a minute.
+	 */
+	public int runLeaveRule = 1;
+
 	/** Prints a lobby run summary in chat when leaving a lobby with 2+ runs. */
 	public boolean lobbySummary = true;
 
@@ -326,6 +335,9 @@ public class NucleusConfig {
 		// 0 is unset; the old orange default migrates to green.
 		if (divanChestColor == 0 || divanChestColor == 0xFFFFAA00) {
 			divanChestColor = d.divanChestColor;
+		}
+		if (runLeaveRule < 0 || runLeaveRule > 2) {
+			runLeaveRule = d.runLeaveRule;
 		}
 		if (seasonMode == null || seasonMode.isBlank()) {
 			seasonMode = d.seasonMode;

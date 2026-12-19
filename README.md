@@ -31,7 +31,8 @@ the whole bundle.
 - **Speedrun timer** with automatic splits, a splits HUD and full run history.
   It starts at the first crystal you pick up and ends on the 5th placement,
   then waits for the next run's first crystal (or start it by hand with
-  `/nut start` or a key).
+  `/nut start` or a key). Crystals you already have are skipped, and a run
+  survives a warp out if you're back within a minute (setting).
 - **Temple waypoints** (hotkey) for the jungle etherwarp and cheese, and
   custom waypoints per lobby that come back when you rejoin.
 - **Bal timer**: tracks when Bal can respawn.

@@ -103,8 +103,14 @@ public final class SpeedrunManager {
 	 * pickup, not a split.
 	 */
 	private static long unnamedStartUntil = 0L;
-	/** Quest steps seen while waiting for the first crystal: done before the clock started. */
-	private static final java.util.Set<String> doneBeforeStart = new java.util.HashSet<>();
+	/**
+	 * When you left the Crystal Hollows during a run (0 = you're there).
+	 * The run waits {@link #AWAY_MS} for you to come back before it ends.
+	 */
+	private static long awaySince = 0L;
+	/** True when the clock is stopped while away (leave rule 2). */
+	private static boolean awayPaused = false;
+	public static final long AWAY_MS = 60_000L;
 	private static int tickCounter = 0;
 	/** Crystal placements seen this run (5 ends it). */
 	private static int placeCount = 0;
@@ -206,7 +212,24 @@ public final class SpeedrunManager {
 
 	/** Elapsed run time with AFK deductions + paused slices removed. */
 	private static long elapsedMs() {
-		return Math.max(0L, System.currentTimeMillis() - runStartMs - AFK.hiddenMs(System.currentTimeMillis()));
+		long now = awaySince > 0L && awayPaused ? awaySince : System.currentTimeMillis();
+		return Math.max(0L, now - runStartMs - AFK.hiddenMs(now));
+	}
+
+	/**
+	 * Seconds left before a run ends because you're out of the Crystal
+	 * Hollows, or -1 when you're not away.
+	 */
+	public static int awaySecondsLeft() {
+		if (state != State.RUNNING || awaySince <= 0L) {
+			return -1;
+		}
+		return (int) Math.max(0L, (AWAY_MS - (System.currentTimeMillis() - awaySince) + 999L) / 1000L);
+	}
+
+	/** True while the clock is stopped because you're out of the Hollows. */
+	public static boolean awayClockPaused() {
+		return awaySecondsLeft() >= 0 && awayPaused;
 	}
 
 	/** True while the run clock is frozen by AFK. */
@@ -248,8 +271,32 @@ public final class SpeedrunManager {
 		return runOrder.get(splitIdx);
 	}
 
+	/**
+	 * Lobby change, warp out or disconnect. What happens to a running run
+	 * depends on the "Leaving the Hollows" setting: it ends right away, or
+	 * it waits a minute for you to come back (see {@link #tickAway}).
+	 */
 	public static void onLeave() {
 		printLobbySummaryIfNeeded();
+		lobbyRuns = 0;
+		lobbyTotals.clear();
+		PetAlert.resetLobby();
+		int rule = NucleusMod.CONFIG.runLeaveRule;
+		if (state == State.RUNNING && rule != 0 && NucleusMod.CONFIG.speedrunEnabled) {
+			if (awaySince <= 0L) {
+				awaySince = System.currentTimeMillis();
+				awayPaused = rule == 2;
+				NucleusMod.LOGGER.info("Speedrun: left the Hollows, waiting {}s ({})", AWAY_MS / 1000, awayPaused ? "paused" : "counting");
+				ModChat.chat(Minecraft.getInstance(), Component.literal("§b[NUT] §eLeft the Crystal Hollows: §7the run ends in "
+					+ (AWAY_MS / 1000) + "s unless you come back. §8(" + (awayPaused ? "Timer paused" : "Timer keeps counting") + ")"));
+			}
+			return;
+		}
+		clearRun();
+	}
+
+	/** Forgets the current run without saving it. */
+	private static void clearRun() {
 		runLoot.clear();
 		lastFinished = null;
 		state = State.IDLE;
@@ -260,13 +307,48 @@ public final class SpeedrunManager {
 		splitIdx = 0;
 		finishedTotalMs = -1;
 		finishedIncomplete = null;
-		doneBeforeStart.clear();
 		placeCount = 0;
 		placedCrystals.clear();
-		lobbyRuns = 0;
-		lobbyTotals.clear();
+		awaySince = 0L;
+		awayPaused = false;
 		AFK.reset();
-		PetAlert.resetLobby();
+	}
+
+	/** Run timer switched off in the settings: drop the run right away. */
+	public static void stopTimer() {
+		clearRun();
+	}
+
+	/**
+	 * While away from the Hollows: back in time and the run goes on (a
+	 * paused clock skips the time away), otherwise the run ends unsaved.
+	 */
+	private static void tickAway(Minecraft client) {
+		if (awaySince <= 0L) {
+			return;
+		}
+		if (state != State.RUNNING) {
+			awaySince = 0L;
+			return;
+		}
+		long now = System.currentTimeMillis();
+		if (client.player != null && HollowsDetector.isInCrystalHollows()) {
+			long away = now - awaySince;
+			if (awayPaused) {
+				runStartMs += away;
+			}
+			awaySince = 0L;
+			awayPaused = false;
+			NucleusMod.LOGGER.info("Speedrun: back in the Hollows after {}", SpeedrunStore.fmt(away));
+			ModChat.chat(client, Component.literal("§b[NUT] §aBack in the Crystal Hollows: §7the run goes on."));
+			return;
+		}
+		if (now - awaySince >= AWAY_MS) {
+			NucleusMod.LOGGER.info("Speedrun: away too long, run dropped");
+			clearRun();
+			ModChat.chat(client, Component.literal("§b[NUT] §cRun ended: §7you were out of the Crystal Hollows for over "
+				+ (AWAY_MS / 1000) + "s. §8It wasn't saved. The timer starts again at your next crystal."));
+		}
 	}
 
 	/** Lobby summary: average, fastest and runs/hour for 2+ finished runs. */
@@ -310,20 +392,7 @@ public final class SpeedrunManager {
 
 	public static void resetRun() {
 		Minecraft client = Minecraft.getInstance();
-		runLoot.clear();
-		lastFinished = null;
-		state = State.IDLE;
-		runOrder = new ArrayList<>();
-		splitTimes.clear();
-		segmentTimes.clear();
-		doneOrder.clear();
-		splitIdx = 0;
-		finishedTotalMs = -1;
-		finishedIncomplete = null;
-		doneBeforeStart.clear();
-		placeCount = 0;
-		placedCrystals.clear();
-		AFK.reset();
+		clearRun();
 		ModChat.chat(client, Component.literal("§b[NUT] §7Speedrun reset. §8The timer starts at your next first crystal."));
 	}
 
@@ -434,11 +503,15 @@ public final class SpeedrunManager {
 
 	public static void tick(Minecraft client) {
 		tickCounter++;
+		tickAway(client);
 		if (client.player == null || client.level == null) {
 			return;
 		}
 		if (!NucleusMod.CONFIG.speedrunEnabled) {
 			return;
+		}
+		if (tickCounter % 40 == 0 && HollowsDetector.isInCrystalHollows()) {
+			readTabCrystals(client);
 		}
 
 		switch (state) {
@@ -449,6 +522,9 @@ public final class SpeedrunManager {
 				}
 			}
 			case RUNNING -> {
+				if (awaySince > 0L) {
+					return;
+				}
 				AfkWatch.Event afk = tickCounter % 5 == 0
 					? AFK.poll(client, true)
 					: new AfkWatch.Event();
@@ -470,9 +546,11 @@ public final class SpeedrunManager {
 		if (client.player == null || raw == null || state == State.RUNNING || !NucleusMod.CONFIG.speedrunEnabled) {
 			return;
 		}
-		RunStart.Pickup p = RunStart.pickup(HollowsDetector.stripFormatting(raw).toLowerCase());
+		String norm = HollowsDetector.stripFormatting(raw).toLowerCase();
+		RunStart.Pickup p = RunStart.pickup(norm);
 		if (p != null) {
-			startRun(client, p.crystal(), false);
+			CrystalMemory.found(p.crystal());
+			startRun(client, p.crystal(), false, RunStart.counter(norm));
 		}
 	}
 
@@ -483,7 +561,7 @@ public final class SpeedrunManager {
 			return;
 		}
 		boolean restart = state == State.RUNNING;
-		startRun(client, null, true);
+		startRun(client, null, true, -1);
 		ModChat.chat(client, Component.literal(restart
 			? "§b[NUT] §7Timer restarted by hand. §8The old run wasn't saved."
 			: "§b[NUT] §7Timer started by hand."));
@@ -502,6 +580,7 @@ public final class SpeedrunManager {
 		// an already-counted one is a duplicate echo, not a placement.
 		if (!ChatLines.isPlayerChat(norm) && norm.contains("you placed the") && norm.contains("crystal")) {
 			String which = placedCrystalName(norm);
+			CrystalMemory.placed(which);
 			if (which == null || placedCrystals.add(which)) {
 				placeCount++;
 				ObjectiveSounds.onObjective(ObjectiveSounds.Trigger.PLACE);
@@ -511,21 +590,24 @@ public final class SpeedrunManager {
 		if (ChatLines.isPlayerChat(norm)) {
 			return;
 		}
+		// Remember crystals and quest steps across lobbies (Hypixel keeps
+		// them), so a run started later skips what's already done.
+		RunStart.Pickup found = RunStart.pickup(norm);
+		if (found != null) {
+			CrystalMemory.found(found.crystal());
+		}
+		for (String id : new String[] { "yolkar", "tool" }) {
+			if (splitHit(id, norm)) {
+				CrystalMemory.step(id);
+			}
+		}
 		if (state != State.RUNNING) {
 			if (!NucleusMod.CONFIG.speedrunEnabled) {
 				return;
 			}
-			RunStart.Pickup p = RunStart.pickup(norm);
-			if (p != null) {
-				startRun(client, p.crystal(), false);
-				return;
-			}
-			// Quest steps before the first crystal: remembered so the run
-			// doesn't wait for them, but they don't start the clock.
-			for (String id : new String[] { "yolkar", "tool" }) {
-				if (splitHit(id, norm)) {
-					doneBeforeStart.add(id);
-				}
+			// Quest steps before the first crystal don't start the clock.
+			if (found != null) {
+				startRun(client, found.crystal(), false, RunStart.counter(norm));
 			}
 			return;
 		}
@@ -579,6 +661,32 @@ public final class SpeedrunManager {
 		}
 	}
 
+	/**
+	 * If the tab list shows your crystals ("Jade: Found", "Amber: Not
+	 * Found"...), that is the truth: it fixes the memory after a profile
+	 * switch or a game restart.
+	 */
+	private static void readTabCrystals(Minecraft client) {
+		try {
+			var connection = client.getConnection();
+			if (connection == null) {
+				return;
+			}
+			for (var info : connection.getOnlinePlayers()) {
+				Component display = info == null ? null : info.getTabListDisplayName();
+				if (display == null) {
+					continue;
+				}
+				String[] line = CrystalMemory.tabLine(HollowsDetector.stripFormatting(display.getString()).toLowerCase());
+				if (line != null) {
+					CrystalMemory.applyTab(line[0], line[1]);
+				}
+			}
+		} catch (Exception ex) {
+			NucleusLog.ignored(ex);
+		}
+	}
+
 	/** Does this server line complete split {@code id}? ("place" ends via the placement counter.) */
 	static boolean splitHit(String id, String norm) {
 		return switch (id) {
@@ -606,15 +714,20 @@ public final class SpeedrunManager {
 	 * it (null when the line didn't say, or by hand): it is left out of the
 	 * run's splits, like quest steps done while waiting.
 	 */
-	private static void startRun(Minecraft client, String crystal, boolean byHand) {
+	private static void startRun(Minecraft client, String crystal, boolean byHand, int counter) {
 		runOrder = NucleusMod.SPEEDRUN.runSnapshot();
-		if (!byHand) {
-			runOrder.removeAll(doneBeforeStart);
-			if (crystal != null) {
-				runOrder.remove(crystal);
-			}
+		// Crystals and quest steps you already have (this lobby or an
+		// earlier one) are done: no split waits for them.
+		java.util.List<String> already = CrystalMemory.doneSplits();
+		runOrder.removeAll(already);
+		if (crystal != null) {
+			runOrder.remove(crystal);
 		}
-		doneBeforeStart.clear();
+		// The pickup said "(3/5)" but fewer earlier crystals are known
+		// (picked up before the game started, say): their splits tick off
+		// when you place them.
+		int known = CrystalMemory.knownFound() - (crystal != null ? 1 : 0);
+		boolean unknownEarlier = !byHand && counter > 1 && counter - 1 > known;
 		startRule = byHand ? 2 : 1;
 		unnamedStartUntil = !byHand && crystal == null ? System.currentTimeMillis() + 4000L : 0L;
 		finishedIncomplete = null;
@@ -623,8 +736,12 @@ public final class SpeedrunManager {
 		segmentTimes.clear();
 		doneOrder.clear();
 		splitIdx = 0;
-		placeCount = 0;
+		// Crystals placed before the start still count toward the five.
 		placedCrystals.clear();
+		placedCrystals.addAll(CrystalMemory.placedCrystals());
+		placeCount = placedCrystals.size();
+		awaySince = 0L;
+		awayPaused = false;
 		AFK.reset();
 		runLoot.clear();
 		lastFinished = null;
@@ -636,6 +753,18 @@ public final class SpeedrunManager {
 			ModChat.chat(client, Component.literal("§b[NUT] §fSpeedrun started! §7"
 				+ (crystal == null ? "First crystal found" : "First crystal: §f" + NucleusMod.SPEEDRUN.displayName(crystal))
 				+ " §8(" + runOrder.size() + " splits to go)"));
+			java.util.List<String> skipped = new ArrayList<>(already);
+			skipped.retainAll(NucleusMod.SPEEDRUN.runSnapshot());
+			if (!skipped.isEmpty()) {
+				StringBuilder names = new StringBuilder();
+				for (String id : skipped) {
+					names.append(names.length() == 0 ? "" : ", ").append(NucleusMod.SPEEDRUN.displayName(id));
+				}
+				ModChat.chat(client, Component.literal("§8Already done, skipped: §7" + names));
+			}
+			if (unknownEarlier) {
+				ModChat.chat(client, Component.literal("§8You found crystals the mod didn't see; their splits tick off when you place them."));
+			}
 		}
 	}
 

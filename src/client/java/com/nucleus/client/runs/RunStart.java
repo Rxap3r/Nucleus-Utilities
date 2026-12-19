@@ -49,6 +49,15 @@ public final class RunStart {
 		return new Pickup(name);
 	}
 
+	/** The x of a "(x/5)" counter in the line, or -1 when there is none. */
+	public static int counter(String norm) {
+		if (norm == null) {
+			return -1;
+		}
+		java.util.regex.Matcher m = java.util.regex.Pattern.compile("\\(\\s*([1-5])\\s*/\\s*5\\s*\\)").matcher(norm);
+		return m.find() ? m.group(1).charAt(0) - '0' : -1;
+	}
+
 	/** The first crystal named as "&lt;colour&gt; crystal", or null. */
 	public static String crystalIn(String norm) {
 		for (String c : CRYSTALS) {

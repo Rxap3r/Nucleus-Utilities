@@ -38,12 +38,21 @@ public abstract class SpeedrunTab extends SettingsTabs {
 			.onValueChange((box, val) -> {
 				NucleusMod.CONFIG.speedrunEnabled = val;
 				if (!val) {
-					SpeedrunManager.onLeave();
+					SpeedrunManager.stopTimer();
 				}
 				NucleusMod.CONFIG.save();
 			}).build();
 		tip(timerBox, "Times every Nucleus run from your first crystal\npickup to the 5th placement, with a split per step\n(egg, crystals, tools...). Switch splits on or off\nbelow; the final \"Place\" split always stays on.");
 		addRenderableWidget(timerBox);
+		y += rowH;
+
+		Button leaveButton = UiKit.NButton.create(leaveLabel(), btn -> {
+			NucleusMod.CONFIG.runLeaveRule = (NucleusMod.CONFIG.runLeaveRule + 1) % 3;
+			NucleusMod.CONFIG.save();
+			btn.setMessage(leaveLabel());
+		}).pos(cx - 150, y).size(300, 20).build();
+		tip(leaveButton, "What happens to a run when you leave the Crystal\nHollows (warp out, lobby change, disconnect).\nClick to switch:\n- Keep timing: the clock runs on; the run ends\n  if you're not back within 1 minute.\n- Pause: the clock stops while you're away; the\n  run ends if you're not back within 1 minute.\n- End the run: it ends right away, not saved.");
+		addRenderableWidget(leaveButton);
 		y += rowH;
 
 		UiKit.NToggle lobbySummaryBox = UiKit.NToggle.builder(Component.literal("Lobby summary on leave"), this.font)
@@ -103,6 +112,14 @@ public abstract class SpeedrunTab extends SettingsTabs {
 		y += rowH + 4;
 
 		return y;
+	}
+
+	static Component leaveLabel() {
+		return Component.literal("Leaving the Hollows: " + switch (NucleusMod.CONFIG.runLeaveRule) {
+			case 0 -> "end the run";
+			case 2 -> "pause for 1 min";
+			default -> "keep timing for 1 min";
+		});
 	}
 
 	/** Split row: rename box (25 chars) + ON/OFF toggle + optional move arrows. */
