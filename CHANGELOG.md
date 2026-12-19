@@ -25,6 +25,11 @@
   in Run → HUD (click: next, Shift-click: back; "Selected drop" follows the
   menu as before). The mod says in chat once you have enough XP, so you
   can select it then and get it from the next bundle.
+- **RNG meter keeps up with boosts**: a shard or anything else that fills
+  the meter faster is measured: when you open the RNG Meter menu again
+  after some runs, the mod works out how much XP each run really added
+  (like 1,100 for a 10% faster meter) and counts with that from then on.
+  It says so in chat, and `/nut rng` shows it.
 - **RNG meter HUD**: its own HUD (off by default, "RNG meter HUD" in
   Run → HUD) with the drop or goal, XP, percent, runs left and about how
   many hours. Move it with Move GUI elements.

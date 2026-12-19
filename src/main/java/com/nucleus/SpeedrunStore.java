@@ -173,6 +173,13 @@ public class SpeedrunStore {
 	 */
 	public long rngXp = -1;
 	public String rngTarget = null;
+	/** XP the menu showed at the last sync (-1 = none yet): measures XP per run. */
+	public long rngXpAtSync = -1;
+	/**
+	 * Nucleus XP one run adds, measured between two menu syncs (shards and
+	 * other boosts make it more than 1,000). 0 = not measured yet.
+	 */
+	public long rngXpPerRun = 0;
 	public long rngSyncedAt = 0;
 	/** Runs counted since the menu was last read (the sync gets less sure with time). */
 	public int rngRunsSinceSync = 0;

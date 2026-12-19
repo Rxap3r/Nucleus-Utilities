@@ -103,4 +103,18 @@ class RngMeterTest {
 		assertEquals(true, RngMeter.status(10_000, "DIVAN_ALLOY", "DIVAN_ALLOY").selected());
 		assertEquals("", RngMeter.goalChoices().get(0));
 	}
+
+	@Test
+	void shardBoostIsMeasuredBetweenSyncs() {
+		// 10 runs from 300,000 to 311,000: a 10% faster meter.
+		assertEquals(1_100, RngMeter.measurePerRun(300_000, 311_000, 10));
+		assertEquals(1_000, RngMeter.measurePerRun(300_000, 310_000, 10));
+		assertEquals(-1, RngMeter.measurePerRun(-1, 311_000, 10));
+		assertEquals(-1, RngMeter.measurePerRun(300_000, 300_000, 0));
+		// The meter emptied (drop got) or runs were missed: no measurement.
+		assertEquals(-1, RngMeter.measurePerRun(300_000, 2_000, 2));
+		assertEquals(-1, RngMeter.measurePerRun(300_000, 340_000, 10));
+		// Runs left use the measured rate.
+		assertEquals(626, RngMeter.status(312_000, null, "DIVAN_ALLOY", 1_100).runsLeft());
+	}
 }

@@ -72,9 +72,13 @@ public final class RngMeter {
 	 * menu (only then are its odds boosted); false for a goal you're
 	 * saving XP for without selecting it.
 	 */
-	public record Status(long xp, String target, long required, boolean selected) {
+	public record Status(long xp, String target, long required, boolean selected, long perRun) {
 		public Status(long xp, String target, long required) {
-			this(xp, target, required, true);
+			this(xp, target, required, true, XP_PER_RUN);
+		}
+
+		public Status(long xp, String target, long required, boolean selected) {
+			this(xp, target, required, selected, XP_PER_RUN);
 		}
 
 		public boolean synced() {
@@ -91,8 +95,9 @@ public final class RngMeter {
 			if (required <= 0 || xp < 0) {
 				return -1;
 			}
+			long per = perRun > 0 ? perRun : XP_PER_RUN;
 			long missing = Math.max(0, required - xp);
-			return (missing + XP_PER_RUN - 1) / XP_PER_RUN;
+			return (missing + per - 1) / per;
 		}
 
 		/** Enough stored XP for the goal: selecting it would guarantee it. */
@@ -111,14 +116,37 @@ public final class RngMeter {
 
 	public static Status status() {
 		var s = NucleusMod.SPEEDRUN;
-		return status(s.rngXp, s.rngTarget, NucleusMod.CONFIG.rngGoal);
+		return status(s.rngXp, s.rngTarget, NucleusMod.CONFIG.rngGoal, xpPerRun());
+	}
+
+	static Status status(long xp, String selectedDrop, String goal) {
+		return status(xp, selectedDrop, goal, XP_PER_RUN);
 	}
 
 	/** The goal (when set) wins over the selected drop. */
-	static Status status(long xp, String selectedDrop, String goal) {
+	static Status status(long xp, String selectedDrop, String goal, long perRun) {
 		String g = goal == null || goal.isBlank() || required(goal) <= 0 ? null : goal;
 		String target = g != null ? g : selectedDrop;
-		return new Status(xp, target, required(target), target != null && target.equals(selectedDrop));
+		return new Status(xp, target, required(target), target != null && target.equals(selectedDrop), perRun);
+	}
+
+	/** XP one run adds: measured from your menu syncs, else 1,000. */
+	public static long xpPerRun() {
+		long m = NucleusMod.SPEEDRUN.rngXpPerRun;
+		return m > 0 ? m : XP_PER_RUN;
+	}
+
+	/**
+	 * XP per run from two syncs {@code runs} runs apart, rounded to 10, or
+	 * -1 when it can't be told (no runs, the meter emptied, or an odd value).
+	 * A 10% faster meter (a shard) shows as 1,100.
+	 */
+	static long measurePerRun(long xpAtLastSync, long xpNow, int runs) {
+		if (xpAtLastSync < 0 || runs <= 0 || xpNow <= xpAtLastSync) {
+			return -1;
+		}
+		long per = Math.round((xpNow - xpAtLastSync) / (double) runs / 10.0) * 10;
+		return per >= XP_PER_RUN && per <= 2 * XP_PER_RUN ? per : -1;
 	}
 
 	/** Goal choices for the settings button: "" (selected drop), then cheapest first. */
@@ -209,7 +237,7 @@ public final class RngMeter {
 			return;
 		}
 		Status before = status();
-		s.rngXp += XP_PER_RUN;
+		s.rngXp += xpPerRun();
 		s.rngRunsSinceSync++;
 		s.save();
 		Status after = status();
@@ -366,6 +394,19 @@ public final class RngMeter {
 			target = s.rngTarget;
 		}
 		boolean changed = s.rngXp != read.xp() || !java.util.Objects.equals(s.rngTarget, target);
+		long per = measurePerRun(s.rngXpAtSync, read.xp(), s.rngRunsSinceSync);
+		if (per > 0 && per != s.rngXpPerRun) {
+			s.rngXpPerRun = per;
+			changed = true;
+			if (per != XP_PER_RUN) {
+				ModChat.chat(client, Component.literal(String.format(Locale.ROOT,
+					"§b[NUT] §7Your RNG meter gains §d%,d XP §7per run (measured from the menu).", per)));
+			}
+		}
+		if (s.rngXpAtSync != read.xp()) {
+			s.rngXpAtSync = read.xp();
+			changed = true;
+		}
 		s.rngXp = read.xp();
 		s.rngTarget = target;
 		s.rngSyncedAt = System.currentTimeMillis();
@@ -413,6 +454,10 @@ public final class RngMeter {
 		} else {
 			out.add("§7Nucleus XP: §d" + String.format(Locale.ROOT, "%,d", st.xp()));
 		}
+		long per = xpPerRun();
+		out.add("§7XP per run: §d" + String.format(Locale.ROOT, "%,d", per)
+			+ (NucleusMod.SPEEDRUN.rngXpPerRun > 0 ? " §8(measured from your menu)"
+				: " §8(not measured yet: open the menu again after a run)"));
 		int since = NucleusMod.SPEEDRUN.rngRunsSinceSync;
 		if (since > 0) {
 			out.add("§8Counted on for " + since + " run" + (since == 1 ? "" : "s")
