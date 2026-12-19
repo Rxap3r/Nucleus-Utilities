@@ -1,7 +1,11 @@
-# Automatically build the project and run any configured tests for every push
-# and submitted pull request. This can help catch issues that only occur on
-# certain platforms or Java versions, and provides a first line of defence
-# against bad commits.
+# Build the project and run the tests for every push and pull request, as a
+# first line of defence against bad commits.
+#
+# The jar is only kept (as the "Artifacts" download) for builds that matter:
+# a test build started by hand (Actions -> build -> Run workflow) and pushes
+# to main. Every other push is checked but stores nothing: a jar per push
+# filled the private repo's storage quota. Releases attach their own jar
+# (release workflow), which doesn't use this storage.
 
 name: build
 on: [pull_request, push, workflow_dispatch]
@@ -24,9 +28,10 @@ jobs:
       - name: build
         run: ./gradlew build
       - name: capture build artifacts
+        if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/main')
         uses: actions/upload-artifact@v7
         with:
           name: Artifacts
           path: build/libs/
-          # Test builds only; releases keep their own jar. Old ones fill the storage quota.
+          # Test builds expire after 14 days; releases keep their own jar.
           retention-days: 14
