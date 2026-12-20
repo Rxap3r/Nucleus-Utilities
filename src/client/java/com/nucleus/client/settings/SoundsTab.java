@@ -72,25 +72,12 @@ public abstract class SoundsTab extends GamblingTab {
 		addRenderableWidget(previewButton);
 		y += rowH;
 
-		customPathBox = new UiKit.NEditBox(this.font, cx - 150, y, 145, 18, Component.literal("Sound file"));
-		customPathBox.setMaxLength(260);
-		customPathBox.setValue(NucleusMod.CONFIG.customSoundPath);
-		customPathBox.setHint(Component.literal("C:\\...\\sound.wav"));
-		tip(customPathBox, "Path to your .wav file.");
-		addRenderableWidget(customPathBox);
-		Button browseButton = UiKit.NButton.create(Component.literal("Browse..."), btn -> {
-			com.nucleus.client.runs.ObjectiveSounds.browseWavAsync(picked -> {
-				customPathBox.setValue(picked);
-				NucleusMod.CONFIG.customSoundPath = picked;
+		y = soundFileRow(cx, cx - 150, y, 145, cx + 5, 145, rowH, "soundFile_run",
+			() -> NucleusMod.CONFIG.customSoundPath, v -> NucleusMod.CONFIG.customSoundPath = v, () -> {
 				NucleusMod.CONFIG.customSoundEnabled = true;
-				NucleusMod.CONFIG.save();
 				ModChat.chat(Minecraft.getInstance(), Component.literal(
 					"§b[NUT] §7Custom sound set. Press Preview to hear it."));
 			});
-		}).pos(cx + 5, y).size(145, 20).build();
-		tip(browseButton, "Pick a .wav file from your computer. The picker opens in its own window; the game keeps running.");
-		addRenderableWidget(browseButton);
-		y += rowH;
 
 		// --- Triggers (each one gateable, like the run splits) ---
 		y += 4;

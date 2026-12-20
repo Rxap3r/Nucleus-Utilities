@@ -373,6 +373,15 @@ public final class ObjectiveSounds {
 	 * one picker can be open at a time.
 	 */
 	public static void browseWavAsync(java.util.function.Consumer<String> onPicked) {
+		pickAsync(ObjectiveSounds::browseWav, onPicked);
+	}
+
+	/** Same, but picks a folder (the sounds folder) instead of one file. */
+	public static void browseFolderAsync(java.util.function.Consumer<String> onPicked) {
+		pickAsync(ObjectiveSounds::browseFolder, onPicked);
+	}
+
+	private static void pickAsync(java.util.function.Supplier<String> picker, java.util.function.Consumer<String> onPicked) {
 		net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getInstance();
 		if (!PICKER_OPEN.compareAndSet(false, true)) {
 			com.nucleus.client.ModChat.chat(mc, net.minecraft.network.chat.Component.literal(
@@ -384,7 +393,7 @@ public final class ObjectiveSounds {
 		Thread thread = new Thread(() -> {
 			String picked = null;
 			try {
-				picked = browseWav();
+				picked = picker.get();
 			} finally {
 				PICKER_OPEN.set(false);
 			}
@@ -410,6 +419,20 @@ public final class ObjectiveSounds {
 			return picked == null || picked.isBlank() ? null : picked;
 		} catch (Throwable e) {
 			NucleusMod.LOGGER.warn("Sound browser failed: {}", e.getMessage());
+			return null;
+		}
+	}
+
+	private static String browseFolder() {
+		try {
+			String current = NucleusMod.CONFIG.soundsFolder;
+			File start = current != null && new File(current).isDirectory() ? new File(current)
+				: new File(System.getProperty("user.home"));
+			String picked = org.lwjgl.util.tinyfd.TinyFileDialogs.tinyfd_selectFolderDialog(
+				"Choose your sounds folder", start.getAbsolutePath());
+			return picked == null || picked.isBlank() ? null : picked;
+		} catch (Throwable e) {
+			NucleusMod.LOGGER.warn("Folder browser failed: {}", e.getMessage());
 			return null;
 		}
 	}

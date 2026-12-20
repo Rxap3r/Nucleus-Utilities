@@ -167,6 +167,11 @@ public class NucleusConfig {
 	public String objectiveSoundId = "minecraft:block.bone_block.place";
 	public boolean customSoundEnabled = false;
 	public String customSoundPath = "";
+	/**
+	 * A folder with the player's own .wav files ("" = none). When set, every
+	 * custom sound file row offers its sounds in a drop-down.
+	 */
+	public String soundsFolder = "";
 
 	// --- Mob highlights (colors follow the speedrun splits) ---
 	public boolean mobHighlightEnabled = false;
@@ -500,6 +505,9 @@ public class NucleusConfig {
 		}
 		if (customSoundPath == null) {
 			customSoundPath = d.customSoundPath;
+		}
+		if (soundsFolder == null || soundsFolder.length() > 260) {
+			soundsFolder = "";
 		}
 		jackpotPreview = jackpotPreview == null || jackpotPreview.isBlank()
 			? d.jackpotPreview : jackpotPreview.trim().toLowerCase();

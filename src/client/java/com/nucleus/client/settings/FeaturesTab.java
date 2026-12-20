@@ -126,28 +126,9 @@ public abstract class FeaturesTab extends WaypointsTab {
 		addRenderableWidget(divanCustomBox);
 		y += rowH;
 
-		EditBox divanPathBox = new UiKit.NEditBox(this.font, cx - 150, y + 1, 218, 18, Component.literal("Chest sound file"));
-		divanPathBox.setMaxLength(260);
-		divanPathBox.setValue(NucleusMod.CONFIG.divanFoundCustomPath);
-		divanPathBox.setHint(Component.literal("C:\\...\\sound.wav"));
-		divanPathBox.setResponder(text -> {
-			NucleusMod.CONFIG.divanFoundCustomPath = text.trim();
-			NucleusMod.CONFIG.save();
-		});
-		tip(divanPathBox, "Path to your .wav file.");
-		addRenderableWidget(divanPathBox);
-		Button divanBrowse = UiKit.NButton.create(Component.literal("Browse..."), btn -> {
-			com.nucleus.client.runs.ObjectiveSounds.browseWavAsync(picked -> {
-				divanPathBox.setValue(picked);
-				NucleusMod.CONFIG.divanFoundCustomPath = picked;
-				NucleusMod.CONFIG.divanFoundCustomEnabled = true;
-				divanCustomBox.setSelected(true);
-				NucleusMod.CONFIG.save();
-			});
-		}).pos(cx + 72, y).size(78, 20).build();
-		tip(divanBrowse, "Pick a .wav file from your computer. The picker opens in its own window; the game keeps running.");
-		addRenderableWidget(divanBrowse);
-		y += rowH;
+		y = soundFileRow(cx, cx - 150, y, 218, cx + 72, 78, rowH, "soundFile_divan",
+			() -> NucleusMod.CONFIG.divanFoundCustomPath, v -> NucleusMod.CONFIG.divanFoundCustomPath = v,
+			() -> NucleusMod.CONFIG.divanFoundCustomEnabled = true);
 
 		IntSlider divanVolumeSlider = new IntSlider(cx - 150, y, 300, "Chest found volume", 0, 200,
 			NucleusMod.CONFIG.divanFoundSoundVolume, "%", v -> NucleusMod.CONFIG.divanFoundSoundVolume = v);
@@ -782,6 +763,29 @@ public abstract class FeaturesTab extends WaypointsTab {
 			NucleusMod.CONFIG.achievementVolume, "%", v -> NucleusMod.CONFIG.achievementVolume = v);
 		tip(achVolumeSlider, "How loud the achievement unlock jingle plays.\nWith the bypass above ON, MC sliders are ignored.\n0% silences it.");
 		addRenderableWidget(achVolumeSlider);
+		y += rowH;
+
+		EditBox folderBox = new UiKit.NEditBox(this.font, cx - 150, y + 1, 218, 18, Component.literal("Sounds folder"));
+		folderBox.setMaxLength(260);
+		folderBox.setValue(NucleusMod.CONFIG.soundsFolder);
+		folderBox.setHint(Component.literal("Sounds folder (optional)"));
+		folderBox.setResponder(text -> {
+			NucleusMod.CONFIG.soundsFolder = text.trim();
+			NucleusMod.CONFIG.save();
+		});
+		tip(folderBox, "A folder with your own .wav files. Once set,\nevery \"Custom sound file\" row lets you pick\none of them from a drop-down. Browse... still\npicks any single file. Empty: no folder.");
+		addRenderableWidget(folderBox);
+		Button folderButton = UiKit.NButton.create(Component.literal("Folder..."), btn ->
+			com.nucleus.client.runs.ObjectiveSounds.browseFolderAsync(picked -> {
+				NucleusMod.CONFIG.soundsFolder = picked;
+				NucleusMod.CONFIG.save();
+				folderBox.setValue(picked);
+				int n = com.nucleus.client.runs.SoundFolder.list(picked).size();
+				ModChat.chat(Minecraft.getInstance(), Component.literal("§b[NUT] §7Sounds folder set: §f" + n
+					+ " §7.wav file" + (n == 1 ? "" : "s") + " to pick from."));
+			})).pos(cx + 72, y).size(78, 20).build();
+		tip(folderButton, "Pick your sounds folder. The picker opens in\nits own window; the game keeps running.");
+		addRenderableWidget(folderButton);
 		y += rowH;
 
 		y += 4;

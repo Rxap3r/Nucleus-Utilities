@@ -435,6 +435,71 @@ public abstract class SettingsTabs extends AchievementsTab {
 		return y + 4;
 	}
 
+	/**
+	 * A custom sound file row: the file's path in a box, or, once a sounds
+	 * folder is set (Extras), a drop-down of the .wav files in it. Browse...
+	 * next to it picks any single file either way. {@code onPicked} runs
+	 * after a file is picked (turns the custom file on). Returns the next y.
+	 */
+	int soundFileRow(int cx, int x, int y, int boxW, int browseX, int browseW, int rowStep, String key,
+		java.util.function.Supplier<String> get, java.util.function.Consumer<String> set, Runnable onPicked) {
+		String folder = NucleusMod.CONFIG.soundsFolder;
+		boolean useFolder = com.nucleus.client.runs.SoundFolder.usable(folder) != null;
+		if (useFolder) {
+			String current = get.get();
+			String name = com.nucleus.client.runs.SoundFolder.name(current);
+			boolean outside = !current.isBlank() && !com.nucleus.client.runs.SoundFolder.inFolder(current, folder);
+			String text = name.isEmpty() ? "Pick a sound" : this.font.plainSubstrByWidth(name, boxW - 26);
+			Component label = name.isEmpty() || outside
+				? Component.literal(text).withColor(0xAAAAAA) : Component.literal(text);
+			dropdownButton(x, y, boxW, key, label, "Pick one of the .wav files in your sounds folder\n(Look & Extras, Sounds of the whole mod)."
+				+ (outside ? "\nNow: " + current : ""));
+		} else {
+			EditBox pathBox = new UiKit.NEditBox(this.font, x, y + 1, boxW, 18, Component.literal("Sound file"));
+			pathBox.setMaxLength(260);
+			pathBox.setValue(get.get());
+			pathBox.setHint(Component.literal("C:\\...\\sound.wav"));
+			pathBox.setResponder(text -> {
+				set.accept(text.trim());
+				NucleusMod.CONFIG.save();
+			});
+			tip(pathBox, "Path to your .wav file. Set a sounds folder in\nLook & Extras to pick from a list instead.");
+			addRenderableWidget(pathBox);
+		}
+		Button browse = UiKit.NButton.create(Component.literal("Browse..."), btn ->
+			com.nucleus.client.runs.ObjectiveSounds.browseWavAsync(picked -> {
+				set.accept(picked);
+				onPicked.run();
+				NucleusMod.CONFIG.save();
+				if (Minecraft.getInstance().gui.screen() == this) {
+					scrollMemory.put(sectionKey(), moreScroll);
+					rebuildWidgets();
+				}
+			})).pos(browseX, y).size(browseW, 20).build();
+		tip(browse, "Pick a .wav file from your computer. The picker opens in its own window; the game keeps running.");
+		addRenderableWidget(browse);
+		y += rowStep;
+		if (useFolder) {
+			java.util.List<Choice> choices = new java.util.ArrayList<>();
+			for (java.nio.file.Path f : com.nucleus.client.runs.SoundFolder.list(folder)) {
+				String n = com.nucleus.client.runs.SoundFolder.name(f.toString());
+				choices.add(new Choice(f.toString(), Component.literal(this.font.plainSubstrByWidth(n, 132)),
+					f.getFileName().toString()));
+			}
+			if (choices.isEmpty()) {
+				choices.add(new Choice("", Component.literal("No .wav files in the folder").withColor(0xAAAAAA),
+					folder));
+			}
+			y = dropdownList(cx, y, key, choices, get.get(), v -> {
+				if (!v.isEmpty()) {
+					set.accept(v);
+					onPicked.run();
+				}
+			});
+		}
+		return y;
+	}
+
 	/** The colour palette as drop-down choices, each name in its colour. */
 	static java.util.List<Choice> colorChoices() {
 		java.util.List<Choice> out = new java.util.ArrayList<>();
@@ -525,28 +590,8 @@ public abstract class SettingsTabs extends AchievementsTab {
 		tip(fileBox, "Play your own .wav file instead of\nthe Minecraft sound above.");
 		addRenderableWidget(fileBox);
 		y += 22;
-		EditBox pathBox = new UiKit.NEditBox(this.font, x, y + 1, 208, 18, Component.literal("Step sound file"));
-		pathBox.setMaxLength(260);
-		pathBox.setValue(ts.filePath);
-		pathBox.setHint(Component.literal("C:\\...\\sound.wav"));
-		pathBox.setResponder(text -> {
-			ts.filePath = text.trim();
-			NucleusMod.CONFIG.save();
-		});
-		tip(pathBox, "Path to your .wav file.");
-		addRenderableWidget(pathBox);
-		Button browse = UiKit.NButton.create(Component.literal("Browse..."), btn -> {
-			com.nucleus.client.runs.ObjectiveSounds.browseWavAsync(picked -> {
-				pathBox.setValue(picked);
-				ts.filePath = picked;
-				ts.customFile = true;
-				fileBox.setSelected(true);
-				NucleusMod.CONFIG.save();
-			});
-		}).pos(cx + 72, y).size(78, 20).build();
-		tip(browse, "Pick a .wav file from your computer. The picker opens in its own window; the game keeps running.");
-		addRenderableWidget(browse);
-		y += 22;
+		y = soundFileRow(cx, x, y, 208, cx + 72, 78, 22, "soundFile_" + id, () -> ts.filePath,
+			v -> ts.filePath = v, () -> ts.customFile = true);
 		com.nucleus.client.ui.IntSlider vol = new com.nucleus.client.ui.IntSlider(x, y, 290, "Volume", 0, 200,
 			ts.volume, "%", v -> ts.volume = v);
 		tip(vol, "How loud this step's sound plays.\n0% silences it.");
