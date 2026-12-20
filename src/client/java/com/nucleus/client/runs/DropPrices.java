@@ -297,10 +297,20 @@ public final class DropPrices {
 		return runCost(NucleusMod.CONFIG.nucleusUsesApparatus);
 	}
 
-	/** Run cost with the apparatus (true) or the six robot parts (false). */
+	/**
+	 * Run cost with the apparatus (true) or the six robot parts (false),
+	 * without the Goblin Egg: each run keeps that apart (see
+	 * {@link RunProfit#cost}).
+	 */
 	public static long runCost(boolean apparatus) {
 		loadDiskOnce();
-		return costOf(apparatus, NucleusMod.CONFIG.costGoblinEgg, DropPrices::known, customPrice(ROBOT_PARTS_SET));
+		return costOf(apparatus, false, DropPrices::known, customPrice(ROBOT_PARTS_SET));
+	}
+
+	/** The Goblin Egg at your own price, else the bazaar (0 when unknown). */
+	public static long goblinEggPrice() {
+		loadDiskOnce();
+		return known(GOBLIN_EGG);
 	}
 
 	/**

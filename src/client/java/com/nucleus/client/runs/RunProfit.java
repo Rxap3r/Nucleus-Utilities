@@ -30,9 +30,31 @@ public final class RunProfit {
 		return r.apparatus != null ? r.apparatus : com.nucleus.NucleusMod.CONFIG.nucleusUsesApparatus;
 	}
 
-	/** Jungle Key + robot parts or apparatus: stored at finish, else priced now. */
+	/** Whether the Goblin Egg counts for this run (its own record, else the switch). */
+	public static boolean countsEgg(SpeedrunStore.RunRecord r) {
+		return r.goblinEgg != null ? r.goblinEgg : com.nucleus.NucleusMod.CONFIG.costGoblinEgg;
+	}
+
+	/**
+	 * Jungle Key + robot parts or apparatus (stored at finish, else priced
+	 * now), plus the Goblin Egg when it counts (its price at finish, else now).
+	 */
 	static long cost(SpeedrunStore.RunRecord r) {
-		return r.runCost >= 0 ? r.runCost : DropPrices.runCost(usedApparatus(r));
+		long base = r.runCost >= 0 ? r.runCost : DropPrices.runCost(usedApparatus(r));
+		return withEgg(base, countsEgg(r), r.eggCost, countsEgg(r) && r.eggCost < 0 ? DropPrices.goblinEggPrice() : 0L);
+	}
+
+	/** {@code base} plus the egg when it counts: the stored price, else the live one. */
+	static long withEgg(long base, boolean egg, long storedEgg, long livePrice) {
+		if (!egg) {
+			return base;
+		}
+		return base + (storedEgg >= 0 ? storedEgg : Math.max(0L, livePrice));
+	}
+
+	/** "key + robot parts", "key + apparatus + egg"...: what a run's cost is made of. */
+	public static String costParts(boolean apparatus, boolean egg, boolean shortParts) {
+		return "key + " + (apparatus ? "apparatus" : shortParts ? "parts" : "robot parts") + (egg ? " + egg" : "");
 	}
 
 	/**

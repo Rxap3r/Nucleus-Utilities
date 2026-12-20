@@ -54,4 +54,26 @@ class DropPricesTest {
 		// ...but not the apparatus.
 		org.junit.jupiter.api.Assertions.assertEquals(9_500L, DropPrices.costOf(true, false, price, 300L));
 	}
+
+	@Test
+	void theEggIsAddedOnTopAndNamedInTheLabel() {
+		// Off: the base alone. On: the price saved at finish, else today's.
+		org.junit.jupiter.api.Assertions.assertEquals(1_000L, RunProfit.withEgg(1_000L, false, 200L, 300L));
+		org.junit.jupiter.api.Assertions.assertEquals(1_200L, RunProfit.withEgg(1_000L, true, 200L, 300L));
+		org.junit.jupiter.api.Assertions.assertEquals(1_300L, RunProfit.withEgg(1_000L, true, -1L, 300L));
+		org.junit.jupiter.api.Assertions.assertEquals("key + parts + egg", RunProfit.costParts(false, true, true));
+		org.junit.jupiter.api.Assertions.assertEquals("key + apparatus", RunProfit.costParts(true, false, false));
+		// A run from before the switch follows it; a new run keeps its own.
+		com.nucleus.SpeedrunStore.RunRecord old = new com.nucleus.SpeedrunStore.RunRecord();
+		com.nucleus.SpeedrunStore.RunRecord saved = new com.nucleus.SpeedrunStore.RunRecord();
+		saved.goblinEgg = false;
+		boolean was = com.nucleus.NucleusMod.CONFIG.costGoblinEgg;
+		try {
+			com.nucleus.NucleusMod.CONFIG.costGoblinEgg = true;
+			org.junit.jupiter.api.Assertions.assertTrue(RunProfit.countsEgg(old));
+			org.junit.jupiter.api.Assertions.assertFalse(RunProfit.countsEgg(saved));
+		} finally {
+			com.nucleus.NucleusMod.CONFIG.costGoblinEgg = was;
+		}
+	}
 }

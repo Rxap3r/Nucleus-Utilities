@@ -952,6 +952,9 @@ public final class SpeedrunManager {
 		record.lootValue = DropPrices.bundleValue(record.loot);
 		record.apparatus = NucleusMod.CONFIG.nucleusUsesApparatus;
 		record.runCost = DropPrices.runCost(record.apparatus);
+		record.goblinEgg = NucleusMod.CONFIG.costGoblinEgg;
+		long egg = record.goblinEgg ? DropPrices.goblinEggPrice() : 0L;
+		record.eggCost = egg > 0L ? egg : -1L;
 		runLoot.clear();
 		boolean newBest = NucleusMod.SPEEDRUN.submitRun(total, new ArrayList<>(runOrder), new ArrayList<>(splitTimes), new ArrayList<>(segmentTimes), record);
 		lastFinished = record;

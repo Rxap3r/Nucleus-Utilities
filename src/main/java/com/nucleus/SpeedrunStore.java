@@ -196,6 +196,14 @@ public class SpeedrunStore {
 		/** Coins the run cost (Jungle Key + robot parts / apparatus) at finish (-1 = unknown). */
 		public long runCost = -1;
 		/**
+		 * Whether the Goblin Egg counted for this run (the switch at finish);
+		 * null for runs from before, which follow the switch. Never part of
+		 * {@link #runCost}.
+		 */
+		public Boolean goblinEgg = null;
+		/** The Goblin Egg's price at finish when it counted (-1 = price it live). */
+		public long eggCost = -1;
+		/**
 		 * True when a Precursor Apparatus was handed in instead of the robot
 		 * parts (the Run History switch at finish, or fixed by hand later).
 		 * Null for runs saved before this was kept: the switch decides.

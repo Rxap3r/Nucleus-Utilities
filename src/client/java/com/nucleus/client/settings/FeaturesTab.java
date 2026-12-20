@@ -325,7 +325,7 @@ public abstract class FeaturesTab extends WaypointsTab {
 				scrollMemory.put(sectionKey(), moreScroll);
 				rebuildWidgets();
 			}).build();
-		tip(eggBox, "Takes King Yolkar's Goblin Egg off each\nrun's profit. Leave it off if you get your\neggs yourself in the Goblin Queen's Den.");
+		tip(eggBox, "Takes King Yolkar's Goblin Egg off each\nrun's profit. Leave it off if you get your\neggs yourself in the Goblin Queen's Den.\nNew runs remember it; runs from before\nthis switch follow it.");
 		addRenderableWidget(eggBox);
 		y += rowH;
 		if (NucleusMod.CONFIG.costGoblinEgg) {
@@ -467,7 +467,7 @@ public abstract class FeaturesTab extends WaypointsTab {
 				NucleusMod.CONFIG.profitHudEnabled = val;
 				NucleusMod.CONFIG.save();
 			}).build();
-		tip(profitHudBox, "In the Crystal Hollows: this session's loot value,\nthe costs already taken off it (Jungle Key + robot\nparts or apparatus), profit, runs and profit per hour.\nA session starts with the game; /nut profit reset\nstarts a new one. Every drop: /nut session");
+		tip(profitHudBox, "In the Crystal Hollows: this session's loot value,\nthe costs already taken off it (Jungle Key + robot\nparts or apparatus, + egg when counted), profit, runs and profit per hour.\nA session starts with the game; /nut profit reset\nstarts a new one. Every drop: /nut session");
 		addRenderableWidget(profitHudBox);
 		y += rowH;
 

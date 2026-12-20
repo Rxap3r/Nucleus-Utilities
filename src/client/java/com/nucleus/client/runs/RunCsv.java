@@ -46,7 +46,7 @@ public final class RunCsv {
 				.append(cell(loot ? String.join("; ", r.loot) : "")).append(',')
 				.append(loot ? String.valueOf(RunProfit.lootValue(r)) : "").append(',')
 				.append(loot ? String.valueOf(RunProfit.cost(r)) : "").append(',')
-				.append(loot ? (RunProfit.usedApparatus(r) ? "key + apparatus" : "key + robot parts") : "").append(',')
+				.append(loot ? RunProfit.costParts(RunProfit.usedApparatus(r), RunProfit.countsEgg(r), false) : "").append(',')
 				.append(loot ? String.valueOf(RunProfit.profit(r)) : "")
 				.append("\r\n");
 		}

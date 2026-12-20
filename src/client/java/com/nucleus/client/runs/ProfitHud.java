@@ -116,7 +116,7 @@ public final class ProfitHud implements HudElement {
 		boolean none = s.priced == 0;
 		String[] base = new String[] {
 			"Loot value: " + (none ? "--" : RunProfit.coins(s.loot, false)),
-			"Costs (key + " + (NucleusMod.CONFIG.nucleusUsesApparatus ? "apparatus" : "parts") + "): "
+			"Costs (" + RunProfit.costParts(NucleusMod.CONFIG.nucleusUsesApparatus, NucleusMod.CONFIG.costGoblinEgg, true) + "): "
 				+ (none ? "--" : RunProfit.coins(-s.costs, true)),
 			"Session profit: " + (none ? "--" : RunProfit.coins(s.profit, true)),
 			"Runs: " + s.runs,

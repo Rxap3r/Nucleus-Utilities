@@ -33,7 +33,10 @@
   their cost.
 - **Count the Goblin Egg** (new, off by default, same place): takes King
   Yolkar's Goblin Egg off each run's profit, at the bazaar price or your
-  own. Leave it off if you get your eggs in the Goblin Queen's Den.
+  own, everywhere: the profit HUD, Run History, coins per hour and the
+  CSV, whose cost labels then say "+ egg". New runs remember whether it
+  counted; runs from before the switch follow it. Leave it off if you get
+  your eggs in the Goblin Queen's Den.
 - **Hide NPC dialogue in chat** (new, off by default, Crystals →
   General): hides the NPCs' talk while you're in the Crystal Hollows
   (King Yolkar, the Goblin Queen, the Keepers...). The mod still reads it
@@ -84,6 +87,8 @@
 - `DropPrices.costOf` (tested) adds up the run cost; own prices live in
   `customPrices` (new key `ROBOT_PARTS` for the six parts together),
   `costGoblinEgg` is a new config key (off for everyone, no migration).
+  The egg is kept out of `runCost`: `RunRecord.goblinEgg`/`eggCost` and
+  `RunProfit.cost`/`withEgg`/`costParts` (tested) add and name it.
   `GOBLIN_EGG` joined the cost ids. Box labels: `SettingsTabs.boxLabels`.
 - `ChatLines.isHollowsNpcTalk` (tested) picks the "[NPC] ..." lines that
   `hideNpcDialogue` hides in the same chat hook as the detector finds,

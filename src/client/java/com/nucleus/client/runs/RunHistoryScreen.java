@@ -194,7 +194,7 @@ public class RunHistoryScreen extends Screen {
 					NucleusMod.CONFIG.save();
 				}).build();
 			apparatus.setTooltip(net.minecraft.client.gui.components.Tooltip.create(Component.literal(
-				"Run cost = Jungle Key + the 6 robot parts.\nTurn on when you hand in a Precursor Apparatus\ninstead. New runs remember how they were done;\nfix an older run by clicking it.")));
+				"Run cost = Jungle Key + the 6 robot parts\n(+ the Goblin Egg when counted, Run settings).\nTurn on when you hand in a Precursor Apparatus\ninstead. New runs remember how they were done;\nfix an older run by clicking it.")));
 			addRenderableWidget(apparatus);
 			}
 		} else if (selected < view.size()) {
@@ -663,7 +663,7 @@ public class RunHistoryScreen extends Screen {
 		}
 		if (p != null) {
 			gfx.centeredText(this.font, "§7loot §a" + coins(value, false) + " §8- §7costs §c" + coins(cost, false)
-				+ " §8(key + " + (RunProfit.usedApparatus(r) ? "apparatus" : "robot parts")
+				+ " §8(" + RunProfit.costParts(RunProfit.usedApparatus(r), RunProfit.countsEgg(r), false)
 				+ ")", cx, 74, 0xFFFFFFFF);
 		}
 		String explained = runNoteExplained(r);
