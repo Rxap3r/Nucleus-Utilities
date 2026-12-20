@@ -396,25 +396,67 @@ public final class SpeedrunManager {
 		ModChat.chat(client, Component.literal("§b[NUT] §7Speedrun reset. §8The timer starts at your next first crystal."));
 	}
 
-	/** Pixel width the labels of /nut stats are padded to, so values line up. */
-	private static final int STATS_LABEL_PX = 100;
+	/**
+	 * Pixel width the labels of /nut stats are padded to, so values line up.
+	 * printHistory widens it to fit the longest label (split names can be long).
+	 */
+	private static int statsLabelPx = 100;
+	/** Gap between the longest label and its value. 12 px or more can always be padded exactly. */
+	private static final int STATS_GAP_PX = 12;
 
-	/** "  Label      value": the label padded with spaces to a fixed pixel width. */
+	/** "  Label      value": the label padded to {@link #statsLabelPx}. */
 	static Component statRow(String label, Component value) {
+		return padTo(Component.literal("  \u00a77" + label)).append(value);
+	}
+
+	/**
+	 * The label followed by spaces that end exactly at {@link #statsLabelPx}.
+	 * A plain space is 4 px and a bold one 5 px, so mixing them hits any
+	 * width from 12 px up; plain spaces alone could land 3 px off.
+	 */
+	private static net.minecraft.network.chat.MutableComponent padTo(Component label) {
 		Minecraft client = Minecraft.getInstance();
-		String l = "  \u00a77" + label;
-		StringBuilder pad = new StringBuilder(l);
-		if (client != null && client.font != null) {
-			int space = Math.max(1, client.font.width(" "));
-			int w = client.font.width(l);
-			while (w + space <= STATS_LABEL_PX) {
-				pad.append(' ');
-				w += space;
-			}
-		} else {
-			pad.append("  ");
+		net.minecraft.network.chat.MutableComponent out = Component.empty().append(label);
+		if (client == null || client.font == null) {
+			return out.append(Component.literal("  "));
 		}
-		return Component.literal(pad.toString()).append(value);
+		int s = Math.max(1, client.font.width(" "));
+		int sb = Math.max(1, client.font.width(Component.literal(" ").withStyle(net.minecraft.ChatFormatting.BOLD)));
+		int need = Math.max(s, statsLabelPx - client.font.width(label));
+		int plain = need / s;
+		int bold = 0;
+		// Swap plain spaces for bold ones until the width is exact (or as close as it gets).
+		for (int b = 0; b <= s && b * sb <= need; b++) {
+			int rest = need - b * sb;
+			if (rest % s == 0) {
+				plain = rest / s;
+				bold = b;
+				break;
+			}
+		}
+		if (plain > 0) {
+			out.append(Component.literal(" ".repeat(plain)));
+		}
+		if (bold > 0) {
+			out.append(Component.literal(" ".repeat(bold)).withStyle(net.minecraft.ChatFormatting.BOLD));
+		}
+		return out;
+	}
+
+	/** Widest label of the stats (fixed labels and every split name) plus the gap. */
+	private static int statsLabelWidth(List<String> splitIds) {
+		Minecraft client = Minecraft.getInstance();
+		if (client == null || client.font == null) {
+			return 100;
+		}
+		int w = 0;
+		for (String l : new String[] { "Average", "Fastest", "Per hour", "Per run", "Last 10", "Profit", "Total" }) {
+			w = Math.max(w, client.font.width("  " + l));
+		}
+		for (String id : splitIds) {
+			w = Math.max(w, client.font.width("  " + NucleusMod.SPEEDRUN.displayName(id)));
+		}
+		return w + STATS_GAP_PX;
 	}
 
 	static Component statRow(String label, String value) {
@@ -427,6 +469,9 @@ public final class SpeedrunManager {
 
 	public static void printHistory() {
 		Minecraft client = Minecraft.getInstance();
+		List<String> statIds = new ArrayList<>(NucleusMod.SPEEDRUN.order);
+		statIds.add("place");
+		statsLabelPx = statsLabelWidth(statIds);
 		int runs = NucleusMod.SPEEDRUN.runTotals.size();
 		ModChat.chat(client, Component.literal("\u00a7b[NUT] \u00a76\u00a7lRun stats \u00a78\u2022 \u00a7e"
 			+ String.format(java.util.Locale.ROOT, "%,d", runs) + " \u00a77runs all-time"));
@@ -522,28 +567,9 @@ public final class SpeedrunManager {
 			long segAvg = NucleusMod.SPEEDRUN.segmentAverageMs(id);
 			Component name = Component.literal("  ").append(Component.literal(NucleusMod.SPEEDRUN.displayName(id))
 				.withColor(SpeedrunStore.colorOf(id)));
-			ModChat.chat(client, padded(name).append(Component.literal("\u00a7e"
+			ModChat.chat(client, padTo(name).append(Component.literal("\u00a7e"
 				+ SpeedrunStore.fmt(segBest == null ? -1 : segBest) + " \u00a78/ \u00a77" + SpeedrunStore.fmt(segAvg))));
 		}
-	}
-
-	/** A coloured split name padded like {@link #statRow}'s labels. */
-	private static net.minecraft.network.chat.MutableComponent padded(Component name) {
-		Minecraft client = Minecraft.getInstance();
-		net.minecraft.network.chat.MutableComponent out = Component.empty().append(name);
-		if (client != null && client.font != null) {
-			int space = Math.max(1, client.font.width(" "));
-			int w = client.font.width(name);
-			StringBuilder pad = new StringBuilder();
-			while (w + space <= STATS_LABEL_PX) {
-				pad.append(' ');
-				w += space;
-			}
-			out.append(Component.literal(pad.length() == 0 ? " " : pad.toString()));
-		} else {
-			out.append(Component.literal("  "));
-		}
-		return out;
 	}
 
 	public static void skipSplit() {

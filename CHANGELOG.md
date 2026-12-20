@@ -3,6 +3,12 @@
 ## 3.1.0 (not released yet)
 
 ### For players
+- **`/nut stats` values line up exactly**: the gap after each label is
+  measured to the pixel, and the column is as wide as your longest split
+  name, so long names no longer push their times out of line.
+- **Wrong pet alert moved to the HUD page**, next to the bad lobby alert
+  (group "Lobby and alerts"): it shows on the Alerts HUD and covers the
+  Nucleus as well as the Mines. The low tools alert stays on the Jade tab.
 - **Wrong pet alert works in the Mines again**: it no longer waits until
   you hold all 5 crystals, so it warns while you farm tools in the Mines
   of Divan as well as in the Nucleus (after 3 seconds, so you can swap).

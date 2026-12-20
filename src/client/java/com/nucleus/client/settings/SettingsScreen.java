@@ -136,7 +136,7 @@ public class SettingsScreen extends SoundsTab {
 		new Section(Tab.RUN, 0, "Run timer", "The run timer, its splits and the run sounds.",
 			net.minecraft.world.item.Items.CLOCK),
 		RUN_HISTORY,
-		new Section(Tab.RUN, 1, "HUD", "Lobby age, bad lobby alert, profit, RNG meter and hiding HUDs.",
+		new Section(Tab.RUN, 1, "HUD", "Lobby age, bad lobby and wrong pet alerts, profit, RNG meter.",
 			net.minecraft.world.item.Items.ITEM_FRAME),
 		new Section(Tab.RUN, 2, "Run settings", "What happens when you leave a lobby, and SAFE MODE.",
 			net.minecraft.world.item.Items.ENDER_PEARL),

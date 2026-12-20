@@ -236,16 +236,6 @@ public abstract class FeaturesTab extends WaypointsTab {
 
 		subLabel(y, "Alerts");
 		y += 13;
-		UiKit.NToggle petAlertBox = UiKit.NToggle.builder(Component.literal("Wrong pet alert"), this.font)
-			.pos(cx - 150, y).selected(NucleusMod.CONFIG.petAlertEnabled)
-			.onValueChange((box, val) -> {
-				NucleusMod.CONFIG.petAlertEnabled = val;
-				NucleusMod.CONFIG.save();
-			}).build();
-		tip(petAlertBox, "Warns as soon as you're in the Mines of Divan\nor the Nucleus without a Mole out (after 3 s,\nso you can swap). Needs the Pet widget in\nthe tab list (/tab to turn it on).");
-		addRenderableWidget(petAlertBox);
-		y += rowH;
-
 		UiKit.NToggle lowToolsBox = UiKit.NToggle.builder(Component.literal("Low Scavenged tools alert"), this.font)
 			.pos(cx - 150, y).selected(NucleusMod.CONFIG.lowToolsAlertEnabled)
 			.onValueChange((box, val) -> {
@@ -374,7 +364,7 @@ public abstract class FeaturesTab extends WaypointsTab {
 		catBalY = y;
 		y += 14;
 
-		subLabel(y, "Lobby");
+		subLabel(y, "Lobby and alerts");
 		y += 13;
 		UiKit.NToggle lobbyDayBox = UiKit.NToggle.builder(Component.literal("Lobby age HUD"), this.font)
 			.pos(cx - 150, y).selected(NucleusMod.CONFIG.lobbyDayEnabled)
@@ -397,6 +387,16 @@ public abstract class FeaturesTab extends WaypointsTab {
 		addRenderableWidget(badLobbyBox);
 		y += rowH;
 
+		UiKit.NToggle petAlertBox = UiKit.NToggle.builder(Component.literal("Wrong pet alert"), this.font)
+			.pos(cx - 150, y).selected(NucleusMod.CONFIG.petAlertEnabled)
+			.onValueChange((box, val) -> {
+				NucleusMod.CONFIG.petAlertEnabled = val;
+				NucleusMod.CONFIG.save();
+			}).build();
+		tip(petAlertBox, "Warns as soon as you're in the Mines of Divan\nor the Nucleus without a Mole out (after 3 s,\nso you can swap). Needs the Pet widget in\nthe tab list (/tab to turn it on).");
+		addRenderableWidget(petAlertBox);
+		y += rowH;
+
 		subLabel(y, "Profit and RNG meter");
 		y += 13;
 
@@ -416,7 +416,7 @@ public abstract class FeaturesTab extends WaypointsTab {
 				NucleusMod.CONFIG.rngMeterHudLine = val;
 				NucleusMod.CONFIG.save();
 			}).build();
-		tip(rngLineBox, "Adds your Crystal Nucleus RNG meter to the\nprofit HUD: selected drop, % and runs left.\nOpen Hypixel's RNG Meter menu once to sync;\nthen each run adds 1,000 XP. Also: /nut rng");
+		tip(rngLineBox, "Adds your RNG meter to the profit\nHUD: drop, % and runs left. Open\nHypixel's RNG Meter menu once to\nsync; then each run adds 1,000 XP.\nAlso: /nut rng");
 		addRenderableWidget(rngLineBox);
 		y += rowH;
 
