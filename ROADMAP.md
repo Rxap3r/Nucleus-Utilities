@@ -214,14 +214,21 @@ runs. Named markers for the Hollows structures (Jungle Temple, Mines of
 Divan, Goblin Queen's Den, Precursor City, Khazad-dum, ...), so players
 don't need another mod for them.
 
-- [ ] **Find out how others get them.** Skyblocker shows most structures as
-  soon as you join a lobby: its README lists "Crystal Waypoints
-  server-sided sharing" over a WebSocket, so one player's finds reach
-  everyone in that lobby. Another mod (Waypointer) can read that shared
-  data too. Before building on it, check: is Skyblocker's server fine with
-  other mods connecting, do we have to share finds back, what does the
-  data look like, and is it still running. Ask the owner before any
-  outside service is used (new host, what gets sent).
+- [x] **How Skyblocker does it (checked 2026-12-20 in its source).** Each
+  Skyblocker player's game marks a structure when the scoreboard area
+  shows its name, at the player's position, and sends {name, x y z} to
+  Skyblocker's server (`wss://ws.hysky.de`), filed under the Hypixel
+  server id of the lobby. Everyone in that lobby with Skyblocker gets the
+  list when they join and new finds live. It also picks up coordinates
+  posted in chat.
+- [ ] **Using their shared data: only with permission.** Connecting needs a
+  token from `hysky.de`, which asks for a login signed with the player's
+  Minecraft profile key and the mod's name. Their code says the login is
+  there to stop people freeloading off their service. There is no public
+  API for other mods. So: no sending "skyblocker" as our name, and only
+  ask the Skyblocker team (GitHub or Discord) if the owner wants it. It
+  would also send the player's account id and lobby to an outside
+  server, so it would be an opt-in setting.
 - [ ] **Our own finds (works without any server).** Mark a structure when
   the player walks into it and the scoreboard/tab area shows its name;
   the Crystal Nucleus is always in the middle of the map. Optional: read
