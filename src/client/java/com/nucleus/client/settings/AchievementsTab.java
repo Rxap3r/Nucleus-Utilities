@@ -47,6 +47,24 @@ public abstract class AchievementsTab extends Screen {
 		int contentH) {
 	}
 
+	/** The "Reset all" chip's filter id (it isn't a filter: it relocks everything). */
+	static final int ACH_RESET = -99;
+	static final String ACH_RESET_LABEL = "Reset all";
+	static final String ACH_RESET_CONFIRM = "Sure? Click again";
+	/** Until when the "Reset all" chip waits for its confirming click. */
+	static long achResetArmedUntil = 0L;
+	/** The achievement waiting for a second right-click to be locked again, and until when. */
+	static String achRelockArmed = null;
+	static long achRelockArmedUntil = 0L;
+
+	static boolean achResetArmed() {
+		return System.currentTimeMillis() < achResetArmedUntil;
+	}
+
+	static boolean achRelockArmed(AchievementList.Entry e) {
+		return e.id().equals(achRelockArmed) && System.currentTimeMillis() < achRelockArmedUntil;
+	}
+
 	static final int ACH_CARD_H = 29;
 	static final int ACH_GAP = 4;
 	static final int ACH_SECTION_H = 18;
@@ -55,11 +73,10 @@ public abstract class AchievementsTab extends Screen {
 	static final String[] ACH_TIER_SHORT = { "Easy", "Medium", "Chall.", "Hard", "V.Hard", "Imposs." };
 
 	public enum Tab {
-		FEATURES("Features"),
-		WAYPOINTS("Waypoints"),
-		GAMBLING("Gambling"),
-		SOUNDS("Sounds"),
-		SPEEDRUNS("Speedruns"),
+		RUN("Run"),
+		HOLLOWS("Hollows"),
+		WHEEL("Jackpot wheel"),
+		LOOK("Look & Extras"),
 		ACHIEVEMENTS("Achievements");
 
 		public final String title;
@@ -326,7 +343,7 @@ public abstract class AchievementsTab extends Screen {
 		int[] filters = { -1, -2, -3, 0, 1, 2, 3, 4, 5 };
 		java.util.List<String> labels = new java.util.ArrayList<>();
 		java.util.List<Integer> colors = new java.util.ArrayList<>();
-		int fullW = 0;
+		int fullW = this.font.width(ACH_RESET_CONFIRM) + 6 + 8;
 		for (int f : filters) {
 			String label;
 			int rgb;
@@ -360,6 +377,15 @@ public abstract class AchievementsTab extends Screen {
 			chips.add(new AchChip(x, y, x + w, y + 12, filters[i], labels.get(i), colors.get(i)));
 			x += w + 2;
 		}
+		// "Reset all", set apart from the filters; as wide as its confirm text so nothing jumps.
+		int rw = this.font.width(ACH_RESET_CONFIRM) + 6;
+		x += 8;
+		if (x + rw > ax2 && x > ax1) {
+			x = ax1 + Math.max(0, (avail - rw) / 2);
+			y += 15;
+		}
+		chips.add(new AchChip(x, y, x + rw, y + 12, ACH_RESET,
+			achResetArmed() ? ACH_RESET_CONFIRM : ACH_RESET_LABEL, 0xFF5A5A));
 		int viewTop = y + 12 + 7;
 		int viewBottom = this.height - 50;
 
@@ -436,6 +462,25 @@ public abstract class AchievementsTab extends Screen {
 
 		// Filter chips.
 		for (AchChip c : l.chips()) {
+			if (c.filter() == ACH_RESET) {
+				boolean hov = mouseX >= c.x1() && mouseX < c.x2() && mouseY >= c.y1() && mouseY < c.y2();
+				boolean armed = achResetArmed();
+				gfx.fill(c.x1(), c.y1(), c.x2(), c.y2(), armed ? 0xE05A1616 : hov ? 0xC0361C1C : 0xA0201416);
+				gfx.fill(c.x1(), c.y2() - 1, c.x2(), c.y2(), armed || hov ? 0xFFFF5A5A : 0x60FF5A5A);
+				gfx.centeredText(this.font, c.label(), (c.x1() + c.x2()) / 2, c.y1() + 2,
+					armed ? 0xFFFFFFFF : hov ? 0xFFFFB0B0 : 0xFFC07878);
+				if (hov) {
+					gfx.setComponentTooltipForNextFrame(this.font, java.util.List.of(
+						Component.literal("Reset all achievements").withColor(0xFF7070),
+						Component.literal("Locks every achievement again; hidden ones").withColor(0xB0B0C0),
+						Component.literal("go back to hidden. Run history and best").withColor(0xB0B0C0),
+						Component.literal("times are kept, so best-time ones your").withColor(0xB0B0C0),
+						Component.literal("best still earns come straight back.").withColor(0xB0B0C0),
+						Component.literal(armed ? "Click again to reset." : "Click twice to reset.").withColor(0xFFE27A)),
+						mouseX, mouseY);
+				}
+				continue;
+			}
 			boolean sel = c.filter() == achFilter;
 			boolean hov = mouseX >= c.x1() && mouseX < c.x2() && mouseY >= c.y1() && mouseY < c.y2();
 			int bg = sel ? 0xE0000000 | UiKit.darken(c.rgb(), 0.35f) : hov ? 0xC0262636 : 0xA0161622;
@@ -624,6 +669,9 @@ public abstract class AchievementsTab extends Screen {
 			gfx.fill(bx1, r[1], r[2], r[3], avail ? (hov ? 0xFF4A4420 : 0xFF2E2A16) : 0xFF1A1A22);
 			gfx.fill(bx1, r[3] - 1, r[2], r[3], avail ? 0xFFFFD34A : 0x30FFFFFF);
 			gfx.text(this.font, label, bx1 + 4, r[1] + 2, avail ? 0xFFFFE27A : 0xFF6A6A7C, false);
+		} else if (done && achRelockArmed(e)) {
+			gfx.text(this.font, UiKit.ellipsize(this.font, "Right-click again to lock it", right - tx - 12),
+				tx, y1 + 16, 0xFFFF7070, false);
 		} else {
 			int dc = done ? 0xFFB8B8C8 : 0xFF8A8A9A;
 			int descMax = right - tx - (done ? 12 : 0);
@@ -669,6 +717,10 @@ public abstract class AchievementsTab extends Screen {
 		}
 		out.add(done ? Component.literal("✔ Unlocked").withColor(0x62E06A)
 			: Component.literal("Locked").withColor(0x8A8AA0));
+		if (done) {
+			out.add(Component.literal(achRelockArmed(e) ? "Right-click again to lock it."
+				: "Right-click twice to lock it again.").withColor(0x6A6A80));
+		}
 		return out;
 	}
 
@@ -677,6 +729,19 @@ public abstract class AchievementsTab extends Screen {
 		AchLayout l = achLayout();
 		for (AchChip c : l.chips()) {
 			if (mx >= c.x1() && mx < c.x2() && my >= c.y1() && my < c.y2()) {
+				if (c.filter() == ACH_RESET) {
+					playClick();
+					if (achResetArmed()) {
+						achResetArmedUntil = 0L;
+						NucleusMod.SPEEDRUN.resetAchievements();
+						Achievements.recheck(false);
+						com.nucleus.client.ModChat.chat(Minecraft.getInstance(),
+							Component.literal("§b[NUT] §7All achievements reset."));
+					} else {
+						achResetArmedUntil = System.currentTimeMillis() + 4000L;
+					}
+					return true;
+				}
 				if (achFilter != c.filter()) {
 					achFilter = c.filter();
 					achScroll = 0;
@@ -703,6 +768,36 @@ public abstract class AchievementsTab extends Screen {
 				}
 				return true;
 			}
+		}
+		return false;
+	}
+
+	/** Right-click on an unlocked card: arms it, a second right-click locks it again. */
+	boolean achRightClick(double mx, double my) {
+		AchLayout l = achLayout();
+		if (my < l.viewTop() || my >= l.viewBottom()) {
+			return false;
+		}
+		int top = l.viewTop() - achScroll;
+		for (AchCard c : l.cards()) {
+			if (mx < c.x1() || mx >= c.x2() || my < top + c.y1() || my >= top + c.y2()) {
+				continue;
+			}
+			if (!achDone(c.e())) {
+				return true;
+			}
+			playClick();
+			if (!achRelockArmed(c.e())) {
+				achRelockArmed = c.e().id();
+				achRelockArmedUntil = System.currentTimeMillis() + 4000L;
+				return true;
+			}
+			achRelockArmed = null;
+			boolean locked = Achievements.relock(c.e().id());
+			com.nucleus.client.ModChat.chat(Minecraft.getInstance(), Component.literal(locked
+				? "§b[NUT] §7Locked again: §f" + c.e().name()
+				: "§b[NUT] §f" + c.e().name() + " §7is still earned by your current stats, so it stays unlocked."));
+			return true;
 		}
 		return false;
 	}
@@ -757,18 +852,17 @@ public abstract class AchievementsTab extends Screen {
 		sidebar = this.width >= SIDE_X + SIDE_W + 6 + CONTENT_MIN_W + 6;
 		contentX1 = sidebar ? SIDE_X + SIDE_W + 6 : 6;
 		contentX2 = this.width - 6;
-		panelTop = sidebar ? 46 : 58;
+		panelTop = sidebar ? 46 : 61;
 		contentTop = panelTop + 6;
 		contentZoom = pickZoom();
 	}
 
 	static int tabAccent(Tab t) {
 		return switch (t) {
-			case FEATURES -> 0x5AA9FF;
-			case WAYPOINTS -> 0x4FD6C8;
-			case GAMBLING -> 0xFFD34A;
-			case SOUNDS -> 0xC77DFF;
-			case SPEEDRUNS -> 0x62E06A;
+			case RUN -> 0x62E06A;
+			case HOLLOWS -> 0x4FD6C8;
+			case WHEEL -> 0xFFD34A;
+			case LOOK -> 0xC77DFF;
 			case ACHIEVEMENTS -> 0xFF66CC;
 		};
 	}

@@ -37,6 +37,21 @@ public final class HudText {
 		return h;
 	}
 
+	/**
+	 * Keeps a HUD box fully on screen along one axis. {@code pos} is where
+	 * the text starts, {@code inner} the text size (unscaled), {@code pad}
+	 * the background's margin around it and {@code s} the HUD's scale. The
+	 * box may touch every edge, the bottom included.
+	 */
+	public static int clamp(int pos, float inner, int pad, float s, int screen) {
+		int min = Math.round(pad * s);
+		int max = screen - Math.round((inner + pad) * s);
+		if (max < min) {
+			return min;
+		}
+		return Math.min(Math.max(min, pos), max);
+	}
+
 	public static void draw(GuiGraphicsExtractor gfx, Font font,
 		String[] lines, int[] colors, float[] scales) {
 		float y = 0;

@@ -80,6 +80,7 @@ public class ClientPacketMixin {
 				return;
 			}
 			CrystalTracker.onTitleText(packet.text().getString());
+			com.nucleus.client.runs.SpeedrunManager.onTitleText(packet.text().getString());
 		} catch (Exception ex) {
 			NucleusLog.ignored(ex);
 		}
@@ -92,6 +93,7 @@ public class ClientPacketMixin {
 				return;
 			}
 			CrystalTracker.onTitleText(packet.text().getString());
+			com.nucleus.client.runs.SpeedrunManager.onTitleText(packet.text().getString());
 		} catch (Exception ex) {
 			NucleusLog.ignored(ex);
 		}

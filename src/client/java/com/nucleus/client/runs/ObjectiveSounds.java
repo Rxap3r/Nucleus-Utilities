@@ -15,6 +15,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvent;
 
 
+import com.nucleus.NucleusConfig;
 import com.nucleus.NucleusMod;
 import com.nucleus.client.ChatLines;
 import com.nucleus.client.achievements.Achievements;
@@ -39,7 +40,7 @@ public final class ObjectiveSounds {
 	private ObjectiveSounds() {
 	}
 
-	/** Every sound trigger, toggleable one by one in the Sounds tab. */
+	/** Every sound trigger, toggleable one by one in the Sounds settings. */
 	public enum Trigger {
 		YOLKAR, CRYSTAL, APPARATUS, TOOL, KEY, BAL, PLACE, CHEST
 	}
@@ -91,6 +92,48 @@ public final class ObjectiveSounds {
 			return;
 		}
 		play(trigger, false, 1.0f);
+	}
+
+	/**
+	 * Plays one Minecraft sound by id at the run-sound volume (same bypass
+	 * rules). {@code force} plays even at 0% (the settings Preview button).
+	 */
+	public static void playId(String id, boolean force) {
+		playId(id, NucleusMod.CONFIG.objectiveSoundVolume, force);
+	}
+
+	/** Plays a sound by id at its own volume (percent, 0-200). */
+	public static void playId(String id, int volumePercent, boolean force) {
+		Minecraft client = Minecraft.getInstance();
+		if (client == null || client.player == null) {
+			return;
+		}
+		float volume = volumePercent / 100f;
+		if (volume <= 0f && !force) {
+			return;
+		}
+		playVanilla(client, id, Math.max(0.01f, volume), 1.0f);
+	}
+
+	/**
+	 * The Divan chest found sound: its own .wav file when set, else its
+	 * Minecraft sound, at its own volume. {@code force}: Preview button.
+	 */
+	public static void playChestFound(boolean force) {
+		Minecraft client = Minecraft.getInstance();
+		if (client == null || client.player == null) {
+			return;
+		}
+		int percent = NucleusMod.CONFIG.divanFoundSoundVolume;
+		float volume = percent / 100f;
+		if (volume <= 0f && !force) {
+			return;
+		}
+		if (NucleusMod.CONFIG.divanFoundCustomEnabled
+			&& playFile(NucleusMod.CONFIG.divanFoundCustomPath, Math.max(0.01f, volume), 1.0f)) {
+			return;
+		}
+		playId(NucleusMod.CONFIG.divanFoundSoundId, percent, force);
 	}
 
 	/** Config preview button: plays regardless of toggles. */
@@ -191,18 +234,32 @@ public final class ObjectiveSounds {
 			}
 			lastPlayAt.put(trigger, now);
 		}
-		float volume = NucleusMod.CONFIG.objectiveSoundVolume / 100f;
+		// A step with its own sound uses it; the rest share the run sound.
+		NucleusConfig.TriggerSound own = trigger == null || NucleusMod.CONFIG.triggerSounds == null ? null
+			: NucleusMod.CONFIG.triggerSounds.get(trigger.name().toLowerCase(java.util.Locale.ROOT));
+		boolean useOwn = own != null && own.own;
+		float volume = (useOwn ? own.volume : NucleusMod.CONFIG.objectiveSoundVolume) / 100f;
 		if (volume <= 0f && !force) {
 			return;
 		}
-		if (NucleusMod.CONFIG.customSoundEnabled && playFile(volume, pitch)) {
+		boolean file = useOwn ? own.customFile : NucleusMod.CONFIG.customSoundEnabled;
+		String path = useOwn ? own.filePath : NucleusMod.CONFIG.customSoundPath;
+		if (file && playFile(path, Math.max(0.01f, volume), pitch)) {
 			return;
 		}
-		playVanilla(client, Math.max(0.01f, volume), pitch);
+		playVanilla(client, useOwn ? own.soundId : NucleusMod.CONFIG.objectiveSoundId, Math.max(0.01f, volume), pitch);
 	}
 
-	private static void playVanilla(Minecraft client, float volume, float pitch) {
-		String rawId = NucleusMod.CONFIG.objectiveSoundId;
+	/** Settings Preview for one run step: its own sound, or the shared one. */
+	public static void previewTrigger(String id) {
+		try {
+			play(Trigger.valueOf(id.toUpperCase(java.util.Locale.ROOT)), true, 1.0f);
+		} catch (IllegalArgumentException ex) {
+			NucleusLog.ignored(ex);
+		}
+	}
+
+	private static void playVanilla(Minecraft client, String rawId, float volume, float pitch) {
 		Identifier loc;
 		try {
 			loc = (rawId == null || rawId.isBlank()) ? null : Identifier.parse(rawId.trim());
@@ -234,9 +291,13 @@ public final class ObjectiveSounds {
 			return;
 		}
 		try {
+			// The mod's own sounds are never caught by "Mute metal detector".
+			com.nucleus.client.divan.DetectorMute.ownSound = true;
 			client.player.playSound(event, volume, pitch);
 		} catch (Exception ex) {
 			NucleusLog.ignored(ex);
+		} finally {
+			com.nucleus.client.divan.DetectorMute.ownSound = false;
 		}
 	}
 
@@ -255,11 +316,10 @@ public final class ObjectiveSounds {
 	}
 
 	/** Custom .wav from disk (OS mixer, background thread, same 0-200% curve). */
-	private static boolean playFile(float volume, float pitch) {
+	private static boolean playFile(String path, float volume, float pitch) {
 		if (volume <= 0.001f) {
 			return true;
 		}
-		String path = NucleusMod.CONFIG.customSoundPath;
 		if (path == null || path.isBlank()) {
 			return false;
 		}
@@ -303,7 +363,41 @@ public final class ObjectiveSounds {
 	 * LWJGL's TinyFileDialogs (shipped with Minecraft) instead of AWT, which
 	 * can freeze or crash inside the game window, especially on macOS.
 	 */
-	public static String browseWav() {
+	private static final java.util.concurrent.atomic.AtomicBoolean PICKER_OPEN =
+		new java.util.concurrent.atomic.AtomicBoolean();
+
+	/**
+	 * Opens the file picker on its own thread so the game keeps running (and
+	 * keeps answering the server) while it's open. The picked path is handed
+	 * to {@code onPicked} on the game thread; nothing happens on cancel. Only
+	 * one picker can be open at a time.
+	 */
+	public static void browseWavAsync(java.util.function.Consumer<String> onPicked) {
+		net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getInstance();
+		if (!PICKER_OPEN.compareAndSet(false, true)) {
+			com.nucleus.client.ModChat.chat(mc, net.minecraft.network.chat.Component.literal(
+				"§b[NUT] §7The file picker is already open. Alt+Tab to it if you can't see it."));
+			return;
+		}
+		com.nucleus.client.ModChat.chat(mc, net.minecraft.network.chat.Component.literal(
+			"§b[NUT] §7File picker opened in its own window. Alt+Tab to it if you can't see it."));
+		Thread thread = new Thread(() -> {
+			String picked = null;
+			try {
+				picked = browseWav();
+			} finally {
+				PICKER_OPEN.set(false);
+			}
+			if (picked != null) {
+				String path = picked;
+				mc.execute(() -> onPicked.accept(path));
+			}
+		}, "nucleus-file-picker");
+		thread.setDaemon(true);
+		thread.start();
+	}
+
+	private static String browseWav() {
 		try (org.lwjgl.system.MemoryStack stack = org.lwjgl.system.MemoryStack.stackPush()) {
 			File desktop = new File(System.getProperty("user.home"), "Desktop");
 			String start = (desktop.isDirectory() ? desktop : new File(System.getProperty("user.home")))

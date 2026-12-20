@@ -4,6 +4,7 @@
   "key.nucleus.remove_last_custom": "Remove Last Custom Waypoint",
   "key.nucleus.quick_spin": "Quick-spin Gambling Wheel",
   "key.nucleus.open_guide": "Run Checklist & Guide",
+  "key.nucleus.start_timer": "Start Run Timer by Hand",
   "category.nucleus.main": "NUT - Nucleus Utilities",
   "key.category.nucleus.main": "NUT - Nucleus Utilities"
 }

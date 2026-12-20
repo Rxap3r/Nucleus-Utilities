@@ -7,10 +7,18 @@ and **profit tracking** for Crystal Nucleus runs, so those come first.
 ## Ground rules (apply to everything below)
 
 - **Hypixel rules first.** Only show information and play sounds. No clicking,
-  moving, aiming or sending chat/commands for the player, nothing drawn
-  through walls that reveals NPCs, mobs or loot, no tracer lines, and nothing
-  that changes how the client talks to the server. When in doubt, leave it out
-  or keep it off by default. See Hypixel's
+  moving, aiming or sending chat/commands for the player, and nothing that
+  changes how the client talks to the server. When in doubt, leave it out or
+  keep it off by default.
+- **Never reveal what the game hides.** Not allowed: ESP, meaning outlines or
+  lines through walls on players, mobs, NPCs or hidden loot that the client
+  knows about but the player can't see. Allowed: lines and through-wall
+  outlines for a spot the player placed or worked out from what the game
+  told them (waypoints, temple spots, the Divan chest worked out from the
+  Metal Detector's distance readings), like every waypoint mod does.
+  One exception (owner's decision): boxes, no lines, through walls on the
+  fixed quest NPCs (Yolkar, Robot, Keepers, Door Guardians), whose spots
+  every player knows. The NPC boxes themselves stay off by default. See Hypixel's
   [Allowed Modifications](https://support.hypixel.net/hc/en-us/articles/6472550754962/).
 - Work on `dev`; `main` only gets versions that were tested in-game.
 - Keep saved data compatible: don't rename achievement ids or config keys
@@ -37,9 +45,39 @@ and **profit tracking** for Crystal Nucleus runs, so those come first.
 - [x] **Odds presets** in the Gambling tab: default, rare drops only, every
   drop.
 - [x] **Short reveal** toggle, and the quick-spin key skips the reveal.
-- **More sound packs and wheel themes**, plus a volume preview per pack.
-- Luck vs. expected odds on the stats page, once the real drop rates per
-  bundle are known (needs bundle counts, not just spins).
+- [x] **More sound packs and wheel themes**, plus a volume preview per pack:
+  Casino and Fairy Grotto (theme and pack each), a ▶ preview button per
+  pack and a volume slider per pack.
+- [x] **Border hovers both ways** (`EdgePick`): slip over or roll back is
+  a coin flip for every drop, near-miss borders preferred.
+- [x] **Power and luck follow the drop** (`JackpotRolls`): rare drops roll
+  Lucky or better, cheap ones never do.
+- [x] **Luck vs. expected odds** (`BundleOdds`): a Luck view on the drops
+  page, from the wiki's bundle weights and your rolls per bundle (measured
+  or picked).
+
+## Next up: shortcut commands
+
+Everything is reachable through `/nut settings`, but the things players use
+all the time should have their own short command. The settings screen keeps
+all of them too, so nobody loses the old path.
+
+- [x] **`/nut waypoints`**: opens the waypoints section; `on`/`off` shows or
+  hides every waypoint.
+- [x] **`/nut alerts`**: opens the alerts section; `on`/`off` switches all.
+- [x] **`/nut hud`**: opens the HUD editor.
+- [x] **`/nut safe`** now says plainly whether SAFE MODE is on or off
+  (`on`/`off` set it directly).
+- [x] Other shortcuts: `/nut wheel`, `/nut sounds`, `/nut timer`,
+  `/nut themes`, `/nut achievements`. All in `/nut help`; brigadier
+  tab-completes them. Targets live in `SettingsShortcuts`.
+
+## Next up: HUD editor polish
+
+- [x] **Name label at the top edge**: shows below the element when there's
+  no room above (inside its top edge if neither fits).
+- [x] **Bottom edge**: elements go all the way down; a light outline marks
+  the hotbar and the hearts/XP row. The Done button moved to the top right.
 
 ## Next up: profit tracking
 
@@ -50,15 +88,67 @@ Run History. Building on that:
   recommended gear and a full guide to fast runs and routes.
 - [x] **Live profit HUD** (`ProfitHud`): session profit, runs and profit/hour
   in the Crystal Hollows, movable like the other HUDs; `/nut profit reset`.
-- **Daily/weekly summary** in Run History, with a small chart of profit per
-  day.
-- **CSV export** of run history (time, duration, splits, loot, value, cost,
-  profit) for spreadsheets.
-- **Price source status**: show when prices were last updated and whether
-  live or built-in fallback prices are in use (`DropPrices` already caches
-  and falls back).
-- **Custom item prices**: let the player override a price (e.g. for items
-  they keep instead of sell).
+- [x] **Show costs on the live profit HUD**: "Loot value" and "Costs (key +
+  parts/apparatus)" lines above the profit, and in the setting's hover text.
+- [x] **Apparatus or robot parts per run**: runs remember their hand-in;
+  "Hand-in" in a run's details switches it and prices the cost again.
+- [x] **Drops page** (`/nut session`, `DropsScreen`): This session / All
+  time, runs, then per item: amount, drop rate, coins each and in total.
+- [x] **Costs next to profit in Run History**: "loot - costs = profit"
+  under the tiles.
+- [x] **Daily/weekly summary**: Run History's Summary page, profit per day
+  chart (14 days) and the last 4 weeks.
+- [x] **CSV export** (`RunCsv`) from the Summary page into `nut-exports/`.
+- [x] **Price source status** (`DropPrices.status`) on the drops and Summary
+  pages.
+- [x] **Custom item prices**: click an item on the drops page.
+
+## Fixed: run timer could start far too late
+
+Found while testing: a 5+ minute run was saved as about 30 seconds and
+unlocked the fastest-run achievement. The timer started when the player
+walked out of the `/warp nucleus` area, but only once the mod knew it was in
+the Crystal Hollows (read from the sidebar a moment after the warp), so a
+quick start was missed and the timer started later, often while placing.
+
+- [x] **New start rule (owner's choice)**: the first crystal pickup starts
+  the timer (`RunStart.pickup`: the "CRYSTAL FOUND (x/5)" line or title, or a
+  "found ... crystal" line). It's the start, not a split; quest steps before
+  it (Yolkar, a Keeper tool) are left out of the run.
+- [x] **Back-to-back runs**: the 5th placement saves the run and the timer
+  waits for the next first crystal.
+- [x] Old best times are marked "old timer" in Run History and don't count
+  for records (`timerRule` step on first load rebuilds the bests).
+- [x] **Sanity check**: under 1 minute, or no split before "place" seen →
+  saved as "incomplete": no best time, no achievements, a chat note.
+- [x] **Manual start**: `/nut start` and an unbound hotkey.
+- [x] **Remove a run** from Run History (click twice); bests rebuilt.
+- [x] Unlocked achievements stay unlocked (owner's choice); **reset
+  achievements** in the Achievements tab ("Reset all", click twice) and
+  right-click twice to relock one. Hidden ones go back to hidden.
+- [x] **Warp-out grace** (owner's request): "Leaving the Hollows" setting:
+  keep timing or pause for 1 minute, or end at once. Back in time and the
+  run goes on.
+- [x] **Already-held crystals** (owner's request): `CrystalMemory` keeps
+  crystals and quest steps across lobbies, so a run started later skips them.
+- [x] **Tool farming in coins per hour** (owner's request): one set's
+  farming time per run, measured or typed in by hand.
+- [x] **Divan chest locator**: the line from the crosshair and the
+  through-walls box are back (owner's decision, both on by default, each
+  with a setting). The ground rule now says what is and isn't okay.
+- [x] **Divan chest found sound** (owner's request), with a choice of sound.
+- [x] **Hide Metal Detector finds in chat** (owner's request), off by default.
+- [x] **Quest NPC boxes through walls** again (switch on by default; the
+  NPC boxes themselves stay off by default). No lines.
+- The "under 30 seconds" joke achievement still unlocks from such a run
+  (it's the only way to get it); nothing else does.
+
+## Done: tidy the settings screen
+
+- [x] Regrouped into 12 sections across 5 colour-coded tabs (Run, Hollows,
+  Wheel & Sounds, Look & Extras, Achievements), from the mock-up the owner
+  approved. Every setting kept, config keys unchanged.
+- [x] Shortcut commands point at the new sections (`SettingsShortcuts`).
 
 ## Reliability and code quality
 
@@ -78,8 +168,8 @@ Done on dev after 3.0.0:
 
 Next:
 
-- More tests as features change: the bundle-block state machine in
-  `JackpotDetector.onGameMessage`, `SpeedrunManager` chat lines.
+- [x] Tests for the bundle-block rules (`BundleBlock`, out of
+  `JackpotDetector`) and the `SpeedrunManager` split and start lines.
 - Look through latest.log after a few real runs: each "Recovered from an
   error" line is a spot to fix properly or to mark as expected.
 
@@ -99,8 +189,115 @@ Next:
 - Review the remaining non-Nucleus extras (Rngdle, seasons, menu themes) and
   keep, trim or make them optional.
 
+## Next up: mod icon and description (owner's idea)
+
+- [x] **Real mod icon** (2026-12-20): an open chest with the five crystals
+  spilling out (owner's pick from several drafts), 128x128 pixel art at
+  `src/main/resources/assets/nucleus/icon.png`.
+- [x] **Better description** (2026-12-20): now about Crystal Nucleus runs.
+  The "authors" entry stays "Reap3r" (owner's choice). Still open: an
+  "issues" link (the repo is private, so players can't open its issues).
+- [ ] **A page to click on.** A full page with text, pictures and links in
+  the Modrinth app (and on modrinth.com) only exists for mods published on
+  Modrinth; for a local jar the app only shows the name, icon and
+  description above. Publishing is the owner's decision (Hypixel rules
+  page, license, what to show).
+
+## Later: structure waypoints (owner's idea, explore first)
+
+Part of the bigger goal: NUT as the one utility mod for Crystal Nucleus
+runs. Named markers for the Hollows structures (Jungle Temple, Mines of
+Divan, Goblin Queen's Den, Precursor City, Khazad-dum, ...), so players
+don't need another mod for them.
+
+- [x] **How Skyblocker does it (checked 2026-12-20 in its source).** Each
+  Skyblocker player's game marks a structure when the scoreboard area
+  shows its name, at the player's position, and sends {name, x y z} to
+  Skyblocker's server (`wss://ws.hysky.de`), filed under the Hypixel
+  server id of the lobby. Everyone in that lobby with Skyblocker gets the
+  list when they join and new finds live. It also picks up coordinates
+  posted in chat.
+- [ ] **Using their shared data: only with permission.** Connecting needs a
+  token from `hysky.de`, which asks for a login signed with the player's
+  Minecraft profile key and the mod's name. Their code says the login is
+  there to stop people freeloading off their service. There is no public
+  API for other mods. So: no sending "skyblocker" as our name, and only
+  ask the Skyblocker team (GitHub or Discord) if the owner wants it. It
+  would also send the player's account id and lobby to an outside
+  server, so it would be an opt-in setting.
+- [ ] **Read Skyblocker's waypoints from inside the game (owner's pick for
+  the minimap).** Checked 2026-12-20: Skyblocker keeps the structures it
+  has (its own finds, chat and its server) in
+  `CrystalsLocationsManager.activeWaypoints`, a map of name to waypoint;
+  each waypoint has a public `pos` and `name`. The field isn't public and
+  Skyblocker has no API for it, so NUT would read it by name
+  (reflection), only when Skyblocker is installed, at most once a second,
+  read-only. Never touches their server. If Skyblocker renames it in an
+  update, NUT quietly falls back to its own finds (log once with
+  `NucleusLog`). Its main branch targets Minecraft 26.3, so check the
+  field in the Skyblocker version for 26.2. Off unless Skyblocker is
+  there; a setting to turn it off.
+- [ ] **Our own finds (works without any server).** Mark a structure when
+  the player walks into it and the scoreboard/tab area shows its name;
+  the Crystal Nucleus is always in the middle of the map. Optional: read
+  "x y z" coordinates a party member posts in chat.
+- [ ] **What it needs:** name labels over markers, a settings group on the
+  Waypoints page (on/off, which structures, colours), saved per lobby
+  like the other waypoints.
+- Rules: never scan loaded blocks for structures the player hasn't found
+  (that reveals what the game hides). Off by default, since Skyblocker
+  users would see every marker twice.
+
+## Later: Crystal Hollows minimap (owner's idea)
+
+Goes with structure waypoints: if the markers come from NUT, the map
+should too.
+
+- [ ] A small HUD map of the Crystal Hollows (the area is always the same
+  size, 0 to 1024 on X and Z): the four quarters, the Nucleus in the
+  middle, your position and facing, and NUT's waypoints and found
+  structures as named dots. Movable and scalable in Move GUI elements,
+  hidden outside the Hollows, off by default.
+- [ ] Optional bigger view on a key or command.
+- Our own drawing, not another mod's picture (licences). Rules: only you
+  and spots you placed or found; no other players, mobs or unfound loot
+  on it.
+
+## Ongoing: keep the settings tidy
+
+Every new feature adds switches, and over time the settings page gets
+cluttered. Whenever a bigger change or several features land at once, stop
+and quickly discuss with the owner whether a section should be split,
+regrouped or simplified. Done so far: Mines & NPCs and Jungle Temple became
+the Crystals page (one tab per crystal) and a Quest NPCs page. Amber and
+Sapphire tabs are still short; new features for those crystals go there.
+
 ## Ideas (maybe)
 
-- Session goals ("10 runs today") with a small progress bar.
+- [x] **Guide: what adds Nucleus loot** (owner's idea, 2026-12-20): Miner's
+  Blessing (HotM tier 8), High Roller, the Mole's Nucleic Veins, Bigger
+  Box and its Echo shards, and Pity (Daemon Shard) for the RNG meter, from
+  the wiki. Maybe later: a full "best Heart of the Mountain tree for runs"
+  page in the guide.
+
+- [x] **RNG meter tracker** (owner's idea, `RngMeter`): synced from
+  Hypixel's RNG Meter menu, then +1,000 Nucleus XP per run; profit HUD line
+  and `/nut rng`. Maybe later: a Run History tile, and a reminder to open
+  the menu after many runs without a sync.
+
+- [x] **Run goal for the day** ("10 runs today") with a small progress
+  bar: `RunGoal`, HUD page → Run goal.
 - More "share a lobby with X" achievements: add a line to
   `Achievements.LOBBY_PLAYER_ACHIEVEMENTS` plus an entry in `AchievementList`.
+
+## Wishful thinking (experimental, may never happen)
+
+Ideas the owner likes but isn't sure about. Nothing here is planned; check
+with the owner before starting any of it.
+
+- **3D map of the Crystal Hollows.** No terrain or tunnels (that would be
+  x-ray). Only preset 3D models of the structures (Jungle Temple, Mines of
+  Divan, the Nucleus, ...), each placed where a waypoint says that
+  structure is, so it shows nothing the player hasn't found. A lot of
+  rendering work; would build on the minimap and structure waypoints
+  above.

@@ -12,6 +12,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.network.chat.Component;
 import com.mojang.blaze3d.platform.InputConstants;
+import com.nucleus.NucleusConfig;
 import com.nucleus.NucleusMod;
 import com.nucleus.client.ui.UiKit;
 
@@ -27,17 +28,37 @@ public abstract class SettingsTabs extends AchievementsTab {
 	boolean listeningForKey = false;
 	boolean listeningForRemoveLastKey = false;
 	int catWaypointsCustomY = -1;
-	int catTriggersY = -1;
 	int catThemesY = -1;
-	int catTempleY = -1;
-	int catSafeY = -1;
-	int catPlaybackY = -1;
-	int catMobsY = -1;
 	int catMiscY = -1;
-	int catMinesY = -1;
 	int catGamblingY = -1;
 	int catBalY = -1;
 	int catAlertsY = -1;
+	int catRunY = -1;
+	int catCrystalsY = -1;
+
+	/** The five crystal tabs on the Crystals page, in run order. */
+	static final String[] CRYSTAL_NAMES = { "Jade", "Amber", "Amethyst", "Sapphire", "Topaz" };
+	static final String[] CRYSTAL_AREAS = { "Mines of Divan", "Goblin Holdout: King Yolkar",
+		"Jungle Temple", "Precursor City: Professor Robot", "Khazad-d\u00fbm: Bal" };
+	static final int[] CRYSTAL_COLORS = { 0x55FF55, 0xFFAA00, 0xAA55FF, 0x55AAFF, 0xFFFF55 };
+	static final int JADE = 0;
+	static final int AMETHYST = 2;
+	/** The Crystals page's first tab: settings for all crystals (quest NPCs). */
+	static final int GENERAL = 5;
+	static final int GENERAL_COLOR = 0xE8E8F0;
+	/** The open crystal tab, kept while the game runs. */
+	static int crystalTab = JADE;
+
+	/** A small label over a group of settings inside a section (base Y in the tab, text). */
+	record SubLabel(int y, String text) {
+	}
+
+	/** This build's sub-labels, drawn by the screen over the content. */
+	final java.util.List<SubLabel> subLabels = new java.util.ArrayList<>();
+
+	void subLabel(int y, String text) {
+		subLabels.add(new SubLabel(y, text));
+	}
 	EditBox customPathBox;
 	EditBox oddsFlawlessBox;
 	EditBox oddsFragmentBox;
@@ -311,15 +332,19 @@ public abstract class SettingsTabs extends AchievementsTab {
 	/** Section header Ys of a tab, in sidebar order (filled while the tab builds). */
 	int[] sectionHeaders(Tab tab) {
 		return switch (tab) {
-			case FEATURES -> new int[] { catMinesY, catAlertsY, catMobsY, catBalY, catSafeY, catMiscY, catThemesY };
-			case WAYPOINTS -> new int[] { catTempleY, catWaypointsCustomY };
-			case GAMBLING -> new int[] { catGamblingY };
-			case SOUNDS -> new int[] { catPlaybackY, catTriggersY };
+			case RUN -> new int[] { catRunY, catBalY, catAlertsY };
+			case HOLLOWS -> new int[] { catCrystalsY, catWaypointsCustomY };
+			case WHEEL -> new int[] { catGamblingY };
+			case LOOK -> new int[] { catThemesY, catMiscY };
 			default -> new int[0];
 		};
 	}
 
 	int sectionKey() {
+		// The Crystals page remembers its scroll per crystal (keys 20-24 of the tab).
+		if (currentTab == Tab.HOLLOWS && currentSection == 0) {
+			return currentTab.ordinal() * 32 + 20 + crystalTab;
+		}
 		return currentTab.ordinal() * 32 + currentSection;
 	}
 
@@ -337,8 +362,209 @@ public abstract class SettingsTabs extends AchievementsTab {
 	}
 
 	static boolean scrollable(Tab tab) {
-		return tab == Tab.FEATURES || tab == Tab.WAYPOINTS || tab == Tab.GAMBLING || tab == Tab.SOUNDS
-			|| tab == Tab.SPEEDRUNS;
+		return tab != Tab.ACHIEVEMENTS;
+	}
+
+	// ------------------------------------------------------------ drop-downs
+
+	/** The drop-down that is open (one at a time), by its key, or null. */
+	static String openDropdown = null;
+
+	/** One drop-down choice: the value it saves, its label and hover text. */
+	record Choice(String value, Component label, String tip) {
+		Choice(String value, String label) {
+			this(value, Component.literal(label), null);
+		}
+	}
+
+	/**
+	 * A drop-down's button: shows the current choice and an arrow, and
+	 * opens or closes its list (built by {@link #dropdownList} below the row).
+	 */
+	UiKit.NButton dropdownButton(int x, int y, int w, String key, Component label, String tipText) {
+		boolean open = key.equals(openDropdown);
+		Component shown = Component.empty().append(label).append(Component.literal(open ? "  \u25B2" : "  \u25BC")
+			.withColor(0xAAAAAA));
+		UiKit.NButton b = UiKit.NButton.create(shown, btn -> {
+			scrollMemory.put(sectionKey(), moreScroll);
+			openDropdown = open ? null : key;
+			rebuildWidgets();
+		}).pos(x, y).size(w, 20).build();
+		b.selected(open);
+		tip(b, tipText);
+		addRenderableWidget(b);
+		return b;
+	}
+
+	/**
+	 * The open list of a drop-down, one button per choice (two columns when
+	 * there are many). Picking one saves it through {@code pick} and closes
+	 * the list. Returns the next y; nothing is added while it's closed.
+	 */
+	int dropdownList(int cx, int y, String key, java.util.List<Choice> choices, String current,
+		java.util.function.Consumer<String> pick) {
+		if (!key.equals(openDropdown)) {
+			return y;
+		}
+		boolean twoCols = choices.size() > 4;
+		int w = twoCols ? 148 : 300;
+		for (int i = 0; i < choices.size(); i++) {
+			Choice c = choices.get(i);
+			int col = twoCols ? i % 2 : 0;
+			int x = cx - 150 + col * (w + 4);
+			boolean isCurrent = java.util.Objects.equals(c.value(), current);
+			Component label = isCurrent
+				? Component.empty().append(c.label()).append(Component.literal(" \u2714").withColor(0x62E06A))
+				: c.label();
+			UiKit.NButton b = UiKit.NButton.create(label, btn -> {
+				pick.accept(c.value());
+				NucleusMod.CONFIG.save();
+				scrollMemory.put(sectionKey(), moreScroll);
+				openDropdown = null;
+				rebuildWidgets();
+			}).pos(x, y).size(w, 20).build();
+			b.selected(isCurrent);
+			if (c.tip() != null) {
+				tip(b, c.tip());
+			}
+			addRenderableWidget(b);
+			if (!twoCols || col == 1 || i == choices.size() - 1) {
+				y += 22;
+			}
+		}
+		return y + 4;
+	}
+
+	/** The colour palette as drop-down choices, each name in its colour. */
+	static java.util.List<Choice> colorChoices() {
+		java.util.List<Choice> out = new java.util.ArrayList<>();
+		for (int i = 0; i < PALETTE.length; i++) {
+			out.add(new Choice(String.valueOf(PALETTE[i]),
+				Component.literal(PALETTE_NAMES[i]).withColor(PALETTE[i] & 0xFFFFFF), null));
+		}
+		return out;
+	}
+
+	/** The run step whose own-sound rows are open (one at a time), or null. */
+	static String openTriggerSound = null;
+
+	/**
+	 * One sound trigger row: a switch for the run step, a "Sound" button at
+	 * the right that opens its own sound settings below it.
+	 */
+	int addTriggerRow(int cx, int y, String label, String id,
+		boolean initial, String tipText) {
+		UiKit.NToggle box = UiKit.NToggle.builder(Component.literal(label), this.font)
+			.pos(cx - 150, y).selected(initial).maxWidth(218)
+			.onValueChange((b, val) -> {
+				writeTrigger(id, val);
+				NucleusMod.CONFIG.save();
+			}).build();
+		tip(box, tipText);
+		addRenderableWidget(box);
+		boolean open = id.equals(openTriggerSound);
+		NucleusConfig.TriggerSound ts = NucleusMod.CONFIG.triggerSounds == null ? null
+			: NucleusMod.CONFIG.triggerSounds.get(id);
+		boolean hasOwn = ts != null && ts.own;
+		UiKit.NButton soundBtn = UiKit.NButton.create(Component.literal(hasOwn ? "Own sound" : "Sound"), btn -> {
+			scrollMemory.put(sectionKey(), moreScroll);
+			openTriggerSound = open ? null : id;
+			rebuildWidgets();
+		}).pos(cx + 72, y).size(78, 20).build();
+		soundBtn.selected(open);
+		tip(soundBtn, "This step's own sound: which sound,\nyour own .wav file and its volume.\nWithout one it plays the run sound\n(Run, Run timer).");
+		addRenderableWidget(soundBtn);
+		y += 22;
+		if (open) {
+			y = addTriggerSoundRows(cx, y, id);
+		}
+		return y;
+	}
+
+	/** The open step's own sound: switch, sound id, .wav file, volume. */
+	private int addTriggerSoundRows(int cx, int y, String id) {
+		NucleusConfig.TriggerSound ts = NucleusMod.CONFIG.triggerSound(id);
+		int x = cx - 140;
+		UiKit.NToggle ownBox = UiKit.NToggle.builder(Component.literal("Own sound for this step"), this.font)
+			.pos(x, y).selected(ts.own)
+			.onValueChange((b, val) -> {
+				ts.own = val;
+				NucleusMod.CONFIG.save();
+				scrollMemory.put(sectionKey(), moreScroll);
+				rebuildWidgets();
+			}).build();
+		tip(ownBox, "On: this step plays the sound below.\nOff: it plays the run sound\n(Run, Run timer).");
+		addRenderableWidget(ownBox);
+		Button preview = UiKit.NButton.create(Component.literal("Preview"), btn ->
+			com.nucleus.client.runs.ObjectiveSounds.previewTrigger(id))
+			.pos(cx + 72, y).size(78, 20).build();
+		tip(preview, "Hear this step's sound right now.");
+		addRenderableWidget(preview);
+		y += 22;
+		if (!ts.own) {
+			return y + 4;
+		}
+		EditBox idBox = new UiKit.NEditBox(this.font, x, y + 1, 290, 18, Component.literal("Step sound"));
+		idBox.setMaxLength(80);
+		idBox.setValue(ts.soundId);
+		idBox.setHint(Component.literal("minecraft:block.bone_block.place"));
+		idBox.setResponder(text -> {
+			String v = text.trim();
+			ts.soundId = v.isEmpty() ? NucleusMod.CONFIG.objectiveSoundId : v;
+			NucleusMod.CONFIG.save();
+		});
+		tip(idBox, "Which Minecraft sound plays, by its id,\nfor example minecraft:entity.player.levelup.");
+		addRenderableWidget(idBox);
+		y += 22;
+		UiKit.NToggle fileBox = UiKit.NToggle.builder(Component.literal("Custom sound file"), this.font)
+			.pos(x, y).selected(ts.customFile)
+			.onValueChange((b, val) -> {
+				ts.customFile = val;
+				NucleusMod.CONFIG.save();
+			}).build();
+		tip(fileBox, "Play your own .wav file instead of\nthe Minecraft sound above.");
+		addRenderableWidget(fileBox);
+		y += 22;
+		EditBox pathBox = new UiKit.NEditBox(this.font, x, y + 1, 208, 18, Component.literal("Step sound file"));
+		pathBox.setMaxLength(260);
+		pathBox.setValue(ts.filePath);
+		pathBox.setHint(Component.literal("C:\\...\\sound.wav"));
+		pathBox.setResponder(text -> {
+			ts.filePath = text.trim();
+			NucleusMod.CONFIG.save();
+		});
+		tip(pathBox, "Path to your .wav file.");
+		addRenderableWidget(pathBox);
+		Button browse = UiKit.NButton.create(Component.literal("Browse..."), btn -> {
+			com.nucleus.client.runs.ObjectiveSounds.browseWavAsync(picked -> {
+				pathBox.setValue(picked);
+				ts.filePath = picked;
+				ts.customFile = true;
+				fileBox.setSelected(true);
+				NucleusMod.CONFIG.save();
+			});
+		}).pos(cx + 72, y).size(78, 20).build();
+		tip(browse, "Pick a .wav file from your computer. The picker opens in its own window; the game keeps running.");
+		addRenderableWidget(browse);
+		y += 22;
+		com.nucleus.client.ui.IntSlider vol = new com.nucleus.client.ui.IntSlider(x, y, 290, "Volume", 0, 200,
+			ts.volume, "%", v -> ts.volume = v);
+		tip(vol, "How loud this step's sound plays.\n0% silences it.");
+		addRenderableWidget(vol);
+		return y + 26;
+	}
+
+	static void writeTrigger(String id, boolean value) {
+		switch (id) {
+			case "yolkar" -> NucleusMod.CONFIG.soundYolkar = value;
+			case "crystal" -> NucleusMod.CONFIG.soundCrystal = value;
+			case "apparatus" -> NucleusMod.CONFIG.soundApparatus = value;
+			case "tool" -> NucleusMod.CONFIG.soundTool = value;
+			case "key" -> NucleusMod.CONFIG.soundKey = value;
+			case "bal" -> NucleusMod.CONFIG.soundBal = value;
+			case "place" -> NucleusMod.CONFIG.soundPlace = value;
+			default -> NucleusMod.CONFIG.soundChest = value;
+		}
 	}
 
 }

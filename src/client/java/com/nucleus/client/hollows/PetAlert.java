@@ -14,8 +14,8 @@ import com.nucleus.client.ModChat;
 
 /**
  * Wrong-pet alert: warns while standing in the Crystal Nucleus or the
- * Mines of Divan with anything but the Mole equipped, once all 5 crystals
- * are picked up. Placements never count toward that — only actual pickups.
+ * Mines of Divan with anything but the Mole equipped. No crystal count is
+ * needed: the Mines are where you farm tools, usually before you have all 5.
  *
  * <p>Current-pet tracking works like SkyHanni's PetAPI: chat is the source
  * of truth, the tab widget is the fallback.
@@ -193,9 +193,6 @@ public final class PetAlert {
 		if (!NucleusMod.CONFIG.petAlertEnabled || currentZone() == 0) {
 			return false;
 		}
-		if (!CrystalTracker.hasAll()) {
-			return false;
-		}
 		if (System.currentTimeMillis() - zoneEnteredAt < ENTRY_GRACE_MS) {
 			return false;
 		}
@@ -250,34 +247,33 @@ public final class PetAlert {
 	}
 
 	private static void parseWidget(Minecraft client) {
-		List<String> tab = new ArrayList<>();
-		try {
-			var connection = client.getConnection();
-			if (connection == null) {
-				widgetFound = false;
-				return;
-			}
-			for (var info : connection.getOnlinePlayers()) {
-				if (info == null) {
-					continue;
-				}
-				try {
-					var display = info.getTabListDisplayName();
-					if (display == null) {
-						continue;
-					}
-					String s = HollowsDetector.stripFormatting(display.getString()).trim();
-					if (!s.isEmpty()) {
-						tab.add(s);
-					}
-				} catch (Exception ex) {
-					NucleusLog.ignored(ex);
-				}
-			}
-		} catch (Exception ex) {
-			NucleusLog.ignored(ex);
+		if (client.getConnection() == null) {
+			widgetFound = false;
 			return;
 		}
+		WidgetRead read = readWidget(HollowsDetector.tabLines(client));
+		widgetFound = read.found();
+		String found = read.pet();
+		long now = System.currentTimeMillis();
+		if (found != null && found.equals(tabPet)) {
+			tabCount++;
+		} else if (found != null) {
+			tabPet = found;
+			tabCount = 1;
+			tabSinceAt = now;
+		}
+		// found == null: a blank read (widget mid-refresh) keeps the streak.
+	}
+
+	/** What the Pet widget shows: whether it's there at all, and the pet name (null = can't tell). */
+	public record WidgetRead(boolean found, String pet) {
+	}
+
+	/**
+	 * Finds the Pet widget in the tab lines (in on-screen order, see
+	 * {@link HollowsDetector#tabLines}) and reads the pet under its header.
+	 */
+	public static WidgetRead readWidget(List<String> tab) {
 		int header = -1;
 		String inline = null;
 		for (int i = 0; i < tab.size(); i++) {
@@ -295,48 +291,53 @@ public final class PetAlert {
 				break;
 			}
 		}
-		String found = null;
 		if (inline != null && !inline.isEmpty()) {
-			found = parseLvlPet(inline);
-			if (found == null && !inline.toLowerCase(Locale.ROOT).contains("none")) {
-				found = inline;
+			String p = parseLvlPet(inline);
+			if (p != null) {
+				return new WidgetRead(true, p);
 			}
+			// "Pet: None" (or anything else odd): don't guess from the lines below.
+			return new WidgetRead(true, inline.toLowerCase(Locale.ROOT).contains("none") ? null : inline);
 		}
-		if (found == null && header >= 0) {
+		if (header >= 0) {
 			List<String> following = new ArrayList<>();
-			// Never break early: XP/item lines ("Pet XP: ...") contain
-			// colons and must not hide the name line below them.
 			for (int i = header + 1; i < tab.size() && following.size() < 4; i++) {
 				String line = tab.get(i).trim();
 				if (line.isEmpty()) {
 					continue;
 				}
-				following.add(line);
-			}
-			found = pickPetName(following);
-		}
-		if (found == null && header < 0) {
-			// Fallback: a levelled-pet line anywhere in tab, whatever the
-			// header looks like.
-			for (String line : tab) {
-				String p = parseLvlPet(line);
-				if (p != null) {
-					found = p;
+				if (isWidgetTitle(line)) {
+					// Next widget or column: the pet widget ended.
 					break;
 				}
+				following.add(line);
+			}
+			return new WidgetRead(true, pickPetName(following));
+		}
+		// Fallback: a levelled-pet line anywhere in tab, whatever the
+		// header looks like.
+		for (String line : tab) {
+			String p = parseLvlPet(line);
+			if (p != null) {
+				return new WidgetRead(true, p);
 			}
 		}
-		widgetFound = header >= 0 || found != null;
-		long now = System.currentTimeMillis();
-		if (found != null && found.equals(tabPet)) {
-			tabCount++;
-		} else if (found != null) {
-			tabPet = found;
-			tabCount = 1;
-			tabSinceAt = now;
-		}
-		// found == null: a blank read (widget mid-refresh) keeps the streak.
+		return new WidgetRead(false, null);
 	}
+
+	/** Tab column titles ("Info", "Players (24)") and widget headers ("Commissions:"). */
+	private static boolean isWidgetTitle(String line) {
+		String lower = line.toLowerCase(Locale.ROOT).trim();
+		if (TAB_TITLES.contains(lower) || lower.startsWith("players (")) {
+			return true;
+		}
+		// "Commissions:", "Skills: Mining 60": a header, but not "Pet XP: ..."
+		// or a "+1,234 XP" line.
+		return lower.matches("[a-z][a-z ]*:.*") && !lower.contains("xp");
+	}
+
+	private static final java.util.Set<String> TAB_TITLES = java.util.Set.of(
+		"info", "account info", "players", "server info", "stats", "skills", "profile", "area", "dungeons");
 
 	/** "[Lvl 100] Ghoul" / "Lvl 100 Ghoul" / "Ghoul [Lvl 100]" -> "Ghoul". */
 	private static String parseLvlPet(String line) {
@@ -368,9 +369,11 @@ public final class PetAlert {
 				return p;
 			}
 		}
-		for (String line : lines) {
+		// Plain names only from the line right under the header: that's where
+		// the widget puts the pet. Anything further down is XP or item info.
+		for (String line : lines.subList(0, Math.min(1, lines.size()))) {
 			String lower = line.toLowerCase(Locale.ROOT);
-			if (lower.contains("xp") || lower.contains("slot") || lower.contains("sitter")
+			if (isWidgetTitle(line) || lower.contains("xp") || lower.contains("slot") || lower.contains("sitter")
 				|| lower.contains("empty") || lower.contains("locked") || lower.contains(":")
 				|| lower.matches(".*\\d.*")) {
 				continue;

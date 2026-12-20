@@ -28,9 +28,7 @@ import com.nucleus.client.runs.SpeedrunManager;
  * </ul>
  */
 public final class JackpotDetector {
-	private static boolean inBundleLoop = false;
-	private static long bundleLoopStart = 0L;
-	private static final long BUNDLE_LOOP_TIMEOUT_MS = 30_000L;
+	private static final BundleBlock BLOCK = new BundleBlock();
 	/** Jaderalds seen in the current bundle block (for Double Trouble). */
 	private static int bundleJaderalds = 0;
 	/** Every loot line of the latest bundle block (for the MAXWIN total). */
@@ -52,8 +50,7 @@ public final class JackpotDetector {
 	}
 
 	public static void reset() {
-		inBundleLoop = false;
-		bundleLoopStart = 0L;
+		BLOCK.reset();
 		bundleJaderalds = 0;
 		Achievements.resetBundle();
 	}
@@ -125,31 +122,28 @@ public final class JackpotDetector {
 
 		// Bundle block start: "  CRYSTAL NUCLEUS LOOT BUNDLE" (tracked for
 		// SkyHanni parity; matching below does not depend on it).
-		if (trimmed.startsWith("crystal nucleus loot bundle")) {
+		BundleBlock.Result line = BLOCK.feed(raw, trimmed, System.currentTimeMillis());
+		if (line.kind() == BundleBlock.Kind.START) {
 			Achievements.closeBundle();
 			Achievements.openBundle();
-			inBundleLoop = true;
-			bundleLoopStart = System.currentTimeMillis();
 			bundleJaderalds = 0;
 			BUNDLE_LINES.clear();
-			bundleLinesAt = bundleLoopStart;
+			bundleLinesAt = BLOCK.openedAt();
 			// Run history keeps the latest bundle only: a new block wipes
 			// whatever the previous one collected.
 			SpeedrunManager.noteBundleBlockStart();
+			// Every bundle means a finished run: +1,000 Nucleus XP on the RNG meter.
+			com.nucleus.client.runs.RngMeter.onBundle();
 			return;
 		}
-		if (inBundleLoop) {
-			if (System.currentTimeMillis() - bundleLoopStart > BUNDLE_LOOP_TIMEOUT_MS) {
-				inBundleLoop = false;
-				bundleJaderalds = 0;
-				Achievements.closeBundle();
-			} else if (isDividerLine(trimmed)) {
-				inBundleLoop = false;
-				bundleJaderalds = 0;
-				Achievements.closeBundle();
-				SpeedrunManager.noteBundleClosed();
-				return;
-			}
+		if (line.timedOut()) {
+			bundleJaderalds = 0;
+			Achievements.closeBundle();
+		} else if (line.kind() == BundleBlock.Kind.END) {
+			bundleJaderalds = 0;
+			Achievements.closeBundle();
+			SpeedrunManager.noteBundleClosed();
+			return;
 		}
 
 		// Own-loot lines (4-space indent) prove obtains no matter the
@@ -165,8 +159,7 @@ public final class JackpotDetector {
 
 		// Streak sightings (b2b achievements): framed bundle lines only, so
 		// player chat can never stuff them. Animation toggle aside on purpose.
-		if (raw.startsWith("    ") && inBundleLoop
-			&& System.currentTimeMillis() - bundleLoopStart <= BUNDLE_LOOP_TIMEOUT_MS) {
+		if (line.kind() == BundleBlock.Kind.LOOT) {
 			Achievements.recordBundleItem(norm(raw));
 			if (BUNDLE_LINES.size() < 64) {
 				BUNDLE_LINES.add(HollowsDetector.stripFormatting(raw).trim());
@@ -174,6 +167,7 @@ public final class JackpotDetector {
 			// Run history: every framed loot line, verbatim (amounts included).
 			// Recorded even with the wheel switched off.
 			SpeedrunManager.noteBundleLoot(HollowsDetector.stripFormatting(raw).trim());
+			com.nucleus.client.runs.RngMeter.onLoot(HollowsDetector.stripFormatting(raw).trim());
 		}
 
 		if (!NucleusMod.CONFIG.jackpotEnabled) {
@@ -187,17 +181,17 @@ public final class JackpotDetector {
 		// too but must never fire them).
 		if (raw.startsWith("    ")) {
 			String n = norm(raw);
-			if (!inBundleLoop) {
+			if (line.kind() != BundleBlock.Kind.LOOT) {
 				return;
 			}
 			DropType t = matchItem(n);
-			// Precious Pearls spin 1-in-N too (Gambling tab; 1 = always).
+			// Precious Pearls spin 1-in-N too (Jackpot wheel settings; 1 = always).
 			if (t != null && (t != DropType.PRECIOUS_PEARL || rollOdds(NucleusMod.CONFIG.jackpotOddsPearl))) {
 				JackpotAnimation.start(t);
 			}
 			// Consolation lottery on common bundle loot (once per loot
 			// line — each item prints on its own stacked line). Odds are
-			// configurable 1-in-N in the Gambling tab.
+			// configurable 1-in-N in the Jackpot wheel settings.
 			if (n.contains("jaderald")) {
 				if (rollOdds(NucleusMod.CONFIG.jackpotOddsJaderald)) {
 					JackpotAnimation.start(DropType.JADERALD);

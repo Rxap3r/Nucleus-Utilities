@@ -9,6 +9,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.world.item.ItemStack;
 
 import com.nucleus.NucleusMod;
+import com.nucleus.client.runs.SpeedrunManager;
 import com.nucleus.client.runs.AfkWatch;
 import com.nucleus.client.hollows.HollowsDetector;
 
@@ -41,8 +42,16 @@ public final class Scavenger {
 	private static int toolEvents = 0;
 	private static int setsCompleted = 0;
 	private static final AfkWatch AFK = new AfkWatch(10_000L, 10_000L);
+	/**
+	 * Farming time outside runs this game session, in chunks of
+	 * {end time, ms}: the profit HUD asks how much of it fell inside its
+	 * session, so that time isn't counted twice.
+	 */
+	private static final java.util.ArrayDeque<long[]> farmLog = new java.util.ArrayDeque<>();
+	private static boolean farmDirty = false;
 
 	public static void onLeave() {
+		saveFarm();
 		tickCounter = 0;
 		lastTools.clear();
 		hadFullSet = false;
@@ -69,17 +78,31 @@ public final class Scavenger {
 		// the low-tools reminder works outside the Mines too.
 		boolean wantScan = NucleusMod.CONFIG.scavengerEnabled || NucleusMod.CONFIG.lowToolsAlertEnabled;
 		// Rates only run in the Mines; everywhere else is baseline only.
-		boolean engaged = wantScan && NucleusMod.CONFIG.scavengerEnabled && inMines;
+		// Counting also runs for coins per hour (Run History, profit HUD),
+		// even with the tracker HUD off.
+		boolean counting = NucleusMod.CONFIG.scavengerEnabled || NucleusMod.CONFIG.profitCountsToolFarming;
+		wantScan = wantScan || counting;
+		boolean engaged = wantScan && counting && inMines;
+		// A run passes through the Mines to hand the tools in: that time is
+		// the run's, not farming.
+		boolean farming = SpeedrunManager.state() != SpeedrunManager.State.RUNNING;
 		long now = System.currentTimeMillis();
 		AfkWatch.Event afkEvent = AFK.poll(client, engaged);
 		if (afkEvent.deducted) {
 			activeMs = Math.max(0L, activeMs - AFK.deductMs());
+			if (farming) {
+				addFarm(now, -AFK.deductMs());
+			}
 		}
 		// Cumulative clock: only engaged, non-paused slices count. Leaving
 		// the Mines just stops the clock — totals survive until /leave.
 		if (engaged && !AFK.isPaused()) {
 			if (lastStampMs != 0L) {
-				activeMs += Math.max(0L, now - lastStampMs);
+				long d = Math.max(0L, Math.min(5_000L, now - lastStampMs));
+				activeMs += d;
+				if (farming) {
+					addFarm(now, d);
+				}
 			}
 		}
 		lastStampMs = now;
@@ -125,14 +148,60 @@ public final class Scavenger {
 		int afterTotal = totalCount(current);
 		if (afterTotal > beforeTotal) {
 			toolEvents += afterTotal - beforeTotal;
+			if (farming) {
+				NucleusMod.SPEEDRUN.toolFarmTools += afterTotal - beforeTotal;
+				farmDirty = true;
+			}
 		}
 		boolean fullNow = distinctCount(current) >= 4;
 		if (fullNow && !hadFullSet) {
 			setsCompleted++;
+			if (farming) {
+				NucleusMod.SPEEDRUN.toolFarmSets++;
+				saveFarm();
+			}
 		}
 		hadFullSet = fullNow;
 		lastTools.clear();
 		lastTools.putAll(current);
+	}
+
+	/** Adds farming time to the all-time total and this session's log. */
+	private static void addFarm(long now, long ms) {
+		if (ms == 0L) {
+			return;
+		}
+		NucleusMod.SPEEDRUN.toolFarmMs = Math.max(0L, NucleusMod.SPEEDRUN.toolFarmMs + ms);
+		NucleusMod.SPEEDRUN.toolFarmToolMs = Math.max(0L, NucleusMod.SPEEDRUN.toolFarmToolMs + ms);
+		farmDirty = true;
+		long[] last = farmLog.peekLast();
+		if (last != null && now - last[0] < 60_000L) {
+			last[0] = now;
+			last[1] = Math.max(0L, last[1] + ms);
+		} else if (ms > 0L) {
+			farmLog.addLast(new long[] { now, ms });
+			while (farmLog.size() > 2000) {
+				farmLog.pollFirst();
+			}
+		}
+	}
+
+	private static void saveFarm() {
+		if (farmDirty) {
+			farmDirty = false;
+			NucleusMod.SPEEDRUN.save();
+		}
+	}
+
+	/** Farming time (outside runs) this game session that ended at or after {@code since}. */
+	public static long farmMsSince(long since) {
+		long sum = 0L;
+		for (long[] e : farmLog) {
+			if (e[0] >= since) {
+				sum += e[1];
+			}
+		}
+		return sum;
 	}
 
 	/** Active (non-AFK) millis, cumulative across all Mines visits. */
@@ -156,12 +225,16 @@ public final class Scavenger {
 		return setsCompleted * 3_600_000.0 / active;
 	}
 
-	/** Mean active time per completed full set (-1 when no set yet). */
+	/**
+	 * Mean active time per set of four tools this session (-1 before the
+	 * first four). By tools, not by "all four kinds held", so leftovers
+	 * from earlier don't make a set look a minute long.
+	 */
 	public static long avgSetMs() {
-		if (setsCompleted <= 0) {
+		if (toolEvents < 4) {
 			return -1L;
 		}
-		return activeMs() / setsCompleted;
+		return activeMs() * 4L / toolEvents;
 	}
 
 	public static int toolEvents() {

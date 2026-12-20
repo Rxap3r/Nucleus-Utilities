@@ -82,6 +82,19 @@ public class NucleusConfig {
 	/** Tracker rate line: false = tools/hour, true = sets/hour. */
 	public boolean scavengerSetsPerHour = false;
 
+	/**
+	 * Coins per hour counts the time spent farming one set of Scavenged
+	 * tools per run (every run uses a set for the Jade Crystal).
+	 */
+	public boolean profitCountsToolFarming = true;
+	/** Your own time per tool set in seconds; 0 = use the measured average. */
+	public int toolSetSeconds = 0;
+	/**
+	 * Random rolls per loot bundle for the drops page's luck view, in
+	 * hundredths (1700 = 17). 0 = Auto: measured from your own bundles.
+	 */
+	public int bundleRolls = 0;
+
 	// --- Terror (Hydra Strike) armor stacks (Crimson Isles) ---
 	public boolean terrorStacksEnabled = false;
 	public int terrorStacksX = 10;
@@ -93,10 +106,29 @@ public class NucleusConfig {
 	// --- Divan chest locator (Mines of Divan, packet-driven) ---
 	public boolean divanChestEnabled = false;
 	public boolean divanChestText = true;
+	/** Divan chest locator: a line from the crosshair to the treasure. */
+	public boolean divanTracer = true;
+	/** Divan chest locator: box, line and label show through blocks. */
+	public boolean divanThroughWalls = true;
+	/** Divan chest locator: a sound as soon as it marks the chest (once per treasure). */
+	public boolean divanFoundSound = true;
+	/** Hide the "You found X with your Metal Detector!" chat lines (the mod still reads them). */
+	public boolean hideDetectorFinds = false;
+	/** Which Minecraft sound that is (its id). */
+	public String divanFoundSoundId = "minecraft:block.note_block.pling";
+	/** Volume of the chest found sound, 0-200 % (0 silences it). */
+	public int divanFoundSoundVolume = 80;
+	/** Chest found sound: play this .wav file instead of the Minecraft sound. */
+	public boolean divanFoundCustomEnabled = false;
+	public String divanFoundCustomPath = "";
 	/** Mutes the metal-detector harp ding while the detector is held. */
 	public boolean divanMuteDetector = false;
-	/** RNGdle number-game overlay on every completed scavenged tool set. */
-	public boolean rngdleEnabled = true;
+	/**
+	 * Lucky roll mini-game (RNGdle) on completed scavenged tool sets. Off
+	 * by default for new installs: it's just for fun. Saved configs keep
+	 * their value.
+	 */
+	public boolean rngdleEnabled = false;
 	/** RNGdle dopamine sound volume 0-200 percent. */
 	public int rngdleVolume = 100;
 	/** RNGdle card top-left (-1 = centered); scale 0.5-3.0. */
@@ -138,6 +170,8 @@ public class NucleusConfig {
 
 	// --- Mob highlights (colors follow the speedrun splits) ---
 	public boolean mobHighlightEnabled = false;
+	/** Quest NPC boxes show through blocks (the NPC boxes themselves stay off by default). */
+	public boolean npcThroughWalls = true;
 
 	// --- Jackpot rare-drop animation ---
 	public boolean jackpotEnabled = true;
@@ -162,6 +196,28 @@ public class NucleusConfig {
 
 	// --- Profit HUD (Crystal Hollows) ---
 	public boolean profitHudEnabled = true;
+	/** Profit HUD: one more line with the Crystal Nucleus RNG meter. */
+	public boolean rngMeterHudLine = true;
+	/** The mod's info HUDs hide while a menu (inventory, chest...) is open. */
+	public boolean hideHudsInMenus = false;
+	/** The mod's info HUDs hide while the player list (Tab) is held. */
+	public boolean hideHudsOnTab = false;
+	/**
+	 * RNG meter goal: the drop the mod tracks progress to (item id), even
+	 * when nothing is selected in Hypixel's menu. Empty: the selected drop.
+	 */
+	public String rngGoal = "";
+	/** Own RNG meter HUD (Crystal Hollows), movable like the others. */
+	public boolean rngHudEnabled = false;
+	public int rngHudX = 10;
+	public int rngHudY = 250;
+	public float rngHudScale = 1.0f;
+	/** Daily run goal HUD ("10 runs today"). */
+	public boolean runGoalEnabled = false;
+	public int runGoal = 10;
+	public int runGoalHudX = 10;
+	public int runGoalHudY = 305;
+	public float runGoalHudScale = 1.0f;
 	public int profitHudX = 10;
 	public int profitHudY = 180;
 	public float profitHudScale = 1.0f;
@@ -187,6 +243,15 @@ public class NucleusConfig {
 	/** Master switch for the crystal-run speedrun timer. */
 	public boolean speedrunEnabled = true;
 
+	/**
+	 * What happens to a running run when you leave the Crystal Hollows
+	 * (warp out, lobby change, disconnect): 0 = it ends right away,
+	 * 1 = the clock keeps counting and the run ends if you're not back
+	 * within a minute, 2 = the clock pauses and the run ends if you're not
+	 * back within a minute.
+	 */
+	public int runLeaveRule = 1;
+
 	/** Prints a lobby run summary in chat when leaving a lobby with 2+ runs. */
 	public boolean lobbySummary = true;
 
@@ -202,6 +267,16 @@ public class NucleusConfig {
 	public String menuTheme = "space";
 	/** Gambling wheel sound pack id (see SoundPack). */
 	public String gambleSoundPack = "classic";
+	/**
+	 * Extra volume per sound pack, 0-200 percent, on top of the jackpot
+	 * volume (pack id -&gt; percent; packs not listed play at 100).
+	 */
+	public java.util.Map<String, Integer> soundPackVolume = new java.util.HashMap<>();
+	/**
+	 * The player's own item prices (SkyBlock item id -&gt; coins each), used
+	 * instead of market prices, e.g. for items they keep instead of sell.
+	 */
+	public java.util.Map<String, Long> customPrices = new java.util.HashMap<>();
 	/** Theme colours, light bands and particles behind the gambling animation. */
 	public boolean themedWheelFx = true;
 	/**
@@ -226,7 +301,7 @@ public class NucleusConfig {
 	/** Warns when the tab Info widget can't be found (dismissable in chat). */
 	public boolean tabWarnEnabled = true;
 
-	// --- Objective sound triggers (Sounds tab; all on by default) ---
+	// --- Objective sound triggers (Sounds settings; all on by default) ---
 	public boolean soundYolkar = true;
 	public boolean soundCrystal = true;
 	public boolean soundApparatus = true;
@@ -235,6 +310,39 @@ public class NucleusConfig {
 	public boolean soundBal = true;
 	public boolean soundPlace = true;
 	public boolean soundChest = true;
+
+	/**
+	 * Each run step's own sound, by trigger id (crystal, place, tool, chest,
+	 * yolkar, apparatus, bal, key). A step without an entry, or with
+	 * {@code own} off, plays the shared run sound as before.
+	 */
+	public java.util.Map<String, TriggerSound> triggerSounds = new java.util.HashMap<>();
+
+	/** One run step's own sound settings. */
+	public static final class TriggerSound {
+		/** Off: this step plays the shared run sound. */
+		public boolean own = false;
+		public String soundId = "minecraft:block.bone_block.place";
+		public boolean customFile = false;
+		public String filePath = "";
+		/** 0-200 %. */
+		public int volume = 80;
+	}
+
+	/** The step's own sound entry, made from the shared run sound when missing. */
+	public TriggerSound triggerSound(String id) {
+		if (triggerSounds == null) {
+			triggerSounds = new java.util.HashMap<>();
+		}
+		return triggerSounds.computeIfAbsent(id, k -> {
+			TriggerSound t = new TriggerSound();
+			t.soundId = objectiveSoundId;
+			t.customFile = customSoundEnabled;
+			t.filePath = customSoundPath == null ? "" : customSoundPath;
+			t.volume = objectiveSoundVolume;
+			return t;
+		});
+	}
 
 	/** Pre-versioning flag for migration 2; read from old files, never written. */
 	public Boolean ruleSafeDefaultsApplied;
@@ -317,6 +425,15 @@ public class NucleusConfig {
 		if (divanChestColor == 0 || divanChestColor == 0xFFFFAA00) {
 			divanChestColor = d.divanChestColor;
 		}
+		if (toolSetSeconds < 0 || toolSetSeconds > 3 * 3600) {
+			toolSetSeconds = d.toolSetSeconds;
+		}
+		if (bundleRolls != 0 && (bundleRolls < 1400 || bundleRolls > 2400)) {
+			bundleRolls = d.bundleRolls;
+		}
+		if (runLeaveRule < 0 || runLeaveRule > 2) {
+			runLeaveRule = d.runLeaveRule;
+		}
 		if (seasonMode == null || seasonMode.isBlank()) {
 			seasonMode = d.seasonMode;
 		}
@@ -325,12 +442,29 @@ public class NucleusConfig {
 		scavengerScale = scale(scavengerScale);
 		terrorStacksScale = scale(terrorStacksScale);
 		profitHudScale = scale(profitHudScale);
+		rngHudScale = scale(rngHudScale);
+		runGoalHudScale = scale(runGoalHudScale);
+		if (runGoal < 1 || runGoal > 50) {
+			runGoal = 10;
+		}
+		if (rngGoal == null) {
+			rngGoal = "";
+		}
 		rngdleHudScale = scale(rngdleHudScale);
 		alertScale = scale(alertScale);
 		rngdleVolume = range(rngdleVolume, 0, 200, d.rngdleVolume);
 		objectiveSoundVolume = range(objectiveSoundVolume, 0, 200, d.objectiveSoundVolume);
+		divanFoundSoundVolume = range(divanFoundSoundVolume, 0, 200, d.divanFoundSoundVolume);
 		achievementVolume = range(achievementVolume, 0, 200, d.achievementVolume);
 		jackpotVolume = range(jackpotVolume, 0, 200, d.jackpotVolume);
+		if (soundPackVolume == null) {
+			soundPackVolume = new java.util.HashMap<>();
+		}
+		soundPackVolume.replaceAll((k, v) -> v == null ? 100 : range(v, 0, 200, 100));
+		if (customPrices == null) {
+			customPrices = new java.util.HashMap<>();
+		}
+		customPrices.values().removeIf(v -> v == null || v < 0L);
 		jackpotSpeedEarlyPct = range(jackpotSpeedEarlyPct, 50, 200, d.jackpotSpeedEarlyPct);
 		jackpotSpeedWheelPct = range(jackpotSpeedWheelPct, 50, 200, d.jackpotSpeedWheelPct);
 		jackpotSpeedCelebPct = range(jackpotSpeedCelebPct, 50, 200, d.jackpotSpeedCelebPct);
@@ -342,8 +476,27 @@ public class NucleusConfig {
 		jackpotZoomPct = range(jackpotZoomPct, 0, 100, d.jackpotZoomPct);
 		timerBg = range(timerBg, 0, 100, d.timerBg);
 		autoSafeModeRuns = range(autoSafeModeRuns, 1, 20, d.autoSafeModeRuns);
+		if (divanFoundSoundId == null || divanFoundSoundId.isBlank()) {
+			divanFoundSoundId = d.divanFoundSoundId;
+		}
 		if (objectiveSoundId == null || objectiveSoundId.isBlank()) {
 			objectiveSoundId = d.objectiveSoundId;
+		}
+		if (triggerSounds == null) {
+			triggerSounds = new java.util.HashMap<>();
+		}
+		triggerSounds.values().removeIf(java.util.Objects::isNull);
+		for (TriggerSound t : triggerSounds.values()) {
+			if (t.soundId == null || t.soundId.isBlank()) {
+				t.soundId = d.objectiveSoundId;
+			}
+			if (t.filePath == null) {
+				t.filePath = "";
+			}
+			t.volume = range(t.volume, 0, 200, 80);
+		}
+		if (divanFoundCustomPath == null) {
+			divanFoundCustomPath = d.divanFoundCustomPath;
 		}
 		if (customSoundPath == null) {
 			customSoundPath = d.customSoundPath;

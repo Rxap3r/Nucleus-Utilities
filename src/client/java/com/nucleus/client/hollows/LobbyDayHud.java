@@ -1,6 +1,5 @@
 package com.nucleus.client.hollows;
 
-import com.nucleus.NucleusLog;
 
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
@@ -9,6 +8,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElement;
 
 import com.nucleus.NucleusMod;
+import com.nucleus.client.ui.HudText;
 import com.nucleus.client.jackpot.JackpotAnimation;
 import com.nucleus.client.settings.MoveHudScreen;
 import com.nucleus.client.ui.HudTint;
@@ -49,30 +49,31 @@ public final class LobbyDayHud implements HudElement {
 
 		int x = NucleusMod.CONFIG.lobbyDayX;
 		int y = NucleusMod.CONFIG.lobbyDayY;
-		try {
-			int maxX = Math.max(0, client.getWindow().getGuiScaledWidth() - 120);
-			int maxY = Math.max(0, client.getWindow().getGuiScaledHeight() - 30);
-			x = Math.min(Math.max(0, x), maxX);
-			y = Math.min(Math.max(0, y), maxY);
-		} catch (Exception ex) {
-			NucleusLog.ignored(ex);
-		}
-
 		int pad = 3;
 		float s = NucleusMod.CONFIG.lobbyDayScale;
 		if (s < 0.5f || s > 3.0f) {
 			s = 1.0f;
 		}
+		String warn = LobbyDay.warning(LobbyDay.currentDay(), BadLobbyAlert.visitedBefore());
+		int rows = warn.isEmpty() ? 2 : 3;
 		int textW = Math.max(client.font.width(line1), client.font.width(line2));
+		if (!warn.isEmpty()) {
+			textW = Math.max(textW, client.font.width(warn));
+		}
+		x = HudText.clamp(x, textW, pad, s, client.getWindow().getGuiScaledWidth());
+		y = HudText.clamp(y, rows * 10 - 1, pad, s, client.getWindow().getGuiScaledHeight());
 		var pose = gfx.pose();
 		pose.pushMatrix();
 		pose.translate((float) x, (float) y);
 		pose.scale(s, s);
 		try {
-			gfx.fill(-pad, -pad, textW + pad, 2 * 10 - 1 + pad, HudTint.bg());
+			gfx.fill(-pad, -pad, textW + pad, rows * 10 - 1 + pad, HudTint.bg());
 			gfx.text(client.font, line1, 0, 0, 0xFFFFD700, true);
 			if (!line2.isEmpty()) {
 				gfx.text(client.font, line2, 0, 10, 0xFFAAAAAA, true);
+			}
+			if (!warn.isEmpty()) {
+				gfx.text(client.font, warn, 0, 20, LobbyDay.warningColor(warn), true);
 			}
 		} finally {
 			pose.popMatrix();

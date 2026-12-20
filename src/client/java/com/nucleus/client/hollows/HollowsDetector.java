@@ -151,6 +151,49 @@ public final class HollowsDetector {
 	}
 
 	/**
+	 * Vanilla's tab order: Hypixel builds its widgets out of fake tab entries
+	 * and relies on this sort ("!A-a", "!A-b", ...) to put each widget's
+	 * lines under its header. The connection hands players back in no set
+	 * order, so anything reading "the line below X" must sort first.
+	 */
+	private static final java.util.Comparator<net.minecraft.client.multiplayer.PlayerInfo> TAB_ORDER =
+		java.util.Comparator.<net.minecraft.client.multiplayer.PlayerInfo>comparingInt(p -> -p.getTabListOrder())
+			.thenComparingInt(p -> p.getGameMode() == net.minecraft.world.level.GameType.SPECTATOR ? 1 : 0)
+			.thenComparing(p -> p.getTeam() != null ? p.getTeam().getName() : "")
+			.thenComparing(p -> p.getProfile().name(), String::compareToIgnoreCase);
+
+	/** The tab list's text lines (formatting stripped, blanks dropped), top to bottom as shown. */
+	public static List<String> tabLines(Minecraft client) {
+		List<String> out = new ArrayList<>();
+		if (client == null) {
+			return out;
+		}
+		try {
+			var connection = client.getConnection();
+			if (connection == null) {
+				return out;
+			}
+			List<net.minecraft.client.multiplayer.PlayerInfo> infos = new ArrayList<>(connection.getListedOnlinePlayers());
+			infos.removeIf(java.util.Objects::isNull);
+			infos.sort(TAB_ORDER);
+			for (var info : infos) {
+				try {
+					Component display = info.getTabListDisplayName();
+					String s = display == null ? "" : stripFormatting(display.getString()).trim();
+					if (!s.isEmpty()) {
+						out.add(s);
+					}
+				} catch (Exception ex) {
+					NucleusLog.ignored(ex);
+				}
+			}
+		} catch (Exception ex) {
+			NucleusLog.ignored(ex);
+		}
+		return out;
+	}
+
+	/**
 	 * Tab-list "Area:" value, e.g. "Dwarven Mines" / "Crystal Hollows".
 	 * Empty when the tab Info widget is off or the list hasn't populated yet.
 	 */

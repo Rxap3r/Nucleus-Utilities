@@ -17,7 +17,7 @@ import com.nucleus.client.ui.UiKit;
 import com.nucleus.client.runs.RunHistoryScreen;
 
 /**
- * Speedrun tab of the config menu. One layer of the {@link SettingsScreen}
+ * Section builder for the Run timer. One layer of the {@link SettingsScreen}
  * chain: SettingsTabs (shared helpers) &lt;- Speedrun &lt;- Waypoints &lt;- Features
  * &lt;- Gambling &lt;- Sounds &lt;- SettingsScreen (navigation, input, saving).
  */
@@ -27,31 +27,23 @@ public abstract class SpeedrunTab extends SettingsTabs {
 		super(title);
 	}
 
-	void buildSpeedrunTab(int cx, int startY) {
-		int y = startY;
+	/** Run tab, "Run timer". */
+	int buildRunTimerSection(int cx, int y) {
 		int rowH = 22;
+		catRunY = y;
+		y += 14;
 
 		UiKit.NToggle timerBox = UiKit.NToggle.builder(Component.literal("Run timer"), this.font)
 			.pos(cx - 150, y).selected(NucleusMod.CONFIG.speedrunEnabled)
 			.onValueChange((box, val) -> {
 				NucleusMod.CONFIG.speedrunEnabled = val;
 				if (!val) {
-					SpeedrunManager.onLeave();
+					SpeedrunManager.stopTimer();
 				}
 				NucleusMod.CONFIG.save();
 			}).build();
-		tip(timerBox, "Times every Nucleus run, with a split per step\n(egg, crystals, tools...). Switch splits on or off\nbelow; the final \"Place\" split always stays on.");
+		tip(timerBox, "Times every Nucleus run from your first crystal\npickup to the 5th placement, with a split per step\n(egg, crystals, tools...). Switch splits on or off\nbelow; the final \"Place\" split always stays on.");
 		addRenderableWidget(timerBox);
-		y += rowH;
-
-		UiKit.NToggle lobbySummaryBox = UiKit.NToggle.builder(Component.literal("Lobby summary on leave"), this.font)
-			.pos(cx - 150, y).selected(NucleusMod.CONFIG.lobbySummary)
-			.onValueChange((box, val) -> {
-				NucleusMod.CONFIG.lobbySummary = val;
-				NucleusMod.CONFIG.save();
-			}).build();
-		tip(lobbySummaryBox, "Prints average, fastest and runs/hour\nwhen leaving a lobby with 2+ runs.\nCheck anytime with /nut lobby.");
-		addRenderableWidget(lobbySummaryBox);
 		y += rowH;
 
 		UiKit.NToggle autoSplitsBox = UiKit.NToggle.builder(Component.literal("Automatic splits"), this.font)
@@ -100,7 +92,41 @@ public abstract class SpeedrunTab extends SettingsTabs {
 		addRenderableWidget(historyButton);
 		y += rowH + 4;
 
-		finishScrollable(Tab.SPEEDRUNS, cx, y);
+		return y;
+	}
+
+	/** Leaving the Hollows rule and the lobby summary (Run settings page). */
+	int buildLeaveRows(int cx, int y) {
+		int rowH = 22;
+		dropdownButton(cx - 150, y, 300, "leaveRule", leaveLabel(), "What happens to a run when you leave the Crystal\nHollows (warp out, lobby change, disconnect).");
+		y += rowH;
+		y = dropdownList(cx, y, "leaveRule", java.util.List.of(
+			new Choice("1", Component.literal("Keep timing for 1 min"),
+				"The clock runs on; the run ends if you're\nnot back within 1 minute."),
+			new Choice("2", Component.literal("Pause for 1 min"),
+				"The clock stops while you're away; the run\nends if you're not back within 1 minute."),
+			new Choice("0", Component.literal("End the run"), "It ends right away, not saved.")),
+			String.valueOf(NucleusMod.CONFIG.runLeaveRule), v -> NucleusMod.CONFIG.runLeaveRule = Integer.parseInt(v));
+
+		UiKit.NToggle lobbySummaryBox = UiKit.NToggle.builder(Component.literal("Lobby summary on leave"), this.font)
+			.pos(cx - 150, y).selected(NucleusMod.CONFIG.lobbySummary)
+			.onValueChange((box, val) -> {
+				NucleusMod.CONFIG.lobbySummary = val;
+				NucleusMod.CONFIG.save();
+			}).build();
+		tip(lobbySummaryBox, "Prints average, fastest and runs/hour\nwhen leaving a lobby with 2+ runs.\nCheck anytime with /nut lobby.");
+		addRenderableWidget(lobbySummaryBox);
+		y += rowH;
+
+		return y;
+	}
+
+	static Component leaveLabel() {
+		return Component.literal("Leaving the Hollows: " + switch (NucleusMod.CONFIG.runLeaveRule) {
+			case 0 -> "end the run";
+			case 2 -> "pause for 1 min";
+			default -> "keep timing for 1 min";
+		});
 	}
 
 	/** Split row: rename box (25 chars) + ON/OFF toggle + optional move arrows. */

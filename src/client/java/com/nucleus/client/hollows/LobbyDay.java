@@ -32,6 +32,39 @@ public final class LobbyDay {
 		currentDay = -1L;
 	}
 
+	/** Day the lobby locks: no new players, and it shuts down under 4 players. */
+	public static final long LOCK_DAY = 19L;
+	/** Day the lobby shuts down whatever the player count. */
+	public static final long CLOSE_DAY = 35L;
+
+	/**
+	 * Warning line for the lobby day HUD ("" when the lobby is fine).
+	 * Locked and closing come first, then visited before, then old.
+	 */
+	public static String warning(long day, boolean visitedBefore) {
+		if (day < 0) {
+			return "";
+		}
+		if (day >= CLOSE_DAY) {
+			return "Closing: shuts down now";
+		}
+		if (day >= LOCK_DAY) {
+			return "Locked: closes under 4 players";
+		}
+		if (visitedBefore) {
+			return day >= BadLobbyAlert.OLD_DAY ? "Bad lobby: visited and old" : "Bad lobby: visited before";
+		}
+		if (day >= BadLobbyAlert.OLD_DAY) {
+			return "Old lobby: locks on day " + LOCK_DAY;
+		}
+		return "";
+	}
+
+	/** Red for locked, closing or visited; orange for only old. */
+	public static int warningColor(String warning) {
+		return warning.startsWith("Old") ? 0xFFFFAA00 : 0xFFFF5555;
+	}
+
 	/** Day N of this lobby's clock, or -1 when not known yet. */
 	public static long currentDay() {
 		return currentDay;
@@ -74,11 +107,11 @@ public final class LobbyDay {
 		long day = worldTime / 24000L;
 		currentDay = day;
 		int pct = (int) ((worldTime % 24000L) * 100L / 24000L);
-		dayLine = "☀ Day " + day + " (" + pct + "%)";
+		dayLine = "☀ Day " + day + " / " + CLOSE_DAY + " (" + pct + "%)";
 		lobbyLine = "Lobby " + fmtHms(Math.max(0L, now - joinAtMs));
 	}
 
-	/** "☀ Day 123 (45%)" ("" when unknown). */
+	/** "☀ Day 17 / 35 (45%)" ("" when unknown). */
 	public static String displayDay() {
 		return dayLine;
 	}

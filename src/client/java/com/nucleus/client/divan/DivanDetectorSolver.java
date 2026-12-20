@@ -207,7 +207,11 @@ public final class DivanDetectorSolver {
 		tickCounter = 0;
 	}
 
+	/** True once the "chest found" sound played for this treasure. */
+	private static boolean announced = false;
+
 	private static void resetHunt() {
+		announced = false;
 		PREDICTED.clear();
 		VISIBLE.clear();
 		READINGS.clear();
@@ -643,6 +647,15 @@ public final class DivanDetectorSolver {
 		}
 		if (nearest != null) {
 			lastRealSpot = nearest;
+		}
+		// The first marker for this treasure appeared: one sound per
+		// treasure, as soon as the boxes show (usually two or three possible
+		// spots at first, narrowing to one as you get close).
+		if (!VISIBLE.isEmpty() && !announced) {
+			announced = true;
+			if (com.nucleus.NucleusMod.CONFIG.divanFoundSound && com.nucleus.NucleusMod.CONFIG.divanChestEnabled) {
+				com.nucleus.client.runs.ObjectiveSounds.playChestFound(false);
+			}
 		}
 	}
 

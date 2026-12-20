@@ -94,11 +94,6 @@ public final class BalTimerHud implements HudElement {
 		float[] scales = HudText.ones(lines.length);
 		int x = NucleusMod.CONFIG.balTimerX;
 		int y = NucleusMod.CONFIG.balTimerY;
-		int maxX = Math.max(0, client.getWindow().getGuiScaledWidth() - 90);
-		int maxY = Math.max(0, client.getWindow().getGuiScaledHeight() - 20);
-		x = Math.min(Math.max(0, x), maxX);
-		y = Math.min(Math.max(0, y), maxY);
-
 		float s = NucleusMod.CONFIG.balTimerScale;
 		if (s < 0.5f || s > 3.0f) {
 			s = 1.0f;
@@ -106,6 +101,8 @@ public final class BalTimerHud implements HudElement {
 		int pad = 3;
 		int textW = (int) Math.ceil(HudText.width(client.font, lines, scales));
 		int textH = (int) HudText.contentHeight(lines, scales) - 1;
+		x = HudText.clamp(x, textW, pad, s, client.getWindow().getGuiScaledWidth());
+		y = HudText.clamp(y, textH, pad, s, client.getWindow().getGuiScaledHeight());
 		var pose = gfx.pose();
 		pose.pushMatrix();
 		pose.translate((float) x, (float) y);

@@ -60,6 +60,31 @@ import com.nucleus.client.waypoints.Waypoints;
 import com.nucleus.client.waypoints.WorldChangeWatcher;
 
 public class NucleusClient implements ClientModInitializer {
+	/** When the last Metal Detector find line was hidden (its "PICK IT UP!" follows). */
+	private static volatile long lastHiddenFindMs = 0L;
+	/**
+	 * An info HUD that steps aside while a menu is open (inventory, chests,
+	 * any screen but chat) when "Hide HUDs in menus" is on, so it doesn't
+	 * sit on top of other mods' menu overlays, and while the player list
+	 * (Tab) is held when "Hide HUDs on the player list" is on.
+	 */
+	private static net.fabricmc.fabric.api.client.rendering.v1.hud.HudElement hiddenInMenus(
+		net.fabricmc.fabric.api.client.rendering.v1.hud.HudElement hud) {
+		return (gfx, delta) -> {
+			Minecraft mc = Minecraft.getInstance();
+			if (NucleusMod.CONFIG.hideHudsOnTab && mc.options.keyPlayerList.isDown()) {
+				return;
+			}
+			if (NucleusMod.CONFIG.hideHudsInMenus) {
+				var screen = mc.gui.screen();
+				if (screen != null && !(screen instanceof net.minecraft.client.gui.screens.ChatScreen)) {
+					return;
+				}
+			}
+			hud.extractRenderState(gfx, delta);
+		};
+	}
+
 	@Override
 	public void onInitializeClient() {
 		ModKeybinds.register();
@@ -84,6 +109,30 @@ public class NucleusClient implements ClientModInitializer {
 			DropPrices.refreshIfStale();
 		});
 
+		// "Hide Metal Detector finds": the line was already read by the
+		// packet hook (locator, sounds, stats), so hiding only skips showing it.
+		ClientReceiveMessageEvents.ALLOW_GAME.register((message, overlay) -> {
+			if (overlay || !NucleusMod.CONFIG.hideDetectorFinds) {
+				return true;
+			}
+			try {
+				dispatchGameMessage(message.getString());
+				String stripped = HollowsDetector.stripFormatting(message.getString());
+				long now = System.currentTimeMillis();
+				if (ChatLines.isDetectorFind(stripped)) {
+					lastHiddenFindMs = now;
+					return false;
+				}
+				// The "PICK IT UP!" line that comes with a find.
+				// Alone on its line it's always the detector's; inside a longer
+				// line (pet drops) only right after a find.
+				boolean alone = stripped.trim().equalsIgnoreCase("pick it up!");
+				return !(ChatLines.isPickItUp(stripped) && (alone || now - lastHiddenFindMs < 3000));
+			} catch (Exception ex) {
+				NucleusLog.ignored(ex);
+				return true;
+			}
+		});
 		ClientReceiveMessageEvents.GAME.register((message, overlay) -> {
 			if (overlay) {
 				return;
@@ -141,15 +190,17 @@ public class NucleusClient implements ClientModInitializer {
 			}
 		});
 		Achievements.migrateOldAchievements();
-		HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(NucleusMod.MOD_ID, "bal-timer"), BalTimerHud.INSTANCE);
+		HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(NucleusMod.MOD_ID, "bal-timer"), hiddenInMenus(BalTimerHud.INSTANCE));
 		HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(NucleusMod.MOD_ID, "jackpot"), JackpotHud.INSTANCE);
-		HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(NucleusMod.MOD_ID, "speedrun"), SpeedrunHud.INSTANCE);
-		HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(NucleusMod.MOD_ID, "lobby-day"), LobbyDayHud.INSTANCE);
-		HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(NucleusMod.MOD_ID, "scavenger"), ScavengerHud.INSTANCE);
-		HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(NucleusMod.MOD_ID, "profit"), ProfitHud.INSTANCE);
-		HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(NucleusMod.MOD_ID, "terror-stacks"), TerrorStacksHud.INSTANCE);
-		HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(NucleusMod.MOD_ID, "rngdle"), RngdleHud.INSTANCE);
-		HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(NucleusMod.MOD_ID, "alerts"), AlertHud.INSTANCE);
+		HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(NucleusMod.MOD_ID, "speedrun"), hiddenInMenus(SpeedrunHud.INSTANCE));
+		HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(NucleusMod.MOD_ID, "lobby-day"), hiddenInMenus(LobbyDayHud.INSTANCE));
+		HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(NucleusMod.MOD_ID, "scavenger"), hiddenInMenus(ScavengerHud.INSTANCE));
+		HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(NucleusMod.MOD_ID, "profit"), hiddenInMenus(ProfitHud.INSTANCE));
+		HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(NucleusMod.MOD_ID, "rng"), hiddenInMenus(com.nucleus.client.runs.RngHud.INSTANCE));
+		HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(NucleusMod.MOD_ID, "run_goal"), hiddenInMenus(com.nucleus.client.runs.RunGoal.INSTANCE));
+		HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(NucleusMod.MOD_ID, "terror-stacks"), hiddenInMenus(TerrorStacksHud.INSTANCE));
+		HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(NucleusMod.MOD_ID, "rngdle"), hiddenInMenus(RngdleHud.INSTANCE));
+		HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(NucleusMod.MOD_ID, "alerts"), hiddenInMenus(AlertHud.INSTANCE));
 		HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(NucleusMod.MOD_ID, "dye"), DyeHud.INSTANCE);
 		HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(NucleusMod.MOD_ID, "bal-pet"), BalPetDrop.INSTANCE);
 
@@ -249,6 +300,8 @@ public class NucleusClient implements ClientModInitializer {
 		TempleAutoPlace.tick(client);
 		NpcTradeWatch.tick(client);
 		DivanDetectorSolver.tick(client);
+		com.nucleus.client.divan.DetectorMute.tick(client);
+		com.nucleus.client.runs.RngMeter.tick(client);
 		// No outside-GUI text besides waypoints + timers + jackpot by design.
 	}
 }

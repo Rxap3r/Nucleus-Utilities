@@ -32,7 +32,8 @@ public final class SpeedrunHud implements HudElement {
 
 	@Override
 	public void extractRenderState(GuiGraphicsExtractor gfx, DeltaTracker deltaTracker) {
-		if (!HollowsDetector.isInCrystalHollows()) {
+		// Outside the Hollows only while a run waits for you to come back.
+		if (!HollowsDetector.isInCrystalHollows() && SpeedrunManager.awaySecondsLeft() < 0) {
 			return;
 		}
 		if (JackpotAnimation.cinematicActive()) {
@@ -59,13 +60,21 @@ public final class SpeedrunHud implements HudElement {
 			int headColor = head == null ? 0xFFFFFFFF : withFullAlpha(SpeedrunStore.colorOf(head));
 			line1 = "Run " + SpeedrunStore.fmt(SpeedrunManager.liveMs())
 				+ " (" + SpeedrunManager.splitIdx() + "/" + SpeedrunManager.runOrder().size() + ")"
-				+ (SpeedrunManager.afkPaused() ? " [AFK]" : "");
+				+ (SpeedrunManager.awayClockPaused() ? " [PAUSED]" : SpeedrunManager.afkPaused() ? " [AFK]" : "");
 			line2 = "-> " + headName;
 			color1 = 0xFFFFFFFF;
 			color2 = headColor;
+			int away = SpeedrunManager.awaySecondsLeft();
+			if (away >= 0) {
+				line2 = "Back to the Hollows in " + away + "s";
+				color2 = 0xFFFFAA33;
+			}
 		} else {
-			line1 = "Run " + SpeedrunStore.fmt(SpeedrunManager.finishedTotalMs()) + " done!";
-			color1 = 0xFF55FF55;
+			boolean incomplete = SpeedrunManager.finishedIncomplete() != null;
+			line1 = "Run " + SpeedrunStore.fmt(SpeedrunManager.finishedTotalMs()) + (incomplete ? " (incomplete)" : " done!");
+			color1 = incomplete ? 0xFFFFC040 : 0xFF55FF55;
+			line2 = "Next: first crystal";
+			color2 = 0xFF888888;
 		}
 
 		String best = null;

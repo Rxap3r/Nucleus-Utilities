@@ -13,11 +13,24 @@ the whole bundle.
   presets (default, rare drops only, every drop), a short-reveal option, and
   the quick-spin key skips the wheel or the reveal.
 - **Wheel stats**: every real spin is saved: total won, biggest win, spins
-  per drop and the latest 200 spins (Jackpot wheel tab, or `/nut wheelstats`).
+  per drop and the latest 200 spins (Jackpot wheel settings, or `/nut wheelstats`).
 - **Profit tracking**: every bundle is priced from the Bazaar and auction BIN
-  prices, and Run History shows your most profitable runs and bundle loot.
-  A movable **profit HUD** in the Crystal Hollows shows this session's profit,
-  runs and profit per hour.
+  prices, and Run History shows your most profitable runs and bundle loot,
+  total loot minus costs, a profit-per-day chart and weekly totals, and can
+  export everything as a CSV file. A movable **profit HUD** in the Crystal
+  Hollows shows this session's loot value, costs, profit, runs and profit per
+  hour. The **drops page** (`/nut session`) adds up every drop for this
+  session or all time, and lets you set your own price for an item. Its
+  **Luck** view puts your drops next to the bundle's official odds over the
+  same runs (got, expected, how lucky, "1 in N runs") and shows your bundle
+  value against an average bundle. The **RNG meter tracker** follows your
+  Crystal Nucleus RNG meter (synced when you open Hypixel's RNG Meter menu,
+  then +1,000 XP per run): selected drop, or a goal drop you save XP for
+  without selecting it, with progress and runs left on the profit HUD, its
+  own RNG meter HUD and in `/nut rng`. Coins
+  per hour also count the time to farm each run's set of Scavenged tools
+  (measured, or your own time).
+  A **run goal** HUD ("7 / 10 runs" with a bar) tracks a daily target.
 - **Run checklist and guide** (press `J`, or `/nut checklist` and
   `/nut guide`): a live checklist of what a run needs from your inventory
   (Goblin Egg, robot parts or a Precursor Apparatus, Jungle Key, Mole pet)
@@ -26,10 +39,16 @@ the whole bundle.
   step, and killing Bal with Wither Cloak, Terminator and Terror armor.
   Put your own guide in `config/nucleus/guide.txt` to replace it.
 - **Speedrun timer** with automatic splits, a splits HUD and full run history.
+  It starts at the first crystal you pick up and ends on the 5th placement,
+  then waits for the next run's first crystal (or start it by hand with
+  `/nut start` or a key). Crystals you already have are skipped, and a run
+  survives a warp out if you're back within a minute (setting).
 - **Temple waypoints** (hotkey) for the jungle etherwarp and cheese, and
   custom waypoints per lobby that come back when you rejoin.
 - **Bal timer**: tracks when Bal can respawn.
-- **Lobby day** display and a warning for old or already-visited lobbies.
+- **Lobby day** display ("Day 17 / 35": lobbies lock on day 19 and shut
+  down by day 35) that also says when the lobby is old, already visited,
+  locked or closing, plus a warning on joining such a lobby.
 - **Alerts** for the wrong pet or running low on tools, and a tools/hour
   tracker.
 - Fun **achievements** to keep you on the grind.
@@ -62,9 +81,20 @@ heads and always look right).
 | `/nut checklist` | Pre-run checklist (also the `J` key) |
 | `/nut guide` | Guide to fast Nucleus runs and routes |
 | `/nut wheelstats` | Wheel Stats (spins, biggest win, latest spins) |
+| `/nut rng` | Your Crystal Nucleus RNG meter: selected drop, XP, runs and hours left, current odds boost |
+| `/nut session` (or `/nut drops`) | Every drop this session or all time: amount, drop rate, value, luck vs. the official odds; set your own prices |
 | `/nut profit reset` | Start a new session for the profit HUD |
+| `/nut start` | Start (or restart) the run timer by hand |
 | `/nut stop` | Cancel the current run |
-| `/nut safe` | Toggle safe mode (blocks every `/warp` except `/warp nucleus`) |
+| `/nut safe [on\|off]` | Toggle SAFE MODE (blocks every `/warp` except `/warp nucleus`); says whether it's now on or off |
+| `/nut waypoints [on\|off]` | Open the waypoint settings, or show/hide all waypoints at once |
+| `/nut alerts [on\|off]` | Open the HUD page (where the bad lobby alert is), or turn all alerts on/off at once |
+| `/nut hud` | Move and resize the HUD elements (right-click one for its settings) |
+| `/nut wheel` | Jackpot wheel settings |
+| `/nut sounds` | The run sound (on the Run timer page) |
+| `/nut timer` | Run timer settings |
+| `/nut themes` | Menu themes and holiday effects |
+| `/nut achievements` | Your achievements |
 | `/nut sync` | Take your run count from Hypixel's achievement menu |
 | `/nut debug` | What the mod sees right now (for bug reports) |
 | `/nut debug unlockThemes` | Testing: open every menu theme until the game closes |
@@ -100,7 +130,8 @@ jumps the wheel to its last second, and during the reveal it skips the rest.
   MODE), `runs` (run timer, Run History, profit and prices, checklist and
   guide), `bal`, `divan`, `waypoints`, `jackpot` (the wheel), `sound` (synth
   and audio output), `rngdle`, `achievements`, `settings` (the settings
-  screen, one class per tab on `SettingsTabs`), `ui` (shared widgets, menu
+  screen: section builders layered on `SettingsTabs`, put together per tab
+  in `SettingsScreen`), `ui` (shared widgets, menu
   theme and title) and `mixin`. The entry point, commands, keybinds and chat
   helpers sit at the top. Saved settings and runs are in `com.nucleus`.
 - Changes per version: [CHANGELOG.md](CHANGELOG.md). Ideas and planned
@@ -116,11 +147,20 @@ include them when reporting a bug.
 
 This mod only shows information and plays sounds. It never clicks, moves,
 aims, sends chat or commands for you, and it doesn't change how your client
-talks to the server. Features that could look like ESP are built to stay
-inside the rules:
+talks to the server. It never reveals what the game hides: no outlines or
+lines through walls on players, mobs, NPCs or hidden loot.
 
-- NPC highlights and the Divan chest locator are off by default, have no
-  tracer lines, and are hidden behind blocks like normal blocks.
+- Waypoints can show through walls, because they mark spots you found or
+  worked out yourself.
+- The Divan chest locator works out the chest from the Metal Detector's
+  distance readings (what the game tells you), like a waypoint. Its line from
+  the crosshair and through-walls box are on by default; both can be turned
+  off in Crystals → Jade. The locator itself is off by default. It plays a
+  sound (your choice) once it has found the chest.
+- Quest NPC highlights (Yolkar, Professor Robot, the Keepers, the Door
+  Guardians) are off by default and have no lines. When on, their boxes
+  show through walls, since every player knows where these NPCs stand; turn
+  that off with "NPC boxes through walls".
 - Temple waypoints are placed by hotkey by default. The automatic mode
   (detecting the Door Guardians) is off by default.
 - "Mute metal detector" only stops the ding from playing in your own sound
@@ -128,6 +168,30 @@ inside the rules:
 
 Using any mod on Hypixel is at your own risk. See Hypixel's
 [Allowed Modifications](https://support.hypixel.net/hc/en-us/articles/6472550754962/).
+
+## History
+
+NUT started in September 2026 as a fork of **Mado's Nucleus Utilities**
+(CC0): temple waypoints, a Bal timer, the jackpot wheel, a basic run timer
+and achievements, configured with `/madobrick`.
+
+Since then it has been audited (no malware), rebuilt and grown into its own
+mod under **XReap3r** ([Rxap3r](https://github.com/Rxap3r)). The main steps:
+
+- **3.0.0** (2026-12-18): new name (NUT), Minecraft 26.2, rule-safe
+  features, clearer settings with hover help, the run checklist and guide,
+  profit tracking (profit HUD, drops page, your own prices, Run History
+  summary and CSV export), wheel stats, themes and sound packs, the HUD
+  editor, shortcut commands and holiday effects.
+- **3.1.0** (coming): a run timer that starts at the first crystal and
+  survives warping out, skips crystals you already have and flags
+  impossible runs; coins per hour that counts tool farming; a clearer Divan
+  chest locator (line, through walls, found sound); fairer wheel power,
+  luck and border hovers; tidier settings in 12 sections, with a tab for
+  each crystal.
+
+Every change since 3.0.0 is listed in [CHANGELOG.md](CHANGELOG.md), and the
+full dated record is the repository's commit history.
 
 ## License
 

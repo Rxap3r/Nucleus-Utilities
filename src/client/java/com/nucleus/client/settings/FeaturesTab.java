@@ -26,7 +26,8 @@ import com.nucleus.client.ui.MenuSeason;
 import com.nucleus.client.ui.UiKit;
 
 /**
- * Features tab of the config menu. One layer of the {@link SettingsScreen}
+ * Section builders for HUD, Alerts &amp; SAFE MODE, Crystals, Quest NPCs, Themes
+ * and Extras. One layer of the {@link SettingsScreen}
  * chain: SettingsTabs (shared helpers) &lt;- Speedrun &lt;- Waypoints &lt;- Features
  * &lt;- Gambling &lt;- Sounds &lt;- SettingsScreen (navigation, input, saving).
  */
@@ -40,13 +41,9 @@ public abstract class FeaturesTab extends WaypointsTab {
 		super(title);
 	}
 
-	void buildFeaturesTab(int cx, int startY) {
-		int y = startY;
+	/** Crystals page, Jade tab: the Divan chest locator, the tool tracker, its alerts and sounds. */
+	int buildJadeRows(int cx, int y) {
 		int rowH = 22;
-
-		// --- Mines of Divan (tool solver + tools tracker) ---
-		catMinesY = y;
-		y += 14;
 
 		UiKit.NToggle divanChestBox = UiKit.NToggle.builder(Component.literal("Divan chest locator"), this.font)
 			.pos(cx - 150, y).selected(NucleusMod.CONFIG.divanChestEnabled)
@@ -57,7 +54,7 @@ public abstract class FeaturesTab extends WaypointsTab {
 				}
 				NucleusMod.CONFIG.save();
 			}).build();
-		tip(divanChestBox, "Works out where the buried treasure chest is\nfrom the Metal Detector's distance readings\nand marks it. Hides behind blocks (rule-safe).");
+		tip(divanChestBox, "Works out where the buried treasure chest is\nfrom the Metal Detector's distance readings\nand marks it.");
 		addRenderableWidget(divanChestBox);
 		y += rowH;
 
@@ -71,6 +68,93 @@ public abstract class FeaturesTab extends WaypointsTab {
 		addRenderableWidget(divanTextBox);
 		y += rowH;
 
+		UiKit.NToggle divanTracerBox = UiKit.NToggle.builder(Component.literal("Line to the chest"), this.font)
+			.pos(cx - 150, y).selected(NucleusMod.CONFIG.divanTracer)
+			.onValueChange((box, val) -> {
+				NucleusMod.CONFIG.divanTracer = val;
+				NucleusMod.CONFIG.save();
+			}).build();
+		tip(divanTracerBox, "Draws a line from your crosshair to the\nmarked chest, so you can find it from afar.");
+		addRenderableWidget(divanTracerBox);
+		y += rowH;
+
+		UiKit.NToggle divanWallsBox = UiKit.NToggle.builder(Component.literal("Show chest through walls"), this.font)
+			.pos(cx - 150, y).selected(NucleusMod.CONFIG.divanThroughWalls)
+			.onValueChange((box, val) -> {
+				NucleusMod.CONFIG.divanThroughWalls = val;
+				NucleusMod.CONFIG.save();
+			}).build();
+		tip(divanWallsBox, "The chest's box, line and label show\nthrough blocks. Off: they hide behind\nblocks like normal blocks.");
+		addRenderableWidget(divanWallsBox);
+		y += rowH;
+
+		UiKit.NToggle divanSoundBox = UiKit.NToggle.builder(Component.literal("Sound when the chest is found"), this.font)
+			.pos(cx - 150, y).selected(NucleusMod.CONFIG.divanFoundSound)
+			.onValueChange((box, val) -> {
+				NucleusMod.CONFIG.divanFoundSound = val;
+				NucleusMod.CONFIG.save();
+			}).build();
+		tip(divanSoundBox, "Plays a sound as soon as the locator\nmarks the chest, once per treasure.\nVolume: the slider below.");
+		addRenderableWidget(divanSoundBox);
+		y += rowH;
+
+		EditBox divanSoundIdBox = new UiKit.NEditBox(this.font, cx - 150, y + 1, 218, 18, Component.literal("Chest found sound"));
+		divanSoundIdBox.setMaxLength(80);
+		divanSoundIdBox.setValue(NucleusMod.CONFIG.divanFoundSoundId);
+		divanSoundIdBox.setHint(Component.literal("minecraft:block.note_block.pling"));
+		divanSoundIdBox.setResponder(text -> {
+			String v = text.trim();
+			NucleusMod.CONFIG.divanFoundSoundId = v.isEmpty() ? "minecraft:block.note_block.pling" : v;
+			NucleusMod.CONFIG.save();
+		});
+		tip(divanSoundIdBox, "Which Minecraft sound plays, by its id,\nfor example minecraft:entity.player.levelup.\nEmpty: the note block pling.");
+		addRenderableWidget(divanSoundIdBox);
+		Button divanSoundPreview = UiKit.NButton.create(Component.literal("Preview"), btn ->
+			com.nucleus.client.runs.ObjectiveSounds.playChestFound(true))
+			.pos(cx + 72, y).size(78, 20).build();
+		tip(divanSoundPreview, "Hear the chest found sound right now.");
+		addRenderableWidget(divanSoundPreview);
+		y += rowH;
+
+		UiKit.NToggle divanCustomBox = UiKit.NToggle.builder(Component.literal("Custom sound file"), this.font)
+			.pos(cx - 150, y).selected(NucleusMod.CONFIG.divanFoundCustomEnabled)
+			.onValueChange((box, val) -> {
+				NucleusMod.CONFIG.divanFoundCustomEnabled = val;
+				NucleusMod.CONFIG.save();
+			}).build();
+		tip(divanCustomBox, "Play your own .wav file as the chest\nfound sound instead of the Minecraft\nsound above.");
+		addRenderableWidget(divanCustomBox);
+		y += rowH;
+
+		EditBox divanPathBox = new UiKit.NEditBox(this.font, cx - 150, y + 1, 218, 18, Component.literal("Chest sound file"));
+		divanPathBox.setMaxLength(260);
+		divanPathBox.setValue(NucleusMod.CONFIG.divanFoundCustomPath);
+		divanPathBox.setHint(Component.literal("C:\\...\\sound.wav"));
+		divanPathBox.setResponder(text -> {
+			NucleusMod.CONFIG.divanFoundCustomPath = text.trim();
+			NucleusMod.CONFIG.save();
+		});
+		tip(divanPathBox, "Path to your .wav file.");
+		addRenderableWidget(divanPathBox);
+		Button divanBrowse = UiKit.NButton.create(Component.literal("Browse..."), btn -> {
+			com.nucleus.client.runs.ObjectiveSounds.browseWavAsync(picked -> {
+				divanPathBox.setValue(picked);
+				NucleusMod.CONFIG.divanFoundCustomPath = picked;
+				NucleusMod.CONFIG.divanFoundCustomEnabled = true;
+				divanCustomBox.setSelected(true);
+				NucleusMod.CONFIG.save();
+			});
+		}).pos(cx + 72, y).size(78, 20).build();
+		tip(divanBrowse, "Pick a .wav file from your computer. The picker opens in its own window; the game keeps running.");
+		addRenderableWidget(divanBrowse);
+		y += rowH;
+
+		IntSlider divanVolumeSlider = new IntSlider(cx - 150, y, 300, "Chest found volume", 0, 200,
+			NucleusMod.CONFIG.divanFoundSoundVolume, "%", v -> NucleusMod.CONFIG.divanFoundSoundVolume = v);
+		tip(divanVolumeSlider, "How loud the chest found sound plays,\nonly this sound. 0% silences it.");
+		addRenderableWidget(divanVolumeSlider);
+		y += rowH;
+
 		UiKit.NToggle divanMuteBox = UiKit.NToggle.builder(Component.literal("Mute metal detector"), this.font)
 			.pos(cx - 150, y).selected(NucleusMod.CONFIG.divanMuteDetector)
 			.onValueChange((box, val) -> {
@@ -79,6 +163,16 @@ public abstract class FeaturesTab extends WaypointsTab {
 			}).build();
 		tip(divanMuteBox, "Silences the Metal Detector's beeping\nwhile you hold it. Only on your side.");
 		addRenderableWidget(divanMuteBox);
+		y += rowH;
+
+		UiKit.NToggle hideFindsBox = UiKit.NToggle.builder(Component.literal("Hide Metal Detector finds in chat"), this.font)
+			.pos(cx - 150, y).selected(NucleusMod.CONFIG.hideDetectorFinds)
+			.onValueChange((box, val) -> {
+				NucleusMod.CONFIG.hideDetectorFinds = val;
+				NucleusMod.CONFIG.save();
+			}).build();
+		tip(hideFindsBox, "Hides the \"You found ... with your Metal\nDetector!\" chat lines. The mod still\nreads them (locator, sounds, stats).");
+		addRenderableWidget(hideFindsBox);
 		y += rowH;
 
 		UiKit.NToggle scavengerBox = UiKit.NToggle.builder(Component.literal("Tool farming tracker"), this.font)
@@ -101,6 +195,528 @@ public abstract class FeaturesTab extends WaypointsTab {
 		addRenderableWidget(trackRateButton);
 		y += rowH;
 
+		divanChestColorButton = dropdownButton(cx - 150, y, 300, "divanColor",
+			divanChestColorLabel(NucleusMod.CONFIG.divanChestColor), "Colour of the treasure chest marker.");
+		y += rowH;
+		y = dropdownList(cx, y, "divanColor", colorChoices(), String.valueOf(NucleusMod.CONFIG.divanChestColor),
+			v -> NucleusMod.CONFIG.divanChestColor = Integer.parseInt(v));
+
+		subLabel(y, "Tool farming in coins per hour");
+		y += 13;
+		UiKit.NToggle farmBox = UiKit.NToggle.builder(Component.literal("Count tool farming in coins/hour"), this.font)
+			.pos(cx - 150, y).selected(NucleusMod.CONFIG.profitCountsToolFarming)
+			.onValueChange((box, val) -> {
+				NucleusMod.CONFIG.profitCountsToolFarming = val;
+				NucleusMod.CONFIG.save();
+			}).build();
+		tip(farmBox, "Every run uses one set of Scavenged\ntools, and farming it takes time too.\nOn: coins per hour (Run History, profit\nHUD, /nut runs) adds one set's farming\ntime to every run. Measured in the\nMines of Divan outside runs, or type\nyour own time below.");
+		addRenderableWidget(farmBox);
+		y += rowH;
+
+		EditBox setTimeBox = new UiKit.NEditBox(this.font, cx - 150, y + 1, 168, 18, Component.literal("Time per tool set"));
+		setTimeBox.setMaxLength(10);
+		setTimeBox.setValue(NucleusMod.CONFIG.toolSetSeconds > 0 ? minSecTyped(NucleusMod.CONFIG.toolSetSeconds) : "");
+		setTimeBox.setHint(Component.literal(measuredSetHint()));
+		setTimeBox.setResponder(text -> {
+			Integer sec = com.nucleus.client.runs.RunProfit.parseSetSeconds(text);
+			setTimeBox.setTextColor(sec == null ? 0xFFFF5555 : 0xFFFFFFFF);
+			if (sec != null && sec != NucleusMod.CONFIG.toolSetSeconds) {
+				NucleusMod.CONFIG.toolSetSeconds = sec;
+				NucleusMod.CONFIG.save();
+			}
+		});
+		tip(setTimeBox, "Your own time to farm one full set\nof the four Scavenged tools, like\n4:30 or 5m. Leave it empty to use\nyour measured average: farming time\nper 4 tools picked up, saved for good\n(needs 4 tools farmed with this version).");
+		addRenderableWidget(setTimeBox);
+		Button measuredButton = UiKit.NButton.create(Component.literal("Use measured"), btn -> {
+			setTimeBox.setValue("");
+		}).pos(cx + 22, y).size(128, 20).build();
+		tip(measuredButton, "Clear your own time and use\nthe measured average:\n" + measuredSetHint().replace("Measured: ", "") + ".");
+		addRenderableWidget(measuredButton);
+		y += rowH;
+
+		subLabel(y, "Alerts");
+		y += 13;
+		UiKit.NToggle lowToolsBox = UiKit.NToggle.builder(Component.literal("Low Scavenged tools alert"), this.font)
+			.pos(cx - 150, y).selected(NucleusMod.CONFIG.lowToolsAlertEnabled)
+			.onValueChange((box, val) -> {
+				NucleusMod.CONFIG.lowToolsAlertEnabled = val;
+				NucleusMod.CONFIG.save();
+			}).build();
+		tip(lowToolsBox, "Warns when you're about to run out\nof Scavenged tools for the Jade Crystal.");
+		addRenderableWidget(lowToolsBox);
+		y += rowH;
+
+		subLabel(y, "Run-step sounds");
+		y += 13;
+		y = addTriggerRow(cx, y, "Keeper tool returned", "tool",
+			NucleusMod.CONFIG.soundTool,
+			"Sound for each scavenged tool handover.");
+		y = addTriggerRow(cx, y, "Divan treasure chest", "chest",
+			NucleusMod.CONFIG.soundChest,
+			"Sound for opening a Mines of Divan treasure chest.");
+
+		return y;
+	}
+
+	/** Hollows tab, "Quest NPCs": boxes around the NPCs you hand items to. */
+	int buildQuestNpcRows(int cx, int y) {
+		int rowH = 22;
+		subLabel(y, "Quest NPCs");
+		y += 13;
+
+		UiKit.NToggle mobBox = UiKit.NToggle.builder(Component.literal("Highlight quest NPCs"), this.font)
+			.pos(cx - 150, y).selected(NucleusMod.CONFIG.mobHighlightEnabled)
+			.onValueChange((box, val) -> {
+				NucleusMod.CONFIG.mobHighlightEnabled = val;
+				NucleusMod.CONFIG.save();
+				// Its other settings only show while it's on.
+				scrollMemory.put(sectionKey(), moreScroll);
+				rebuildWidgets();
+			}).build();
+		tip(mobBox, "Boxes around the NPCs you hand items to:\nKing Yolkar, Professor Robot, the Keepers\nand the Door Guardians. Remembered per lobby.");
+		addRenderableWidget(mobBox);
+		y += rowH;
+		if (!NucleusMod.CONFIG.mobHighlightEnabled) {
+			return y;
+		}
+
+		UiKit.NToggle npcWallsBox = UiKit.NToggle.builder(Component.literal("NPC boxes through walls"), this.font)
+			.pos(cx - 150, y).selected(NucleusMod.CONFIG.npcThroughWalls)
+			.onValueChange((box, val) -> {
+				NucleusMod.CONFIG.npcThroughWalls = val;
+				NucleusMod.CONFIG.save();
+			}).build();
+		tip(npcWallsBox, "The quest NPC boxes show through blocks.\nOff: they hide behind blocks like normal\nblocks.");
+		addRenderableWidget(npcWallsBox);
+		y += rowH;
+
+		Button mobClearButton = UiKit.NButton.create(Component.literal("Forget NPC spots"), btn -> {
+			NpcMarkers.clear();
+			ModChat.chat(Minecraft.getInstance(), Component.literal("§b[NUT] §7Quest NPC spots forgotten for this lobby."));
+		}).pos(cx - 150, y).size(300, 20).build();
+		tip(mobClearButton, "Clears the NPC positions remembered\nfor this lobby.");
+		addRenderableWidget(mobClearButton);
+		y += rowH;
+
+		return y;
+	}
+
+	/** Run tab, "Run settings": leaving a lobby, then SAFE MODE. */
+	int buildAlertsSection(int cx, int y) {
+		int rowH = 22;
+		catAlertsY = y;
+		y += 14;
+
+		subLabel(y, "When you leave a lobby");
+		y += 13;
+		y = buildLeaveRows(cx, y);
+
+		subLabel(y, "Warp blocking");
+		y += 13;
+		UiKit.NToggle safeBox = UiKit.NToggle.builder(Component.literal("SAFE MODE"), this.font)
+			.pos(cx - 150, y).selected(NucleusMod.CONFIG.safeMode)
+			.onValueChange((box, val) -> {
+				NucleusMod.CONFIG.safeMode = val;
+				NucleusMod.CONFIG.save();
+			}).build();
+		tip(safeBox, "Blocks every /warp except /warp nucleus, so a\nstray keybind can't pull you out mid-run.\nToggle with /nut safe.");
+		addRenderableWidget(safeBox);
+		y += rowH;
+
+		UiKit.NToggle autoSafeBox = UiKit.NToggle.builder(Component.literal("Auto SAFE MODE"), this.font)
+			.pos(cx - 150, y).selected(NucleusMod.CONFIG.autoSafeMode)
+			.onValueChange((box, val) -> {
+				NucleusMod.CONFIG.autoSafeMode = val;
+				NucleusMod.CONFIG.save();
+			}).build();
+		tip(autoSafeBox, "Turns SAFE MODE on by itself once you've\nfinished a few runs in the same lobby.");
+		addRenderableWidget(autoSafeBox);
+		y += rowH;
+
+		IntSlider safeRunsSlider = new IntSlider(cx - 150, y, 300, "Runs in lobby",
+			1, 20, NucleusMod.CONFIG.autoSafeModeRuns, v -> NucleusMod.CONFIG.autoSafeModeRuns = v);
+		tip(safeRunsSlider, "How many finished runs in one lobby\nbefore SAFE MODE switches itself on.");
+		addRenderableWidget(safeRunsSlider);
+		y += rowH;
+
+		return y;
+	}
+
+	/** Run tab, "HUD": everything drawn on screen during a run. */
+	/** Seconds as "4:30" for the tool-set box. */
+	static String minSecTyped(int sec) {
+		return (sec / 60) + ":" + String.format("%02d", sec % 60);
+	}
+
+	/** The measured tool-set time, as the box's grey hint. */
+	static String measuredSetHint() {
+		int tools = NucleusMod.SPEEDRUN.toolFarmTools;
+		if (tools < com.nucleus.client.runs.RunProfit.TOOLS_PER_SET) {
+			return "Measured: needs 4 tools";
+		}
+		return "Measured: " + com.nucleus.client.runs.RunProfit.minSec(
+			NucleusMod.SPEEDRUN.toolFarmToolMs * com.nucleus.client.runs.RunProfit.TOOLS_PER_SET / tools)
+			+ " (" + tools + " tools)";
+	}
+
+	int buildHudSection(int cx, int y) {
+		int rowH = 22;
+		catBalY = y;
+		y += 14;
+
+		subLabel(y, "Lobby and alerts");
+		y += 13;
+		UiKit.NToggle lobbyDayBox = UiKit.NToggle.builder(Component.literal("Lobby age HUD"), this.font)
+			.pos(cx - 150, y).selected(NucleusMod.CONFIG.lobbyDayEnabled)
+			.onValueChange((box, val) -> {
+				NucleusMod.CONFIG.lobbyDayEnabled = val;
+				NucleusMod.CONFIG.save();
+			}).build();
+		tip(lobbyDayBox, "The lobby's day out of 35 and your time in\nit. A red or orange line warns when it's a\nbad lobby: old (day 15+), visited before,\nlocked (day 19: no new players, closes\nunder 4 players) or closing (day 35).");
+		addRenderableWidget(lobbyDayBox);
+		y += rowH;
+
+		UiKit.NToggle badLobbyBox = UiKit.NToggle.builder(Component.literal("Bad lobby alert"), this.font)
+			.pos(cx - 150, y).selected(NucleusMod.CONFIG.badLobbyAlertEnabled)
+			.onValueChange((box, val) -> {
+				NucleusMod.CONFIG.badLobbyAlertEnabled = val;
+				NucleusMod.CONFIG.save();
+			}).build();
+		tip(badLobbyBox, "Warns when you warp into a Hollows lobby you were\nalready in, or one over 14 days old (day "
+			+ BadLobbyAlert.OLD_DAY + "+).");
+		addRenderableWidget(badLobbyBox);
+		y += rowH;
+
+		UiKit.NToggle petAlertBox = UiKit.NToggle.builder(Component.literal("Wrong pet alert"), this.font)
+			.pos(cx - 150, y).selected(NucleusMod.CONFIG.petAlertEnabled)
+			.onValueChange((box, val) -> {
+				NucleusMod.CONFIG.petAlertEnabled = val;
+				NucleusMod.CONFIG.save();
+			}).build();
+		tip(petAlertBox, "Warns as soon as you're in the Mines of Divan\nor the Nucleus without a Mole out (after 3 s,\nso you can swap). Needs the Pet widget in\nthe tab list (/tab to turn it on).");
+		addRenderableWidget(petAlertBox);
+		y += rowH;
+
+		subLabel(y, "Profit and RNG meter");
+		y += 13;
+
+		UiKit.NToggle profitHudBox = UiKit.NToggle.builder(Component.literal("Profit HUD"), this.font)
+			.pos(cx - 150, y).selected(NucleusMod.CONFIG.profitHudEnabled)
+			.onValueChange((box, val) -> {
+				NucleusMod.CONFIG.profitHudEnabled = val;
+				NucleusMod.CONFIG.save();
+			}).build();
+		tip(profitHudBox, "In the Crystal Hollows: this session's loot value,\nthe costs already taken off it (Jungle Key + robot\nparts or apparatus), profit, runs and profit per hour.\nA session starts with the game; /nut profit reset\nstarts a new one. Every drop: /nut session");
+		addRenderableWidget(profitHudBox);
+		y += rowH;
+
+		UiKit.NToggle rngLineBox = UiKit.NToggle.builder(Component.literal("RNG meter on the profit HUD"), this.font)
+			.pos(cx - 150, y).selected(NucleusMod.CONFIG.rngMeterHudLine)
+			.onValueChange((box, val) -> {
+				NucleusMod.CONFIG.rngMeterHudLine = val;
+				NucleusMod.CONFIG.save();
+			}).build();
+		tip(rngLineBox, "Adds your RNG meter to the profit\nHUD: drop, % and runs left. Open\nHypixel's RNG Meter menu once to\nsync; then each run adds 1,000 XP.\nAlso: /nut rng");
+		addRenderableWidget(rngLineBox);
+		y += rowH;
+
+		UiKit.NToggle rngHudBox = UiKit.NToggle.builder(Component.literal("RNG meter HUD"), this.font)
+			.pos(cx - 150, y).selected(NucleusMod.CONFIG.rngHudEnabled)
+			.onValueChange((box, val) -> {
+				NucleusMod.CONFIG.rngHudEnabled = val;
+				NucleusMod.CONFIG.save();
+			}).build();
+		tip(rngHudBox, "Its own HUD for the RNG meter in the\nCrystal Hollows: drop, XP, % and runs\nleft. Move it with Move GUI elements.");
+		addRenderableWidget(rngHudBox);
+		y += rowH;
+
+		dropdownButton(cx - 150, y, 300, "rngGoal", rngGoalLabel(), "Which drop the RNG meter tracks. Pick one\nto follow your stored XP toward it without\nselecting it in Hypixel's menu; the mod tells\nyou in chat once you have enough.\nSelected drop: follows the menu's choice.");
+		y += rowH;
+		java.util.List<Choice> goals = new java.util.ArrayList<>();
+		for (String id : com.nucleus.client.runs.RngMeter.goalChoices()) {
+			if (id.isEmpty()) {
+				goals.add(new Choice("", Component.literal("Selected drop"),
+					"Follow the drop selected in Hypixel's menu."));
+			} else {
+				long req = com.nucleus.client.runs.RngMeter.required(id);
+				goals.add(new Choice(id, Component.literal(shortDropName(id))
+					.append(Component.literal(" " + shortXp(req)).withColor(0x888888)),
+					com.nucleus.client.runs.BundleOdds.name(id) + String.format(java.util.Locale.ROOT, ": %,d Nucleus XP", req)));
+			}
+		}
+		y = dropdownList(cx, y, "rngGoal", goals, NucleusMod.CONFIG.rngGoal == null ? "" : NucleusMod.CONFIG.rngGoal,
+			v -> NucleusMod.CONFIG.rngGoal = v);
+
+		subLabel(y, "Run goal");
+		y += 13;
+		UiKit.NToggle goalBox = UiKit.NToggle.builder(Component.literal("Run goal HUD"), this.font)
+			.pos(cx - 150, y).selected(NucleusMod.CONFIG.runGoalEnabled)
+			.onValueChange((box, val) -> {
+				NucleusMod.CONFIG.runGoalEnabled = val;
+				NucleusMod.CONFIG.save();
+			}).build();
+		tip(goalBox, "A goal for the day, like 10 runs: a small\nHUD in the Crystal Hollows shows how many\nyou've done, with a bar, and chat cheers\nwhen you reach it. Counts from midnight.");
+		addRenderableWidget(goalBox);
+		y += rowH;
+
+		IntSlider goalSlider = new IntSlider(cx - 150, y, 300, "Runs per day", 1, 50,
+			NucleusMod.CONFIG.runGoal, v -> NucleusMod.CONFIG.runGoal = v);
+		tip(goalSlider, "How many runs your goal is.");
+		addRenderableWidget(goalSlider);
+		y += rowH;
+
+		subLabel(y, "All HUDs");
+		y += 13;
+		UiKit.NToggle hideInMenusBox = UiKit.NToggle.builder(Component.literal("Hide HUDs in menus"), this.font)
+			.pos(cx - 150, y).selected(NucleusMod.CONFIG.hideHudsInMenus)
+			.onValueChange((box, val) -> {
+				NucleusMod.CONFIG.hideHudsInMenus = val;
+				NucleusMod.CONFIG.save();
+			}).build();
+		tip(hideInMenusBox, "Hides the mod's HUDs while your inventory,\na chest or any other menu is open, so they\ndon't cover other mods' menu overlays.\nChat keeps them. The wheel still plays.");
+		addRenderableWidget(hideInMenusBox);
+		y += rowH;
+
+		UiKit.NToggle hideOnTabBox = UiKit.NToggle.builder(Component.literal("Hide HUDs on the player list"), this.font)
+			.pos(cx - 150, y).selected(NucleusMod.CONFIG.hideHudsOnTab)
+			.onValueChange((box, val) -> {
+				NucleusMod.CONFIG.hideHudsOnTab = val;
+				NucleusMod.CONFIG.save();
+			}).build();
+		tip(hideOnTabBox, "Hides the mod's HUDs while you hold the\nplayer list key (Tab), so the list and\nscoreboard aren't covered. The wheel\nstill plays.");
+		addRenderableWidget(hideOnTabBox);
+		y += rowH;
+
+		IntSlider timerBgSlider = new IntSlider(cx - 150, y, 300, "HUD background", 0, 100,
+			NucleusMod.CONFIG.timerBg, "%", v -> NucleusMod.CONFIG.timerBg = v);
+		tip(timerBgSlider, "How dark the box behind the HUD text is.");
+		addRenderableWidget(timerBgSlider);
+		y += rowH;
+
+		return y;
+	}
+
+	/** Crystals page, Topaz tab: Bal. */
+	int buildTopazRows(int cx, int y) {
+		int rowH = 22;
+		UiKit.NToggle balTimerBox = UiKit.NToggle.builder(Component.literal("Bal timer"), this.font)
+			.pos(cx - 150, y).selected(NucleusMod.CONFIG.balTimerEnabled)
+			.onValueChange((box, val) -> {
+				NucleusMod.CONFIG.balTimerEnabled = val;
+				NucleusMod.CONFIG.save();
+			}).build();
+		tip(balTimerBox, "Countdown until Bal can spawn again\n(about a minute after each kill).");
+		addRenderableWidget(balTimerBox);
+		UiKit.NToggle balDetectorBox = UiKit.NToggle.builder(Component.literal("Bal state"), this.font)
+			.pos(cx + 5, y).selected(NucleusMod.CONFIG.balDetectorEnabled)
+			.onValueChange((box, val) -> {
+				NucleusMod.CONFIG.balDetectorEnabled = val;
+				NucleusMod.CONFIG.save();
+			}).build();
+		tip(balDetectorBox, (Component.literal(
+			"Adds a line to the Bal HUD: spawning, up or dead,\nread from Bal himself as soon as he loads.\n")
+			.append(Component.literal("Off by default: it shows a bit more than the game does.").withColor(0xFF5555))));
+		addRenderableWidget(balDetectorBox);
+		y += rowH;
+
+		UiKit.NToggle terrorStacksBox = UiKit.NToggle.builder(Component.literal("Terror stacks HUD"), this.font)
+			.pos(cx - 150, y).selected(NucleusMod.CONFIG.terrorStacksEnabled)
+			.onValueChange((box, val) -> {
+				NucleusMod.CONFIG.terrorStacksEnabled = val;
+				NucleusMod.CONFIG.save();
+			}).build();
+		tip(terrorStacksBox, "Shows your Terror armor's Hydra Strike stacks\nbig on screen. Useful for timing Wither Cloak on Bal.");
+		addRenderableWidget(terrorStacksBox);
+		y += rowH;
+
+		subLabel(y, "Run-step sounds");
+		y += 13;
+		y = addTriggerRow(cx, y, "Bal defeated", "bal",
+			NucleusMod.CONFIG.soundBal,
+			"Sound for the Bal kill.");
+		return y;
+	}
+
+	/** Crystals page, Amber tab: King Yolkar. */
+	int buildAmberRows(int cx, int y) {
+		subLabel(y, "Run-step sounds");
+		y += 13;
+		y = addTriggerRow(cx, y, "King's Scent received", "yolkar",
+			NucleusMod.CONFIG.soundYolkar,
+			"Sound for the foul stench handover.");
+		return y;
+	}
+
+	/** Crystals page, Sapphire tab: Professor Robot. */
+	int buildSapphireRows(int cx, int y) {
+		int rowH = 22;
+		UiKit.NToggle apparatusBox = UiKit.NToggle.builder(Component.literal("I hand in a Precursor Apparatus"), this.font)
+			.pos(cx - 150, y).selected(NucleusMod.CONFIG.nucleusUsesApparatus)
+			.onValueChange((box, val) -> {
+				NucleusMod.CONFIG.nucleusUsesApparatus = val;
+				NucleusMod.CONFIG.save();
+			}).build();
+		tip(apparatusBox, "Run profit takes off one Precursor Apparatus\ninstead of the six robot parts. Same switch\nas in Run History.");
+		addRenderableWidget(apparatusBox);
+		y += rowH;
+
+		subLabel(y, "Run-step sounds");
+		y += 13;
+		y = addTriggerRow(cx, y, "Apparatus delivered", "apparatus",
+			NucleusMod.CONFIG.soundApparatus,
+			"Sound for giving Robot the apparatus or parts.");
+		return y;
+	}
+
+	/** Hollows tab, "Crystals": a tab row with the five crystals, then the open crystal's settings. */
+	int buildCrystalsSection(int cx, int y) {
+		catCrystalsY = y;
+		y += 14;
+		// General first, then the five crystals; each tab as wide as its name.
+		int[] order = { GENERAL, 0, 1, 2, 3, 4 };
+		int gap = 2;
+		int textSum = 0;
+		for (int idx : order) {
+			textSum += this.font.width(tabName(idx));
+		}
+		int spare = 300 - gap * (order.length - 1) - textSum;
+		int x = cx - 150;
+		for (int k = 0; k < order.length; k++) {
+			final int idx = order[k];
+			int w = this.font.width(tabName(idx)) + spare / order.length;
+			if (k == order.length - 1) {
+				w = cx + 150 - x;
+			}
+			UiKit.NButton b = UiKit.NButton.create(
+				Component.literal(tabName(idx)).withColor(tabColor(idx)), btn -> setCrystal(idx))
+				.pos(x, y).size(w, 20).accent(tabColor(idx)).build();
+			b.selected(idx == crystalTab);
+			tip(b, idx == GENERAL ? "Settings for all crystals: the quest NPCs."
+				: CRYSTAL_NAMES[idx] + " Crystal: " + CRYSTAL_AREAS[idx] + ".");
+			addRenderableWidget(b);
+			x += w + gap;
+		}
+		y += 26;
+		// General's groups carry their own labels; a crystal tab names its area.
+		if (crystalTab != GENERAL) {
+			subLabel(y, CRYSTAL_AREAS[crystalTab]);
+			y += 13;
+		}
+		return switch (crystalTab) {
+			case GENERAL -> buildQuestNpcRows(cx, y);
+			case 1 -> buildAmberRows(cx, y);
+			case 2 -> buildTempleRows(cx, y);
+			case 3 -> buildSapphireRows(cx, y);
+			case 4 -> buildTopazRows(cx, y);
+			default -> buildJadeRows(cx, y);
+		};
+	}
+
+	static String tabName(int idx) {
+		return idx == GENERAL ? "General" : CRYSTAL_NAMES[idx];
+	}
+
+	static int tabColor(int idx) {
+		return idx == GENERAL ? GENERAL_COLOR : CRYSTAL_COLORS[idx];
+	}
+
+	/** Opens one crystal's tab on the Crystals page. */
+	/** A drop's name short enough for a half-width button. */
+	static String shortDropName(String id) {
+		String n = com.nucleus.client.runs.BundleOdds.name(id);
+		if (n.startsWith("Enchanted Book (") && n.endsWith(")")) {
+			return n.substring("Enchanted Book (".length(), n.length() - 1) + " Book";
+		}
+		return n.replace("Dwarven O's Gemstone Grahams", "Gemstone Grahams");
+	}
+
+	/** "4k", "450k", "1M", "2.5M". */
+	static String shortXp(long xp) {
+		if (xp >= 1_000_000) {
+			return (xp % 1_000_000 == 0 ? String.valueOf(xp / 1_000_000)
+				: String.format(java.util.Locale.ROOT, "%.1f", xp / 1_000_000.0)) + "M";
+		}
+		return (xp / 1000) + "k";
+	}
+
+	static Component rngGoalLabel() {
+		String g = NucleusMod.CONFIG.rngGoal;
+		String name = g == null || g.isEmpty() ? "Selected drop"
+			: com.nucleus.client.runs.BundleOdds.name(g) + " ("
+				+ String.format(java.util.Locale.ROOT, "%,d", com.nucleus.client.runs.RngMeter.required(g)) + " XP)";
+		return Component.literal("RNG goal: " + name);
+	}
+
+	void setCrystal(int idx) {
+		if (idx == crystalTab) {
+			return;
+		}
+		scrollMemory.put(sectionKey(), moreScroll);
+		crystalTab = idx;
+		rebuildWidgets();
+	}
+
+	/** The Bal pet pop-up row (in the Jackpot wheel section, with the other drop animations). */
+	int buildBalPetRow(int cx, int y) {
+		int rowH = 22;
+		UiKit.NToggle balPetBox = UiKit.NToggle.builder(Component.literal("Bal pet drop animation"), this.font)
+			.pos(cx - 150, y).selected(NucleusMod.CONFIG.balPetAnimEnabled)
+			.onValueChange((box, val) -> {
+				NucleusMod.CONFIG.balPetAnimEnabled = val;
+				NucleusMod.CONFIG.save();
+			}).build();
+		tip(balPetBox, "A short pop-up with the rarity\nwhen Bal drops his pet.");
+		addRenderableWidget(balPetBox);
+		Button balPetTest = UiKit.NButton.create(Component.literal("Test"), btn -> {
+			BalPetDrop.reset();
+			BalPetDrop.start(Math.random() < 0.5);
+			this.onClose();
+		}).pos(cx + 5, y).size(145, 20).build();
+		tip(balPetTest, "Play the Bal pet pop-up once.");
+		addRenderableWidget(balPetTest);
+		y += rowH;
+
+		return y;
+	}
+
+	/** Look tab, "Extras": master switch, chat, tips, the lucky roll mini-game and the resets. */
+	int buildExtrasSection(int cx, int y) {
+		int rowH = 22;
+		catMiscY = y;
+		y += 14;
+
+		UiKit.NToggle reap3rEnabledBox = UiKit.NToggle.builder(Component.literal("Mod enabled"), this.font)
+			.pos(cx - 150, y).selected(NucleusMod.CONFIG.reap3rEnabled)
+			.onValueChange((box, val) -> {
+				NucleusMod.CONFIG.reap3rEnabled = val;
+				NucleusMod.CONFIG.save();
+			}).build();
+		tip(reap3rEnabledBox, "Master switch: off turns every feature off.");
+		addRenderableWidget(reap3rEnabledBox);
+		y += rowH;
+
+		UiKit.NToggle quietBox = UiKit.NToggle.builder(Component.literal("Hide mod chat lines"), this.font)
+			.pos(cx - 150, y).selected(NucleusMod.CONFIG.quietChat)
+			.onValueChange((box, val) -> {
+				NucleusMod.CONFIG.quietChat = val;
+				NucleusMod.CONFIG.save();
+			}).build();
+		tip(quietBox, "Hides the mod's own [NUT] lines in chat.\nOnly you ever see them; nothing is sent.");
+		addRenderableWidget(quietBox);
+		y += rowH;
+
+		UiKit.NToggle tipsBox = UiKit.NToggle.builder(Component.literal("Show tips"), this.font)
+			.pos(cx - 150, y).selected(NucleusMod.CONFIG.showTips)
+			.onValueChange((box, val) -> {
+				NucleusMod.CONFIG.showTips = val;
+				NucleusMod.CONFIG.save();
+			}).build();
+		tip(tipsBox, "A random tip at the bottom of this menu.");
+		addRenderableWidget(tipsBox);
+		y += rowH;
+
+		subLabel(y, "Mini-game");
+		y += 13;
 		UiKit.NToggle rngdleBox = UiKit.NToggle.builder(Component.literal("Lucky roll mini-game"), this.font)
 			.pos(cx - 150, y).selected(NucleusMod.CONFIG.rngdleEnabled)
 			.onValueChange((box, val) -> {
@@ -110,6 +726,12 @@ public abstract class FeaturesTab extends WaypointsTab {
 			}).build();
 		tip(rngdleBox, "Every 3 full sets of Scavenged tools rolls a random\nnumber from 0 to 1,000,000. Patterns in it (repeats,\nsequences, palindromes...) earn badges and a rarity,\nfrom Trash to Mythic. Just for fun, like rngdle.com\n(that's why it's called RNGdle).");
 		addRenderableWidget(rngdleBox);
+		y += rowH;
+
+		IntSlider rngdleVolumeSlider = new IntSlider(cx - 150, y, 300, "Lucky roll volume", 0, 200,
+			NucleusMod.CONFIG.rngdleVolume, "%", v -> NucleusMod.CONFIG.rngdleVolume = v);
+		tip(rngdleVolumeSlider, "Sounds of the lucky roll mini-game.\n0% silences them.");
+		addRenderableWidget(rngdleVolumeSlider);
 		y += rowH;
 
 		if (NucleusMod.CONFIG.rngdleEnabled) {
@@ -144,211 +766,25 @@ public abstract class FeaturesTab extends WaypointsTab {
 			y += rowH;
 		}
 
-		divanChestColorButton = UiKit.NButton.create(divanChestColorLabel(NucleusMod.CONFIG.divanChestColor),
-			btn -> cycleDivanChestColor())
-			.pos(cx - 150, y).size(300, 20).build();
-		tip(divanChestColorButton, "Colour of the treasure chest marker.");
-		addRenderableWidget(divanChestColorButton);
-		y += rowH;
-
-		// --- Alerts ---
-		catAlertsY = y;
-		y += 14;
-
-		UiKit.NToggle petAlertBox = UiKit.NToggle.builder(Component.literal("Wrong pet alert"), this.font)
-			.pos(cx - 150, y).selected(NucleusMod.CONFIG.petAlertEnabled)
+		subLabel(y, "Sounds of the whole mod");
+		y += 13;
+		UiKit.NToggle bypassBox = UiKit.NToggle.builder(Component.literal("Ignore Minecraft volume sliders"), this.font)
+			.pos(cx - 150, y).selected(NucleusMod.CONFIG.bypassMinecraftVolume)
 			.onValueChange((box, val) -> {
-				NucleusMod.CONFIG.petAlertEnabled = val;
+				NucleusMod.CONFIG.bypassMinecraftVolume = val;
 				NucleusMod.CONFIG.save();
 			}).build();
-		tip(petAlertBox, "Warns you in the Crystal Hollows when your\npet isn't a Mole. Needs the Pet widget in\nthe tab list (/tab to turn it on).");
-		addRenderableWidget(petAlertBox);
+		tip(bypassBox, "ON: mod sounds ignore Minecraft's volume sliders\nand use only the mod's own sliders.\nOFF: sounds go through the vanilla mixer\n(Master and category sliders apply).\nCustom .wav files always play directly.");
+		addRenderableWidget(bypassBox);
 		y += rowH;
 
-		UiKit.NToggle lowToolsBox = UiKit.NToggle.builder(Component.literal("Low Scavenged tools alert"), this.font)
-			.pos(cx - 150, y).selected(NucleusMod.CONFIG.lowToolsAlertEnabled)
-			.onValueChange((box, val) -> {
-				NucleusMod.CONFIG.lowToolsAlertEnabled = val;
-				NucleusMod.CONFIG.save();
-			}).build();
-		tip(lowToolsBox, "Warns when you're about to run out\nof Scavenged tools for the Jade Crystal.");
-		addRenderableWidget(lowToolsBox);
+		IntSlider achVolumeSlider = new IntSlider(cx - 150, y, 300, "Achievement unlock volume", 0, 200,
+			NucleusMod.CONFIG.achievementVolume, "%", v -> NucleusMod.CONFIG.achievementVolume = v);
+		tip(achVolumeSlider, "How loud the achievement unlock jingle plays.\nWith the bypass above ON, MC sliders are ignored.\n0% silences it.");
+		addRenderableWidget(achVolumeSlider);
 		y += rowH;
 
-		UiKit.NToggle badLobbyBox = UiKit.NToggle.builder(Component.literal("Bad lobby alert"), this.font)
-			.pos(cx - 150, y).selected(NucleusMod.CONFIG.badLobbyAlertEnabled)
-			.onValueChange((box, val) -> {
-				NucleusMod.CONFIG.badLobbyAlertEnabled = val;
-				NucleusMod.CONFIG.save();
-			}).build();
-		tip(badLobbyBox, "Warns when you warp into a Hollows lobby you were\nalready in, or one over 14 days old (day "
-			+ BadLobbyAlert.OLD_DAY + "+).");
-		addRenderableWidget(badLobbyBox);
-		y += rowH;
-
-		// --- NPC highlights ---
-		catMobsY = y;
-		y += 14;
-
-		UiKit.NToggle mobBox = UiKit.NToggle.builder(Component.literal("Highlight quest NPCs"), this.font)
-			.pos(cx - 150, y).selected(NucleusMod.CONFIG.mobHighlightEnabled)
-			.onValueChange((box, val) -> {
-				NucleusMod.CONFIG.mobHighlightEnabled = val;
-				NucleusMod.CONFIG.save();
-			}).build();
-		tip(mobBox, "Boxes around the NPCs you hand items to:\nKing Yolkar, Professor Robot, the Keepers\nand the Door Guardians. Remembered per lobby.\nBoxes hide behind blocks (rule-safe).");
-		addRenderableWidget(mobBox);
-		y += rowH;
-
-		Button mobClearButton = UiKit.NButton.create(Component.literal("Forget NPC spots"), btn -> {
-			NpcMarkers.clear();
-			ModChat.chat(Minecraft.getInstance(), Component.literal("§b[NUT] §7Mob markers cleared."));
-		}).pos(cx - 150, y).size(300, 20).build();
-		tip(mobClearButton, "Clears the NPC positions remembered\nfor this lobby.");
-		addRenderableWidget(mobClearButton);
-		y += rowH;
-
-		// --- Trackers and texts ---
-		catBalY = y;
-		y += 14;
-
-		UiKit.NToggle lobbyDayBox = UiKit.NToggle.builder(Component.literal("Lobby age HUD"), this.font)
-			.pos(cx - 150, y).selected(NucleusMod.CONFIG.lobbyDayEnabled)
-			.onValueChange((box, val) -> {
-				NucleusMod.CONFIG.lobbyDayEnabled = val;
-				NucleusMod.CONFIG.save();
-			}).build();
-		tip(lobbyDayBox, "Shows the lobby's day and in-game time.\nLobbies close to new players on day 20.");
-		addRenderableWidget(lobbyDayBox);
-		y += rowH;
-
-		UiKit.NToggle profitHudBox = UiKit.NToggle.builder(Component.literal("Profit HUD"), this.font)
-			.pos(cx - 150, y).selected(NucleusMod.CONFIG.profitHudEnabled)
-			.onValueChange((box, val) -> {
-				NucleusMod.CONFIG.profitHudEnabled = val;
-				NucleusMod.CONFIG.save();
-			}).build();
-		tip(profitHudBox, "Session profit, runs and profit per hour\nin the Crystal Hollows. A session starts\nwith the game; /nut profit reset starts a new one.");
-		addRenderableWidget(profitHudBox);
-		y += rowH;
-
-		UiKit.NToggle balTimerBox = UiKit.NToggle.builder(Component.literal("Bal timer"), this.font)
-			.pos(cx - 150, y).selected(NucleusMod.CONFIG.balTimerEnabled)
-			.onValueChange((box, val) -> {
-				NucleusMod.CONFIG.balTimerEnabled = val;
-				NucleusMod.CONFIG.save();
-			}).build();
-		tip(balTimerBox, "Countdown until Bal can spawn again\n(about a minute after each kill).");
-		addRenderableWidget(balTimerBox);
-		UiKit.NToggle balDetectorBox = UiKit.NToggle.builder(Component.literal("Bal state"), this.font)
-			.pos(cx + 5, y).selected(NucleusMod.CONFIG.balDetectorEnabled)
-			.onValueChange((box, val) -> {
-				NucleusMod.CONFIG.balDetectorEnabled = val;
-				NucleusMod.CONFIG.save();
-			}).build();
-		tip(balDetectorBox, (Component.literal(
-			"Adds a line to the Bal HUD: spawning, up or dead,\nread from Bal himself as soon as he loads.\n")
-			.append(Component.literal("Off by default: it shows a bit more than the game does.").withColor(0xFF5555))));
-		addRenderableWidget(balDetectorBox);
-		y += rowH;
-
-		UiKit.NToggle balPetBox = UiKit.NToggle.builder(Component.literal("Bal pet drop animation"), this.font)
-			.pos(cx - 150, y).selected(NucleusMod.CONFIG.balPetAnimEnabled)
-			.onValueChange((box, val) -> {
-				NucleusMod.CONFIG.balPetAnimEnabled = val;
-				NucleusMod.CONFIG.save();
-			}).build();
-		tip(balPetBox, "A short pop-up with the rarity\nwhen Bal drops his pet.");
-		addRenderableWidget(balPetBox);
-		Button balPetTest = UiKit.NButton.create(Component.literal("Test"), btn -> {
-			BalPetDrop.reset();
-			BalPetDrop.start(Math.random() < 0.5);
-			this.onClose();
-		}).pos(cx + 5, y).size(145, 20).build();
-		tip(balPetTest, "Play the Bal pet pop-up once.");
-		addRenderableWidget(balPetTest);
-		y += rowH;
-
-		UiKit.NToggle terrorStacksBox = UiKit.NToggle.builder(Component.literal("Terror stacks HUD"), this.font)
-			.pos(cx - 150, y).selected(NucleusMod.CONFIG.terrorStacksEnabled)
-			.onValueChange((box, val) -> {
-				NucleusMod.CONFIG.terrorStacksEnabled = val;
-				NucleusMod.CONFIG.save();
-			}).build();
-		tip(terrorStacksBox, "Shows your Terror armor's Hydra Strike stacks\nbig on screen. Useful for timing Wither Cloak on Bal.");
-		addRenderableWidget(terrorStacksBox);
-		y += rowH;
-
-		IntSlider timerBgSlider = new IntSlider(cx - 150, y, 300, "HUD background", 0, 100,
-			NucleusMod.CONFIG.timerBg, "%", v -> NucleusMod.CONFIG.timerBg = v);
-		tip(timerBgSlider, "How dark the box behind the HUD text is.");
-		addRenderableWidget(timerBgSlider);
-		y += rowH;
-
-		// --- Safe mode ---
-		catSafeY = y;
-		y += 14;
-
-		UiKit.NToggle safeBox = UiKit.NToggle.builder(Component.literal("SAFE MODE"), this.font)
-			.pos(cx - 150, y).selected(NucleusMod.CONFIG.safeMode)
-			.onValueChange((box, val) -> {
-				NucleusMod.CONFIG.safeMode = val;
-				NucleusMod.CONFIG.save();
-			}).build();
-		tip(safeBox, "Blocks every /warp except /warp nucleus, so a\nstray keybind can't pull you out mid-run.\nToggle with /nut safe.");
-		addRenderableWidget(safeBox);
-		y += rowH;
-
-		UiKit.NToggle autoSafeBox = UiKit.NToggle.builder(Component.literal("Auto SAFE MODE"), this.font)
-			.pos(cx - 150, y).selected(NucleusMod.CONFIG.autoSafeMode)
-			.onValueChange((box, val) -> {
-				NucleusMod.CONFIG.autoSafeMode = val;
-				NucleusMod.CONFIG.save();
-			}).build();
-		tip(autoSafeBox, "Turns SAFE MODE on by itself once you've\nfinished a few runs in the same lobby.");
-		addRenderableWidget(autoSafeBox);
-		y += rowH;
-
-		IntSlider safeRunsSlider = new IntSlider(cx - 150, y, 300, "Runs in lobby",
-			1, 20, NucleusMod.CONFIG.autoSafeModeRuns, v -> NucleusMod.CONFIG.autoSafeModeRuns = v);
-		tip(safeRunsSlider, "How many finished runs in one lobby\nbefore SAFE MODE switches itself on.");
-		addRenderableWidget(safeRunsSlider);
-		y += rowH;
-
-		// --- Misc ---
-		catMiscY = y;
-		y += 14;
-
-		UiKit.NToggle reap3rEnabledBox = UiKit.NToggle.builder(Component.literal("Mod enabled"), this.font)
-			.pos(cx - 150, y).selected(NucleusMod.CONFIG.reap3rEnabled)
-			.onValueChange((box, val) -> {
-				NucleusMod.CONFIG.reap3rEnabled = val;
-				NucleusMod.CONFIG.save();
-			}).build();
-		tip(reap3rEnabledBox, "Master switch: off turns every feature off.");
-		addRenderableWidget(reap3rEnabledBox);
-		y += rowH;
-
-		UiKit.NToggle quietBox = UiKit.NToggle.builder(Component.literal("Hide mod chat lines"), this.font)
-			.pos(cx - 150, y).selected(NucleusMod.CONFIG.quietChat)
-			.onValueChange((box, val) -> {
-				NucleusMod.CONFIG.quietChat = val;
-				NucleusMod.CONFIG.save();
-			}).build();
-		tip(quietBox, "Hides the mod's own [NUT] lines in chat.\nOnly you ever see them; nothing is sent.");
-		addRenderableWidget(quietBox);
-		y += rowH;
-
-		UiKit.NToggle tipsBox = UiKit.NToggle.builder(Component.literal("Show tips"), this.font)
-			.pos(cx - 150, y).selected(NucleusMod.CONFIG.showTips)
-			.onValueChange((box, val) -> {
-				NucleusMod.CONFIG.showTips = val;
-				NucleusMod.CONFIG.save();
-			}).build();
-		tip(tipsBox, "A random tip at the bottom of this menu.");
-		addRenderableWidget(tipsBox);
-		y += rowH;
-
+		y += 4;
 		Button resetButton = UiKit.NButton.create(Component.literal("Reset to defaults"), btn ->
 			ConfirmResetScreen.open(this)).pos(cx - 155, y).size(150, 20).build();
 		tip(resetButton, "Puts every setting back to its default.\nRuns, stats and achievements are kept.");
@@ -359,7 +795,12 @@ public abstract class FeaturesTab extends WaypointsTab {
 		addRenderableWidget(resetAchButton);
 		y += rowH + 4;
 
-		// --- Themes (its own sidebar tab): unlocked by the share of achievements you have ---
+		return y;
+	}
+
+	/** Look tab, "Themes": menu themes and holiday effects. */
+	int buildThemesSection(int cx, int y) {
+		int rowH = 22;
 		catThemesY = y;
 		y += 14;
 		themesLabelY = y;
@@ -384,15 +825,14 @@ public abstract class FeaturesTab extends WaypointsTab {
 		}
 		y += 4;
 
-		Button seasonButton = UiKit.NButton.create(seasonLabel(), btn -> {
-			NucleusMod.CONFIG.seasonMode = MenuSeason.nextMode(NucleusMod.CONFIG.seasonMode);
-			NucleusMod.CONFIG.save();
-			btn.setMessage(seasonLabel());
-			tip(btn, seasonTip());
-		}).pos(cx - 150, y).size(300, 20).build();
-		tip(seasonButton, seasonTip());
-		addRenderableWidget(seasonButton);
-		y += rowH + 6;
+		dropdownButton(cx - 150, y, 300, "season", seasonLabel(), seasonTip());
+		y += rowH;
+		java.util.List<Choice> seasons = new java.util.ArrayList<>();
+		for (String m : MenuSeason.modeOrder()) {
+			seasons.add(new Choice(m, Component.literal(MenuSeason.modeLabel(m)), MenuSeason.modeDesc(m)));
+		}
+		y = dropdownList(cx, y, "season", seasons, NucleusMod.CONFIG.seasonMode, v -> NucleusMod.CONFIG.seasonMode = v);
+		y += 6;
 
 		UiKit.NToggle wheelFxBox = UiKit.NToggle.builder(Component.literal("Themed wheel background"), this.font)
 			.pos(cx - 150, y).selected(NucleusMod.CONFIG.themedWheelFx)
@@ -404,7 +844,12 @@ public abstract class FeaturesTab extends WaypointsTab {
 		addRenderableWidget(wheelFxBox);
 		y += rowH + 6;
 
-		// --- Gambling sound packs: same unlock shares as the themes ---
+		return y;
+	}
+
+	/** Wheel sound packs (same unlock shares as the themes) and the pack's volume. */
+	int buildSoundPackRows(int cx, int y) {
+		int rowH = 22;
 		soundPacksLabelY = y;
 		y += 13;
 		SoundPack.Pack activePack = SoundPack.current();
@@ -416,22 +861,30 @@ public abstract class FeaturesTab extends WaypointsTab {
 				SoundPack.select(pack);
 				SoundPack.preview(pack);
 				rebuildWidgets();
-			}).pos(cx - 150, y).size(300, 20).accent(SoundPack.accent(pk)).build();
+			}).pos(cx - 150, y).size(274, 20).accent(SoundPack.accent(pk)).build();
 			b.selected(pk == activePack);
 			b.active = open;
 			tip(b, pk.desc() + (open ? "\nClick to use it (plays a short preview)." : "\nUnlocks at " + pk.unlockPct()
 				+ "% of achievements (you have " + MenuTheme.achievementPct() + "%)."));
 			addRenderableWidget(b);
+			// Listen without switching: a quick taste of any open pack.
+			UiKit.NButton hear = UiKit.NButton.create(Component.literal("\u25B6"), btn -> SoundPack.preview(pack))
+				.pos(cx + 128, y).size(22, 20).accent(SoundPack.accent(pk)).build();
+			hear.active = open;
+			tip(hear, open ? "Hear " + pk.name() + " without switching to it,\nat the volume the wheel would use."
+				: "Unlocks at " + pk.unlockPct() + "% of achievements.");
+			addRenderableWidget(hear);
 			y += rowH;
 		}
 
-		finishScrollable(Tab.FEATURES, cx, y);
-	}
+		// The pack in use gets its own volume, since some packs are louder than others.
+		IntSlider packVolume = new IntSlider(cx - 150, y, 300, activePack.name() + " volume", 0, 200,
+			SoundPack.volumePct(activePack), "%", v -> SoundPack.setVolumePct(activePack, v));
+		tip(packVolume, "How loud the wheel plays with this pack, on top\nof the Jackpot wheel volume above.\nEach pack remembers its own. Press \u25B6 to hear it.");
+		addRenderableWidget(packVolume);
+		y += rowH;
 
-	void cycleDivanChestColor() {
-		NucleusMod.CONFIG.divanChestColor = nextColor(NucleusMod.CONFIG.divanChestColor);
-		NucleusMod.CONFIG.save();
-		refreshColorButtons();
+		return y;
 	}
 
 	static Component trackRateLabel() {
@@ -448,7 +901,7 @@ public abstract class FeaturesTab extends WaypointsTab {
 	/** What each mode does, and what shows right now. */
 	static String seasonTip() {
 		MenuSeason.Season now = MenuSeason.bySetting();
-		StringBuilder t = new StringBuilder("Little extras on top of any theme. Click to switch:");
+		StringBuilder t = new StringBuilder("Little extras on top of any theme. Click to choose:");
 		t.append("\n\u00a77Real date: \u00a78your computer's calendar");
 		for (MenuSeason.Season se : MenuSeason.Season.values()) {
 			if (se != MenuSeason.Season.NONE) {
@@ -458,7 +911,7 @@ public abstract class FeaturesTab extends WaypointsTab {
 		t.append("\n\u00a77SkyBlock date: \u00a78Spring months eggs, Autumn 20+ Halloween,")
 			.append("\n\u00a78   Early Winter/Winter snow, Late Winter Christmas, Late Winter 29+ New Year")
 			.append("\n\u00a78   (now ").append(MenuSeason.skyBlockToday()).append(")");
-		t.append("\n\u00a77Then each holiday by hand, then Off.");
+		t.append("\n\u00a77Then each holiday by hand, or Off.");
 		t.append("\n\u00a7r").append(now == MenuSeason.Season.NONE ? "Nothing on right now." : "Now: " + now.label);
 		return t.toString();
 	}

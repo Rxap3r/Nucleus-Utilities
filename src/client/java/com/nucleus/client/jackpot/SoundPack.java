@@ -7,6 +7,7 @@ import net.minecraft.sounds.SoundEvents;
 
 import com.nucleus.NucleusMod;
 import com.nucleus.client.sound.Synth;
+import com.nucleus.client.sound.SynthMixer;
 import com.nucleus.client.sound.SynthVoices;
 import com.nucleus.client.sound.SystemAudio;
 import com.nucleus.client.ui.MenuTheme;
@@ -44,6 +45,11 @@ public final class SoundPack {
 			SoundEvents.EXPERIENCE_ORB_PICKUP, SoundEvents.ENDER_DRAGON_GROWL, SoundEvents.EXPERIENCE_ORB_PICKUP,
 			SoundEvents.EXPERIENCE_ORB_PICKUP, SoundEvents.NOTE_BLOCK_PLING.value(), SoundEvents.PLAYER_LEVELUP,
 			SoundEvents.PLAYER_LEVELUP),
+		new Pack("casino", "Casino", 0, "Slot machine: snappy hi-hat ticks, harp jingles, coin clinks and fireworks.",
+			SoundEvents.NOTE_BLOCK_HAT.value(), 1.0f, 1.1f, SoundEvents.NOTE_BLOCK_HAT.value(),
+			SoundEvents.NOTE_BLOCK_PLING.value(), SoundEvents.FIREWORK_ROCKET_LARGE_BLAST, SoundEvents.NOTE_BLOCK_BASS.value(),
+			SoundEvents.CHAIN_HIT, SoundEvents.NOTE_BLOCK_HARP.value(), SoundEvents.FIREWORK_ROCKET_TWINKLE,
+			SoundEvents.PLAYER_LEVELUP),
 		new Pack("goblin", "Goblin Burrows", 20, "Xylophone and banjo, popping loot and goblin-ish piglin cheers.",
 			SoundEvents.NOTE_BLOCK_XYLOPHONE.value(), 1.0f, 1.0f, SoundEvents.NOTE_BLOCK_XYLOPHONE.value(),
 			SoundEvents.PIGLIN_ADMIRING_ITEM, SoundEvents.PIGLIN_CELEBRATE, SoundEvents.PIGLIN_JEALOUS,
@@ -54,6 +60,11 @@ public final class SoundPack {
 			SoundEvents.BEACON_POWER_SELECT, SoundEvents.BEACON_ACTIVATE, SoundEvents.BEACON_DEACTIVATE,
 			SoundEvents.NOTE_BLOCK_BIT.value(), SoundEvents.NOTE_BLOCK_BIT.value(), SoundEvents.BEACON_POWER_SELECT,
 			SoundEvents.BEACON_ACTIVATE),
+		new Pack("fairy", "Fairy Grotto", 50, "Flutes, chimes and allay giggles from the hidden grottos.",
+			SoundEvents.NOTE_BLOCK_FLUTE.value(), 1.0f, 0.9f, SoundEvents.NOTE_BLOCK_FLUTE.value(),
+			SoundEvents.ALLAY_ITEM_GIVEN, SoundEvents.ILLUSIONER_CAST_SPELL, SoundEvents.ALLAY_ITEM_TAKEN,
+			SoundEvents.AMETHYST_BLOCK_STEP, SoundEvents.NOTE_BLOCK_FLUTE.value(), SoundEvents.ENCHANTMENT_TABLE_USE,
+			SoundEvents.ILLUSIONER_CAST_SPELL),
 		new Pack("khazad", "Khazad-dûm", 60, "Bubbling lava, forge-iron notes, blaze fire and a beastly roar.",
 			SoundEvents.LAVA_POP, 1.0f, 1.3f, SoundEvents.LAVA_POP,
 			SoundEvents.BLAZE_SHOOT, SoundEvents.RAVAGER_ROAR, SoundEvents.FIRE_EXTINGUISH,
@@ -98,6 +109,7 @@ public final class SoundPack {
 			case "precursor" -> -1;
 			case "jungle" -> -2;
 			case "nucleus" -> 2;
+			case "fairy" -> 3;
 			default -> 0;
 		};
 	}
@@ -105,7 +117,7 @@ public final class SoundPack {
 	/** A sampled drum replacing the synth kick and heartbeat, or null. */
 	public static SoundEvent drum(Pack p) {
 		return switch (p.id()) {
-			case "jungle", "goblin" -> SoundEvents.NOTE_BLOCK_BASEDRUM.value();
+			case "jungle", "goblin", "casino" -> SoundEvents.NOTE_BLOCK_BASEDRUM.value();
 			default -> null;
 		};
 	}
@@ -187,13 +199,105 @@ public final class SoundPack {
 		return 0x6FD8FF;
 	}
 
-	/** A taste of the pack when picked: its click and its top-roll sound. */
+	// ------------------------------------------------------------ volume per pack
+
+	/** This pack's own volume, 0-200 percent (on top of the jackpot volume). */
+	public static int volumePct(Pack p) {
+		Integer v = NucleusMod.CONFIG.soundPackVolume == null ? null : NucleusMod.CONFIG.soundPackVolume.get(p.id());
+		return v == null ? 100 : Math.max(0, Math.min(200, v));
+	}
+
+	public static void setVolumePct(Pack p, int pct) {
+		if (NucleusMod.CONFIG.soundPackVolume == null) {
+			NucleusMod.CONFIG.soundPackVolume = new java.util.HashMap<>();
+		}
+		int v = Math.max(0, Math.min(200, pct));
+		if (v == 100) {
+			NucleusMod.CONFIG.soundPackVolume.remove(p.id());
+		} else {
+			NucleusMod.CONFIG.soundPackVolume.put(p.id(), v);
+		}
+	}
+
+	/** The volume multiplier of the pack in use (1.0 = as recorded). */
+	public static double volumeScale() {
+		return volumePct(current()) / 100.0;
+	}
+
+	// ------------------------------------------------------------ preview
+
+	private static Synth.ScoreTrack previewTrack;
+
+	/**
+	 * A two-second taste of the pack at the volume the wheel will really
+	 * use (jackpot volume times the pack's own volume): the last pegs
+	 * clicking past the flapper as the wheel slows, the verdict, the coin
+	 * counter, a tier break and the final lock. A new preview cuts off the
+	 * one still playing.
+	 */
 	public static void preview(Pack p) {
 		try {
+			stopPreview();
+			Synth.ScoreTrack st = new Synth.ScoreTrack(0.25);
+			double t0 = System.currentTimeMillis() + 60.0;
+			double t = t0;
+			boolean any = false;
+			// Eight pegs, each a little further apart: the wheel slowing down.
+			for (int i = 0; i < 8; i++) {
+				any |= add(st, hit(p.click(), (1.25 + 0.03 * i) * p.clickPitch()), t, 0.4 * p.clickGain());
+				t += 70 + i * 22;
+			}
+			t += 120;
+			any |= add(st, hit(p.good(), 1.0), t, 0.55);
+			t += 380;
+			for (int i = 0; i < 5; i++) {
+				any |= add(st, hit(p.coin(), 1.3 + 0.12 * i), t, 0.35);
+				t += 75;
+			}
+			t += 60;
+			any |= add(st, hit(p.tierUp(), 1.0), t, 0.5);
+			t += 520;
+			any |= add(st, hit(p.lock(), 1.0), t, 0.55);
+			if (!any) {
+				previewVanilla(p);
+				return;
+			}
+			st.sort();
+			st.volume = () -> JackpotSounds.baseVolume() * volumePct(p) / 100.0;
+			previewTrack = st;
+			SynthMixer.addScheduled(st);
+		} catch (Exception ex) {
+			NucleusLog.ignored(ex);
+			previewVanilla(p);
+		}
+	}
+
+	/** Stops a preview that is still playing. */
+	public static void stopPreview() {
+		Synth.ScoreTrack old = previewTrack;
+		previewTrack = null;
+		if (old != null) {
+			old.stop();
+			SynthMixer.remove(old);
+		}
+	}
+
+	private static boolean add(Synth.ScoreTrack st, Synth.Voice v, double atMs, double gain) {
+		if (v == null) {
+			return false;
+		}
+		st.add(v.at(atMs).gain(gain).send(0.1));
+		return true;
+	}
+
+	/** Fallback when the samples can't be decoded: the click and the top-roll sound through Minecraft. */
+	private static void previewVanilla(Pack p) {
+		try {
+			float vol = (float) (0.5 * volumePct(p) / 100.0 * NucleusMod.CONFIG.jackpotVolume / 100.0);
 			var sm = net.minecraft.client.Minecraft.getInstance().getSoundManager();
 			sm.play(net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(p.click(), 1.2f * p.clickPitch(),
-				0.5f));
-			sm.play(net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(p.big(), 1.0f, 0.5f));
+				vol));
+			sm.play(net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(p.big(), 1.0f, vol));
 		} catch (Exception ex) {
 			NucleusLog.ignored(ex);
 		}

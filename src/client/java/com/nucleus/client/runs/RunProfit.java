@@ -13,12 +13,37 @@ public final class RunProfit {
 	private RunProfit() {
 	}
 
-	/** Bundle value of a run (stored at the time, else priced now). */
+	/**
+	 * Bundle value of a run: stored at the time, else priced now. Runs with
+	 * an item you set your own price for are always priced now, so your
+	 * price counts for old runs too.
+	 */
 	static long lootValue(SpeedrunStore.RunRecord r) {
-		if (r.lootValue >= 0) {
+		if (r.lootValue >= 0 && !DropPrices.hasCustomPrice(r.loot)) {
 			return r.lootValue;
 		}
 		return DropPrices.bundleValue(r.loot);
+	}
+
+	/** Whether this run's robot hand-in was an apparatus (the run's own record, else the switch). */
+	public static boolean usedApparatus(SpeedrunStore.RunRecord r) {
+		return r.apparatus != null ? r.apparatus : com.nucleus.NucleusMod.CONFIG.nucleusUsesApparatus;
+	}
+
+	/** Jungle Key + robot parts or apparatus: stored at finish, else priced now. */
+	static long cost(SpeedrunStore.RunRecord r) {
+		return r.runCost >= 0 ? r.runCost : DropPrices.runCost(usedApparatus(r));
+	}
+
+	/**
+	 * Fixes a past run's hand-in (apparatus or robot parts) and prices its
+	 * cost again with today's prices; unknown prices leave it to be priced
+	 * live later.
+	 */
+	public static void setApparatus(SpeedrunStore.RunRecord r, boolean apparatus) {
+		r.apparatus = apparatus;
+		long c = DropPrices.runCost(apparatus);
+		r.runCost = c > 0L ? c : -1L;
 	}
 
 	/** Profit = bundle value - Jungle Key - robot parts/apparatus. null when no loot was seen. */
@@ -26,8 +51,26 @@ public final class RunProfit {
 		if (r.loot == null || r.loot.isEmpty()) {
 			return null;
 		}
-		long cost = r.runCost >= 0 ? r.runCost : DropPrices.runCost();
-		return lootValue(r) - cost;
+		return lootValue(r) - cost(r);
+	}
+
+	/** Loot value, costs and profit added up over the runs with known loot; {@code runs} counts those. */
+	public record Totals(long loot, long costs, long profit, int runs) {
+	}
+
+	static Totals totals(List<SpeedrunStore.RunRecord> runs) {
+		long loot = 0;
+		long costs = 0;
+		int n = 0;
+		for (SpeedrunStore.RunRecord r : runs) {
+			if (r.loot == null || r.loot.isEmpty()) {
+				continue;
+			}
+			loot += lootValue(r);
+			costs += cost(r);
+			n++;
+		}
+		return new Totals(loot, costs, loot - costs, n);
 	}
 
 	/** {average, best, total, count} over runs with known loot. */
@@ -56,6 +99,122 @@ public final class RunProfit {
 			return null;
 		}
 		return Math.round(3_600_000.0 / avgRunMs * avgProfit);
+	}
+
+	/**
+	 * Coins per hour with {@code extraMsPerRun} of other time each run
+	 * needs (farming its tool set) added to the run time.
+	 */
+	static Long coinsPerHour(long avgProfit, long avgRunMs, long extraMsPerRun) {
+		if (avgRunMs <= 0) {
+			return null;
+		}
+		return coinsPerHour(avgProfit, avgRunMs + Math.max(0L, extraMsPerRun));
+	}
+
+	/**
+	 * Time to farm one set of Scavenged tools, counted once per run in
+	 * coins per hour: your own time when set, else your measured average,
+	 * else nothing (no set measured yet). 0 when the setting is off.
+	 */
+	public static long toolMsPerRun() {
+		if (!com.nucleus.NucleusMod.CONFIG.profitCountsToolFarming) {
+			return 0L;
+		}
+		return toolMsPerRun(com.nucleus.NucleusMod.CONFIG.toolSetSeconds,
+			com.nucleus.NucleusMod.SPEEDRUN.toolFarmToolMs, com.nucleus.NucleusMod.SPEEDRUN.toolFarmTools);
+	}
+
+	/** Tools needed for one run (one of each of the four kinds). */
+	public static final int TOOLS_PER_SET = 4;
+
+	/** Your own time, else measured farming time per four tools picked up, else 0. */
+	static long toolMsPerRun(int ownSeconds, long farmedMs, int farmedTools) {
+		if (ownSeconds > 0) {
+			return ownSeconds * 1000L;
+		}
+		if (farmedTools < TOOLS_PER_SET || farmedMs <= 0L) {
+			return 0L;
+		}
+		return farmedMs * TOOLS_PER_SET / farmedTools;
+	}
+
+	/**
+	 * Wall time a session's profit is spread over: the time since its first
+	 * run plus one tool set per run, minus farming already done inside that
+	 * time (it's already on the clock).
+	 */
+	static long sessionMs(long sinceFirstRunMs, int runs, long toolMsPerRun, long farmedInsideMs) {
+		long extra = Math.max(0L, runs * Math.max(0L, toolMsPerRun) - Math.max(0L, farmedInsideMs));
+		return Math.max(0L, sinceFirstRunMs) + extra;
+	}
+
+	/** "4m 30s" for a tool-set time. */
+	public static String minSec(long ms) {
+		long s = Math.max(0L, ms) / 1000L;
+		return s >= 60 ? (s / 60) + "m " + (s % 60) + "s" : s + "s";
+	}
+
+	/**
+	 * Reads a typed tool-set time: "4:30", "4m30s", "4.5" (minutes) or
+	 * "270s". Null when it isn't a time; 0 for blank (use the measured one).
+	 */
+	public static Integer parseSetSeconds(String text) {
+		if (text == null) {
+			return null;
+		}
+		String t = text.trim().toLowerCase(Locale.ROOT).replace(" ", "");
+		if (t.isEmpty()) {
+			return 0;
+		}
+		try {
+			double sec;
+			java.util.regex.Matcher m;
+			if ((m = java.util.regex.Pattern.compile("(\\d+):(\\d{1,2})").matcher(t)).matches()) {
+				sec = Integer.parseInt(m.group(1)) * 60.0 + Integer.parseInt(m.group(2));
+			} else if ((m = java.util.regex.Pattern.compile("(?:(\\d+(?:\\.\\d+)?)m)?(?:(\\d+)s)?").matcher(t)).matches()
+				&& (m.group(1) != null || m.group(2) != null)) {
+				sec = (m.group(1) == null ? 0 : Double.parseDouble(m.group(1)) * 60.0)
+					+ (m.group(2) == null ? 0 : Integer.parseInt(m.group(2)));
+			} else {
+				sec = Double.parseDouble(t) * 60.0;
+			}
+			if (Double.isNaN(sec) || sec < 0 || sec > 3 * 3600) {
+				return null;
+			}
+			return (int) Math.round(sec);
+		} catch (NumberFormatException e) {
+			return null;
+		}
+	}
+
+	/**
+	 * Reads a typed coin amount: "2500000", "2,500,000", "2.5m", "750k",
+	 * "1.2b". Null when it isn't a number of coins.
+	 */
+	public static Long parseCoins(String text) {
+		if (text == null) {
+			return null;
+		}
+		String t = text.trim().toLowerCase(Locale.ROOT).replace(",", "").replace("_", "").replace(" ", "");
+		if (t.isEmpty()) {
+			return null;
+		}
+		double mult = 1;
+		char last = t.charAt(t.length() - 1);
+		if (last == 'k' || last == 'm' || last == 'b') {
+			mult = last == 'k' ? 1e3 : last == 'm' ? 1e6 : 1e9;
+			t = t.substring(0, t.length() - 1);
+		}
+		try {
+			double v = Double.parseDouble(t) * mult;
+			if (Double.isNaN(v) || v < 0 || v > 1e13) {
+				return null;
+			}
+			return Math.round(v);
+		} catch (NumberFormatException e) {
+			return null;
+		}
 	}
 
 	/** 12,345 -> "12.3k", 1,234,567 -> "1.23M", signed when asked. */

@@ -35,7 +35,7 @@ import com.nucleus.client.waypoints.WorldChangeWatcher;
  * <p>The same lobby check brings waypoints back: when you leave a lobby
  * (warp out or disconnect) its waypoints are saved under that lobby, and
  * if you come back to it (same server, matching day clock) within a day
- * they are put back (Waypoints tab: "Keep waypoints when rejoining").
+ * they are put back (Custom waypoints: "Keep waypoints when rejoining").
  */
 public final class BadLobbyAlert {
 	private BadLobbyAlert() {
@@ -59,6 +59,8 @@ public final class BadLobbyAlert {
 	/** The Hollows lobby we're confirmed to be in (server name), null elsewhere. */
 	private static String lobbyServer = null;
 	private static long lobbyDayAtCheck = -1L;
+	/** You were already in the lobby you're in now (for the lobby day HUD). */
+	private static boolean lobbyRevisit = false;
 	private static final long WAYPOINTS_KEEP_MS = 24L * 3600L * 1000L;
 
 	public static void onGameMessage(String raw) {
@@ -96,6 +98,7 @@ public final class BadLobbyAlert {
 		if (!HollowsDetector.isInCrystalHollows()) {
 			// Only Hollows lobbies matter (and get remembered).
 			lobbyServer = null;
+			lobbyRevisit = false;
 			return;
 		}
 		Map<String, String> visits = NucleusMod.SPEEDRUN.lobbyVisits;
@@ -126,6 +129,7 @@ public final class BadLobbyAlert {
 		NucleusMod.SPEEDRUN.save();
 		lobbyServer = server;
 		lobbyDayAtCheck = day;
+		lobbyRevisit = revisit;
 		restoreLobbyWaypoints(client, server, day, now);
 		boolean old = day >= OLD_DAY;
 		if (!NucleusMod.CONFIG.badLobbyAlertEnabled || (!revisit && !old)) {
@@ -154,6 +158,7 @@ public final class BadLobbyAlert {
 	private static void saveLobbyWaypoints() {
 		String leaving = lobbyServer;
 		lobbyServer = null;
+		lobbyRevisit = false;
 		if (leaving == null || !NucleusMod.CONFIG.keepWaypointsOnRejoin) {
 			return;
 		}
@@ -214,6 +219,11 @@ public final class BadLobbyAlert {
 	/** True while the on-screen BAD LOBBY alert should show. */
 	public static boolean active() {
 		return alertAt > 0L && System.currentTimeMillis() - alertAt < SHOW_MS;
+	}
+
+	/** True when the Hollows lobby you're in is one you were already in. */
+	public static boolean visitedBefore() {
+		return lobbyServer != null && lobbyRevisit;
 	}
 
 	public static String reason() {

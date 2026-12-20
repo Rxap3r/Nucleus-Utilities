@@ -22,7 +22,7 @@ import com.nucleus.client.ui.IntSlider;
 import com.nucleus.client.ui.UiKit;
 
 /**
- * Gambling tab of the config menu. One layer of the {@link SettingsScreen}
+ * Section builder for the Jackpot wheel. One layer of the {@link SettingsScreen}
  * chain: SettingsTabs (shared helpers) &lt;- Speedrun &lt;- Waypoints &lt;- Features
  * &lt;- Gambling &lt;- Sounds &lt;- SettingsScreen (navigation, input, saving).
  */
@@ -34,8 +34,8 @@ public abstract class GamblingTab extends FeaturesTab {
 		super(title);
 	}
 
-	void buildGamblingTab(int cx, int startY) {
-		int y = startY;
+	/** Jackpot wheel tab, "Jackpot wheel" (its sounds and sound packs too). */
+	int buildWheelSection(int cx, int y) {
 		int rowH = 22;
 
 		// --- Gambling ---
@@ -91,17 +91,15 @@ public abstract class GamblingTab extends FeaturesTab {
 		addRenderableWidget(shortRevealBox);
 		y += rowH;
 
-		Button previewButton = UiKit.NButton.create(Component.literal(
-				"Test spin drop: " + JackpotPreview.previewLabel(NucleusMod.CONFIG.jackpotPreview)), btn -> {
-			String next = JackpotPreview.nextPreview(NucleusMod.CONFIG.jackpotPreview);
-			NucleusMod.CONFIG.jackpotPreview = next;
-			NucleusMod.CONFIG.save();
-			btn.setMessage(Component.literal(
-				"Test spin drop: " + JackpotPreview.previewLabel(next)));
-		}).pos(cx - 150, y).size(300, 20).build();
-		tip(previewButton, "Which drop the test animation shows.\nRandom gambles like the real thing.");
-		addRenderableWidget(previewButton);
+		dropdownButton(cx - 150, y, 300, "testDrop", Component.literal(
+			"Test spin drop: " + JackpotPreview.previewLabel(NucleusMod.CONFIG.jackpotPreview)),
+			"Which drop the test animation shows.\nRandom gambles like the real thing.");
 		y += rowH;
+		java.util.List<Choice> drops = new java.util.ArrayList<>();
+		for (String id : JackpotPreview.PREVIEW_OPTIONS) {
+			drops.add(new Choice(id, JackpotPreview.previewLabel(id)));
+		}
+		y = dropdownList(cx, y, "testDrop", drops, NucleusMod.CONFIG.jackpotPreview, v -> NucleusMod.CONFIG.jackpotPreview = v);
 
 		Button testButton = UiKit.NButton.create(Component.literal("Test spin"), btn -> {
 			// Out of the config first so the stage has the full screen.
@@ -157,9 +155,18 @@ public abstract class GamblingTab extends FeaturesTab {
 			}).build();
 		tip(hideBundleBox, "Puts a black box over the loot bundle at the\nNucleus while the wheel spins, so the result\nstays a surprise until the reveal.");
 		addRenderableWidget(hideBundleBox);
-		y += rowH + 4;
+		y += rowH;
+		y = buildBalPetRow(cx, y);
 
-		finishScrollable(Tab.GAMBLING, cx, y);
+		subLabel(y, "Sound");
+		y += 13;
+		IntSlider gamblingVolumeSlider = new IntSlider(cx - 150, y, 300, "Jackpot wheel volume", 0, 200,
+			NucleusMod.CONFIG.jackpotVolume, "%", v -> NucleusMod.CONFIG.jackpotVolume = v);
+		tip(gamblingVolumeSlider, "How loud the wheel's sounds play.\nWith \"Ignore Minecraft volume sliders\" ON\n(Look, Extras), MC sliders are ignored.");
+		addRenderableWidget(gamblingVolumeSlider);
+		y += rowH + 4;
+		y = buildSoundPackRows(cx, y);
+		return y + 4;
 	}
 
 	/** One odds preset button: sets all five common-loot odds to {@code oneIn}. */

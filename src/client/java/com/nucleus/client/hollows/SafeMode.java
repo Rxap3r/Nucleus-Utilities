@@ -14,7 +14,7 @@ import com.nucleus.client.ModChat;
  * SAFE MODE: blocks every /warp except /warp nucleus|cn. Checked at packet
  * level ({@code ClientPacketListener.sendCommand}), so it catches warps no
  * matter the sender — typed chat, keybind mods, or anything firing commands
- * without opening chat. Toggled in the Features tab or via /nut safe.
+ * without opening chat. Toggled in "Alerts & safety" or via /nut safe.
  */
 public final class SafeMode {
 	private SafeMode() {

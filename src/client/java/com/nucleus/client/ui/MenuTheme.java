@@ -32,7 +32,11 @@ public final class MenuTheme {
 		/** Gold and mithril glints twinkling in place. */
 		GOLD,
 		/** Crystal shards in all five crystal colours, plus slow light rays. */
-		PRISM
+		PRISM,
+		/** Gold coins tumbling down, spinning edge-on and back. */
+		COINS,
+		/** Soft glowing motes wandering in place, pulsing like fireflies. */
+		FIREFLIES
 	}
 
 	/**
@@ -54,6 +58,11 @@ public final class MenuTheme {
 			new int[] { 0x7B4DFF, 0xC24DFF, 0xFF4D9E }, Particles.STARS, new int[0],
 			new int[] { 0x6FD8FF, 0xA88CFF }, false, 0x1A1236,
 			0x161626, 0x0C0C16),
+		new Theme("casino", "Casino", 0, "For the wheel: green felt, red and gold lights and falling coins.",
+			0x0E2A1A, 0x08180F, 0x030806,
+			new int[] { 0xC8102E, 0xFFC94A, 0x1F8A4C }, Particles.COINS, new int[] { 0xFFD86A, 0xFFB030, 0xFFF2B0 },
+			new int[] { 0xFFE89A, 0xFF4A5A }, false, 0x2A0A0A,
+			0x12261A, 0x08130D),
 		new Theme("goblin", "Goblin Burrows", 20, "Dirt tunnels, torchlight, moss and floating spores.",
 			0x2A1C10, 0x1A120A, 0x0C0805,
 			new int[] { 0x8A5A2E, 0x5A7A28, 0xB0742E }, Particles.SPORES, new int[] { 0xA6D86B, 0xC89A5A, 0xD9C27A },
@@ -64,6 +73,12 @@ public final class MenuTheme {
 			new int[] { 0x2FB8C8, 0x5A7E8C, 0x1F6F8B }, Particles.GLYPHS, new int[] { 0x7FF3FF, 0x3FC6E0, 0xCFEFF5 },
 			new int[] { 0xC8FAFF, 0x3FC6E0 }, false, 0x0A2028,
 			0x112028, 0x081218),
+		new Theme("fairy", "Fairy Grotto", 50, "The hidden grottos: violet dusk, pink light and drifting fairy glow.",
+			0x1E0F2A, 0x130A1C, 0x07040C,
+			new int[] { 0xFF8AD8, 0x9A7BFF, 0x6FE3D0 }, Particles.FIREFLIES,
+			new int[] { 0xFFB8EC, 0xC8B4FF, 0xA8FFF0, 0xFFF4B0 },
+			new int[] { 0xFFC2EC, 0xB49CFF }, false, 0x1E0A24,
+			0x22142E, 0x110A18),
 		new Theme("khazad", "Khazad-dûm", 60, "Bal's lair: magma glow and rising embers.",
 			0x2A0A04, 0x170604, 0x080302,
 			new int[] { 0xFF5A1F, 0xFF9A2E, 0xB3261E }, Particles.EMBERS, new int[] { 0xFFE07A, 0xFFB040, 0xFF6A1F },

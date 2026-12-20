@@ -3,7 +3,7 @@
 	"id": "nucleus",
 	"version": "${version}",
 	"name": "NUT - Nucleus Utilities",
-	"description": "NUT (Nucleus Utilities): gambling wheel for rare drops, profit tracking, speedrun timer, Temple waypoints and Bal timer for Crystal Nucleus runs.",
+	"description": "Everything for fast Crystal Nucleus runs in Hypixel SkyBlock's Crystal Hollows: a run timer with splits, a run checklist and guide, the Divan chest locator, waypoints, lobby warnings, Bal and Terror stack HUDs, profit and RNG meter tracking, run goals, and a jackpot wheel for rare drops. Client-side, and it only shows information.",
 	"authors": [
 		"Reap3r"
 	],
