@@ -197,8 +197,8 @@ Next:
   NUT icon, same path and size (square PNG). Ask the owner for the design
   or to pick from a few drafts.
 - [x] **Better description** (2026-12-20): now about Crystal Nucleus runs.
-  Still open: the "authors" entry and an "issues" link (the repo is
-  private, so players can't open its issues yet).
+  The "authors" entry stays "Reap3r" (owner's choice). Still open: an
+  "issues" link (the repo is private, so players can't open its issues).
 - [ ] **A page to click on.** A full page with text, pictures and links in
   the Modrinth app (and on modrinth.com) only exists for mods published on
   Modrinth; for a local jar the app only shows the name, icon and
