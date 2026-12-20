@@ -24,7 +24,8 @@
   real first crystal.
 - **Guide: the armadillo cheese starts at Waypoint 3**, which lands on
   the same spot in every lobby.
-- **Your own run cost prices** (Run → HUD → Run costs): the Jungle Key,
+- **Your own run cost prices** (Run → Run settings → Run costs, next to
+  the "I hand in a Precursor Apparatus" switch): the Jungle Key,
   the six robot parts (one box for all six) and the Precursor Apparatus
   each get a price box. Leave it empty to use the bazaar price (shown in
   the box), or type what you really paid (a buy order, or bought when it

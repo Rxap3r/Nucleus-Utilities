@@ -293,13 +293,23 @@ public abstract class FeaturesTab extends WaypointsTab {
 	}
 
 	/**
-	 * HUD page, "Run costs": what each run takes off the profit. Empty box =
-	 * the bazaar price (shown as the hint); a typed price is your own.
+	 * Run settings, "Run costs": what each run takes off the profit, and
+	 * whether the robot gets parts or an apparatus. Empty box = the bazaar
+	 * price (shown as the hint); a typed price is your own.
 	 */
 	int buildRunCostRows(int cx, int y) {
 		int rowH = 22;
 		subLabel(y, "Run costs (empty: bazaar price)");
 		y += 13;
+		UiKit.NToggle apparatusBox = UiKit.NToggle.builder(Component.literal("I hand in a Precursor Apparatus"), this.font)
+			.pos(cx - 150, y).selected(NucleusMod.CONFIG.nucleusUsesApparatus)
+			.onValueChange((box, val) -> {
+				NucleusMod.CONFIG.nucleusUsesApparatus = val;
+				NucleusMod.CONFIG.save();
+			}).build();
+		tip(apparatusBox, "Run profit takes off one Precursor Apparatus\ninstead of the six robot parts. Same switch\nas on the Sapphire tab and in Run History.");
+		addRenderableWidget(apparatusBox);
+		y += rowH;
 		y = costRow(cx, y, "Jungle Key", com.nucleus.client.runs.DropPrices.JUNGLE_KEY,
 			com.nucleus.client.runs.DropPrices.marketPrice(com.nucleus.client.runs.DropPrices.JUNGLE_KEY));
 		y = costRow(cx, y, "Robot parts (all 6)", com.nucleus.client.runs.DropPrices.ROBOT_PARTS_SET,
@@ -389,6 +399,7 @@ public abstract class FeaturesTab extends WaypointsTab {
 		addRenderableWidget(safeRunsSlider);
 		y += rowH;
 
+		y = buildRunCostRows(cx, y);
 		return y;
 	}
 
@@ -496,8 +507,6 @@ public abstract class FeaturesTab extends WaypointsTab {
 		}
 		y = dropdownList(cx, y, "rngGoal", goals, NucleusMod.CONFIG.rngGoal == null ? "" : NucleusMod.CONFIG.rngGoal,
 			v -> NucleusMod.CONFIG.rngGoal = v);
-
-		y = buildRunCostRows(cx, y);
 
 		subLabel(y, "Run goal");
 		y += 13;
@@ -608,7 +617,7 @@ public abstract class FeaturesTab extends WaypointsTab {
 				NucleusMod.CONFIG.nucleusUsesApparatus = val;
 				NucleusMod.CONFIG.save();
 			}).build();
-		tip(apparatusBox, "Run profit takes off one Precursor Apparatus\ninstead of the six robot parts. Same switch\nas in Run History.");
+		tip(apparatusBox, "Run profit takes off one Precursor Apparatus\ninstead of the six robot parts. Same switch\nas in Run settings and Run History.");
 		addRenderableWidget(apparatusBox);
 		y += rowH;
 
