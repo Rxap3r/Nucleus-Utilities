@@ -57,7 +57,7 @@ public final class BalTimerHud implements HudElement {
 			case DED -> "Bal: ded";
 			case UNKNOWN -> {
 				long ago = BalWatch.secondsSinceSeen();
-				yield ago < 0 ? "Bal: ? (not in sight)" : "Bal: ? (seen " + fmtAgo(ago) + " ago)";
+				yield ago < 0 ? "Bal: unknown" : "Bal: unknown (seen " + fmtAgo(ago) + " ago)";
 			}
 		};
 	}

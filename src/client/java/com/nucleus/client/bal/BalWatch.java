@@ -37,6 +37,11 @@ import com.nucleus.client.hollows.HollowsDetector;
  * <li><b>DED.</b> The death line ("...retreats into the lava") starts the
  * 60s {@link BalTimer}; while it runs he's dead (he shrinks 29 -> ~18
  * and vanishes during it).</li>
+ * <li><b>Out of sight</b> the newest thing known is shown, but only for
+ * as long as it can still be true: right after the timer ends he's
+ * SPAWNED for {@link BalTimer#READY_HOLD_MILLIS}; a death or despawn seen
+ * is DESPAWNED for a respawn plus that hold. After that it's UNKNOWN,
+ * since someone else may have killed him meanwhile.</li>
  * </ul>
  * Polled every client tick in the Hollows, so changes show within 50ms.
  */
@@ -176,13 +181,20 @@ public final class BalWatch {
 	}
 
 	public static BalState state() {
-		if (BalTimer.isRunning()) {
+		long now = System.currentTimeMillis();
+		boolean full = bodySize >= FULL_SIZE
+			|| (maxSizeThisSpawn >= BIG_SIZE && now - grewAt >= STALL_MS);
+		return decide(now, BalTimer.isRunning(), BalTimer.isReady(), bodyPresent, full, inArena,
+			spawnLineAt, goneSeenAt, BalTimer.lastStartAt(), aliveSeenAt);
+	}
+
+	/** The state from what's known (pure, tested). */
+	static BalState decide(long now, boolean timerRunning, boolean timerReady, boolean body, boolean full,
+			boolean inArena, long spawnLineAt, long goneSeenAt, long killAt, long aliveSeenAt) {
+		if (timerRunning) {
 			return BalState.DED;
 		}
-		long now = System.currentTimeMillis();
-		if (bodyPresent) {
-			boolean full = bodySize >= FULL_SIZE
-				|| (maxSizeThisSpawn >= BIG_SIZE && now - grewAt >= STALL_MS);
+		if (body) {
 			return full ? BalState.SPAWNED : BalState.SPAWNING;
 		}
 		// Spawn line just arrived, body not loaded yet.
@@ -193,11 +205,16 @@ public final class BalWatch {
 		if (inArena) {
 			return BalState.DESPAWNED;
 		}
-		// Elsewhere: the newest thing we know. A death or a despawn we saw
-		// happen, with no sign of him alive since, means he's down.
-		long lastDown = Math.max(goneSeenAt, BalTimer.lastStartAt());
+		// Elsewhere. Your kill's countdown just ended: he should be back.
+		if (timerReady) {
+			return BalState.SPAWNED;
+		}
+		// A death or despawn seen, no sign of him since: down, but only
+		// until he could have respawned (and been killed by someone else).
+		long lastDown = Math.max(goneSeenAt, killAt);
 		long lastUp = Math.max(aliveSeenAt, spawnLineAt);
-		if (lastDown > 0L && lastDown >= lastUp) {
+		if (lastDown > 0L && lastDown >= lastUp
+				&& now - lastDown < BalTimer.DURATION_MILLIS + BalTimer.READY_HOLD_MILLIS) {
 			return BalState.DESPAWNED;
 		}
 		return BalState.UNKNOWN;

@@ -14,11 +14,15 @@ import com.nucleus.client.runs.ObjectiveSounds;
  * the countdown itself runs anywhere once started. Positioning is done
  * in the Bal timer move screen (menu mode, mouse visible).
  *
- * States: idle (never started) -> running -> ready (finished, stays until
- * the next Bal kill). Duplicate kill lines from the same kill are debounced.
+ * States: idle (never started) -> running -> ready (finished) -> unknown.
+ * READY only lasts {@link #READY_HOLD_MILLIS}: after that someone else may
+ * have killed him, so the timer says "unknown" again until the next kill
+ * you see. Duplicate kill lines from the same kill are debounced.
  */
 public final class BalTimer {
 	public static final long DURATION_MILLIS = 60_000L;
+	/** How long "READY" is trusted after the countdown ends (owner: 15-30 s). */
+	public static final long READY_HOLD_MILLIS = 30_000L;
 	private static final String TRIGGER_A = "looks weak and tired";
 	private static final String TRIGGER_B = "retreats into the lava";
 	private static final String TOPAZ_TRIGGER = "topaz crystal";
@@ -87,8 +91,13 @@ public final class BalTimer {
 		return running;
 	}
 
+	/** The countdown ended less than {@link #READY_HOLD_MILLIS} ago. */
 	public static synchronized boolean isReady() {
-		return !running && ready;
+		return readyStill(running, ready, readyAtMillis, System.currentTimeMillis());
+	}
+
+	static boolean readyStill(boolean running, boolean ready, long readyAt, long now) {
+		return !running && ready && readyAt > 0L && now - readyAt < READY_HOLD_MILLIS;
 	}
 
 	public static synchronized long remainingMillis() {
@@ -128,7 +137,7 @@ public final class BalTimer {
 		if (isReady()) {
 			return "Bal: READY (" + formatOverflow() + ")";
 		}
-		return "Bal: ???";
+		return "Bal: unknown";
 	}
 
 	public static int displayColor() {
@@ -138,7 +147,7 @@ public final class BalTimer {
 		if (isReady()) {
 			return 0xFF55FF55;
 		}
-		return 0xFF55FFFF;
+		return 0xFF777777;
 	}
 
 	public static void tick(Minecraft client) {

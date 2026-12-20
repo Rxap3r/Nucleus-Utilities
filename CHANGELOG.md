@@ -60,6 +60,13 @@
   splits. Best times always count the run alone. Needs the tool farming
   counter (Scavenger alert or coins per hour with tool farming) to be on;
   older runs show the run only.
+- **Bal timer and Bal state no longer guess forever.** The timer only
+  knows about kills you see, so after its countdown it shows READY for
+  30 seconds, then "unknown" (someone else may have killed him). Out of
+  sight, the Bal state line shows "spawned" for those 30 seconds and a
+  death it saw only until he could be back; after that "unknown" too.
+  Near Bal it still shows what's really there (spawning, spawned,
+  despawned, ded).
 - Run History buttons: "Back to list" is now "Back" on a run's page, the
   apparatus toggle reads "Apparatus instead of parts" to make room.
 
@@ -84,6 +91,8 @@
   box or drop-down, plus Browse...). `runs/SoundFolder` lists the folder's
   .wav files (tested in `SoundFolderTest`); new config key `soundsFolder`
   (empty for everyone, no migration).
+- `BalTimer.READY_HOLD_MILLIS` (30 s) and `BalWatch.decide` (pure,
+  tested in `BalWatchTest`) put an end on what's known out of sight.
 - `RunStart.pickup` skips Hoppity lines ("hoppity", "chocolate", " egg");
   tested with the owner's log line in `RunStartTest`.
 - `RunRecord` gained `startCrystal` and `toolFarmMs` (-1 = not measured)

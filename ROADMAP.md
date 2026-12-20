@@ -222,7 +222,7 @@ Next:
   reads them for splits and alerts; other server lines stay.
 - [ ] Maybe later: one switch per NPC, if the owner wants some kept.
 
-## Later: rethink the Bal timer (owner's idea)
+## Done: rethink the Bal timer (owner's idea)
 
 The 1-minute respawn countdown only starts from the kill lines in your
 own chat ("looks weak and tired", "retreats into the lava") or the Topaz
@@ -232,11 +232,11 @@ the lobby. Options to look at:
 
 - [ ] Also start the countdown when the Bal detector (`BalWatch`) sees
   him die or vanish nearby, whoever killed him.
-- [ ] Show "unknown" instead of a wrong time when the mod couldn't see
-  the kill.
+- [x] Show "unknown" instead of a wrong time when the mod couldn't see
+  the kill (READY lasts 30 s after the countdown, then unknown).
 - [ ] Or drop the countdown and lean on the Bal state line (spawning,
   spawned, despawned), which reads what's really there.
-- [ ] Check in game which kill lines other players in the lobby get.
+- [x] Kill lines only reach players near Bal (owner checked).
 
 ## Later: structure waypoints (owner's idea, explore first)
 
