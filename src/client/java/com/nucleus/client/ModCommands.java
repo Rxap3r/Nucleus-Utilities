@@ -44,7 +44,7 @@ import com.nucleus.client.waypoints.Waypoints;
  * sounds, timer, themes, achievements; see SettingsShortcuts),
  * sync (adopt the official run total) and debug (status dump for bug reports),
  * /nut debug disableTabwarn (wire for the [Don't show again] button),
- * /nut debug unlockThemes and /nut debug season (testing helpers).
+ * /nut debug unlockThemes, /nut debug season and /nut debug alloy (testing helpers).
  */
 public final class ModCommands {
 	private ModCommands() {
@@ -71,6 +71,7 @@ public final class ModCommands {
 			var debugCmd = ClientCommands.literal("debug")
 				.executes(ModCommands::debug)
 				.then(ClientCommands.literal("disableTabwarn").executes(ModCommands::dismissTabWarn))
+				.then(ClientCommands.literal("alloy").executes(ModCommands::debugAlloy))
 				.then(ClientCommands.literal("unlockThemes").executes(ctx -> {
 					MenuTheme.unlockAllForSession();
 					ModChat.feedback(ctx.getSource(), Component.literal(
@@ -278,6 +279,38 @@ public final class ModCommands {
 			shown++;
 		}
 		return 1;
+	}
+
+	/**
+	 * Shows how the Divan's Alloy pop-up item comes out (real one from the
+	 * inventory, Hypixel's pack model, the stand-in) and plays the pop-up
+	 * the wheel would use, so a missing pop-up can be traced in game.
+	 */
+	private static int debugAlloy(CommandContext<FabricClientCommandSource> ctx) {
+		Minecraft mc = Minecraft.getInstance();
+		ModChat.feedback(ctx.getSource(), Component.literal("§b[NUT] §7Divan's Alloy pop-up check:"));
+		alloyLine(ctx, mc, "In your inventory", com.nucleus.client.jackpot.JackpotItems.alloyFromInventory());
+		alloyLine(ctx, mc, "Wheel uses", com.nucleus.client.jackpot.JackpotItems.alloyStack());
+		alloyLine(ctx, mc, "Stand-in", com.nucleus.client.jackpot.JackpotItems.alloyStandIn());
+		com.nucleus.client.ui.ItemPopup.lighting = null;
+		com.nucleus.client.ui.ItemPopup.popup(com.nucleus.client.jackpot.JackpotItems.alloyStack(), 100,
+			false, true, false, 180f, 0.5f, com.nucleus.client.jackpot.JackpotItems.alloyStandIn());
+		ModChat.feedback(ctx.getSource(), Component.literal(
+			"§7Playing the pop-up now. If it doesn't show, send this chat and your latest.log."));
+		return 1;
+	}
+
+	private static void alloyLine(CommandContext<FabricClientCommandSource> ctx, Minecraft mc, String label,
+		net.minecraft.world.item.ItemStack s) {
+		if (s == null) {
+			ModChat.feedback(ctx.getSource(), Component.literal("  §7" + label + ": §8none"));
+			return;
+		}
+		var model = s.get(net.minecraft.core.component.DataComponents.ITEM_MODEL);
+		ModChat.feedback(ctx.getSource(), Component.literal("  §7" + label + ": §f" + s.getItem()
+			+ " §8model " + (model == null ? "-" : model)
+			+ " §7| frame: §f" + com.nucleus.client.ui.ItemPopup.describe(mc, s, net.minecraft.world.item.ItemDisplayContext.FIXED)
+			+ " §7| inventory: §f" + com.nucleus.client.ui.ItemPopup.describe(mc, s, net.minecraft.world.item.ItemDisplayContext.GUI)));
 	}
 
 	/** Wire for the [Don't show again] button: no hand-typing. */

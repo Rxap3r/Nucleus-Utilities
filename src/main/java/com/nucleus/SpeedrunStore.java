@@ -413,6 +413,7 @@ public class SpeedrunStore {
 			if (loaded.speedTimerScale >= 0.5f && loaded.speedTimerScale <= 3.0f) {
 				speedTimerScale = loaded.speedTimerScale;
 			}
+			copyCounters(loaded);
 			timerRule = loaded.timerRule;
 			if (applyTimerRule()) {
 				NucleusMod.LOGGER.info("Run timer now starts at the first crystal: old best times no longer count as records");
@@ -421,6 +422,24 @@ public class SpeedrunStore {
 		} catch (Exception e) {
 			NucleusMod.LOGGER.warn("Failed to read speedrun store: {}", e.getMessage());
 		}
+	}
+
+	/**
+	 * Tool farming time and the RNG meter from a loaded file. These were
+	 * saved but never read back, so every game start forgot them (the RNG
+	 * meter needed the menu again after each login).
+	 */
+	void copyCounters(SpeedrunStore loaded) {
+		toolFarmMs = Math.max(0L, loaded.toolFarmMs);
+		toolFarmSets = Math.max(0, loaded.toolFarmSets);
+		toolFarmTools = Math.max(0, loaded.toolFarmTools);
+		toolFarmToolMs = Math.max(0L, loaded.toolFarmToolMs);
+		rngXp = Math.max(-1L, loaded.rngXp);
+		rngTarget = loaded.rngTarget;
+		rngXpAtSync = Math.max(-1L, loaded.rngXpAtSync);
+		rngXpPerRun = Math.max(0L, loaded.rngXpPerRun);
+		rngSyncedAt = Math.max(0L, loaded.rngSyncedAt);
+		rngRunsSinceSync = Math.max(0, loaded.rngRunsSinceSync);
 	}
 
 	/** Run data found in an old speedrun.json (moved to runs.json on first load). */

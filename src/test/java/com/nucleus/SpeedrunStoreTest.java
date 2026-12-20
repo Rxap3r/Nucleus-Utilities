@@ -67,4 +67,42 @@ class SpeedrunStoreTest {
 		s.runTotals.add(10_000L);
 		assertEquals(300_000L, s.trimmedAverageMs());
 	}
+
+	@Test
+	void rngMeterAndToolFarmingSurviveARestart() {
+		SpeedrunStore saved = new SpeedrunStore();
+		saved.rngXp = 412_000L;
+		saved.rngTarget = "DIVAN_ALLOY";
+		saved.rngXpAtSync = 400_000L;
+		saved.rngXpPerRun = 1_500L;
+		saved.rngSyncedAt = 1_700_000_000_000L;
+		saved.rngRunsSinceSync = 8;
+		saved.toolFarmTools = 12;
+		saved.toolFarmToolMs = 360_000L;
+		saved.toolFarmMs = 90_000L;
+		saved.toolFarmSets = 3;
+		com.google.gson.Gson gson = new com.google.gson.Gson();
+		SpeedrunStore loaded = gson.fromJson(gson.toJson(saved), SpeedrunStore.class);
+		SpeedrunStore s = new SpeedrunStore();
+		s.copyCounters(loaded);
+		assertEquals(412_000L, s.rngXp);
+		assertEquals("DIVAN_ALLOY", s.rngTarget);
+		assertEquals(400_000L, s.rngXpAtSync);
+		assertEquals(1_500L, s.rngXpPerRun);
+		assertEquals(1_700_000_000_000L, s.rngSyncedAt);
+		assertEquals(8, s.rngRunsSinceSync);
+		assertEquals(12, s.toolFarmTools);
+		assertEquals(360_000L, s.toolFarmToolMs);
+		assertEquals(90_000L, s.toolFarmMs);
+		assertEquals(3, s.toolFarmSets);
+	}
+
+	@Test
+	void oldSaveWithoutRngMeterStaysUnsynced() {
+		SpeedrunStore loaded = new com.google.gson.Gson().fromJson("{\"completedRuns\":5}", SpeedrunStore.class);
+		SpeedrunStore s = new SpeedrunStore();
+		s.copyCounters(loaded);
+		assertEquals(-1L, s.rngXp);
+		assertEquals(0, s.toolFarmTools);
+	}
 }

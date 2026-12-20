@@ -98,6 +98,7 @@ heads and always look right).
 | `/nut sync` | Take your run count from Hypixel's achievement menu |
 | `/nut debug` | What the mod sees right now (for bug reports) |
 | `/nut debug unlockThemes` | Testing: open every menu theme until the game closes |
+| `/nut debug alloy` | Testing: show how the Divan's Alloy wheel pop-up item draws, and play the pop-up |
 | `/nut debug season <name\|auto>` | Testing: preview a seasonal look |
 
 Hotkeys (rebind them in Controls, under "NUT - Nucleus Utilities"): **G**

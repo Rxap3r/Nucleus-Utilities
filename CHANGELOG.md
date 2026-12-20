@@ -1,5 +1,30 @@
 # Changelog
 
+## 3.1.1 (not released yet)
+
+### For players
+- **The RNG meter remembers where it was after you restart the game.**
+  Its stored XP, selected drop and measured XP per run were saved but
+  never read back, so after every login you had to open the RNG Meter
+  menu again. Open it once and the mod keeps counting from there.
+- **Coins per hour keeps your measured tool farming time after a
+  restart** (same bug: it was saved but never read back).
+- **Divan's Alloy wheel win: the pop-up item can no longer vanish.** The
+  pop-up now checks that the item really shows before drawing it. If
+  Hypixel's model would draw as nothing there, it uses the item's
+  inventory look, or else a stand-in ingot named Divan's Alloy. New
+  testing command `/nut debug alloy` shows how the Alloy item draws and
+  plays the pop-up.
+- **Guide: the armadillo cheese starts at Waypoint 3**, which lands on
+  the same spot in every lobby.
+
+### Code notes
+- `SpeedrunStore.copyCounters` reads the tool farming and RNG meter
+  fields in `load()`; tested in `SpeedrunStoreTest`.
+- `ItemPopup.pickShown` picks what to draw once per pop (item-frame view,
+  inventory view, stand-in, vanilla base), using the model's bounding
+  box; it logs one line when it falls back.
+
 ## 3.1.0 (2026-12-20)
 
 ### For players

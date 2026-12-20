@@ -77,13 +77,14 @@ public final class JackpotItems {
 	/**
 	 * The pop-up item for a Divan's Alloy win. Your real Alloy from the
 	 * inventory when you have one (right after the bundle it's there), so
-	 * it looks exactly like Hypixel's; otherwise a netherite ingot named
-	 * Divan's Alloy. Hypixel's resource pack model is not used on its own:
-	 * outside the inventory it can draw as nothing, which left the win
-	 * with no pop-up. Looked up again every couple of seconds, since the
-	 * item can land in the inventory after the first use.
+	 * it looks exactly like Hypixel's; else Hypixel's resource pack model
+	 * when the pack is loaded; else {@link #alloyStandIn()}. The pop-up
+	 * checks that the item really shows and draws the stand-in if not
+	 * (some pack models draw as nothing outside the inventory). Looked up
+	 * again every couple of seconds, since the item can land in the
+	 * inventory after the first use.
 	 */
-	static ItemStack alloyStack() {
+	public static ItemStack alloyStack() {
 		synchronized (JackpotAnimation.class) {
 			long now = System.currentTimeMillis();
 			if (alloyStack != null && now - alloyCheckedAt < 2000L) {
@@ -95,15 +96,42 @@ public final class JackpotItems {
 				alloyStack = real;
 				return alloyStack;
 			}
-			ItemStack s = new ItemStack(Items.NETHERITE_INGOT);
-			s.set(DataComponents.CUSTOM_NAME, Component.literal("§6Divan's Alloy"));
-			alloyStack = s;
+			alloyStack = alloyFromPack();
+			if (alloyStack == null) {
+				alloyStack = alloyStandIn();
+			}
 			return alloyStack;
 		}
 	}
 
+	/** A netherite ingot named Divan's Alloy: always draws, pack or not. */
+	public static ItemStack alloyStandIn() {
+		ItemStack s = new ItemStack(Items.NETHERITE_INGOT);
+		s.set(DataComponents.CUSTOM_NAME, Component.literal("§6Divan's Alloy"));
+		return s;
+	}
+
+	/** Paper wearing Hypixel's Alloy model, or null when the pack doesn't have it. */
+	static ItemStack alloyFromPack() {
+		try {
+			var id = net.minecraft.resources.Identifier.fromNamespaceAndPath(
+				"hypixel_skyblock", "item/uncategorized/divans_alloy");
+			if (Minecraft.getInstance().getModelManager().getItemModel(id)
+				instanceof net.minecraft.client.renderer.item.MissingItemModel) {
+				return null;
+			}
+			ItemStack s = new ItemStack(Items.PAPER);
+			s.set(DataComponents.CUSTOM_NAME, Component.literal("§6Divan's Alloy"));
+			s.set(DataComponents.ITEM_MODEL, id);
+			return s;
+		} catch (Exception ex) {
+			NucleusLog.ignored(ex);
+			return null;
+		}
+	}
+
 	/** A copy (one item) of a Divan's Alloy in the player's inventory, or null. */
-	static ItemStack alloyFromInventory() {
+	public static ItemStack alloyFromInventory() {
 		try {
 			var player = Minecraft.getInstance().player;
 			if (player == null) {

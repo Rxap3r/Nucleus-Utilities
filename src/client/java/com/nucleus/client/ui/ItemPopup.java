@@ -46,6 +46,11 @@ public final class ItemPopup {
 	private static final RandomSource RANDOM = RandomSource.create();
 
 	private static ItemStack stack;
+	/** Drawn instead when {@link #stack}'s own model would show nothing. */
+	private static ItemStack fallback;
+	/** What the first frame picked to draw, and in which view (null = not picked yet). */
+	private static ItemStack shown;
+	private static ItemDisplayContext shownView = ItemDisplayContext.FIXED;
 	private static int totalTicks;
 	private static int ticksLeft;
 	private static boolean altCurve;
@@ -87,6 +92,16 @@ public final class ItemPopup {
 	 */
 	public static void popup(ItemStack s, int ticks, boolean altRotationCurve, boolean angledPose,
 		boolean fastStartWarp, float yawOffsetDegrees, float peakFraction) {
+		popup(s, ticks, altRotationCurve, angledPose, fastStartWarp, yawOffsetDegrees, peakFraction, null);
+	}
+
+	/**
+	 * Same, with a stand-in item drawn when {@code s} would show nothing
+	 * (a resource pack model that is empty, or shrunk to nothing, in this
+	 * view). Without one, the item's plain vanilla base is the stand-in.
+	 */
+	public static void popup(ItemStack s, int ticks, boolean altRotationCurve, boolean angledPose,
+		boolean fastStartWarp, float yawOffsetDegrees, float peakFraction, ItemStack standIn) {
 		peakAt = peakFraction > 0.05f && peakFraction < 0.95f ? peakFraction : 0f;
 		if (s == null || s.isEmpty()) {
 			return;
@@ -95,6 +110,8 @@ public final class ItemPopup {
 			totalTicks = Mth.clamp(ticks, 1, MAX_TICKS);
 			ticksLeft = totalTicks;
 			stack = s.copy();
+			fallback = standIn == null || standIn.isEmpty() ? null : standIn.copy();
+			shown = null;
 			altCurve = altRotationCurve;
 			angled = angledPose;
 			fastStart = fastStartWarp;
@@ -220,8 +237,11 @@ public final class ItemPopup {
 		poseStack.mulPose(Axis.XP.rotationDegrees(6f * Mth.cos(progress * 8f)));
 		poseStack.mulPose(Axis.ZP.rotationDegrees(6f * Mth.cos(progress * 8f)));
 		minecraft.gameRenderer.lighting().setupFor(Lighting.Entry.ITEMS_3D);
+		if (shown == null) {
+			pickShown(minecraft, s);
+		}
 		ItemStackRenderState state = new ItemStackRenderState();
-		minecraft.getItemModelResolver().updateForTopItem(state, s, ItemDisplayContext.FIXED, minecraft.level, null, 0);
+		minecraft.getItemModelResolver().updateForTopItem(state, shown, shownView, minecraft.level, null, 0);
 		int light = 15728880;
 		int overlay = OverlayTexture.NO_OVERLAY;
 		java.util.function.Supplier<int[]> lit = lighting;
@@ -237,5 +257,70 @@ public final class ItemPopup {
 			}
 		}
 		state.submit(poseStack, collector, light, overlay, 0);
+	}
+
+	/**
+	 * Picks what to draw, once per pop: the item in the item-frame view if
+	 * it shows there, else its inventory look, else the stand-in, else its
+	 * vanilla base. Some resource pack models draw as nothing outside the
+	 * inventory, which left the Divan's Alloy win with no pop-up at all.
+	 */
+	private static void pickShown(Minecraft minecraft, ItemStack s) {
+		shown = s;
+		shownView = ItemDisplayContext.FIXED;
+		String fixedBox = describe(minecraft, s, ItemDisplayContext.FIXED);
+		if (visible(minecraft, s, ItemDisplayContext.FIXED)) {
+			return;
+		}
+		String used;
+		if (visible(minecraft, s, ItemDisplayContext.GUI)) {
+			shownView = ItemDisplayContext.GUI;
+			used = "its inventory look";
+		} else if (fallback != null && visible(minecraft, fallback, ItemDisplayContext.FIXED)) {
+			shown = fallback;
+			used = "the stand-in " + fallback.getItem();
+		} else {
+			ItemStack base = s.copy();
+			base.remove(net.minecraft.core.component.DataComponents.ITEM_MODEL);
+			shown = base;
+			used = "its vanilla base " + base.getItem();
+		}
+		NucleusMod.LOGGER.info("[NUT] Item pop-up: {} shows nothing in the item frame view ({}), using {}",
+			s.getHoverName().getString(), fixedBox, used);
+	}
+
+	/** True when the item's model in this view has a size and sits near the middle. */
+	public static boolean visible(Minecraft minecraft, ItemStack s, ItemDisplayContext view) {
+		try {
+			ItemStackRenderState st = new ItemStackRenderState();
+			minecraft.getItemModelResolver().updateForTopItem(st, s, view, minecraft.level, null, 0);
+			if (st.isEmpty()) {
+				return false;
+			}
+			net.minecraft.world.phys.AABB box = st.getModelBoundingBox();
+			double size = Math.max(box.getXsize(), Math.max(box.getYsize(), box.getZsize()));
+			net.minecraft.world.phys.Vec3 c = box.getCenter();
+			return size > 0.05 && Math.abs(c.x) < 3 && Math.abs(c.y) < 3 && Math.abs(c.z) < 3;
+		} catch (Exception ex) {
+			NucleusLog.ignored(ex);
+			return false;
+		}
+	}
+
+	/** Short text on how the item's model comes out in this view (for logs and /nut debug alloy). */
+	public static String describe(Minecraft minecraft, ItemStack s, ItemDisplayContext view) {
+		try {
+			ItemStackRenderState st = new ItemStackRenderState();
+			minecraft.getItemModelResolver().updateForTopItem(st, s, view, minecraft.level, null, 0);
+			if (st.isEmpty()) {
+				return "empty model";
+			}
+			net.minecraft.world.phys.AABB box = st.getModelBoundingBox();
+			return String.format(java.util.Locale.ROOT, "size %.2f x %.2f x %.2f",
+				box.getXsize(), box.getYsize(), box.getZsize());
+		} catch (Exception ex) {
+			NucleusLog.ignored(ex);
+			return "error " + ex.getClass().getSimpleName();
+		}
 	}
 }

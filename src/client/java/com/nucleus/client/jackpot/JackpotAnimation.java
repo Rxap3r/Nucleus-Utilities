@@ -808,7 +808,8 @@ public final class JackpotAnimation {
 					default -> 0f;
 				};
 				ItemPopup.lighting = null;
-				ItemPopup.popup(stack.copy(), ticks, false, true, false, yaw, peak);
+				ItemStack standIn = t == DropType.DIVANS_ALLOY ? JackpotItems.alloyStandIn() : null;
+				ItemPopup.popup(stack.copy(), ticks, false, true, false, yaw, peak, standIn);
 			}
 		} catch (Exception ex) {
 			NucleusLog.ignored(ex);
