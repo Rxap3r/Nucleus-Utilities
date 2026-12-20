@@ -233,6 +233,21 @@ don't need another mod for them.
   (that reveals what the game hides). Off by default, since Skyblocker
   users would see every marker twice.
 
+## Later: Crystal Hollows minimap (owner's idea)
+
+Goes with structure waypoints: if the markers come from NUT, the map
+should too.
+
+- [ ] A small HUD map of the Crystal Hollows (the area is always the same
+  size, 0 to 1024 on X and Z): the four quarters, the Nucleus in the
+  middle, your position and facing, and NUT's waypoints and found
+  structures as named dots. Movable and scalable in Move GUI elements,
+  hidden outside the Hollows, off by default.
+- [ ] Optional bigger view on a key or command.
+- Our own drawing, not another mod's picture (licences). Rules: only you
+  and spots you placed or found; no other players, mobs or unfound loot
+  on it.
+
 ## Ongoing: keep the settings tidy
 
 Every new feature adds switches, and over time the settings page gets
