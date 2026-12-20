@@ -66,6 +66,16 @@ public abstract class SpeedrunTab extends SettingsTabs {
 		addRenderableWidget(splitsHudBox);
 		y += rowH;
 
+		UiKit.NToggle withToolsBox = UiKit.NToggle.builder(Component.literal("Add tool farming to run times"), this.font)
+			.pos(cx - 150, y).selected(NucleusMod.CONFIG.runTimesWithTools)
+			.onValueChange((box, val) -> {
+				NucleusMod.CONFIG.runTimesWithTools = val;
+				NucleusMod.CONFIG.save();
+			}).build();
+		tip(withToolsBox, "Run History and the finish line show each run\nwith the time you farmed Scavenged tools before\nit (time in the Mines of Divan) added on. The\ntimer and best times stay the run alone. Also a\nbutton in Run History.");
+		addRenderableWidget(withToolsBox);
+		y += rowH;
+
 		for (String id : new java.util.ArrayList<>(NucleusMod.SPEEDRUN.order)) {
 			y = addSplitRow(cx, y, id, true, true);
 		}

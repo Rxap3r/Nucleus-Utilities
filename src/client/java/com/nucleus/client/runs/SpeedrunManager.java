@@ -103,6 +103,19 @@ public final class SpeedrunManager {
 	 * pickup, not a split.
 	 */
 	private static long unnamedStartUntil = 0L;
+	/** Tool farming (time in the Mines) since the last run ended, and the part this run took over. */
+	private static long farmBeforeRun = 0L;
+	private static long runFarmMs = 0L;
+
+	/** Scavenger: farming time while no run is going (belongs to the next run). */
+	public static void addFarmMs(long ms) {
+		if (state != State.RUNNING) {
+			farmBeforeRun = Math.max(0L, farmBeforeRun + ms);
+		}
+	}
+
+	/** The crystal whose pickup started this run (saved with it, shown at 0:00). */
+	private static String startCrystal = null;
 	/**
 	 * When you left the Crystal Hollows during a run (0 = you're there).
 	 * The run waits {@link #AWAY_MS} for you to come back before it ends.
@@ -735,6 +748,7 @@ public final class SpeedrunManager {
 				int k = runOrder.indexOf(c);
 				if (k >= splitIdx) {
 					runOrder.remove(k);
+					startCrystal = c;
 					return;
 				}
 			} else if (System.currentTimeMillis() >= unnamedStartUntil) {
@@ -835,6 +849,9 @@ public final class SpeedrunManager {
 		if (crystal != null) {
 			runOrder.remove(crystal);
 		}
+		startCrystal = crystal;
+		runFarmMs = farmBeforeRun;
+		farmBeforeRun = 0L;
 		// The pickup said "(3/5)" but fewer earlier crystals are known
 		// (picked up before the game started, say): their splits tick off
 		// when you place them.
@@ -867,6 +884,7 @@ public final class SpeedrunManager {
 				+ " §8(" + runOrder.size() + " splits to go)"));
 			java.util.List<String> skipped = new ArrayList<>(already);
 			skipped.retainAll(NucleusMod.SPEEDRUN.runSnapshot());
+			skipped.remove(crystal);
 			if (!skipped.isEmpty()) {
 				StringBuilder names = new StringBuilder();
 				for (String id : skipped) {
@@ -937,6 +955,9 @@ public final class SpeedrunManager {
 		record.incomplete = why != null;
 		record.finishedAt = System.currentTimeMillis();
 		record.totalMs = total;
+		record.startCrystal = startCrystal;
+		boolean farmCounted = NucleusMod.CONFIG.scavengerEnabled || NucleusMod.CONFIG.profitCountsToolFarming;
+		record.toolFarmMs = farmCounted ? runFarmMs : -1L;
 		record.ids = new ArrayList<>(runOrder);
 		record.splits = new ArrayList<>(splitTimes);
 		record.segments = new ArrayList<>(segmentTimes);
@@ -962,7 +983,12 @@ public final class SpeedrunManager {
 			Achievements.onIncompleteRun(total);
 			return;
 		}
-		if (NucleusMod.CONFIG.autoSplits && NucleusMod.SPEEDRUN.adoptRouteOrder(doneOrder)) {
+		// The route starts with the crystal that started the timer.
+		List<String> route = new ArrayList<>(doneOrder);
+		if (startCrystal != null && !route.contains(startCrystal)) {
+			route.add(0, startCrystal);
+		}
+		if (NucleusMod.CONFIG.autoSplits && NucleusMod.SPEEDRUN.adoptRouteOrder(route)) {
 			ModChat.chat(client, Component.literal(
 				"§b[NUT] §7Split order updated to this run's route for next time."));
 		}
@@ -972,6 +998,10 @@ public final class SpeedrunManager {
 			"§b[NUT] §fRun finished: §e" + SpeedrunStore.fmt(total)
 				+ (newBest ? " §6§lNEW BEST!" : " §7(Best: " + SpeedrunStore.fmt(NucleusMod.SPEEDRUN.bestTotalMs) + ")")
 				+ " §8Next run starts at the first crystal."));
+		if (NucleusMod.CONFIG.runTimesWithTools && record.toolFarmMs > 0) {
+			ModChat.chat(client, Component.literal("§8With tool farming: §7" + SpeedrunStore.fmt(record.shownMs(true))
+				+ " §8(+" + SpeedrunStore.fmt(record.toolFarmMs) + " in the Mines before the run)"));
+		}
 		lobbyTotals.add(total);
 		if (NucleusMod.CONFIG.autoSafeMode && !NucleusMod.CONFIG.safeMode) {
 			int need = Math.min(20, Math.max(1, NucleusMod.CONFIG.autoSafeModeRuns));

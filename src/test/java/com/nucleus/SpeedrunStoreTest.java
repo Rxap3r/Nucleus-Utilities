@@ -105,4 +105,14 @@ class SpeedrunStoreTest {
 		assertEquals(-1L, s.rngXp);
 		assertEquals(0, s.toolFarmTools);
 	}
+
+	@Test
+	void toolFarmingIsAddedOnlyWhenAskedAndMeasured() {
+		SpeedrunStore.RunRecord r = run(300_000L, 1, false);
+		assertEquals(300_000L, r.shownMs(true));
+		r.toolFarmMs = 120_000L;
+		assertEquals(300_000L, r.shownMs(false));
+		assertEquals(420_000L, r.shownMs(true));
+		assertTrue(SpeedrunStore.countsForRecords(r));
+	}
 }

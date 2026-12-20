@@ -72,4 +72,13 @@ class RunStartTest {
 		// Never finished, no loot: a pickup always counts.
 		assertFalse(RunStart.tooSoon(end, 0L, 0L));
 	}
+
+	@Test
+	void hoppityEggLinesAreNoPickup() {
+		// The owner's log: this started a run 90 s after the last one ended.
+		assertNull(RunStart.pickup("hoppity's hunt you found a chocolate dinner egg in between jade and sapphire crystals!"));
+		assertNull(RunStart.pickup("hoppity's hunt you found a chocolate breakfast egg near the amber crystal!"));
+		// Real pickups still count.
+		assertNotNull(RunStart.pickup("                       \u2726 crystal found (1/5)"));
+	}
 }

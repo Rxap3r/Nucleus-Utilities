@@ -53,7 +53,10 @@ public final class RunStart {
 	public static Pickup pickup(String norm) {
 		if (norm == null || ChatLines.isPlayerChat(norm) || norm.contains("[npc]")
 			|| norm.contains("placed") || !norm.contains("crystal") || !norm.contains("found")
-			|| norm.contains("n't") || norm.contains(" not ")) {
+			|| norm.contains("n't") || norm.contains(" not ")
+			// Hoppity's Hunt: "you found a chocolate ... egg in between
+			// jade and sapphire crystals!" names crystals but isn't one.
+			|| norm.contains("hoppity") || norm.contains("chocolate") || norm.contains(" egg")) {
 			return null;
 		}
 		String name = crystalIn(norm);

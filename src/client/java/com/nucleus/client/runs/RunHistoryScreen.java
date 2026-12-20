@@ -183,7 +183,7 @@ public class RunHistoryScreen extends Screen {
 				addRenderableWidget(csv);
 			} else {
 			UiKit.NToggle apparatus = UiKit.NToggle.builder(
-				Component.literal("Use Apparatus instead of robot parts for stats"), this.font)
+				Component.literal("Apparatus instead of parts"), this.font)
 				.pos(panelX1() + 8, this.height - 28).selected(NucleusMod.CONFIG.nucleusUsesApparatus)
 				.onValueChange((t, val) -> {
 					NucleusMod.CONFIG.nucleusUsesApparatus = val;
@@ -202,11 +202,11 @@ public class RunHistoryScreen extends Screen {
 				NucleusMod.SPEEDRUN.markRunsDirty();
 				NucleusMod.SPEEDRUN.flushRuns(true);
 				rebuildWidgets();
-			}).pos(panelX1() + 8, this.height - 28).size(150, 20).accent(0xFF8A80).build();
+			}).pos(panelX1() + 8, this.height - 28).size(116, 20).accent(0xFF8A80).build();
 			handIn.setTooltip(net.minecraft.client.gui.components.Tooltip.create(Component.literal(
 				"How this run's robot was done. Click to switch\nbetween the 6 robot parts and a Precursor\nApparatus; the cost and profit are counted\nagain with today's prices.")));
 			addRenderableWidget(handIn);
-				rx += 156;
+				rx += 120;
 			}
 			removeArmedUntil = 0L;
 			UiKit.NButton remove = UiKit.NButton.create(Component.literal("Remove run"), btn -> {
@@ -222,8 +222,24 @@ public class RunHistoryScreen extends Screen {
 			removeButton = remove;
 			addRenderableWidget(remove);
 		}
+		if (mode != Mode.SUMMARY || selected >= 0) {
+			// List: left of Back. A run: after Remove run (and the hand-in button);
+			// Back is narrower there so all four fit in the 400-wide panel.
+			int toolsX = selected < 0 ? panelX2() - 212
+				: panelX1() + 8 + (!view.get(selected).loot.isEmpty() ? 120 : 0) + 104;
+			UiKit.NButton tools = UiKit.NButton.create(toolTimesLabel(), btn -> {
+				NucleusMod.CONFIG.runTimesWithTools = !NucleusMod.CONFIG.runTimesWithTools;
+				NucleusMod.CONFIG.save();
+				rebuildWidgets();
+			}).pos(toolsX, this.height - 28).size(100, 20).accent(0xC2A94E).build();
+			tools.selected(NucleusMod.CONFIG.runTimesWithTools);
+			tools.setTooltip(net.minecraft.client.gui.components.Tooltip.create(Component.literal(
+				"Show run times with the tool farming before\neach run added (time in the Mines of Divan).\nBest times stay the run alone. Runs from\nbefore this was measured show the run only.")));
+			addRenderableWidget(tools);
+		}
+		int backW = selected >= 0 ? 56 : 100;
 		addRenderableWidget(UiKit.NButton.create(
-			Component.literal(selected >= 0 ? "Back to list" : "Back"),
+			Component.literal("Back"),
 			btn -> {
 				if (selected >= 0) {
 					selected = -1;
@@ -234,7 +250,7 @@ public class RunHistoryScreen extends Screen {
 					client.gui.setScreen(parent instanceof SettingsScreen
 						? new SettingsScreen() : parent);
 				}
-			}).pos(panelX2() - 108, this.height - 28).size(100, 20).accent(0xB8B8C8).build());
+			}).pos(panelX2() - 8 - backW, this.height - 28).size(backW, 20).accent(0xB8B8C8).build());
 	}
 
 	/** Until when "Remove run" waits for its confirming click. */
@@ -420,7 +436,8 @@ public class RunHistoryScreen extends Screen {
 		if (SpeedrunStore.isTimeOnly(r)) {
 			return 0;
 		}
-		return 16 + r.ids.size() * 11 + 18 + (r.loot.isEmpty() ? 12 : r.loot.size() * 11) + 50;
+		return 16 + (r.ids.size() + (r.startCrystal != null ? 1 : 0)
+			+ (NucleusMod.CONFIG.runTimesWithTools && r.toolFarmMs > 0 ? 1 : 0)) * 11 + 18 + (r.loot.isEmpty() ? 12 : r.loot.size() * 11) + 50;
 	}
 
 	// ------------------------------------------------------------ drawing
@@ -579,7 +596,7 @@ public class RunHistoryScreen extends Screen {
 		String tag = "#" + num;
 		gfx.text(this.font, tag, x1 + 6, ty, 0xFF8888AA, false);
 		int tx = Math.max(x1 + 34, x1 + 10 + this.font.width(tag));
-		gfx.text(this.font, SpeedrunStore.fmt(r.totalMs), tx, ty, 0xFFFFFFFF, true);
+		gfx.text(this.font, SpeedrunStore.fmt(r.shownMs(NucleusMod.CONFIG.runTimesWithTools)), tx, ty, 0xFFFFFFFF, true);
 		String when = r.finishedAt > 0 ? ago(r.finishedAt) : "older run";
 		gfx.text(this.font, "§8" + when, tx + 52, ty, 0xFFFFFFFF, false);
 		String note = runNote(r);
@@ -597,6 +614,10 @@ public class RunHistoryScreen extends Screen {
 			String loot = "§8" + r.loot.size() + " loot";
 			gfx.text(this.font, loot, x2 - 12 - rw - this.font.width(loot), ty, 0xFFFFFFFF, false);
 		}
+	}
+
+	static Component toolTimesLabel() {
+		return Component.literal(NucleusMod.CONFIG.runTimesWithTools ? "+ Tool farming" : "Run only");
 	}
 
 	static String ago(long at) {
@@ -618,7 +639,10 @@ public class RunHistoryScreen extends Screen {
 		long value = lootValue(r);
 		long cost = RunProfit.cost(r);
 		boolean timeOnly = SpeedrunStore.isTimeOnly(r);
-		gfx.centeredText(this.font, "§f" + SpeedrunStore.fmt(r.totalMs) + " §8• §7"
+		boolean withTools = NucleusMod.CONFIG.runTimesWithTools && r.toolFarmMs > 0;
+		gfx.centeredText(this.font, "§f" + SpeedrunStore.fmt(r.shownMs(withTools))
+			+ (withTools ? " §8(run " + SpeedrunStore.fmt(r.totalMs) + " + tools " + SpeedrunStore.fmt(r.toolFarmMs) + ")" : "")
+			+ " §8• §7"
 			+ (timeOnly ? "older run" : r.ids.size() + " splits")
 			+ (r.finishedAt > 0 ? " §8• §7" + ago(r.finishedAt) : ""), cx, 38, 0xFFFFFFFF);
 		// Profit banner
@@ -657,6 +681,22 @@ public class RunHistoryScreen extends Screen {
 		try {
 			UiKit.header(gfx, this.font, "SPLITS", cx, y, (x2 - x1) / 2, 0x5AA9FF);
 			y += 14;
+			if (NucleusMod.CONFIG.runTimesWithTools && r.toolFarmMs > 0) {
+				// Before the timer: farming the tools in the Mines.
+				gfx.fill(x1, y + 2, x1 + 3, y + 7, 0xFF8888AA);
+				gfx.text(this.font, "Tool farming (before the timer)", x1 + 8, y, 0xFFB8B8C8, false);
+				String t = "§8+" + SpeedrunStore.fmt(r.toolFarmMs);
+				gfx.text(this.font, t, x2 - this.font.width(t), y, 0xFFFFFF55, false);
+				y += 11;
+			}
+			if (r.startCrystal != null) {
+				// The pickup that started the timer: always 0:00.
+				gfx.fill(x1, y + 2, x1 + 3, y + 7, 0xFF000000 | SpeedrunStore.colorOf(r.startCrystal));
+				gfx.text(this.font, NucleusMod.SPEEDRUN.displayName(r.startCrystal), x1 + 8, y, 0xFFE8E8F0, false);
+				String t = SpeedrunStore.fmt(0L) + " §8(start)";
+				gfx.text(this.font, t, x2 - this.font.width(t), y, 0xFFFFFF55, false);
+				y += 11;
+			}
 			for (int i = 0; i < r.ids.size(); i++) {
 				String id = r.ids.get(i);
 				long cum = i < r.splits.size() ? r.splits.get(i) : -1;

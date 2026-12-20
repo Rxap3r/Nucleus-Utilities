@@ -118,6 +118,8 @@ public class NucleusConfig {
 	public boolean hideNpcDialogue = false;
 	/** Take King Yolkar's Goblin Egg off each run's profit (off: you get it yourself). */
 	public boolean costGoblinEgg = false;
+	/** Run History and the finish line show run times with the tool farming before the run added. */
+	public boolean runTimesWithTools = false;
 	/** Which Minecraft sound that is (its id). */
 	public String divanFoundSoundId = "minecraft:block.note_block.pling";
 	/** Volume of the chest found sound, 0-200 % (0 silences it). */

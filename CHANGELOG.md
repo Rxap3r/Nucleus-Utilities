@@ -43,6 +43,25 @@
   then shows a drop-down of the sounds in it instead of the path box.
   Browse... still picks any single file. Empty folder setting: works as
   before.
+- **The timer no longer starts from Hoppity's Hunt.** "You found a
+  chocolate ... egg in between Jade and Sapphire Crystals!" names crystals,
+  so it started a new run about a minute after the last one. Egg lines
+  are no crystal pickups any more.
+- **Run History shows the first crystal.** The splits now start with the
+  crystal you began with, at 0:00.0 (start); before they began with the
+  second one. The CSV export lists it too. Older runs didn't save it, so
+  only new runs show it.
+- **Add tool farming to run times** (new, off by default, Run → Run
+  settings, under "Show splits on screen"): run times then include the
+  time you spent getting the Scavenged tools in the Mines of Divan before
+  the run. The finish message shows both. Run History has a "+ Tool
+  farming" / "Run only" button to switch the view, and a run's page shows
+  "run X + tools Y" and a "Tool farming (before the timer)" line in the
+  splits. Best times always count the run alone. Needs the tool farming
+  counter (Scavenger alert or coins per hour with tool farming) to be on;
+  older runs show the run only.
+- Run History buttons: "Back to list" is now "Back" on a run's page, the
+  apparatus toggle reads "Apparatus instead of parts" to make room.
 
 ### Code notes
 - `SpeedrunStore.copyCounters` reads the tool farming and RNG meter
@@ -65,6 +84,13 @@
   box or drop-down, plus Browse...). `runs/SoundFolder` lists the folder's
   .wav files (tested in `SoundFolderTest`); new config key `soundsFolder`
   (empty for everyone, no migration).
+- `RunStart.pickup` skips Hoppity lines ("hoppity", "chocolate", " egg");
+  tested with the owner's log line in `RunStartTest`.
+- `RunRecord` gained `startCrystal` and `toolFarmMs` (-1 = not measured)
+  and `shownMs(withToolFarming)` (tested). `SpeedrunManager.addFarmMs`
+  (fed by `Scavenger.addFarm`) collects farm time while no run is going;
+  `startRun` hands it to the run. New config key `runTimesWithTools` (off
+  for everyone, no migration). `RunCsv` writes the start crystal first.
 
 ## 3.1.0 (2026-12-20)
 

@@ -27,8 +27,12 @@ public final class RunCsv {
 			SpeedrunStore.RunRecord r = history.get(i);
 			boolean loot = r.loot != null && !r.loot.isEmpty();
 			StringBuilder splits = new StringBuilder();
+			if (r.startCrystal != null) {
+				splits.append(NucleusMod.SPEEDRUN.displayName(r.startCrystal)).append(' ')
+					.append(SpeedrunStore.fmt(0L)).append(" (start)");
+			}
 			for (int k = 0; k < r.ids.size(); k++) {
-				if (k > 0) {
+				if (splits.length() > 0) {
 					splits.append("; ");
 				}
 				long t = k < r.splits.size() ? r.splits.get(k) : -1;

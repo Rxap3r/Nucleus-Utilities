@@ -141,4 +141,16 @@ class ProfitPagesTest {
 			+ (NucleusMod.CONFIG.nucleusUsesApparatus ? "key + apparatus" : "key + robot parts") + ",5400000"), lines[1]);
 		assertEquals("\"a, \"\"b\"\"\"", RunCsv.cell("a, \"b\""));
 	}
+
+	@Test
+	void csvListsTheStartCrystalFirstAtZero() {
+		SpeedrunStore.RunRecord r = run(LocalDate.of(2026, 12, 18).atTime(9, 30).atZone(UTC).toInstant().toEpochMilli(), -1);
+		r.startCrystal = "jade";
+		r.ids = List.of("sapphire");
+		r.splits = List.of(60_000L);
+		String row = RunCsv.write(List.of(r), UTC).split("\r\n")[1];
+		String jade = NucleusMod.SPEEDRUN.displayName("jade");
+		String sapphire = NucleusMod.SPEEDRUN.displayName("sapphire");
+		assertTrue(row.contains(jade + " 0:00.0 (start); " + sapphire + " 1:00.0"), row);
+	}
 }

@@ -171,6 +171,7 @@ public final class Scavenger {
 		if (ms == 0L) {
 			return;
 		}
+		SpeedrunManager.addFarmMs(ms);
 		NucleusMod.SPEEDRUN.toolFarmMs = Math.max(0L, NucleusMod.SPEEDRUN.toolFarmMs + ms);
 		NucleusMod.SPEEDRUN.toolFarmToolMs = Math.max(0L, NucleusMod.SPEEDRUN.toolFarmToolMs + ms);
 		farmDirty = true;

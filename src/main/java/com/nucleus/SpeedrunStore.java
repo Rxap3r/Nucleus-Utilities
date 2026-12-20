@@ -209,6 +209,23 @@ public class SpeedrunStore {
 		public int startRule = 0;
 		/** True when the run didn't look real at the finish (see RunStart): no best time, no achievements. */
 		public boolean incomplete = false;
+		/**
+		 * The crystal whose pickup started the timer (null: by hand, or an
+		 * older run). Run History shows it first at 0:00; it isn't one of
+		 * {@link #ids}, so it never counts for best split times.
+		 */
+		public String startCrystal = null;
+		/**
+		 * Time in the Mines of Divan between the previous run and this one's
+		 * start (farming the Scavenged tools), -1 = not measured. Never part
+		 * of {@link #totalMs}; Run History can add it on.
+		 */
+		public long toolFarmMs = -1;
+
+		/** The run's time, with the tool farming before it added when asked. */
+		public long shownMs(boolean withToolFarming) {
+			return withToolFarming && totalMs >= 0 && toolFarmMs > 0 ? totalMs + toolFarmMs : totalMs;
+		}
 	}
 
 	/** True when a run can set best times: started by the current rules, complete, with details. */
