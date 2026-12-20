@@ -6,7 +6,7 @@
 
 # Lobby
 - Pick a lobby where all five structures sit close to the Nucleus, all 4 Keepers are in Divan, and Khazad-dum is near a Nucleus exit down.
-- Only take fresh lobbies: it closes to new players on day 20, and you want hours of runs from one tunnel setup. The mod warns when a lobby is over 14 days old.
+- Only take fresh lobbies: they lock to new players on day 19 and shut down by day 35, and you want hours of runs from one tunnel setup. The lobby day HUD shows "Day N / 35" and warns from day 15.
 - If a compass finds nothing (the structure didn't spawn) or a Keeper is missing, leave right away.
 - Scout with a party: one person per quadrant, then share the coordinates.
 > Once the tunnels are dug, stay. Switching lobby throws away the setup.
@@ -55,8 +55,12 @@
 - If he won't respawn, everyone has to leave Khazad-dum for a moment.
 
 # More loot per run
-- Mole pet at level 100: one extra loot roll every run.
-- High Roller (Diamond Essence Shop) and the Bigger Box attribute: more rolls.
+- A bundle has 14 to 20 rolls. Fully set up it's 17 to 23, plus a 65% chance of one more. Get these before grinding:
+- Miner's Blessing (Heart of the Mountain, tier 8): +1 roll every run. A must, so unlock it first.
+- High Roller (Gemma's Diamond Essence Shop in the Nucleus, 5,000 Diamond Essence): +1 roll every run.
+- Mole pet (Nucleic Veins): up to a 100% chance of +1 roll; 100% at level 100. Keep it out for the whole run.
+- Bigger Box attribute (Hideoncave Shard): 5% to 50% chance of +1 roll. Echo of Boxes (Cuboa Shard) makes it stronger, Echo of Echoes (Tiamat Shard) makes that stronger.
+- Pity attribute (Daemon Shard): RNG meters fill up to 10% faster. The mod measures it after the next menu sync.
 - Set the Crystal Nucleus RNG Meter (1,000 XP a run) to your target, for example Divan's Alloy, before a long session.
 - Do crystal commissions on the way: getting the crystal also counts.
 - Judge profit by the per-hour average over many runs (profit HUD), not by single drops.
@@ -67,4 +71,4 @@
 - SAFE MODE (/nut safe): only /warp nucleus gets through, so a misclick can't pull you out.
 - The wrong-pet alert catches a missing Mole. The lobby warnings catch an old lobby or one you already used.
 
-> Sources: the Hypixel SkyBlock Wiki (Crystal Nucleus Runs tutorial, Bal, Jungle Temple, Mines of Divan, Wither Cloak Sword) and Hypixel forum threads (2022 to 2024). Updates can change things. Your own config/nucleus/guide.txt (# heading, - point, > note) replaces this guide.
+> Sources: the Hypixel SkyBlock Wiki (Crystal Nucleus Runs tutorial, Crystal Nucleus loot, Heart of the Mountain, Diamond Essence Shop, shards, RNG Meters, Bal, Jungle Temple, Mines of Divan, Wither Cloak Sword) and Hypixel forum threads (2022 to 2024). Updates can change things. Your own config/nucleus/guide.txt (# heading, - point, > note) replaces this guide.

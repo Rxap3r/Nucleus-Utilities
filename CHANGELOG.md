@@ -3,6 +3,12 @@
 ## 3.1.0 (not released yet)
 
 ### For players
+- **Guide: "More loot per run" rewritten** with everything that adds
+  bundle rolls (Miner's Blessing, High Roller, Mole, Bigger Box and its
+  Echo shards) and the Daemon Shard's faster RNG meter. The lobby line now
+  says lobbies lock on day 19 and shut down by day 35.
+- **New mod description** in launchers and Mod Menu, about Crystal
+  Nucleus runs instead of the gambling wheel.
 - **The lobby day HUD tells you how long the lobby has left and when it's
   a bad one**: it reads "Day 17 / 35" (lobbies shut down by day 35), and
   a third line shows the whole time you're there when the lobby is old

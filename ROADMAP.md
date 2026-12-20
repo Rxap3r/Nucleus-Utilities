@@ -196,11 +196,9 @@ Next:
   `src/main/resources/assets/nucleus/icon.png` (128x128). Replace it with a
   NUT icon, same path and size (square PNG). Ask the owner for the design
   or to pick from a few drafts.
-- [ ] **Better description.** `fabric.mod.json` "description" is out of
-  date (it still leads with the gambling wheel and "speedrun timer"); write
-  one for Crystal Nucleus runs. Launchers and Mod Menu show it for any
-  installed jar. Check the "authors" entry with the owner, and add an
-  "issues" link under "contact".
+- [x] **Better description** (2026-12-20): now about Crystal Nucleus runs.
+  Still open: the "authors" entry and an "issues" link (the repo is
+  private, so players can't open its issues yet).
 - [ ] **A page to click on.** A full page with text, pictures and links in
   the Modrinth app (and on modrinth.com) only exists for mods published on
   Modrinth; for a local jar the app only shows the name, icon and
@@ -277,6 +275,12 @@ the Crystals page (one tab per crystal) and a Quest NPCs page. Amber and
 Sapphire tabs are still short; new features for those crystals go there.
 
 ## Ideas (maybe)
+
+- [x] **Guide: what adds Nucleus loot** (owner's idea, 2026-12-20): Miner's
+  Blessing (HotM tier 8), High Roller, the Mole's Nucleic Veins, Bigger
+  Box and its Echo shards, and Pity (Daemon Shard) for the RNG meter, from
+  the wiki. Maybe later: a full "best Heart of the Mountain tree for runs"
+  page in the guide.
 
 - [x] **RNG meter tracker** (owner's idea, `RngMeter`): synced from
   Hypixel's RNG Meter menu, then +1,000 Nucleus XP per run; profit HUD line
