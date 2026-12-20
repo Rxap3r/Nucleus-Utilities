@@ -110,9 +110,27 @@ class SpeedrunStoreTest {
 	void toolFarmingIsAddedOnlyWhenAskedAndMeasured() {
 		SpeedrunStore.RunRecord r = run(300_000L, 1, false);
 		assertEquals(300_000L, r.shownMs(true));
-		r.toolFarmMs = 120_000L;
+		r.toolSetMs = 120_000L;
 		assertEquals(300_000L, r.shownMs(false));
 		assertEquals(420_000L, r.shownMs(true));
 		assertTrue(SpeedrunStore.countsForRecords(r));
+	}
+
+	@Test
+	void oldRunsGetTodaysSetTimeOnceAndKeepIt() {
+		SpeedrunStore s = new SpeedrunStore();
+		SpeedrunStore.RunRecord old = run(300_000L, 1, false);
+		SpeedrunStore.RunRecord stored = run(310_000L, 2, false);
+		stored.toolSetMs = 240_000L;
+		s.runHistory.add(old);
+		s.runHistory.add(stored);
+		assertTrue(s.fillToolSetTimes(270_000L));
+		assertEquals(270_000L, old.toolSetMs);
+		assertEquals(240_000L, stored.toolSetMs);
+		// A slower set time later changes neither.
+		assertFalse(s.fillToolSetTimes(330_000L));
+		assertEquals(270_000L, old.toolSetMs);
+		// Nothing known yet: nothing filled.
+		assertFalse(new SpeedrunStore().fillToolSetTimes(0L));
 	}
 }

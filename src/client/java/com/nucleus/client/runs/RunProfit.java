@@ -125,6 +125,15 @@ public final class RunProfit {
 			com.nucleus.NucleusMod.SPEEDRUN.toolFarmToolMs, com.nucleus.NucleusMod.SPEEDRUN.toolFarmTools);
 	}
 
+	/**
+	 * One tool set's farming time, whatever the coins per hour setting:
+	 * your own time, else the measured average, else 0. Saved with each run.
+	 */
+	public static long toolSetMs() {
+		return toolMsPerRun(com.nucleus.NucleusMod.CONFIG.toolSetSeconds,
+			com.nucleus.NucleusMod.SPEEDRUN.toolFarmToolMs, com.nucleus.NucleusMod.SPEEDRUN.toolFarmTools);
+	}
+
 	/** Tools needed for one run (one of each of the four kinds). */
 	public static final int TOOLS_PER_SET = 4;
 

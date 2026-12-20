@@ -216,15 +216,18 @@ public class SpeedrunStore {
 		 */
 		public String startCrystal = null;
 		/**
-		 * Time in the Mines of Divan between the previous run and this one's
-		 * start (farming the Scavenged tools), -1 = not measured. Never part
-		 * of {@link #totalMs}; Run History can add it on.
+		 * Time to farm one set of Scavenged tools when this run was saved
+		 * (your "Time per tool set", else the measured average), -1 = none
+		 * known. Players farm many sets ahead, so it's the set time, not
+		 * what happened before the run. Kept per run: a later, slower set
+		 * time doesn't change older runs. Never part of {@link #totalMs};
+		 * Run History can add it on.
 		 */
-		public long toolFarmMs = -1;
+		public long toolSetMs = -1;
 
-		/** The run's time, with the tool farming before it added when asked. */
+		/** The run's time, with its tool set time added when asked. */
 		public long shownMs(boolean withToolFarming) {
-			return withToolFarming && totalMs >= 0 && toolFarmMs > 0 ? totalMs + toolFarmMs : totalMs;
+			return withToolFarming && totalMs >= 0 && toolSetMs > 0 ? totalMs + toolSetMs : totalMs;
 		}
 	}
 
@@ -554,6 +557,27 @@ public class SpeedrunStore {
 	}
 
 	/** Run data changed: written to runs.json shortly (see {@link #flushRuns}). */
+	/**
+	 * Gives every run without a tool set time this one (runs saved before
+	 * it was stored). Runs that have one keep theirs. True when any changed.
+	 */
+	public boolean fillToolSetTimes(long setMs) {
+		if (setMs <= 0L || runHistory == null) {
+			return false;
+		}
+		boolean changed = false;
+		for (RunRecord r : runHistory) {
+			if (r != null && r.toolSetMs <= 0L) {
+				r.toolSetMs = setMs;
+				changed = true;
+			}
+		}
+		if (changed) {
+			markRunsDirty();
+		}
+		return changed;
+	}
+
 	public void markRunsDirty() {
 		runsDirtyAt = System.currentTimeMillis();
 	}

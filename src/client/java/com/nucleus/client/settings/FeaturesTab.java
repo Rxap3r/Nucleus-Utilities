@@ -182,7 +182,7 @@ public abstract class FeaturesTab extends WaypointsTab {
 		y = dropdownList(cx, y, "divanColor", colorChoices(), String.valueOf(NucleusMod.CONFIG.divanChestColor),
 			v -> NucleusMod.CONFIG.divanChestColor = Integer.parseInt(v));
 
-		subLabel(y, "Tool farming in coins per hour");
+		subLabel(y, "Tool farming time");
 		y += 13;
 		UiKit.NToggle farmBox = UiKit.NToggle.builder(Component.literal("Count tool farming in coins/hour"), this.font)
 			.pos(cx - 150, y).selected(NucleusMod.CONFIG.profitCountsToolFarming)
@@ -206,7 +206,7 @@ public abstract class FeaturesTab extends WaypointsTab {
 				NucleusMod.CONFIG.save();
 			}
 		});
-		tip(setTimeBox, "Your own time to farm one full set\nof the four Scavenged tools, like\n4:30 or 5m. Leave it empty to use\nyour measured average: farming time\nper 4 tools picked up, saved for good\n(needs 4 tools farmed with this version).");
+		tip(setTimeBox, "Your own time to farm one full set\nof the four Scavenged tools, like\n4:30 or 5m. Leave it empty to use\nyour measured average: farming time\nper 4 tools picked up, saved for good\n(needs 4 tools farmed with this version).\nUsed for coins per hour and, when on,\nrun times with tool farming. Each new\nrun saves the time set right then.");
 		addRenderableWidget(setTimeBox);
 		Button measuredButton = UiKit.NButton.create(Component.literal("Use measured"), btn -> {
 			setTimeBox.setValue("");

@@ -103,17 +103,6 @@ public final class SpeedrunManager {
 	 * pickup, not a split.
 	 */
 	private static long unnamedStartUntil = 0L;
-	/** Tool farming (time in the Mines) since the last run ended, and the part this run took over. */
-	private static long farmBeforeRun = 0L;
-	private static long runFarmMs = 0L;
-
-	/** Scavenger: farming time while no run is going (belongs to the next run). */
-	public static void addFarmMs(long ms) {
-		if (state != State.RUNNING) {
-			farmBeforeRun = Math.max(0L, farmBeforeRun + ms);
-		}
-	}
-
 	/** The crystal whose pickup started this run (saved with it, shown at 0:00). */
 	private static String startCrystal = null;
 	/**
@@ -850,8 +839,6 @@ public final class SpeedrunManager {
 			runOrder.remove(crystal);
 		}
 		startCrystal = crystal;
-		runFarmMs = farmBeforeRun;
-		farmBeforeRun = 0L;
 		// The pickup said "(3/5)" but fewer earlier crystals are known
 		// (picked up before the game started, say): their splits tick off
 		// when you place them.
@@ -956,8 +943,8 @@ public final class SpeedrunManager {
 		record.finishedAt = System.currentTimeMillis();
 		record.totalMs = total;
 		record.startCrystal = startCrystal;
-		boolean farmCounted = NucleusMod.CONFIG.scavengerEnabled || NucleusMod.CONFIG.profitCountsToolFarming;
-		record.toolFarmMs = farmCounted ? runFarmMs : -1L;
+		long setMs = RunProfit.toolSetMs();
+		record.toolSetMs = setMs > 0L ? setMs : -1L;
 		record.ids = new ArrayList<>(runOrder);
 		record.splits = new ArrayList<>(splitTimes);
 		record.segments = new ArrayList<>(segmentTimes);
@@ -998,9 +985,9 @@ public final class SpeedrunManager {
 			"§b[NUT] §fRun finished: §e" + SpeedrunStore.fmt(total)
 				+ (newBest ? " §6§lNEW BEST!" : " §7(Best: " + SpeedrunStore.fmt(NucleusMod.SPEEDRUN.bestTotalMs) + ")")
 				+ " §8Next run starts at the first crystal."));
-		if (NucleusMod.CONFIG.runTimesWithTools && record.toolFarmMs > 0) {
+		if (NucleusMod.CONFIG.runTimesWithTools && record.toolSetMs > 0) {
 			ModChat.chat(client, Component.literal("§8With tool farming: §7" + SpeedrunStore.fmt(record.shownMs(true))
-				+ " §8(+" + SpeedrunStore.fmt(record.toolFarmMs) + " in the Mines before the run)"));
+				+ " §8(+" + SpeedrunStore.fmt(record.toolSetMs) + " for one tool set)"));
 		}
 		lobbyTotals.add(total);
 		if (NucleusMod.CONFIG.autoSafeMode && !NucleusMod.CONFIG.safeMode) {

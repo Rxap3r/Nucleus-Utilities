@@ -72,7 +72,7 @@ public abstract class SpeedrunTab extends SettingsTabs {
 				NucleusMod.CONFIG.runTimesWithTools = val;
 				NucleusMod.CONFIG.save();
 			}).build();
-		tip(withToolsBox, "Run History and the finish line show each run\nwith the time you farmed Scavenged tools before\nit (time in the Mines of Divan) added on. The\ntimer and best times stay the run alone. Also a\nbutton in Run History.");
+		tip(withToolsBox, "Run History and the finish line show each run\nwith one tool set's farming time added (Time\nper tool set in the Mines of Divan settings,\nor your measured average). Each run keeps the\nset time it was saved with, so a slower set\nlater doesn't change older runs. The timer and\nbest times stay the run alone. Also a button\nin Run History.");
 		addRenderableWidget(withToolsBox);
 		y += rowH;
 
