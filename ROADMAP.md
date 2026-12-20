@@ -207,6 +207,32 @@ Next:
   description above. Publishing is the owner's decision (Hypixel rules
   page, license, what to show).
 
+## Later: structure waypoints (owner's idea, explore first)
+
+Part of the bigger goal: NUT as the one utility mod for Crystal Nucleus
+runs. Named markers for the Hollows structures (Jungle Temple, Mines of
+Divan, Goblin Queen's Den, Precursor City, Khazad-dum, ...), so players
+don't need another mod for them.
+
+- [ ] **Find out how others get them.** Skyblocker shows most structures as
+  soon as you join a lobby: its README lists "Crystal Waypoints
+  server-sided sharing" over a WebSocket, so one player's finds reach
+  everyone in that lobby. Another mod (Waypointer) can read that shared
+  data too. Before building on it, check: is Skyblocker's server fine with
+  other mods connecting, do we have to share finds back, what does the
+  data look like, and is it still running. Ask the owner before any
+  outside service is used (new host, what gets sent).
+- [ ] **Our own finds (works without any server).** Mark a structure when
+  the player walks into it and the scoreboard/tab area shows its name;
+  the Crystal Nucleus is always in the middle of the map. Optional: read
+  "x y z" coordinates a party member posts in chat.
+- [ ] **What it needs:** name labels over markers, a settings group on the
+  Waypoints page (on/off, which structures, colours), saved per lobby
+  like the other waypoints.
+- Rules: never scan loaded blocks for structures the player hasn't found
+  (that reveals what the game hides). Off by default, since Skyblocker
+  users would see every marker twice.
+
 ## Ongoing: keep the settings tidy
 
 Every new feature adds switches, and over time the settings page gets
