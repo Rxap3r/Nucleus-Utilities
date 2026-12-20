@@ -212,6 +212,12 @@ public class NucleusConfig {
 	public int rngHudX = 10;
 	public int rngHudY = 250;
 	public float rngHudScale = 1.0f;
+	/** Daily run goal HUD ("10 runs today"). */
+	public boolean runGoalEnabled = false;
+	public int runGoal = 10;
+	public int runGoalHudX = 10;
+	public int runGoalHudY = 305;
+	public float runGoalHudScale = 1.0f;
 	public int profitHudX = 10;
 	public int profitHudY = 180;
 	public float profitHudScale = 1.0f;
@@ -437,6 +443,10 @@ public class NucleusConfig {
 		terrorStacksScale = scale(terrorStacksScale);
 		profitHudScale = scale(profitHudScale);
 		rngHudScale = scale(rngHudScale);
+		runGoalHudScale = scale(runGoalHudScale);
+		if (runGoal < 1 || runGoal > 50) {
+			runGoal = 10;
+		}
 		if (rngGoal == null) {
 			rngGoal = "";
 		}

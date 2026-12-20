@@ -3,6 +3,11 @@
 ## 3.1.0 (not released yet)
 
 ### For players
+- **Run goal for the day** (new, off by default): set how many runs you
+  want today (HUD page → Run goal, 1 to 50, default 10). A small HUD in
+  the Crystal Hollows shows "7 / 10 runs" with a bar, and chat cheers
+  once you reach it. It counts every run saved since midnight, like the
+  Today part of `/nut stats`. Move it with Move GUI elements.
 - **`/nut stats` values line up exactly**: the gap after each label is
   measured to the pixel, and the column is as wide as your longest split
   name, so long names no longer push their times out of line.
@@ -261,6 +266,10 @@
   bazaar (and when), saved from an earlier day, or the built-in estimates.
 
 ### Under the hood
+- `RunGoal` (runs package): the goal HUD, today's count (cached until the
+  history grows or the day changes) and the chat line from
+  `SpeedrunManager.finishRun`. New config: `runGoalEnabled`, `runGoal`,
+  `runGoalHudX/Y/Scale`. Tests in `RunGoalTest`.
 - `ObjectiveSounds.browseWavAsync(onPicked)` runs TinyFileDialogs on a
   daemon thread and hands the path back with `Minecraft.execute`; all
   three Browse buttons use it. `browseWav()` is now private.

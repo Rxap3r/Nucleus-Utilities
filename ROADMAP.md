@@ -283,7 +283,8 @@ Sapphire tabs are still short; new features for those crystals go there.
   and `/nut rng`. Maybe later: a Run History tile, and a reminder to open
   the menu after many runs without a sync.
 
-- Session goals ("10 runs today") with a small progress bar.
+- [x] **Run goal for the day** ("10 runs today") with a small progress
+  bar: `RunGoal`, HUD page → Run goal.
 - More "share a lobby with X" achievements: add a line to
   `Achievements.LOBBY_PLAYER_ACHIEVEMENTS` plus an entry in `AchievementList`.
 

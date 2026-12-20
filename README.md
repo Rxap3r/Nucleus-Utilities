@@ -30,6 +30,7 @@ the whole bundle.
   own RNG meter HUD and in `/nut rng`. Coins
   per hour also count the time to farm each run's set of Scavenged tools
   (measured, or your own time).
+  A **run goal** HUD ("7 / 10 runs" with a bar) tracks a daily target.
 - **Run checklist and guide** (press `J`, or `/nut checklist` and
   `/nut guide`): a live checklist of what a run needs from your inventory
   (Goblin Egg, robot parts or a Precursor Apparatus, Jungle Key, Mole pet)

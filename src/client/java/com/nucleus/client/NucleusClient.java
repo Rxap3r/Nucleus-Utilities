@@ -197,6 +197,7 @@ public class NucleusClient implements ClientModInitializer {
 		HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(NucleusMod.MOD_ID, "scavenger"), hiddenInMenus(ScavengerHud.INSTANCE));
 		HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(NucleusMod.MOD_ID, "profit"), hiddenInMenus(ProfitHud.INSTANCE));
 		HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(NucleusMod.MOD_ID, "rng"), hiddenInMenus(com.nucleus.client.runs.RngHud.INSTANCE));
+		HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(NucleusMod.MOD_ID, "run_goal"), hiddenInMenus(com.nucleus.client.runs.RunGoal.INSTANCE));
 		HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(NucleusMod.MOD_ID, "terror-stacks"), hiddenInMenus(TerrorStacksHud.INSTANCE));
 		HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(NucleusMod.MOD_ID, "rngdle"), hiddenInMenus(RngdleHud.INSTANCE));
 		HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(NucleusMod.MOD_ID, "alerts"), hiddenInMenus(AlertHud.INSTANCE));

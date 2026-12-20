@@ -447,6 +447,24 @@ public abstract class FeaturesTab extends WaypointsTab {
 		y = dropdownList(cx, y, "rngGoal", goals, NucleusMod.CONFIG.rngGoal == null ? "" : NucleusMod.CONFIG.rngGoal,
 			v -> NucleusMod.CONFIG.rngGoal = v);
 
+		subLabel(y, "Run goal");
+		y += 13;
+		UiKit.NToggle goalBox = UiKit.NToggle.builder(Component.literal("Run goal HUD"), this.font)
+			.pos(cx - 150, y).selected(NucleusMod.CONFIG.runGoalEnabled)
+			.onValueChange((box, val) -> {
+				NucleusMod.CONFIG.runGoalEnabled = val;
+				NucleusMod.CONFIG.save();
+			}).build();
+		tip(goalBox, "A goal for the day, like 10 runs: a small\nHUD in the Crystal Hollows shows how many\nyou've done, with a bar, and chat cheers\nwhen you reach it. Counts from midnight.");
+		addRenderableWidget(goalBox);
+		y += rowH;
+
+		IntSlider goalSlider = new IntSlider(cx - 150, y, 300, "Runs per day", 1, 50,
+			NucleusMod.CONFIG.runGoal, v -> NucleusMod.CONFIG.runGoal = v);
+		tip(goalSlider, "How many runs your goal is.");
+		addRenderableWidget(goalSlider);
+		y += rowH;
+
 		subLabel(y, "All HUDs");
 		y += 13;
 		UiKit.NToggle hideInMenusBox = UiKit.NToggle.builder(Component.literal("Hide HUDs in menus"), this.font)

@@ -215,6 +215,18 @@ public class MoveHudScreen extends Screen {
 				NucleusMod.CONFIG.rngHudY = e.y;
 				NucleusMod.CONFIG.rngHudScale = e.scale;
 			}));
+		int goal = Math.max(1, NucleusMod.CONFIG.runGoal);
+		int goalDone = Math.min(goal, com.nucleus.client.runs.RunGoal.runsToday());
+		String[] goalLines = com.nucleus.client.runs.RunGoal.lines(goalDone, goal);
+		entries.add(new Entry("Run goal", goalLines, com.nucleus.client.runs.RunGoal.colors(goalDone, goal),
+			HudText.ones(goalLines.length),
+			NucleusMod.CONFIG.runGoalHudX, NucleusMod.CONFIG.runGoalHudY,
+			clampScale(NucleusMod.CONFIG.runGoalHudScale),
+			e -> {
+				NucleusMod.CONFIG.runGoalHudX = e.x;
+				NucleusMod.CONFIG.runGoalHudY = e.y;
+				NucleusMod.CONFIG.runGoalHudScale = e.scale;
+			}));
 		float rngScale = clampScale(NucleusMod.CONFIG.rngdleHudScale);
 		String[] rngLines = new String[] {
 			"RNGDLE", "482,913", "Rare 12,000 EP", "Top 8%", "- Even +200", "Best today: 482,913 (Rare)"

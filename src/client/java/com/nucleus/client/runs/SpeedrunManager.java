@@ -926,6 +926,7 @@ public final class SpeedrunManager {
 		boolean newBest = NucleusMod.SPEEDRUN.submitRun(total, new ArrayList<>(runOrder), new ArrayList<>(splitTimes), new ArrayList<>(segmentTimes), record);
 		lastFinished = record;
 		lastFinishedAt = System.currentTimeMillis();
+		RunGoal.onRunSaved(client);
 		lobbyRuns++;
 		placeCount = 0;
 		placedCrystals.clear();
