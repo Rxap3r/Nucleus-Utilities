@@ -3,6 +3,11 @@
 ## 3.1.0 (not released yet)
 
 ### For players
+- **Wrong pet alert no longer fires with the Mole out after a warp**: the
+  mod read the tab list in a random order, so the line under "Pet:" could
+  be something else (after a rejoin it read the "Info" column title as
+  your pet). It now reads the tab in the order it's shown on screen, and
+  column titles or the next widget's header are never taken for a pet.
 - **New mod icon**: an open treasure chest with the five crystals spilling
   out, in place of the Fabric template's placeholder.
 - **Guide: "More loot per run" rewritten** with everything that adds
@@ -279,6 +284,12 @@
   bazaar (and when), saved from an earlier day, or the built-in estimates.
 
 ### Under the hood
+- `HollowsDetector.tabLines()` returns the tab list sorted like vanilla's
+  tab overlay (tab order, spectators last, team, then profile name).
+  `getOnlinePlayers()` is a hash map with no order, so "the line after the
+  header" was luck. `PetAlert.readWidget()` is now a pure function with
+  `PetWidgetTest`; it stops at the next widget header or column title and
+  only takes a level-less name from the line right under "Pet:".
 - `RunGoal` (runs package): the goal HUD, today's count (cached until the
   history grows or the day changes) and the chat line from
   `SpeedrunManager.finishRun`. New config: `runGoalEnabled`, `runGoal`,
