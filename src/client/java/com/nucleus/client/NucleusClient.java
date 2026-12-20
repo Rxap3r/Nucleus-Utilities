@@ -109,15 +109,23 @@ public class NucleusClient implements ClientModInitializer {
 			DropPrices.refreshIfStale();
 		});
 
-		// "Hide Metal Detector finds": the line was already read by the
-		// packet hook (locator, sounds, stats), so hiding only skips showing it.
+		// "Hide Metal Detector finds" and "Hide NPC dialogue": the line is
+		// read first (locator, sounds, splits, stats), so hiding only skips
+		// showing it.
 		ClientReceiveMessageEvents.ALLOW_GAME.register((message, overlay) -> {
-			if (overlay || !NucleusMod.CONFIG.hideDetectorFinds) {
+			if (overlay || !(NucleusMod.CONFIG.hideDetectorFinds || NucleusMod.CONFIG.hideNpcDialogue)) {
 				return true;
 			}
 			try {
 				dispatchGameMessage(message.getString());
 				String stripped = HollowsDetector.stripFormatting(message.getString());
+				if (NucleusMod.CONFIG.hideNpcDialogue
+					&& ChatLines.isHollowsNpcTalk(stripped, HollowsDetector.isInCrystalHollows())) {
+					return false;
+				}
+				if (!NucleusMod.CONFIG.hideDetectorFinds) {
+					return true;
+				}
 				long now = System.currentTimeMillis();
 				if (ChatLines.isDetectorFind(stripped)) {
 					lastHiddenFindMs = now;

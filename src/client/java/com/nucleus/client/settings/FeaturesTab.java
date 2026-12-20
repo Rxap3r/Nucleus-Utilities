@@ -245,6 +245,16 @@ public abstract class FeaturesTab extends WaypointsTab {
 		subLabel(y, "Quest NPCs");
 		y += 13;
 
+		UiKit.NToggle npcTalkBox = UiKit.NToggle.builder(Component.literal("Hide NPC dialogue in chat"), this.font)
+			.pos(cx - 150, y).selected(NucleusMod.CONFIG.hideNpcDialogue)
+			.onValueChange((box, val) -> {
+				NucleusMod.CONFIG.hideNpcDialogue = val;
+				NucleusMod.CONFIG.save();
+			}).build();
+		tip(npcTalkBox, "Hides the NPCs' talk in chat while you're in\nthe Crystal Hollows (King Yolkar, the Goblin\nQueen, the Keepers...). The mod still reads\nit for splits and alerts. Other lines stay.");
+		addRenderableWidget(npcTalkBox);
+		y += rowH;
+
 		UiKit.NToggle mobBox = UiKit.NToggle.builder(Component.literal("Highlight quest NPCs"), this.font)
 			.pos(cx - 150, y).selected(NucleusMod.CONFIG.mobHighlightEnabled)
 			.onValueChange((box, val) -> {

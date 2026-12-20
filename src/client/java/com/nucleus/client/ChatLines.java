@@ -74,4 +74,13 @@ public final class ChatLines {
 	public static boolean isNpc(String strippedLower) {
 		return strippedLower != null && strippedLower.trim().startsWith("[npc]");
 	}
+
+	/**
+	 * "Hide NPC dialogue": an NPC's talk in the Crystal Hollows (King
+	 * Yolkar, the Goblin Queen, the Keepers...). Only "[NPC] Name: ..."
+	 * lines; server lines without the tag (missing items, rewards) stay.
+	 */
+	public static boolean isHollowsNpcTalk(String stripped, boolean inHollows) {
+		return inHollows && stripped != null && isNpc(stripped.toLowerCase(java.util.Locale.ROOT));
+	}
 }

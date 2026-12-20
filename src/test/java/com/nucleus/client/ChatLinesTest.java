@@ -30,4 +30,14 @@ class ChatLinesTest {
 		assertFalse(ChatLines.isPickItUp("You found Jade with your Metal Detector!"));
 		assertFalse(ChatLines.isPickItUp(null));
 	}
+
+	@Test
+	void npcTalkInTheHollowsIsHiddenNothingElse() {
+		assertTrue(ChatLines.isHollowsNpcTalk("[NPC] King Yolkar: Well done, you brought me the Goblin Egg!", true));
+		assertTrue(ChatLines.isHollowsNpcTalk("  [NPC] Goblin Queen: Get out of my den!", true));
+		assertFalse(ChatLines.isHollowsNpcTalk("[NPC] King Yolkar: Well done!", false));
+		assertFalse(ChatLines.isHollowsNpcTalk("You placed the Jade Crystal!", true));
+		assertFalse(ChatLines.isHollowsNpcTalk("[MVP+] Someone: [NPC] fake", true));
+		assertFalse(ChatLines.isHollowsNpcTalk(null, true));
+	}
 }

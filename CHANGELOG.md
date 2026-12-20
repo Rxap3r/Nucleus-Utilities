@@ -24,6 +24,10 @@
   real first crystal.
 - **Guide: the armadillo cheese starts at Waypoint 3**, which lands on
   the same spot in every lobby.
+- **Hide NPC dialogue in chat** (new, off by default, Crystals →
+  General): hides the NPCs' talk while you're in the Crystal Hollows
+  (King Yolkar, the Goblin Queen, the Keepers...). The mod still reads it
+  for splits and alerts; lines that aren't NPC talk stay.
 - **Sounds folder** (new, Look & Extras → Sounds of the whole mod): pick a
   folder with your own .wav files ("Folder..." or type its path). Every
   "Custom sound file" row (run sound, chest found sound, each run step)
@@ -41,6 +45,9 @@
 - `ItemPopup.pickShown` picks what to draw once per pop (item-frame view,
   inventory view, stand-in, vanilla base), using the model's bounding
   box; it logs one line when it falls back.
+- `ChatLines.isHollowsNpcTalk` (tested) picks the "[NPC] ..." lines that
+  `hideNpcDialogue` hides in the same chat hook as the detector finds,
+  after `dispatchGameMessage` has read them.
 - `SettingsTabs.soundFileRow` builds every custom sound file row (path
   box or drop-down, plus Browse...). `runs/SoundFolder` lists the folder's
   .wav files (tested in `SoundFolderTest`); new config key `soundsFolder`

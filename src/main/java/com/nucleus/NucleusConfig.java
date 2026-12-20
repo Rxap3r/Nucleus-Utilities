@@ -114,6 +114,8 @@ public class NucleusConfig {
 	public boolean divanFoundSound = true;
 	/** Hide the "You found X with your Metal Detector!" chat lines (the mod still reads them). */
 	public boolean hideDetectorFinds = false;
+	/** Hide [NPC] chat lines in the Crystal Hollows (the mod still reads them). */
+	public boolean hideNpcDialogue = false;
 	/** Which Minecraft sound that is (its id). */
 	public String divanFoundSoundId = "minecraft:block.note_block.pling";
 	/** Volume of the chest found sound, 0-200 % (0 silences it). */

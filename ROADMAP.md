@@ -215,21 +215,12 @@ Next:
   run goal (HUD page → Run goal): "10 runs today ≈ X coins needed".
   Maybe a field in settings too. Show coins in short form (1.2M).
 
-## Later: hide NPC dialogue (owner's idea)
+## Done: hide NPC dialogue (owner's idea)
 
-The quest NPCs talk a lot (King Yolkar, the Goblin Queen shouting, the
-Keepers when you hand in the tools for Divan's Alloy...) and it clutters
-chat.
-
-- [ ] **Option to hide NPC dialogue** in chat, off by default: a switch
-  for all quest NPC lines, maybe one per NPC on the Crystals page tabs
-  (General for all of them).
-- [ ] **The mod still reads them**, like "Hide Metal Detector finds":
-  splits and alerts that use NPC lines (Yolkar's "well done" and others)
-  keep working. Only the player's own chat view changes, which is fine
-  under the Hypixel rules.
-- [ ] Keep lines that tell you something you need (a quest you can't do
-  yet, a missing item); hide only the talk.
+- [x] **"Hide NPC dialogue in chat"** (Crystals → General, off by
+  default): hides "[NPC] ..." lines in the Crystal Hollows. The mod still
+  reads them for splits and alerts; other server lines stay.
+- [ ] Maybe later: one switch per NPC, if the owner wants some kept.
 
 ## Later: structure waypoints (owner's idea, explore first)
 
