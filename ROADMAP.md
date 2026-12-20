@@ -229,6 +229,18 @@ don't need another mod for them.
   ask the Skyblocker team (GitHub or Discord) if the owner wants it. It
   would also send the player's account id and lobby to an outside
   server, so it would be an opt-in setting.
+- [ ] **Read Skyblocker's waypoints from inside the game (owner's pick for
+  the minimap).** Checked 2026-12-20: Skyblocker keeps the structures it
+  has (its own finds, chat and its server) in
+  `CrystalsLocationsManager.activeWaypoints`, a map of name to waypoint;
+  each waypoint has a public `pos` and `name`. The field isn't public and
+  Skyblocker has no API for it, so NUT would read it by name
+  (reflection), only when Skyblocker is installed, at most once a second,
+  read-only. Never touches their server. If Skyblocker renames it in an
+  update, NUT quietly falls back to its own finds (log once with
+  `NucleusLog`). Its main branch targets Minecraft 26.3, so check the
+  field in the Skyblocker version for 26.2. Off unless Skyblocker is
+  there; a setting to turn it off.
 - [ ] **Our own finds (works without any server).** Mark a structure when
   the player walks into it and the scoreboard/tab area shows its name;
   the Crystal Nucleus is always in the middle of the map. Optional: read
