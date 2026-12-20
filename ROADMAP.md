@@ -203,6 +203,18 @@ Next:
   description above. Publishing is the owner's decision (Hypixel rules
   page, license, what to show).
 
+## Later: cost of N runs (owner's idea)
+
+"I want to do 100 runs: how much money do I need?"
+
+- [ ] **Work out what a number of runs costs**: the cost per run (the
+  hand-in/key cost the profit HUD already prices, from live prices or the
+  built-in ones) times the number of runs. Also show the expected loot and
+  profit for the same number, from Run History's average.
+- [ ] **Where to ask**: a command like `/nut cost 100`, and next to the
+  run goal (HUD page → Run goal): "10 runs today ≈ X coins needed".
+  Maybe a field in settings too. Show coins in short form (1.2M).
+
 ## Later: structure waypoints (owner's idea, explore first)
 
 Part of the bigger goal: NUT as the one utility mod for Crystal Nucleus
