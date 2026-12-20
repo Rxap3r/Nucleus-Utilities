@@ -16,6 +16,21 @@ import com.nucleus.client.ChatLines;
 public final class RunStart {
 	/** The five crystals, as they appear in chat ("amber crystal"). */
 	static final String[] CRYSTALS = { "amber", "sapphire", "jade", "amethyst", "topaz" };
+	/**
+	 * After a run ends, crystal pickup lines this soon are ignored: nobody
+	 * reaches the next crystal within seconds of placing the fifth, but a
+	 * line around the loot started the next run at once.
+	 */
+	public static final long AFTER_FINISH_MS = 30_000L;
+	/** Pickup lines this close to a bundle loot line are part of the loot, not a pickup. */
+	public static final long AFTER_LOOT_MS = 5_000L;
+
+	/** True when a pickup line now can't be the next run's first crystal. */
+	public static boolean tooSoon(long now, long finishedAt, long lastLootAt) {
+		return (finishedAt > 0L && now - finishedAt >= 0L && now - finishedAt < AFTER_FINISH_MS)
+			|| (lastLootAt > 0L && now - lastLootAt >= 0L && now - lastLootAt < AFTER_LOOT_MS);
+	}
+
 	/** No real run is shorter than this (five crystals across the whole Hollows). */
 	public static final long MIN_RUN_MS = 60_000L;
 

@@ -129,6 +129,8 @@ public final class SpeedrunManager {
 	/** The just-finished record still accepting late gap bundles (<=60s). */
 	private static SpeedrunStore.RunRecord lastFinished = null;
 	private static long lastFinishedAt = 0L;
+	/** When the last bundle loot line arrived (pickup lines near it are ignored). */
+	private static long lastLootAt = 0L;
 	private static final long GAP_LOOT_MS = 60_000L;
 	private static final int MAX_LOOT_LINES = 40;
 	/**
@@ -137,6 +139,7 @@ public final class SpeedrunManager {
 	 * lines, not several bundles piled up).
 	 */
 	public static void noteBundleBlockStart() {
+		lastLootAt = System.currentTimeMillis();
 		try {
 			if (state == State.RUNNING) {
 				runLoot.clear();
@@ -177,6 +180,7 @@ public final class SpeedrunManager {
 		if (entry == null || entry.isEmpty()) {
 			return;
 		}
+		lastLootAt = System.currentTimeMillis();
 		try {
 			if (state == State.RUNNING) {
 				if (runLoot.size() < MAX_LOOT_LINES) {
@@ -638,10 +642,24 @@ public final class SpeedrunManager {
 		}
 		String norm = HollowsDetector.stripFormatting(raw).toLowerCase();
 		RunStart.Pickup p = RunStart.pickup(norm);
-		if (p != null) {
+		if (p != null && !ignoredPickup(norm)) {
 			CrystalMemory.found(p.crystal());
+			NucleusMod.LOGGER.info("Speedrun start title: {}", norm);
 			startRun(client, p.crystal(), false, RunStart.counter(norm));
 		}
+	}
+
+	/**
+	 * A pickup line right after a run ended or next to bundle loot: not the
+	 * next run's first crystal (it started the timer at once). Logged, so
+	 * the line can be found in latest.log.
+	 */
+	private static boolean ignoredPickup(String norm) {
+		if (!RunStart.tooSoon(System.currentTimeMillis(), lastFinishedAt, lastLootAt)) {
+			return false;
+		}
+		NucleusMod.LOGGER.info("Speedrun: ignored a crystal pickup line right after a run or its loot: {}", norm);
+		return true;
 	}
 
 	/** /nut start and the hotkey: start (or restart) the timer right now. */
@@ -683,6 +701,9 @@ public final class SpeedrunManager {
 		// Remember crystals and quest steps across lobbies (Hypixel keeps
 		// them), so a run started later skips what's already done.
 		RunStart.Pickup found = RunStart.pickup(norm);
+		if (found != null && state != State.RUNNING && ignoredPickup(norm)) {
+			found = null;
+		}
 		if (found != null) {
 			CrystalMemory.found(found.crystal());
 		}
@@ -697,6 +718,7 @@ public final class SpeedrunManager {
 			}
 			// Quest steps before the first crystal don't start the clock.
 			if (found != null) {
+				NucleusMod.LOGGER.info("Speedrun start line: {}", norm);
 				startRun(client, found.crystal(), false, RunStart.counter(norm));
 			}
 			return;

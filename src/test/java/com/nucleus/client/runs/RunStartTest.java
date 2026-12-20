@@ -59,4 +59,17 @@ class RunStartTest {
 		assertFalse(SpeedrunManager.splitHit("amber", "[npc] king yolkar: she is stealing her amber crystal!"));
 		assertFalse(SpeedrunManager.splitHit("place", "you placed the jade crystal!"));
 	}
+
+	@Test
+	void pickupsRightAfterARunOrItsLootDontStartTheNext() {
+		long end = 1_000_000L;
+		assertTrue(RunStart.tooSoon(end + 2_000L, end, 0L));
+		assertTrue(RunStart.tooSoon(end + 29_000L, end, 0L));
+		assertFalse(RunStart.tooSoon(end + 31_000L, end, 0L));
+		// Loot claimed later: lines next to it still don't count.
+		assertTrue(RunStart.tooSoon(end + 90_000L, end, end + 88_000L));
+		assertFalse(RunStart.tooSoon(end + 90_000L, end, end + 80_000L));
+		// Never finished, no loot: a pickup always counts.
+		assertFalse(RunStart.tooSoon(end, 0L, 0L));
+	}
 }

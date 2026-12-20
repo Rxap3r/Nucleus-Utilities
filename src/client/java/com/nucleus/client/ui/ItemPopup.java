@@ -171,7 +171,10 @@ public final class ItemPopup {
 		try {
 			RenderSystem.setProjectionMatrix(hud3dProjectionMatrixBuffer.getBuffer(hudProjection),
 				ProjectionType.PERSPECTIVE);
-			RenderSystem.getDevice().createCommandEncoder().clearDepthTexture(depthTexture, 1D);
+			// 26.2 uses reversed depth (near = 1, far = 0) and clears to 0
+			// before its own 3D HUD items, like here. Clearing to 1 made
+			// every pixel of the pop-up fail the depth test: nothing drew.
+			RenderSystem.getDevice().createCommandEncoder().clearDepthTexture(depthTexture, 0D);
 			renderItem(minecraft, s, total - left, total, submitNodeStorage,
 				deltaTracker.getGameTimeDeltaPartialTick(true));
 			featureRenderDispatcher.renderAllFeatures(submitNodeStorage);

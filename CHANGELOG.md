@@ -9,12 +9,19 @@
   menu again. Open it once and the mod keeps counting from there.
 - **Coins per hour keeps your measured tool farming time after a
   restart** (same bug: it was saved but never read back).
-- **Divan's Alloy wheel win: the pop-up item can no longer vanish.** The
-  pop-up now checks that the item really shows before drawing it. If
-  Hypixel's model would draw as nothing there, it uses the item's
-  inventory look, or else a stand-in ingot named Divan's Alloy. New
-  testing command `/nut debug alloy` shows how the Alloy item draws and
-  plays the pop-up.
+- **The 3D item pop-ups show again** (wheel wins and the dye
+  celebration). Since the Minecraft 26.2 update they drew nothing at all:
+  26.2 changed how depth works, and the pop-up still prepared the screen
+  the old way. This is why the Divan's Alloy win had no pop-up.
+- **The pop-up also checks that the item really shows** before drawing
+  it. If a model would draw as nothing, it uses the item's inventory
+  look, or else a stand-in ingot named Divan's Alloy. New testing command
+  `/nut debug alloy` shows how the Alloy item draws and plays the pop-up.
+- **The run timer no longer starts again right after a run.** A chat line
+  around the loot looked like a crystal pickup and started the next run
+  at once. Pickup lines in the 30 seconds after a run ends, or right next
+  to bundle loot, are now ignored, so the timer waits for the next run's
+  real first crystal.
 - **Guide: the armadillo cheese starts at Waypoint 3**, which lands on
   the same spot in every lobby.
 - **Sounds folder** (new, Look & Extras → Sounds of the whole mod): pick a
@@ -27,6 +34,10 @@
 ### Code notes
 - `SpeedrunStore.copyCounters` reads the tool farming and RNG meter
   fields in `load()`; tested in `SpeedrunStoreTest`.
+- `ItemPopup.render` clears depth to 0, like vanilla's 3D HUD pass in
+  26.2 (reversed depth); it cleared to 1, so nothing passed the test.
+- `RunStart.tooSoon` (tested) gates automatic starts; the line that
+  starts a run, or an ignored one, is written to latest.log.
 - `ItemPopup.pickShown` picks what to draw once per pop (item-frame view,
   inventory view, stand-in, vanilla base), using the model's bounding
   box; it logs one line when it falls back.
