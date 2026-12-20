@@ -1,6 +1,6 @@
 # Changelog
 
-## 3.1.0 (not released yet)
+## 3.1.0 (2026-12-20)
 
 ### For players
 - **Wrong pet alert no longer fires with the Mole out after a warp**: the
