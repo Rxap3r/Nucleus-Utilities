@@ -286,3 +286,15 @@ Sapphire tabs are still short; new features for those crystals go there.
 - Session goals ("10 runs today") with a small progress bar.
 - More "share a lobby with X" achievements: add a line to
   `Achievements.LOBBY_PLAYER_ACHIEVEMENTS` plus an entry in `AchievementList`.
+
+## Wishful thinking (experimental, may never happen)
+
+Ideas the owner likes but isn't sure about. Nothing here is planned; check
+with the owner before starting any of it.
+
+- **3D map of the Crystal Hollows.** No terrain or tunnels (that would be
+  x-ray). Only preset 3D models of the structures (Jungle Temple, Mines of
+  Divan, the Nucleus, ...), each placed where a waypoint says that
+  structure is, so it shows nothing the player hasn't found. A lot of
+  rendering work; would build on the minimap and structure waypoints
+  above.
