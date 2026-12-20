@@ -292,6 +292,65 @@ public abstract class FeaturesTab extends WaypointsTab {
 		return y;
 	}
 
+	/**
+	 * HUD page, "Run costs": what each run takes off the profit. Empty box =
+	 * the bazaar price (shown as the hint); a typed price is your own.
+	 */
+	int buildRunCostRows(int cx, int y) {
+		int rowH = 22;
+		subLabel(y, "Run costs (empty: bazaar price)");
+		y += 13;
+		y = costRow(cx, y, "Jungle Key", com.nucleus.client.runs.DropPrices.JUNGLE_KEY,
+			com.nucleus.client.runs.DropPrices.marketPrice(com.nucleus.client.runs.DropPrices.JUNGLE_KEY));
+		y = costRow(cx, y, "Robot parts (all 6)", com.nucleus.client.runs.DropPrices.ROBOT_PARTS_SET,
+			com.nucleus.client.runs.DropPrices.robotPartsMarket());
+		y = costRow(cx, y, "Precursor Apparatus", com.nucleus.client.runs.DropPrices.APPARATUS,
+			com.nucleus.client.runs.DropPrices.marketPrice(com.nucleus.client.runs.DropPrices.APPARATUS));
+
+		UiKit.NToggle eggBox = UiKit.NToggle.builder(Component.literal("Count the Goblin Egg"), this.font)
+			.pos(cx - 150, y).selected(NucleusMod.CONFIG.costGoblinEgg)
+			.onValueChange((box, val) -> {
+				NucleusMod.CONFIG.costGoblinEgg = val;
+				NucleusMod.CONFIG.save();
+				scrollMemory.put(sectionKey(), moreScroll);
+				rebuildWidgets();
+			}).build();
+		tip(eggBox, "Takes King Yolkar's Goblin Egg off each\nrun's profit. Leave it off if you get your\neggs yourself in the Goblin Queen's Den.");
+		addRenderableWidget(eggBox);
+		y += rowH;
+		if (NucleusMod.CONFIG.costGoblinEgg) {
+			y = costRow(cx, y, "Goblin Egg", com.nucleus.client.runs.DropPrices.GOBLIN_EGG,
+				com.nucleus.client.runs.DropPrices.marketPrice(com.nucleus.client.runs.DropPrices.GOBLIN_EGG));
+		}
+		return y;
+	}
+
+	/** One run cost: its name on the left, your own price (or empty) on the right. */
+	int costRow(int cx, int y, String name, String id, long market) {
+		EditBox box = new UiKit.NEditBox(this.font, cx + 5, y + 1, 145, 18, Component.literal(name + " price"));
+		box.setMaxLength(16);
+		Long own = com.nucleus.client.runs.DropPrices.customPrice(id);
+		box.setValue(own == null ? "" : String.format(java.util.Locale.ROOT, "%,d", own));
+		box.setHint(Component.literal(market > 0 ? "bazaar " + com.nucleus.client.runs.RunProfit.coins(market, false)
+			: "bazaar (not loaded)").withColor(0x808080));
+		box.setResponder(text -> {
+			if (text.isBlank()) {
+				com.nucleus.client.runs.DropPrices.setCustomPrice(id, null);
+			} else {
+				Long v = com.nucleus.client.runs.RunProfit.parseCoins(text);
+				if (v != null) {
+					com.nucleus.client.runs.DropPrices.setCustomPrice(id, v);
+				}
+			}
+			box.setTextColor(text.isBlank() || com.nucleus.client.runs.RunProfit.parseCoins(text) != null
+				? 0xFFE0E0E0 : 0xFFFF5555);
+		});
+		tip(box, "What you paid for " + name + ", e.g. 2.5m or\n750k (a buy order, or bought when it was\ncheaper). Empty: the bazaar price. New runs\nuse it; past runs keep their cost.");
+		addRenderableWidget(box);
+		boxLabels.add(new BoxLabel(box, name));
+		return y + 22;
+	}
+
 	/** Run tab, "Run settings": leaving a lobby, then SAFE MODE. */
 	int buildAlertsSection(int cx, int y) {
 		int rowH = 22;
@@ -437,6 +496,8 @@ public abstract class FeaturesTab extends WaypointsTab {
 		}
 		y = dropdownList(cx, y, "rngGoal", goals, NucleusMod.CONFIG.rngGoal == null ? "" : NucleusMod.CONFIG.rngGoal,
 			v -> NucleusMod.CONFIG.rngGoal = v);
+
+		y = buildRunCostRows(cx, y);
 
 		subLabel(y, "Run goal");
 		y += 13;

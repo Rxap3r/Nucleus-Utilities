@@ -39,4 +39,19 @@ class DropPricesTest {
 		assertEquals("ENCHANTMENT_FORTUNE_4", DropPrices.nameToId("enchanted book (fortune iv)"));
 		assertEquals("GEMSTONE_MIXTURE", DropPrices.nameToId("gemstone mixture"));
 	}
+
+	@Test
+	void runCostUsesOwnPricesAndTheEggOnlyWhenCounted() {
+		java.util.Map<String, Long> market = java.util.Map.of("JUNGLE_KEY", 500L, "PRECURSOR_APPARATUS", 9_000L,
+			"CONTROL_SWITCH", 100L, "ELECTRON_TRANSMITTER", 100L, "FTX_3070", 100L, "ROBOTRON_REFLECTOR", 100L,
+			"SUPERLITE_MOTOR", 100L, "SYNTHETIC_HEART", 100L, "GOBLIN_EGG", 50L);
+		java.util.function.ToLongFunction<String> price = id -> market.getOrDefault(id, 0L);
+		org.junit.jupiter.api.Assertions.assertEquals(1_100L, DropPrices.costOf(false, false, price, null));
+		org.junit.jupiter.api.Assertions.assertEquals(9_500L, DropPrices.costOf(true, false, price, null));
+		org.junit.jupiter.api.Assertions.assertEquals(1_150L, DropPrices.costOf(false, true, price, null));
+		// Your own price for all six parts replaces the six.
+		org.junit.jupiter.api.Assertions.assertEquals(800L, DropPrices.costOf(false, false, price, 300L));
+		// ...but not the apparatus.
+		org.junit.jupiter.api.Assertions.assertEquals(9_500L, DropPrices.costOf(true, false, price, 300L));
+	}
 }

@@ -116,6 +116,8 @@ public class NucleusConfig {
 	public boolean hideDetectorFinds = false;
 	/** Hide [NPC] chat lines in the Crystal Hollows (the mod still reads them). */
 	public boolean hideNpcDialogue = false;
+	/** Take King Yolkar's Goblin Egg off each run's profit (off: you get it yourself). */
+	public boolean costGoblinEgg = false;
 	/** Which Minecraft sound that is (its id). */
 	public String divanFoundSoundId = "minecraft:block.note_block.pling";
 	/** Volume of the chest found sound, 0-200 % (0 silences it). */

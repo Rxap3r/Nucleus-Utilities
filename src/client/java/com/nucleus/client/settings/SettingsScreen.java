@@ -359,6 +359,7 @@ public class SettingsScreen extends SoundsTab {
 		catWaypointsCustomY = -1;
 		catRunY = -1;
 		subLabels.clear();
+		boxLabels.clear();
 		themeSwatches.clear();
 		color1Button = null;
 		color2Button = null;
@@ -714,6 +715,11 @@ public class SettingsScreen extends SoundsTab {
 			oddsLabel(gfx, oddsMixtureBox, "Mixture 1 in");
 			oddsLabel(gfx, oddsFlawlessBox, "Flawless 1 in");
 			oddsLabel(gfx, oddsPearlBox, "Precious Pearl 1 in");
+			for (BoxLabel l : boxLabels) {
+				if (l.box().visible) {
+					gfx.text(this.font, l.text(), contentCx() - 150, l.box().getY() + 5, 0xFFFFFFFF, true);
+				}
+			}
 		}
 	}
 

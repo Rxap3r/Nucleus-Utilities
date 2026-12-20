@@ -24,6 +24,15 @@
   real first crystal.
 - **Guide: the armadillo cheese starts at Waypoint 3**, which lands on
   the same spot in every lobby.
+- **Your own run cost prices** (Run → HUD → Run costs): the Jungle Key,
+  the six robot parts (one box for all six) and the Precursor Apparatus
+  each get a price box. Leave it empty to use the bazaar price (shown in
+  the box), or type what you really paid (a buy order, or bought when it
+  was cheaper): 2.5m, 750k or 2,500,000. New runs use it; past runs keep
+  their cost.
+- **Count the Goblin Egg** (new, off by default, same place): takes King
+  Yolkar's Goblin Egg off each run's profit, at the bazaar price or your
+  own. Leave it off if you get your eggs in the Goblin Queen's Den.
 - **Hide NPC dialogue in chat** (new, off by default, Crystals →
   General): hides the NPCs' talk while you're in the Crystal Hollows
   (King Yolkar, the Goblin Queen, the Keepers...). The mod still reads it
@@ -45,6 +54,10 @@
 - `ItemPopup.pickShown` picks what to draw once per pop (item-frame view,
   inventory view, stand-in, vanilla base), using the model's bounding
   box; it logs one line when it falls back.
+- `DropPrices.costOf` (tested) adds up the run cost; own prices live in
+  `customPrices` (new key `ROBOT_PARTS` for the six parts together),
+  `costGoblinEgg` is a new config key (off for everyone, no migration).
+  `GOBLIN_EGG` joined the cost ids. Box labels: `SettingsTabs.boxLabels`.
 - `ChatLines.isHollowsNpcTalk` (tested) picks the "[NPC] ..." lines that
   `hideNpcDialogue` hides in the same chat hook as the detector finds,
   after `dispatchGameMessage` has read them.

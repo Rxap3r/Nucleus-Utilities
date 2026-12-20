@@ -59,6 +59,12 @@ public abstract class SettingsTabs extends AchievementsTab {
 	void subLabel(int y, String text) {
 		subLabels.add(new SubLabel(y, text));
 	}
+
+	/** A text label left of a box on the same row (drawn by the screen). */
+	record BoxLabel(EditBox box, String text) {
+	}
+
+	final java.util.List<BoxLabel> boxLabels = new java.util.ArrayList<>();
 	EditBox customPathBox;
 	EditBox oddsFlawlessBox;
 	EditBox oddsFragmentBox;

@@ -46,8 +46,12 @@ public final class DropPrices {
 
 	private static final String[] BIN_IDS = { "DIVAN_ALLOY", "PET_ITEM_QUICK_CLAW", "DYE_JADE" };
 	/** What a nucleus run costs: the Jungle Key plus Professor Robot's parts (or an apparatus). */
-	private static final String JUNGLE_KEY = "JUNGLE_KEY";
-	private static final String APPARATUS = "PRECURSOR_APPARATUS";
+	public static final String JUNGLE_KEY = "JUNGLE_KEY";
+	public static final String APPARATUS = "PRECURSOR_APPARATUS";
+	/** King Yolkar's Goblin Egg: counted only with "Count the Goblin Egg" on. */
+	public static final String GOBLIN_EGG = "GOBLIN_EGG";
+	/** Own-price key for all six robot parts together (no market price of its own). */
+	public static final String ROBOT_PARTS_SET = "ROBOT_PARTS";
 	private static final String[] ROBOT_PARTS = {
 		"CONTROL_SWITCH", "ELECTRON_TRANSMITTER", "FTX_3070", "ROBOTRON_REFLECTOR", "SUPERLITE_MOTOR", "SYNTHETIC_HEART"
 	};
@@ -58,7 +62,7 @@ public final class DropPrices {
 	};
 	private static final String[] COST_IDS = {
 		JUNGLE_KEY, APPARATUS, "CONTROL_SWITCH", "ELECTRON_TRANSMITTER", "FTX_3070", "ROBOTRON_REFLECTOR",
-		"SUPERLITE_MOTOR", "SYNTHETIC_HEART"
+		"SUPERLITE_MOTOR", "SYNTHETIC_HEART", GOBLIN_EGG
 	};
 
 	/** Last-resort estimates (Oct 2026 market) so the counter never rolls to 0. */
@@ -296,15 +300,38 @@ public final class DropPrices {
 	/** Run cost with the apparatus (true) or the six robot parts (false). */
 	public static long runCost(boolean apparatus) {
 		loadDiskOnce();
-		long cost = known(JUNGLE_KEY);
+		return costOf(apparatus, NucleusMod.CONFIG.costGoblinEgg, DropPrices::known, customPrice(ROBOT_PARTS_SET));
+	}
+
+	/**
+	 * Jungle Key + the apparatus or the robot parts (+ the Goblin Egg when
+	 * counted), each at {@code price}. {@code ownParts}: your own price for
+	 * all six parts together, used instead of the six when set.
+	 */
+	static long costOf(boolean apparatus, boolean egg, java.util.function.ToLongFunction<String> price, Long ownParts) {
+		long cost = price.applyAsLong(JUNGLE_KEY);
 		if (apparatus) {
-			cost += known(APPARATUS);
+			cost += price.applyAsLong(APPARATUS);
+		} else if (ownParts != null) {
+			cost += ownParts;
 		} else {
 			for (String id : ROBOT_PARTS) {
-				cost += known(id);
+				cost += price.applyAsLong(id);
 			}
 		}
+		if (egg) {
+			cost += price.applyAsLong(GOBLIN_EGG);
+		}
 		return cost;
+	}
+
+	/** The six robot parts at market price (0 for any not fetched yet). */
+	public static long robotPartsMarket() {
+		long sum = 0L;
+		for (String id : ROBOT_PARTS) {
+			sum += marketPrice(id);
+		}
+		return sum;
 	}
 
 	private static long known(String id) {
