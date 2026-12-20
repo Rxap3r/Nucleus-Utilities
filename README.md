@@ -46,7 +46,9 @@ the whole bundle.
 - **Temple waypoints** (hotkey) for the jungle etherwarp and cheese, and
   custom waypoints per lobby that come back when you rejoin.
 - **Bal timer**: tracks when Bal can respawn.
-- **Lobby day** display and a warning for old or already-visited lobbies.
+- **Lobby day** display ("Day 17 / 35": lobbies lock on day 19 and shut
+  down by day 35) that also says when the lobby is old, already visited,
+  locked or closing, plus a warning on joining such a lobby.
 - **Alerts** for the wrong pet or running low on tools, and a tools/hour
   tracker.
 - Fun **achievements** to keep you on the grind.

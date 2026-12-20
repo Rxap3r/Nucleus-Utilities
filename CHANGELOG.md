@@ -3,6 +3,11 @@
 ## 3.1.0 (not released yet)
 
 ### For players
+- **The lobby day HUD tells you how long the lobby has left and when it's
+  a bad one**: it reads "Day 17 / 35" (lobbies shut down by day 35), and
+  a third line shows the whole time you're there when the lobby is old
+  (orange, from day 15), one you were already in, locked (day 19: no new
+  players, and it closes once under 4 players are left) or closing (red).
 - **Run goal for the day** (new, off by default): set how many runs you
   want today (HUD page → Run goal, 1 to 50, default 10). A small HUD in
   the Crystal Hollows shows "7 / 10 runs" with a bar, and chat cheers

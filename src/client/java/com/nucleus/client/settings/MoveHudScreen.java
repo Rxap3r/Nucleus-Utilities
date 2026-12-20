@@ -154,13 +154,24 @@ public class MoveHudScreen extends Screen {
 			}));
 		String day = LobbyDay.displayDay();
 		String lobby = LobbyDay.displayLobby();
+		// Outside the Hollows the preview shows a sample old lobby, warning included.
+		boolean inHollows = com.nucleus.client.hollows.HollowsDetector.isInCrystalHollows() && !day.isEmpty();
+		if (!inHollows) {
+			day = "☀ Day 17 / 35 (45%)";
+			lobby = "Lobby 1:23:45";
+		}
+		String warn = !inHollows ? "Old lobby: locks on day " + LobbyDay.LOCK_DAY
+			: LobbyDay.warning(LobbyDay.currentDay(), com.nucleus.client.hollows.BadLobbyAlert.visitedBefore());
+		String[] dayLines = warn.isEmpty()
+			? new String[] { day, lobby }
+			: new String[] { day, lobby, warn };
+		int[] dayColors = warn.isEmpty()
+			? new int[] { 0xFFFFD700, 0xFFAAAAAA }
+			: new int[] { 0xFFFFD700, 0xFFAAAAAA, LobbyDay.warningColor(warn) };
 		entries.add(new Entry("Lobby day",
-			new String[] {
-				day.isEmpty() ? "☀ Day 123 (45%)" : day,
-				lobby.isEmpty() ? "Lobby 1:23:45" : lobby
-			},
-			new int[] { 0xFFFFD700, 0xFFAAAAAA },
-			HudText.ones(2),
+			dayLines,
+			dayColors,
+			HudText.ones(dayLines.length),
 			NucleusMod.CONFIG.lobbyDayX, NucleusMod.CONFIG.lobbyDayY,
 			clampScale(NucleusMod.CONFIG.lobbyDayScale),
 			e -> {

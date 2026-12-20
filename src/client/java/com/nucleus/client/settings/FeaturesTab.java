@@ -372,7 +372,7 @@ public abstract class FeaturesTab extends WaypointsTab {
 				NucleusMod.CONFIG.lobbyDayEnabled = val;
 				NucleusMod.CONFIG.save();
 			}).build();
-		tip(lobbyDayBox, "Shows the lobby's day and in-game time.\nLobbies close to new players on day 20.");
+		tip(lobbyDayBox, "The lobby's day out of 35 and your time in\nit. A red or orange line warns when it's a\nbad lobby: old (day 15+), visited before,\nlocked (day 19: no new players, closes\nunder 4 players) or closing (day 35).");
 		addRenderableWidget(lobbyDayBox);
 		y += rowH;
 
