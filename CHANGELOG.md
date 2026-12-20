@@ -56,14 +56,15 @@
   second one. The CSV export lists it too. Older runs didn't save it, so
   only new runs show it.
 - **Add tool farming to run times** (new, off by default, Run → Run
-  settings, under "Show splits on screen"): run times then include the
-  time you spent getting the Scavenged tools in the Mines of Divan before
-  the run. The finish message shows both. Run History has a "+ Tool
-  farming" / "Run only" button to switch the view, and a run's page shows
-  "run X + tools Y" and a "Tool farming (before the timer)" line in the
-  splits. Best times always count the run alone. Needs the tool farming
-  counter (Scavenger alert or coins per hour with tool farming) to be on;
-  older runs show the run only.
+  settings, under "Show splits on screen"): adds one tool set's farming
+  time to each run's time: your "Time per tool set" (Mines of Divan
+  settings, "Tool farming time"), or your measured average when it's
+  empty. Each run saves the set time it had when it finished, so if your
+  sets get slower later, only the newer runs get the longer time. Runs
+  from before get today's set time once. The finish message shows both
+  times; Run History has a "+ Tool farming" / "Run only" button, and a
+  run's page shows "run X + tools Y" and a "Tool farming (one set)" line
+  in the splits. Best times always count the run alone.
 - **Bal timer and Bal state no longer guess forever.** The timer only
   knows about kills you see, so after its countdown it shows READY for
   30 seconds, then "unknown" (someone else may have killed him). Out of
@@ -101,10 +102,10 @@
   tested in `BalWatchTest`) put an end on what's known out of sight.
 - `RunStart.pickup` skips Hoppity lines ("hoppity", "chocolate", " egg");
   tested with the owner's log line in `RunStartTest`.
-- `RunRecord` gained `startCrystal` and `toolFarmMs` (-1 = not measured)
-  and `shownMs(withToolFarming)` (tested). `SpeedrunManager.addFarmMs`
-  (fed by `Scavenger.addFarm`) collects farm time while no run is going;
-  `startRun` hands it to the run. New config key `runTimesWithTools` (off
+- `RunRecord` gained `startCrystal` and `toolSetMs` (-1 = none) and
+  `shownMs(withToolFarming)`. `finishRun` saves `RunProfit.toolSetMs()`;
+  `SpeedrunStore.fillToolSetTimes` gives older runs today's once (when Run
+  History opens). Both tested. New config key `runTimesWithTools` (off
   for everyone, no migration). `RunCsv` writes the start crystal first.
 
 ## 3.1.0 (2026-12-20)
