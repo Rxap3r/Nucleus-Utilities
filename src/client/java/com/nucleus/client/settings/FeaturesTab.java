@@ -242,7 +242,7 @@ public abstract class FeaturesTab extends WaypointsTab {
 				NucleusMod.CONFIG.petAlertEnabled = val;
 				NucleusMod.CONFIG.save();
 			}).build();
-		tip(petAlertBox, "Warns in the Mines of Divan and the Nucleus\nwhen your pet isn't a Mole. Needs the Pet\nwidget in the tab list (/tab to turn it on).");
+		tip(petAlertBox, "Warns as soon as you're in the Mines of Divan\nor the Nucleus without a Mole out (after 3 s,\nso you can swap). Needs the Pet widget in\nthe tab list (/tab to turn it on).");
 		addRenderableWidget(petAlertBox);
 		y += rowH;
 

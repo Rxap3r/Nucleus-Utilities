@@ -14,8 +14,8 @@ import com.nucleus.client.ModChat;
 
 /**
  * Wrong-pet alert: warns while standing in the Crystal Nucleus or the
- * Mines of Divan with anything but the Mole equipped, once all 5 crystals
- * are picked up. Placements never count toward that — only actual pickups.
+ * Mines of Divan with anything but the Mole equipped. No crystal count is
+ * needed: the Mines are where you farm tools, usually before you have all 5.
  *
  * <p>Current-pet tracking works like SkyHanni's PetAPI: chat is the source
  * of truth, the tab widget is the fallback.
@@ -191,9 +191,6 @@ public final class PetAlert {
 	/** True when the on-screen wrong-pet warning should show: Mole expected, anything else equipped. */
 	public static boolean alertActive() {
 		if (!NucleusMod.CONFIG.petAlertEnabled || currentZone() == 0) {
-			return false;
-		}
-		if (!CrystalTracker.hasAll()) {
 			return false;
 		}
 		if (System.currentTimeMillis() - zoneEnteredAt < ENTRY_GRACE_MS) {

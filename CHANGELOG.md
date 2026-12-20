@@ -3,6 +3,9 @@
 ## 3.1.0 (not released yet)
 
 ### For players
+- **Wrong pet alert works in the Mines again**: it no longer waits until
+  you hold all 5 crystals, so it warns while you farm tools in the Mines
+  of Divan as well as in the Nucleus (after 3 seconds, so you can swap).
 - The settings title sits a few pixels lower, clear of the holiday
   lights; in the narrow layout the tab row moved down with it.
 - **"Alerts & safety" is now "Run settings"**: it holds what happens
