@@ -191,11 +191,9 @@ Next:
 
 ## Next up: mod icon and description (owner's idea)
 
-- [ ] **Real mod icon.** The "Mod ID" picture launchers show (the Modrinth
-  app too) is the Fabric template's placeholder still in
-  `src/main/resources/assets/nucleus/icon.png` (128x128). Replace it with a
-  NUT icon, same path and size (square PNG). Ask the owner for the design
-  or to pick from a few drafts.
+- [x] **Real mod icon** (2026-12-20): an open chest with the five crystals
+  spilling out (owner's pick from several drafts), 128x128 pixel art at
+  `src/main/resources/assets/nucleus/icon.png`.
 - [x] **Better description** (2026-12-20): now about Crystal Nucleus runs.
   The "authors" entry stays "Reap3r" (owner's choice). Still open: an
   "issues" link (the repo is private, so players can't open its issues).

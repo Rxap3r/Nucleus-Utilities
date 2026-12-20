@@ -3,6 +3,8 @@
 ## 3.1.0 (not released yet)
 
 ### For players
+- **New mod icon**: an open treasure chest with the five crystals spilling
+  out, in place of the Fabric template's placeholder.
 - **Guide: "More loot per run" rewritten** with everything that adds
   bundle rolls (Miner's Blessing, High Roller, Mole, Bigger Box and its
   Echo shards) and the Daemon Shard's faster RNG meter. The lobby line now
