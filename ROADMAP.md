@@ -314,8 +314,9 @@ Sapphire tabs are still short; new features for those crystals go there.
 - [x] **Guide: what adds Nucleus loot** (owner's idea, 2026-12-20): Miner's
   Blessing (HotM tier 8), High Roller, the Mole's Nucleic Veins, Bigger
   Box and its Echo shards, and Pity (Daemon Shard) for the RNG meter, from
-  the wiki. Maybe later: a full "best Heart of the Mountain tree for runs"
-  page in the guide.
+  the wiki. A full "best Heart of the Mountain tree" page was
+  drafted and dropped (owner, 2026-12-21: mostly perks that don't matter
+  for runs); the guide has one line instead.
 
 - [x] **RNG meter tracker** (owner's idea, `RngMeter`): synced from
   Hypixel's RNG Meter menu, then +1,000 Nucleus XP per run; profit HUD line

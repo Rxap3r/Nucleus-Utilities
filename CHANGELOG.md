@@ -24,6 +24,9 @@
   real first crystal.
 - **Guide: the armadillo cheese starts at Waypoint 3**, which lands on
   the same spot in every lobby.
+- **Guide: Heart of the Mountain.** One line under Miner's Blessing: no
+  other perk adds loot; mining speed and the Mole perk only help on the
+  setup run and on Jade.
 - **Your own run cost prices** (Run → Run settings → Run costs, next to
   the "I hand in a Precursor Apparatus" switch): the Jungle Key,
   the six robot parts (one box for all six) and the Precursor Apparatus

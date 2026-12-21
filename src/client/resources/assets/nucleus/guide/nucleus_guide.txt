@@ -57,6 +57,7 @@
 # More loot per run
 - A bundle has 14 to 20 rolls. Fully set up it's 17 to 23, plus a 65% chance of one more. Get these before grinding:
 - Miner's Blessing (Heart of the Mountain, tier 8): +1 roll every run. A must, so unlock it first.
+- Nothing else in Heart of the Mountain adds loot. Mining speed and the Mole perk (Hard Stone) only help on the setup run and on Jade.
 - High Roller (Gemma's Diamond Essence Shop in the Nucleus, 5,000 Diamond Essence): +1 roll every run.
 - Mole pet (Nucleic Veins): up to a 100% chance of +1 roll; 100% at level 100. Keep it out for the whole run.
 - Bigger Box attribute (Hideoncave Shard): 5% to 50% chance of +1 roll. Echo of Boxes (Cuboa Shard) makes it stronger, Echo of Echoes (Tiamat Shard) makes that stronger.
