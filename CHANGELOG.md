@@ -48,6 +48,13 @@
   and the expected loot, profit and time from your past runs. `/nut cost`
   alone uses what's left of today's run goal. The run goal (HUD page)
   shows the cost of your goal under its slider.
+- **Wheel themes** (new, Jackpot wheel → Look → Wheel theme): the
+  wheel's rim, pegs, glow and background take a theme's colours, e.g.
+  cyan for Precursor Remnants, lava orange for Khazad-dûm, silver with
+  one peg per crystal colour for Nucleus. It follows your menu theme by
+  default, or pick any theme you have unlocked on its own. The slices
+  keep their colours, so every drop still looks the same. Space keeps
+  the classic gold.
 - **RNG meter tile in Run History** (new): next to the other tiles, how
   far your goal or selected drop is (31%), its name and the runs left;
   READY once you have enough XP.
@@ -110,6 +117,14 @@
   apparatus toggle reads "Apparatus instead of parts" to make room.
 
 ### Code notes
+- `jackpot/WheelSkin` recolours the gold of `wheel.png` (rim, dividers,
+  hub and pegs) once per theme on a background thread and registers it as
+  a `DynamicTexture`; `JackpotWheelFx` blits `WheelSkin.texture()`, which
+  falls back to the original until the copy is ready. `recolor` keeps the
+  gold's shading and how much it was blended with the slice beside it
+  (tested in `WheelSkinTest`). New config key `wheelTheme` ("" = follow
+  the menu theme); `MenuTheme.wheelTheme()` drops a locked choice back to
+  the menu theme. The drop-down is `GamblingTab.buildWheelThemeRows`.
 - `RngMeter.tile` (Run History's sixth tile) and `RngMeter.remindNow`
   (every `REMIND_EVERY` = 50 runs since the last sync, from `onBundle`),
   both tested in `RngMeterTest`. New config key `rngSyncReminder`.

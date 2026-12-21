@@ -536,6 +536,8 @@ public final class JackpotWheelFx {
 			}
 			return;
 		}
+		// The wheel theme's recolour once it's ready, else the gold original.
+		net.minecraft.resources.Identifier skin = WheelSkin.texture();
 		float k = (r * 2f) / 2008f;
 		int samples = blurDeg < 0.4f ? 1 : Math.min(28, 2 + (int) (blurDeg / 0.9f));
 		int baseAlpha = tint >>> 24;
@@ -550,7 +552,7 @@ public final class JackpotWheelFx {
 			pose.scale(k, k);
 			pose.translate(-1004f, -1004f);
 			try {
-				gfx.blit(RenderPipelines.GUI_TEXTURED, WHEEL_ID, 0, 0, 0.0f, 0.0f, 2008, 2008, 2008, 2008, 2008, 2008,
+				gfx.blit(RenderPipelines.GUI_TEXTURED, skin, 0, 0, 0.0f, 0.0f, 2008, 2008, 2008, 2008, 2008, 2008,
 					(alpha << 24) | rgb);
 			} catch (Exception ex) {
 				NucleusLog.ignored(ex);

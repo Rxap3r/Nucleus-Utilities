@@ -100,6 +100,8 @@ public class NucleusClient implements ClientModInitializer {
 			}
 		});
 		ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> {
+			// Recolour the jackpot wheel for its theme now, not when a drop lands.
+			com.nucleus.client.jackpot.WheelSkin.prepare();
 			resetLobbyState();
 			if (NucleusMod.CONFIG.safeMode) {
 				NucleusMod.CONFIG.safeMode = false;

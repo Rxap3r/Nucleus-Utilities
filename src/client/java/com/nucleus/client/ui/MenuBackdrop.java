@@ -84,7 +84,7 @@ public final class MenuBackdrop {
 			return;
 		}
 		double t = t();
-		MenuTheme.Theme th = MenuTheme.current();
+		MenuTheme.Theme th = MenuTheme.wheelTheme();
 		for (int i = 0; i < 3; i++) {
 			double phase = t * (0.15 + i * 0.07) + i * 2.1;
 			int cy = (int) (h * (0.25 + 0.18 * i) + Math.sin(phase) * h * 0.08);

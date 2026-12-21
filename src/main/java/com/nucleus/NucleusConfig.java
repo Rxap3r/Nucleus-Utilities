@@ -278,6 +278,8 @@ public class NucleusConfig {
 	public boolean safeMode = false;
 	/** Config menu theme id (see MenuTheme); locked themes fall back to "space". */
 	public String menuTheme = "space";
+	/** The jackpot wheel's theme (rim, pegs, glow): "" = the same as {@link #menuTheme}, else a theme id. */
+	public String wheelTheme = "";
 	/** Gambling wheel sound pack id (see SoundPack). */
 	public String gambleSoundPack = "classic";
 	/**
@@ -490,6 +492,9 @@ public class NucleusConfig {
 			customPrices = new java.util.HashMap<>();
 		}
 		customPrices.values().removeIf(v -> v == null || v < 0L);
+		if (wheelTheme == null) {
+			wheelTheme = "";
+		}
 		if (!"instaSell".equals(lootPriceMode)) {
 			lootPriceMode = d.lootPriceMode;
 		}

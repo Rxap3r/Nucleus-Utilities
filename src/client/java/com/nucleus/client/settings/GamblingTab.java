@@ -158,6 +158,10 @@ public abstract class GamblingTab extends FeaturesTab {
 		y += rowH;
 		y = buildBalPetRow(cx, y);
 
+		subLabel(y, "Look");
+		y += 13;
+		y = buildWheelThemeRows(cx, y);
+
 		subLabel(y, "Sound");
 		y += 13;
 		IntSlider gamblingVolumeSlider = new IntSlider(cx - 150, y, 300, "Jackpot wheel volume", 0, 200,
@@ -218,4 +222,37 @@ public abstract class GamblingTab extends FeaturesTab {
 		return Component.literal("Quick-spin hotkey: ").append(ModKeybinds.quickSpinBoundKeyLabel());
 	}
 
+
+	/**
+	 * The wheel's own theme (rim, pegs and glow): the menu theme by
+	 * default, or any unlocked theme. Locked ones show their unlock share.
+	 */
+	int buildWheelThemeRows(int cx, int y) {
+		String cur = NucleusMod.CONFIG.wheelTheme == null ? "" : NucleusMod.CONFIG.wheelTheme;
+		com.nucleus.client.ui.MenuTheme.Theme shown = com.nucleus.client.ui.MenuTheme.wheelTheme();
+		String label = cur.isEmpty() ? "Wheel theme: same as menu (" + shown.name() + ")" : "Wheel theme: " + shown.name();
+		dropdownButton(cx - 150, y, 300, "wheelTheme", Component.literal(label),
+			"The wheel's rim, pegs, glow and background in a theme's colours. The slices keep theirs, so every drop still reads the same. Same as menu follows the theme picked on the Themes page.");
+		y += 22;
+		java.util.List<Choice> choices = new java.util.ArrayList<>();
+		choices.add(new Choice("", Component.literal("Same as menu"), "Follow the menu theme."));
+		int pct = com.nucleus.client.ui.MenuTheme.achievementPct();
+		for (com.nucleus.client.ui.MenuTheme.Theme th : com.nucleus.client.ui.MenuTheme.THEMES) {
+			boolean open = com.nucleus.client.ui.MenuTheme.unlocked(th);
+			Component name = open ? Component.literal(th.name())
+				: Component.literal(th.name() + " (" + th.unlockPct() + "%)").withColor(0x777777);
+			choices.add(new Choice(th.id(), name, open ? th.desc()
+				: "Unlocks at " + th.unlockPct() + "% of achievements (you have " + pct + "%)."));
+		}
+		y = dropdownList(cx, y, "wheelTheme", choices, cur, v -> {
+			for (com.nucleus.client.ui.MenuTheme.Theme th : com.nucleus.client.ui.MenuTheme.THEMES) {
+				if (th.id().equals(v) && !com.nucleus.client.ui.MenuTheme.unlocked(th)) {
+					return; // locked: keep the old choice
+				}
+			}
+			NucleusMod.CONFIG.wheelTheme = v;
+			com.nucleus.client.jackpot.WheelSkin.prepare();
+		});
+		return y + 4;
+	}
 }

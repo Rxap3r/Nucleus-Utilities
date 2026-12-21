@@ -144,6 +144,22 @@ public final class MenuTheme {
 		return THEMES[0];
 	}
 
+	/**
+	 * The jackpot wheel's theme: its own pick when set and unlocked, else
+	 * the menu theme. Colours the wheel's rim, pegs, glow and backdrop.
+	 */
+	public static Theme wheelTheme() {
+		String id = NucleusMod.CONFIG.wheelTheme;
+		if (id != null && !id.isEmpty()) {
+			for (Theme t : THEMES) {
+				if (t.id().equals(id) && unlocked(t)) {
+					return t;
+				}
+			}
+		}
+		return current();
+	}
+
 	public static void select(Theme t) {
 		if (t != null && unlocked(t)) {
 			boolean changed = !t.id().equals(current().id());
@@ -181,13 +197,13 @@ public final class MenuTheme {
 		if (!NucleusMod.CONFIG.themedWheelFx) {
 			return Math.max(0, Math.min(255, a)) << 24;
 		}
-		int rgb = UiKit.mix(0xFF000000, 0xFF000000 | current().bgTop(), 0.55f) & 0xFFFFFF;
+		int rgb = UiKit.mix(0xFF000000, 0xFF000000 | wheelTheme().bgTop(), 0.55f) & 0xFFFFFF;
 		return (Math.max(0, Math.min(255, a)) << 24) | rgb;
 	}
 
 	/** Soft glow rising from the bottom of the gambling animation, in the theme's main light colour. */
 	public static int wheelGlow(int a) {
-		Theme th = current();
+		Theme th = wheelTheme();
 		int rgb = th.bands().length > 0 ? th.bands()[0] : 0x7B4DFF;
 		return (Math.max(0, Math.min(255, a)) << 24) | rgb;
 	}

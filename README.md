@@ -9,7 +9,7 @@ the whole bundle.
 
 - **Gambling wheel** for rare drops (Divan's Alloy, Quick Claw, Jade Dye),
   plus a chance to spin on common bundle loot. Odds, speed, sound packs and
-  themes are all adjustable, and you can preview it any time. One-click odds
+  wheel themes (its own, or following the menu theme) are all adjustable, and you can preview it any time. One-click odds
   presets (default, rare drops only, every drop), a short-reveal option, and
   the quick-spin key skips the wheel or the reveal.
 - **Wheel stats**: every real spin is saved: total won, biggest win, spins
