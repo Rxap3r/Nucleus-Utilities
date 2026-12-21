@@ -205,6 +205,38 @@ public final class RngMeter {
 		return new String[] { "RNG METER", name, xpLine, last };
 	}
 
+	/** Runs without a menu sync before the reminder, and again every this many. */
+	public static final int REMIND_EVERY = 50;
+
+	/** Whether this count of runs since the last sync gets the reminder (50, 100, 150...). */
+	static boolean remindNow(int runsSinceSync) {
+		return runsSinceSync > 0 && runsSinceSync % REMIND_EVERY == 0;
+	}
+
+	/**
+	 * The Run History tile: {value, small note}. "31%" with
+	 * "Divan's Alloy • 688 runs", "READY", or "--" before the first sync.
+	 */
+	public static String[] tile(Status st) {
+		if (!st.synced()) {
+			return new String[] { "--", "open the RNG Meter menu" };
+		}
+		String xp = RunProfit.coins(st.xp(), false) + " XP";
+		if (st.target() == null) {
+			return new String[] { xp, "no drop selected" };
+		}
+		String name = BundleOdds.name(st.target());
+		if (st.required() <= 0) {
+			return new String[] { xp, name };
+		}
+		if (st.ready()) {
+			return new String[] { "READY", name + (st.selected() ? " next bundle" : ": select it") };
+		}
+		long left = st.runsLeft();
+		return new String[] { Math.round(st.progress() * 100) + "%",
+			name + " • " + String.format(Locale.ROOT, "%,d run%s", left, left == 1 ? "" : "s") };
+	}
+
 	/** Average time of your last 20 finished runs, or 0. */
 	static long avgRunMs(List<com.nucleus.SpeedrunStore.RunRecord> history) {
 		long sum = 0;
@@ -240,6 +272,10 @@ public final class RngMeter {
 		s.rngXp += xpPerRun();
 		s.rngRunsSinceSync++;
 		s.save();
+		if (NucleusMod.CONFIG.rngSyncReminder && remindNow(s.rngRunsSinceSync)) {
+			ModChat.chat(Minecraft.getInstance(), Component.literal("§b[NUT] §7RNG meter not synced for §e"
+				+ s.rngRunsSinceSync + " runs§7. Open Hypixel's RNG Meter menu once so its numbers stay exact."));
+		}
 		Status after = status();
 		if (!after.selected() && after.ready() && !before.ready()) {
 			ModChat.chat(Minecraft.getInstance(), Component.literal("§b[NUT] §7You have enough Nucleus XP for §d"

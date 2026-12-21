@@ -48,6 +48,12 @@
   and the expected loot, profit and time from your past runs. `/nut cost`
   alone uses what's left of today's run goal. The run goal (HUD page)
   shows the cost of your goal under its slider.
+- **RNG meter tile in Run History** (new): next to the other tiles, how
+  far your goal or selected drop is (31%), its name and the runs left;
+  READY once you have enough XP.
+- **RNG meter sync reminder** (new, Run → HUD, "Remind me to sync the RNG
+  meter", on): after every 50 runs without opening Hypixel's RNG Meter
+  menu, chat reminds you to open it once so the count stays exact.
 - **Count the Goblin Egg** (new, off by default, same place): takes King
   Yolkar's Goblin Egg off each run's profit, at the bazaar price or your
   own, everywhere: the profit HUD, Run History, coins per hour and the
@@ -93,6 +99,9 @@
   apparatus toggle reads "Apparatus instead of parts" to make room.
 
 ### Code notes
+- `RngMeter.tile` (Run History's sixth tile) and `RngMeter.remindNow`
+  (every `REMIND_EVERY` = 50 runs since the last sync, from `onBundle`),
+  both tested in `RngMeterTest`. New config key `rngSyncReminder`.
 - `runs/CostOfRuns`: `plan` (pure maths, tested in `CostOfRunsTest`),
   `lines` for the command, `goalLine` for the settings line
   (`FeaturesTab.runGoalCostY`, drawn in `SettingsScreen.drawTabOverlay`).

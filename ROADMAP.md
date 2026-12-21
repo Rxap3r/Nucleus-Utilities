@@ -320,8 +320,9 @@ Sapphire tabs are still short; new features for those crystals go there.
 
 - [x] **RNG meter tracker** (owner's idea, `RngMeter`): synced from
   Hypixel's RNG Meter menu, then +1,000 Nucleus XP per run; profit HUD line
-  and `/nut rng`. Maybe later: a Run History tile, and a reminder to open
-  the menu after many runs without a sync.
+  and `/nut rng`. Also a Run History tile (RNG METER: %, drop, runs
+  left) and a chat reminder every 50 runs without a menu sync (Run → HUD,
+  on by default).
 
 - [x] **Run goal for the day** ("10 runs today") with a small progress
   bar: `RunGoal`, HUD page → Run goal.

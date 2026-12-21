@@ -529,6 +529,16 @@ public abstract class FeaturesTab extends WaypointsTab {
 		addRenderableWidget(rngHudBox);
 		y += rowH;
 
+		UiKit.NToggle rngRemindBox = UiKit.NToggle.builder(Component.literal("Remind me to sync the RNG meter"), this.font)
+			.pos(cx - 150, y).selected(NucleusMod.CONFIG.rngSyncReminder)
+			.onValueChange((box, val) -> {
+				NucleusMod.CONFIG.rngSyncReminder = val;
+				NucleusMod.CONFIG.save();
+			}).build();
+		tip(rngRemindBox, "The mod counts +XP for each run on its own.\nAfter every 50 runs without opening\nHypixel's RNG Meter menu, chat reminds you\nto open it once so the numbers stay exact.");
+		addRenderableWidget(rngRemindBox);
+		y += rowH;
+
 		dropdownButton(cx - 150, y, 300, "rngGoal", rngGoalLabel(), "Which drop the RNG meter tracks. Pick one\nto follow your stored XP toward it without\nselecting it in Hypixel's menu; the mod tells\nyou in chat once you have enough.\nSelected drop: follows the menu's choice.");
 		y += rowH;
 		java.util.List<Choice> goals = new java.util.ArrayList<>();

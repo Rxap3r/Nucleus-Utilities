@@ -220,6 +220,8 @@ public class NucleusConfig {
 	public String rngGoal = "";
 	/** Own RNG meter HUD (Crystal Hollows), movable like the others. */
 	public boolean rngHudEnabled = false;
+	/** A chat note after every 50 runs without opening Hypixel's RNG Meter menu. */
+	public boolean rngSyncReminder = true;
 	public int rngHudX = 10;
 	public int rngHudY = 250;
 	public float rngHudScale = 1.0f;

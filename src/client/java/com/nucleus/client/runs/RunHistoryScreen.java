@@ -502,7 +502,10 @@ public class RunHistoryScreen extends Screen {
 		}
 	}
 
-	/** Stat tiles: average profit per run, coins per hour, best, total, average time. */
+	/** The RNG meter tile's purple. */
+	private static final int RNG_PURPLE = 0xD58CFF;
+
+	/** Stat tiles: average profit per run, coins per hour, best, total, average time, RNG meter. */
 	private void drawStats(GuiGraphicsExtractor gfx, int cx) {
 		long[] st = stats;
 		int n = (int) st[3];
@@ -514,15 +517,19 @@ public class RunHistoryScreen extends Screen {
 			{ "BEST RUN", n == 0 ? "--" : coins(st[1], true) },
 			{ "TOTAL", n == 0 ? "--" : coins(st[2], true) },
 			{ "AVG TIME", SpeedrunStore.fmt(avgMs) },
+			null,
 		};
-		int timeTile = tiles.length - 1;
+		int rngTile = tiles.length - 1;
+		int timeTile = rngTile - 1;
+		String[] rng = RngMeter.tile(RngMeter.status());
+		tiles[rngTile] = new String[] { "RNG METER", rng[0] };
 		int x1 = panelX1() + 8;
 		int x2 = panelX2() - 8;
 		int gap = 4;
 		int tw = (x2 - x1 - gap * (tiles.length - 1)) / tiles.length;
 		for (int i = 0; i < tiles.length; i++) {
 			int tx = x1 + i * (tw + gap);
-			int accent = i == timeTile ? 0x5AA9FF : 0xFFD34A;
+			int accent = i == rngTile ? RNG_PURPLE : i == timeTile ? 0x5AA9FF : 0xFFD34A;
 			gfx.fillGradient(tx, 38, tx + tw, 74, 0xC0202034, 0xC0101020);
 			gfx.fill(tx, 38, tx + tw, 39, 0xFF000000 | accent);
 			float ls = Math.min(1f, (tw - 4) / (float) Math.max(1, this.font.width(tiles[i][0])));
@@ -535,7 +542,8 @@ public class RunHistoryScreen extends Screen {
 			} finally {
 				lp.popMatrix();
 			}
-			int vc = 0xFF000000 | (tiles[i][1].startsWith("-") ? RED : i == timeTile ? 0xFFFFFF : GREEN);
+			int vc = 0xFF000000 | (i == rngTile ? (tiles[i][1].equals("--") ? 0x888888 : RNG_PURPLE)
+				: tiles[i][1].startsWith("-") ? RED : i == timeTile ? 0xFFFFFF : GREEN);
 			var pose = gfx.pose();
 			pose.pushMatrix();
 			try {
@@ -548,8 +556,13 @@ public class RunHistoryScreen extends Screen {
 			}
 			// Coins per hour counts one tool set's farming per run: say so.
 			long tool = RunProfit.toolMsPerRun();
+			String note = null;
 			if (i == 1 && perHour != null && tool > 0) {
-				String note = "§7incl. " + RunProfit.minSec(tool) + " tools/run";
+				note = "§7incl. " + RunProfit.minSec(tool) + " tools/run";
+			} else if (i == rngTile) {
+				note = "§7" + rng[1];
+			}
+			if (note != null) {
 				float ns = Math.min(0.6f, (tw - 4) / (float) Math.max(1, this.font.width(note)));
 				pose.pushMatrix();
 				try {

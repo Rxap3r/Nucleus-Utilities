@@ -117,4 +117,27 @@ class RngMeterTest {
 		// Runs left use the measured rate.
 		assertEquals(626, RngMeter.status(312_000, null, "DIVAN_ALLOY", 1_100).runsLeft());
 	}
+
+	@Test
+	void syncReminderEveryFiftyRuns() {
+		assertFalse(RngMeter.remindNow(0));
+		assertFalse(RngMeter.remindNow(49));
+		assertTrue(RngMeter.remindNow(50));
+		assertFalse(RngMeter.remindNow(51));
+		assertTrue(RngMeter.remindNow(100));
+	}
+
+	@Test
+	void runHistoryTileShowsPercentAndRunsLeft() {
+		assertEquals(List.of("--", "open the RNG Meter menu"),
+			List.of(RngMeter.tile(RngMeter.status(-1, null, ""))));
+		assertEquals(List.of("31%", "Divan's Alloy \u2022 688 runs"),
+			List.of(RngMeter.tile(RngMeter.status(312_000, null, "DIVAN_ALLOY"))));
+		assertEquals(List.of("READY", "Divan's Alloy: select it"),
+			List.of(RngMeter.tile(RngMeter.status(1_000_000, null, "DIVAN_ALLOY"))));
+		assertEquals(List.of("READY", "Divan's Alloy next bundle"),
+			List.of(RngMeter.tile(RngMeter.status(1_000_000, "DIVAN_ALLOY", ""))));
+		assertEquals(List.of("12.3k XP", "no drop selected"),
+			List.of(RngMeter.tile(RngMeter.status(12_345, null, ""))));
+	}
 }
