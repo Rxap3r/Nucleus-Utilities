@@ -42,6 +42,12 @@
   History and the wheel follow them. Auction items keep the lowest BIN,
   your own prices still win, and nothing changes until you pick
   something else. New runs use it; past runs keep their values.
+- **What do N runs cost?** (new) `/nut cost 100` says what 100 runs cost
+  at today's prices (your own prices first, the Goblin Egg when it
+  counts), what to bring (100 Jungle Keys, 100 of each robot part...),
+  and the expected loot, profit and time from your past runs. `/nut cost`
+  alone uses what's left of today's run goal. The run goal (HUD page)
+  shows the cost of your goal under its slider.
 - **Count the Goblin Egg** (new, off by default, same place): takes King
   Yolkar's Goblin Egg off each run's profit, at the bazaar price or your
   own, everywhere: the profit HUD, Run History, coins per hour and the
@@ -87,6 +93,9 @@
   apparatus toggle reads "Apparatus instead of parts" to make room.
 
 ### Code notes
+- `runs/CostOfRuns`: `plan` (pure maths, tested in `CostOfRunsTest`),
+  `lines` for the command, `goalLine` for the settings line
+  (`FeaturesTab.runGoalCostY`, drawn in `SettingsScreen.drawTabOverlay`).
 - `DropPrices` keeps the best bazaar buy order per item (`sell_summary[0]`,
   saved under `_orders` in `nucleus-prices.json`, which older versions
   skip). `marketPrice` (loot) follows `CONFIG.lootPriceMode`,

@@ -84,6 +84,7 @@ heads and always look right).
 | `/nut guide` | Guide to fast Nucleus runs and routes |
 | `/nut wheelstats` | Wheel Stats (spins, biggest win, latest spins) |
 | `/nut rng` | Your Crystal Nucleus RNG meter: selected drop, XP, runs and hours left, current odds boost |
+| `/nut cost [runs]` | What that many runs cost at today's prices, what to bring, and the expected loot, profit and time from your past runs (no number: what's left of today's run goal) |
 | `/nut session` (or `/nut drops`) | Every drop this session or all time: amount, drop rate, value, luck vs. the official odds; set your own prices |
 | `/nut profit reset` | Start a new session for the profit HUD |
 | `/nut start` | Start (or restart) the run timer by hand |

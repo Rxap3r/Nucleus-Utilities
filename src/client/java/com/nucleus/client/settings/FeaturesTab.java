@@ -34,6 +34,8 @@ import com.nucleus.client.ui.UiKit;
 public abstract class FeaturesTab extends WaypointsTab {
 	/** Misc: where the Themes label sits, and each theme button's colours (for its swatch). */
 	int themesLabelY = -1;
+	/** Where the run goal's cost line draws (-1 = not on this page). */
+	int runGoalCostY = -1;
 	final java.util.Map<Button, MenuTheme.Theme> themeSwatches = new java.util.IdentityHashMap<>();
 	int soundPacksLabelY = -1;
 
@@ -558,9 +560,11 @@ public abstract class FeaturesTab extends WaypointsTab {
 
 		IntSlider goalSlider = new IntSlider(cx - 150, y, 300, "Runs per day", 1, 50,
 			NucleusMod.CONFIG.runGoal, v -> NucleusMod.CONFIG.runGoal = v);
-		tip(goalSlider, "How many runs your goal is.");
+		tip(goalSlider, "How many runs your goal is. The line below\nsays what that many runs cost at today's\nprices; /nut cost 100 works for any number.");
 		addRenderableWidget(goalSlider);
 		y += rowH;
+		runGoalCostY = y;
+		y += 18;
 
 		subLabel(y, "All HUDs");
 		y += 13;

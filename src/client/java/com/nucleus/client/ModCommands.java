@@ -109,6 +109,11 @@ public final class ModCommands {
 					return 1;
 				}))
 				.then(ClientCommands.literal("rng").executes(ModCommands::rngMeter))
+				.then(ClientCommands.literal("cost").executes(ModCommands::costOfGoal)
+					.then(ClientCommands.argument("runs",
+						com.mojang.brigadier.arguments.IntegerArgumentType.integer(1, com.nucleus.client.runs.CostOfRuns.MAX_RUNS))
+						.executes(ctx -> costOfRuns(ctx,
+							com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(ctx, "runs")))))
 				.then(ClientCommands.literal("profit")
 					.then(ClientCommands.literal("reset").executes(ModCommands::profitReset)))
 				.then(ClientCommands.literal("stop").executes(ModCommands::stop))
@@ -158,6 +163,26 @@ public final class ModCommands {
 		return 1;
 	}
 
+	/** /nut cost &lt;runs&gt;: cost, shopping list, expected loot, profit and time. */
+	private static int costOfRuns(CommandContext<FabricClientCommandSource> ctx, int runs) {
+		com.nucleus.client.runs.DropPrices.refreshIfStale();
+		for (String line : com.nucleus.client.runs.CostOfRuns.lines(runs)) {
+			ModChat.feedback(ctx.getSource(), Component.literal(line));
+		}
+		return 1;
+	}
+
+	/** /nut cost: the runs left of today's goal, else how to ask. */
+	private static int costOfGoal(CommandContext<FabricClientCommandSource> ctx) {
+		int left = NucleusMod.CONFIG.runGoal - com.nucleus.client.runs.RunGoal.runsToday();
+		if (NucleusMod.CONFIG.runGoalEnabled && left > 0) {
+			return costOfRuns(ctx, left);
+		}
+		ModChat.feedback(ctx.getSource(), Component.literal("§b[NUT] §7How many runs? For example §e/nut cost 100§7."
+			+ (NucleusMod.CONFIG.runGoalEnabled ? " Today's run goal is done." : "")));
+		return 1;
+	}
+
 	/** /nut profit reset: the profit HUD starts a new session. */
 	private static int profitReset(CommandContext<FabricClientCommandSource> ctx) {
 		ProfitHud.resetSession();
@@ -178,6 +203,7 @@ public final class ModCommands {
 			"§e/nut wheelstats §7- Wheel Stats (spins, biggest win, latest spins)",
 			"§e/nut session §7(or §e/nut drops§7) - every drop this session or all time",
 			"§e/nut rng §7- your Crystal Nucleus RNG meter and runs left",
+			"§e/nut cost §7[runs] - what that many runs cost, bring and earn (no number: today's run goal)",
 			"§e/nut profit reset §7- start a new profit HUD session",
 			"§e/nut stop §7- cancel the current run",
 			"§e/nut safe §7[on/off] - SAFE MODE (blocks every warp but /warp nucleus)",

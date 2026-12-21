@@ -355,6 +355,7 @@ public class SettingsScreen extends SoundsTab {
 		catMiscY = -1;
 		catThemesY = -1;
 		themesLabelY = -1;
+		runGoalCostY = -1;
 		soundPacksLabelY = -1;
 		catWaypointsCustomY = -1;
 		catRunY = -1;
@@ -683,6 +684,12 @@ public class SettingsScreen extends SoundsTab {
 		}
 		{
 			drawButtonPreview(gfx, divanChestColorButton, NucleusMod.CONFIG.divanChestColor);
+			if (runGoalCostY >= sectionStart && runGoalCostY < sectionEnd) {
+				String line = com.nucleus.client.runs.CostOfRuns.goalLine(NucleusMod.CONFIG.runGoal);
+				gfx.text(this.font, line == null ? "\u00a78Cost: prices not loaded yet"
+					: "\u00a77" + line + " \u00a78(/nut cost)", contentCx() - 150,
+					runGoalCostY - sectionShift - moreScroll, 0xFFE8E8F0, true);
+			}
 			if (themesLabelY >= sectionStart && themesLabelY < sectionEnd) {
 				int ly = themesLabelY - sectionShift - moreScroll;
 				int pct = MenuTheme.achievementPct();
