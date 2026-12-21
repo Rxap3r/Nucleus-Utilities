@@ -35,6 +35,23 @@ class NucleusConfigTest {
 	}
 
 	@Test
+	void priceModesDefaultToTheOldBehaviourAndRejectUnknownValues() {
+		// An existing file without the settings keeps today's prices.
+		NucleusConfig old = migrated("{\"configVersion\": " + NucleusConfig.CONFIG_VERSION + "}");
+		assertEquals("sellOffer", old.lootPriceMode);
+		assertEquals("instaBuy", old.costPriceMode);
+		NucleusConfig picked = new Gson().fromJson("{\"lootPriceMode\": \"instaSell\", \"costPriceMode\": \"buyOrder\"}",
+			NucleusConfig.class);
+		picked.sanitize();
+		assertEquals("instaSell", picked.lootPriceMode);
+		assertEquals("buyOrder", picked.costPriceMode);
+		NucleusConfig bad = new Gson().fromJson("{\"lootPriceMode\": \"x\", \"costPriceMode\": null}", NucleusConfig.class);
+		bad.sanitize();
+		assertEquals("sellOffer", bad.lootPriceMode);
+		assertEquals("instaBuy", bad.costPriceMode);
+	}
+
+	@Test
 	void currentFileIsLeftAlone() {
 		NucleusConfig c = migrated("{\"configVersion\": " + NucleusConfig.CONFIG_VERSION
 			+ ", \"templeAutoPlace\": true, \"terrorStacksScale\": 1.5}");

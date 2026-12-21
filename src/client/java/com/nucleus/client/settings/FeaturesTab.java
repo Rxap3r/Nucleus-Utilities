@@ -299,6 +299,7 @@ public abstract class FeaturesTab extends WaypointsTab {
 	 */
 	int buildRunCostRows(int cx, int y) {
 		int rowH = 22;
+		y = buildPriceModeRows(cx, y);
 		subLabel(y, "Run costs (empty: bazaar price)");
 		y += 13;
 		UiKit.NToggle apparatusBox = UiKit.NToggle.builder(Component.literal("I hand in a Precursor Apparatus"), this.font)
@@ -311,11 +312,11 @@ public abstract class FeaturesTab extends WaypointsTab {
 		addRenderableWidget(apparatusBox);
 		y += rowH;
 		y = costRow(cx, y, "Jungle Key", com.nucleus.client.runs.DropPrices.JUNGLE_KEY,
-			com.nucleus.client.runs.DropPrices.marketPrice(com.nucleus.client.runs.DropPrices.JUNGLE_KEY));
+			com.nucleus.client.runs.DropPrices.costMarketPrice(com.nucleus.client.runs.DropPrices.JUNGLE_KEY));
 		y = costRow(cx, y, "Robot parts (all 6)", com.nucleus.client.runs.DropPrices.ROBOT_PARTS_SET,
 			com.nucleus.client.runs.DropPrices.robotPartsMarket());
 		y = costRow(cx, y, "Precursor Apparatus", com.nucleus.client.runs.DropPrices.APPARATUS,
-			com.nucleus.client.runs.DropPrices.marketPrice(com.nucleus.client.runs.DropPrices.APPARATUS));
+			com.nucleus.client.runs.DropPrices.costMarketPrice(com.nucleus.client.runs.DropPrices.APPARATUS));
 
 		UiKit.NToggle eggBox = UiKit.NToggle.builder(Component.literal("Count the Goblin Egg"), this.font)
 			.pos(cx - 150, y).selected(NucleusMod.CONFIG.costGoblinEgg)
@@ -330,8 +331,43 @@ public abstract class FeaturesTab extends WaypointsTab {
 		y += rowH;
 		if (NucleusMod.CONFIG.costGoblinEgg) {
 			y = costRow(cx, y, "Goblin Egg", com.nucleus.client.runs.DropPrices.GOBLIN_EGG,
-				com.nucleus.client.runs.DropPrices.marketPrice(com.nucleus.client.runs.DropPrices.GOBLIN_EGG));
+				com.nucleus.client.runs.DropPrices.costMarketPrice(com.nucleus.client.runs.DropPrices.GOBLIN_EGG));
 		}
+		return y;
+	}
+
+	/**
+	 * Run settings, "Bazaar prices": which bazaar price loot is valued at
+	 * and which one run costs are paid at. Auction items and your own
+	 * prices don't change.
+	 */
+	int buildPriceModeRows(int cx, int y) {
+		int rowH = 22;
+		subLabel(y, "Bazaar prices");
+		y += 13;
+		boolean instaSell = "instaSell".equals(NucleusMod.CONFIG.lootPriceMode);
+		dropdownButton(cx - 150, y, 300, "lootPrice",
+			Component.literal("Value loot at: " + (instaSell ? "Sell instantly" : "Sell offer")),
+			"Which bazaar price your loot is worth in\nprofit, coins per hour and the wheel.\nSell offer: what listing it earns (higher).\nSell instantly: what selling it right away\nearns (lower). New runs use it; past runs\nkeep their value.");
+		y += rowH;
+		y = dropdownList(cx, y, "lootPrice", java.util.List.of(
+			new Choice("sellOffer", Component.literal("Sell offer"),
+				"Loot at the cheapest sell offer: what you\nget when you list it and wait."),
+			new Choice("instaSell", Component.literal("Sell instantly"),
+				"Loot at the best buy order: what you get\nwhen you sell it right away.")),
+			instaSell ? "instaSell" : "sellOffer", v -> NucleusMod.CONFIG.lootPriceMode = v);
+
+		boolean buyOrder = "buyOrder".equals(NucleusMod.CONFIG.costPriceMode);
+		dropdownButton(cx - 150, y, 300, "costPrice",
+			Component.literal("Pay run costs at: " + (buyOrder ? "Buy order" : "Instant-buy")),
+			"Which bazaar price the Jungle Key, robot\nparts, apparatus and Goblin Egg cost.\nInstant-buy: buying right away (higher).\nBuy order: placing an order and waiting\n(lower). Your own prices below still win.\nNew runs use it; past runs keep their cost.");
+		y += rowH;
+		y = dropdownList(cx, y, "costPrice", java.util.List.of(
+			new Choice("instaBuy", Component.literal("Instant-buy"),
+				"Run costs at the cheapest sell offer:\nwhat you pay to buy right away."),
+			new Choice("buyOrder", Component.literal("Buy order"),
+				"Run costs at the best buy order: what\nyou pay with an order and some waiting.")),
+			buyOrder ? "buyOrder" : "instaBuy", v -> NucleusMod.CONFIG.costPriceMode = v);
 		return y;
 	}
 

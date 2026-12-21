@@ -41,6 +41,18 @@ class DropPricesTest {
 	}
 
 	@Test
+	void buyOrderPriceOnlyWhenAskedAndKnown() {
+		// Sell offer / insta-buy (the old behaviour) ignores the buy order.
+		assertEquals(1_000L, DropPrices.pick(1_000L, 900L, false));
+		// Sell instantly / buy order uses it...
+		assertEquals(900L, DropPrices.pick(1_000L, 900L, true));
+		// ...else the normal price (auction items have no buy order).
+		assertEquals(1_000L, DropPrices.pick(1_000L, null, true));
+		assertEquals(1_000L, DropPrices.pick(1_000L, 0L, true));
+		assertEquals(0L, DropPrices.pick(null, null, true));
+	}
+
+	@Test
 	void runCostUsesOwnPricesAndTheEggOnlyWhenCounted() {
 		java.util.Map<String, Long> market = java.util.Map.of("JUNGLE_KEY", 500L, "PRECURSOR_APPARATUS", 9_000L,
 			"CONTROL_SWITCH", 100L, "ELECTRON_TRANSMITTER", 100L, "FTX_3070", 100L, "ROBOTRON_REFLECTOR", 100L,

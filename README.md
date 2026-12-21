@@ -20,7 +20,9 @@ the whole bundle.
   export everything as a CSV file. A movable **profit HUD** in the Crystal
   Hollows shows this session's loot value, costs, profit, runs and profit per
   hour. The **drops page** (`/nut session`) adds up every drop for this
-  session or all time, and lets you set your own price for an item. Its
+  session or all time, and lets you set your own price for an item. In Run
+  settings you pick the bazaar price: loot at sell offer or sell instantly,
+  run costs at instant-buy or buy order. Its
   **Luck** view puts your drops next to the bundle's official odds over the
   same runs (got, expected, how lucky, "1 in N runs") and shows your bundle
   value against an average bundle. The **RNG meter tracker** follows your

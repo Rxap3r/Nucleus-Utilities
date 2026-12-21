@@ -29,8 +29,11 @@ import com.nucleus.client.jackpot.JackpotAnimation.DropType;
  *
  * <p>Bazaar items (fragment, mixture, jaderald, flawless gems) use the
  * insta-buy price: the cheapest sell offer, {@code buy_summary[0]} in
- * Hypixel's bazaar API. Auction-only items (alloy, claw, jade dye) use the
- * lowest BIN from Coflnet. Everything is fetched off-thread, cached in
+ * Hypixel's bazaar API. The best buy order ({@code sell_summary[0]}) is kept
+ * too: loot can be valued at it ("sell instantly") and run costs priced at
+ * it ("buy order"), see {@link #marketPrice} and {@link #costMarketPrice}.
+ * Auction-only items (alloy, claw, jade dye) use the lowest BIN from
+ * Coflnet for both. Everything is fetched off-thread, cached in
  * memory and on disk, and refreshed when older than {@link #STALE_MS}; the
  * roll-up never waits on the network. Without any data yet it falls back
  * to the last values seen on disk, then to built-in estimates.
@@ -83,6 +86,10 @@ public final class DropPrices {
 		Map.entry("DYE_JADE", 900_000_000L));
 
 	private static final Map<String, Long> PRICES = new HashMap<>();
+	/** Best bazaar buy order per item (insta-sell price); guarded by PRICES. */
+	private static final Map<String, Long> ORDER_PRICES = new HashMap<>();
+	/** Saved-file key for {@link #ORDER_PRICES}; starts with "_" so older versions skip it. */
+	private static final String ORDERS_KEY = "_orders";
 	/** Not an item: when the saved prices were fetched (keys starting with "_" are never prices). */
 	private static final String SAVED_AT_KEY = "_savedAt";
 	private static final AtomicBoolean FETCHING = new AtomicBoolean(false);
@@ -130,13 +137,41 @@ public final class DropPrices {
 		return f != null ? f : 0L;
 	}
 
-	/** Live or saved market price only (0 = none); ignores your own prices. */
+	/**
+	 * Live or saved market price for loot (0 = none); ignores your own
+	 * prices. Follows "Value loot at": the cheapest sell offer, or with
+	 * "Sell instantly" the best buy order.
+	 */
 	public static long marketPrice(String id) {
+		return market(id, "instaSell".equals(NucleusMod.CONFIG.lootPriceMode));
+	}
+
+	/**
+	 * Live or saved market price for a run cost (0 = none); ignores your own
+	 * prices. Follows "Pay run costs at": insta-buy, or with "Buy order"
+	 * the best buy order.
+	 */
+	public static long costMarketPrice(String id) {
+		return market(id, "buyOrder".equals(NucleusMod.CONFIG.costPriceMode));
+	}
+
+	/** {@code order}: the best buy order when the bazaar has one, else the normal price. */
+	private static long market(String id, boolean order) {
 		loadDiskOnce();
 		synchronized (PRICES) {
-			Long p = PRICES.get(id);
-			return p != null && p > 0L ? p : 0L;
+			return pick(PRICES.get(id), ORDER_PRICES.get(id), order);
 		}
+	}
+
+	/**
+	 * The price to use: the buy order when asked and known, else the normal
+	 * (sell offer / lowest BIN) price; 0 when neither is known.
+	 */
+	static long pick(Long normal, Long order, boolean useOrder) {
+		if (useOrder && order != null && order > 0L) {
+			return order;
+		}
+		return normal != null && normal > 0L ? normal : 0L;
 	}
 
 	/** Your own price for an item, or null when you haven't set one. */
@@ -339,14 +374,14 @@ public final class DropPrices {
 	public static long robotPartsMarket() {
 		long sum = 0L;
 		for (String id : ROBOT_PARTS) {
-			sum += marketPrice(id);
+			sum += costMarketPrice(id);
 		}
 		return sum;
 	}
 
 	private static long known(String id) {
 		Long own = customPrice(id);
-		return own != null ? own : marketPrice(id);
+		return own != null ? own : costMarketPrice(id);
 	}
 
 	/**
@@ -474,6 +509,7 @@ public final class DropPrices {
 
 	private static void fetchAll() {
 		Map<String, Long> got = new HashMap<>();
+		Map<String, Long> orders = new HashMap<>();
 		try {
 			JsonObject products = getJson(BAZAAR_URL).getAsJsonObject().getAsJsonObject("products");
 			// Every bazaar product, not just the wheel's: the whole loot
@@ -482,6 +518,10 @@ public final class DropPrices {
 				long p = bazaarInstaBuy(products, id);
 				if (p > 0L) {
 					got.put(id, p);
+				}
+				long o = bazaarTopOrder(products, id);
+				if (o > 0L) {
+					orders.put(id, o);
 				}
 			}
 		} catch (Exception e) {
@@ -535,6 +575,7 @@ public final class DropPrices {
 		}
 		synchronized (PRICES) {
 			PRICES.putAll(got);
+			ORDER_PRICES.putAll(orders);
 		}
 		liveAt = System.currentTimeMillis();
 		savedAt = liveAt;
@@ -543,6 +584,28 @@ public final class DropPrices {
 	}
 
 	/** Insta-buy = cheapest sell offer; quick_status.buyPrice if the book is empty. */
+	/** The best buy order (what selling right away gets), 0 when there's none. */
+	private static long bazaarTopOrder(JsonObject products, String id) {
+		if (products == null || !products.has(id)) {
+			return 0L;
+		}
+		JsonObject p = products.getAsJsonObject(id);
+		JsonArray orders = p.has("sell_summary") ? p.getAsJsonArray("sell_summary") : null;
+		if (orders != null && !orders.isEmpty()) {
+			double v = orders.get(0).getAsJsonObject().get("pricePerUnit").getAsDouble();
+			if (v > 0) {
+				return Math.round(v);
+			}
+		}
+		if (p.has("quick_status")) {
+			double v = p.getAsJsonObject("quick_status").get("sellPrice").getAsDouble();
+			if (v > 0) {
+				return Math.round(v);
+			}
+		}
+		return 0L;
+	}
+
 	private static long bazaarInstaBuy(JsonObject products, String id) {
 		if (products == null || !products.has(id)) {
 			return 0L;
@@ -587,6 +650,14 @@ public final class DropPrices {
 						PRICES.putIfAbsent(e.getKey(), v);
 					}
 				}
+				if (o.has(ORDERS_KEY) && o.get(ORDERS_KEY).isJsonObject()) {
+					for (Map.Entry<String, JsonElement> e : o.getAsJsonObject(ORDERS_KEY).entrySet()) {
+						long v = e.getValue().getAsLong();
+						if (v > 0L) {
+							ORDER_PRICES.putIfAbsent(e.getKey(), v);
+						}
+					}
+				}
 			}
 		} catch (Exception e) {
 			NucleusMod.LOGGER.warn("Could not read cached drop prices: {}", e.toString());
@@ -600,6 +671,11 @@ public final class DropPrices {
 				for (Map.Entry<String, Long> e : PRICES.entrySet()) {
 					o.addProperty(e.getKey(), e.getValue());
 				}
+				JsonObject ord = new JsonObject();
+				for (Map.Entry<String, Long> e : ORDER_PRICES.entrySet()) {
+					ord.addProperty(e.getKey(), e.getValue());
+				}
+				o.add(ORDERS_KEY, ord);
 			}
 			o.addProperty(SAVED_AT_KEY, savedAt);
 			Files.writeString(CACHE_PATH, o.toString());

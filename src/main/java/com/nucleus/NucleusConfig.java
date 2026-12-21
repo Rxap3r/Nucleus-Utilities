@@ -288,6 +288,18 @@ public class NucleusConfig {
 	 * instead of market prices, e.g. for items they keep instead of sell.
 	 */
 	public java.util.Map<String, Long> customPrices = new java.util.HashMap<>();
+	/**
+	 * How bazaar loot is valued: "sellOffer" (the cheapest sell offer, what
+	 * listing it earns; the old behaviour) or "instaSell" (the best buy
+	 * order, what selling it right away earns).
+	 */
+	public String lootPriceMode = "sellOffer";
+	/**
+	 * How bazaar run costs are priced: "instaBuy" (the cheapest sell offer,
+	 * buying right away; the old behaviour) or "buyOrder" (the best buy
+	 * order, buying with an order and waiting).
+	 */
+	public String costPriceMode = "instaBuy";
 	/** Theme colours, light bands and particles behind the gambling animation. */
 	public boolean themedWheelFx = true;
 	/**
@@ -424,7 +436,7 @@ public class NucleusConfig {
 	}
 
 	/** Out-of-range or hand-broken values fall back to their defaults. */
-	private void sanitize() {
+	void sanitize() {
 		NucleusConfig d = new NucleusConfig();
 		if (!(waypointOutlineWidth > 0.1f && waypointOutlineWidth <= 10.0f)) {
 			waypointOutlineWidth = d.waypointOutlineWidth;
@@ -476,6 +488,12 @@ public class NucleusConfig {
 			customPrices = new java.util.HashMap<>();
 		}
 		customPrices.values().removeIf(v -> v == null || v < 0L);
+		if (!"instaSell".equals(lootPriceMode)) {
+			lootPriceMode = d.lootPriceMode;
+		}
+		if (!"buyOrder".equals(costPriceMode)) {
+			costPriceMode = d.costPriceMode;
+		}
 		jackpotSpeedEarlyPct = range(jackpotSpeedEarlyPct, 50, 200, d.jackpotSpeedEarlyPct);
 		jackpotSpeedWheelPct = range(jackpotSpeedWheelPct, 50, 200, d.jackpotSpeedWheelPct);
 		jackpotSpeedCelebPct = range(jackpotSpeedCelebPct, 50, 200, d.jackpotSpeedCelebPct);

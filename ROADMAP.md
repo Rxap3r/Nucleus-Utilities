@@ -102,6 +102,8 @@ Run History. Building on that:
 - [x] **Price source status** (`DropPrices.status`) on the drops and Summary
   pages.
 - [x] **Custom item prices**: click an item on the drops page.
+- [x] **Which bazaar price counts** (Run settings → Bazaar prices): loot at
+  sell offer or sell instantly, run costs at instant-buy or buy order.
 
 ## Fixed: run timer could start far too late
 

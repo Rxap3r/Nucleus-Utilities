@@ -31,6 +31,14 @@
   the box), or type what you really paid (a buy order, or bought when it
   was cheaper): 2.5m, 750k or 2,500,000. New runs use it; past runs keep
   their cost.
+- **Choose which bazaar price counts** (new, Run → Run settings →
+  Bazaar prices). "Value loot at": *Sell offer* (what listing it earns,
+  as before) or *Sell instantly* (the best buy order, what selling right
+  away earns). "Pay run costs at": *Instant-buy* (as before) or *Buy
+  order* (cheaper, if you order and wait). Profit, coins per hour, Run
+  History and the wheel follow them. Auction items keep the lowest BIN,
+  your own prices still win, and nothing changes until you pick
+  something else. New runs use it; past runs keep their values.
 - **Count the Goblin Egg** (new, off by default, same place): takes King
   Yolkar's Goblin Egg off each run's profit, at the bazaar price or your
   own, everywhere: the profit HUD, Run History, coins per hour and the
@@ -76,6 +84,12 @@
   apparatus toggle reads "Apparatus instead of parts" to make room.
 
 ### Code notes
+- `DropPrices` keeps the best bazaar buy order per item (`sell_summary[0]`,
+  saved under `_orders` in `nucleus-prices.json`, which older versions
+  skip). `marketPrice` (loot) follows `CONFIG.lootPriceMode`,
+  `costMarketPrice` (run costs) follows `CONFIG.costPriceMode`; both fall
+  back to the normal price when there's no buy order (`pick`, tested).
+  New config keys only, defaults match the old behaviour, no migration.
 - `SpeedrunStore.copyCounters` reads the tool farming and RNG meter
   fields in `load()`; tested in `SpeedrunStoreTest`.
 - `ItemPopup.render` clears depth to 0, like vanilla's 3D HUD pass in
