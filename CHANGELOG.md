@@ -50,9 +50,14 @@
   shows the cost of your goal under its slider.
 - **RNG meter tile in Run History** (new): next to the other tiles, how
   far your goal or selected drop is (31%), its name and the runs left;
-  READY once you have enough XP. The tile texts in Run History are drawn
-  on whole screen pixels, so small text and numbers no longer run into
-  each other; a narrow tile shows a shorter note ("688 runs left").
+  READY once you have enough XP.
+- **Sharper text in the mod's screens.** Text that was shrunk or grown to
+  fit (Run History and Wheel Stats tiles, the drops page footer, the
+  achievement tier tags) and the settings screen's zoom on wide screens
+  are now drawn on whole screen pixels, so letters and digits no longer
+  run into each other. A narrow tile shows a shorter note ("688 runs
+  left"). The settings zoom is 1.25x on GUI scale 4, 1.33x on 3, and off
+  on 2, where no in-between size is sharp.
 - **RNG meter sync reminder** (new, Run → HUD, "Remind me to sync the RNG
   meter", on): after every 50 runs without opening Hypixel's RNG Meter
   menu, chat reminds you to open it once so the count stays exact.
@@ -104,8 +109,11 @@
 - `RngMeter.tile` (Run History's sixth tile) and `RngMeter.remindNow`
   (every `REMIND_EVERY` = 50 runs since the last sync, from `onBundle`),
   both tested in `RngMeterTest`. New config key `rngSyncReminder`.
-  `RunHistoryScreen.crispScale` / `snap` keep the tiles' scaled text on
-  whole screen pixels (fractional scales made the pixel font overlap).
+  `ui/PixelScale` (`nearest`, `fit`, `floor`, `snap`, tested in
+  `PixelScaleTest`) keeps scaled text on whole screen pixels; fractional
+  scales made the pixel font overlap. Used by Run History, Wheel Stats,
+  the drops page, the achievement tags and `AchievementsTab.pickZoom`.
+  Animations and player-sized HUDs don't use it.
 - `runs/CostOfRuns`: `plan` (pure maths, tested in `CostOfRunsTest`),
   `lines` for the command, `goalLine` for the settings line
   (`FeaturesTab.runGoalCostY`, drawn in `SettingsScreen.drawTabOverlay`).

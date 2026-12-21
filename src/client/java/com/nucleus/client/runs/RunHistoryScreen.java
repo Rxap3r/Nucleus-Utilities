@@ -502,26 +502,6 @@ public class RunHistoryScreen extends Screen {
 		}
 	}
 
-	/**
-	 * The biggest text scale up to {@code want} that lands on whole screen
-	 * pixels and fits {@code maxW}; never below one pixel per font pixel.
-	 */
-	private float crispScale(float want, int maxW, String text) {
-		double g = Math.max(1.0, net.minecraft.client.Minecraft.getInstance().getWindow().getGuiScale());
-		int px = Math.max(1, (int) Math.round(want * g));
-		int w = Math.max(1, this.font.width(text));
-		while (px > 1 && w * px / g > maxW) {
-			px--;
-		}
-		return (float) (px / g);
-	}
-
-	/** A position moved onto the nearest whole screen pixel. */
-	private static float snap(float v) {
-		double g = Math.max(1.0, net.minecraft.client.Minecraft.getInstance().getWindow().getGuiScale());
-		return (float) (Math.round(v * g) / g);
-	}
-
 	/** The RNG meter tile's purple. */
 	private static final int RNG_PURPLE = 0xD58CFF;
 
@@ -552,11 +532,11 @@ public class RunHistoryScreen extends Screen {
 			int accent = i == rngTile ? RNG_PURPLE : i == timeTile ? 0x5AA9FF : 0xFFD34A;
 			gfx.fillGradient(tx, 38, tx + tw, 74, 0xC0202034, 0xC0101020);
 			gfx.fill(tx, 38, tx + tw, 39, 0xFF000000 | accent);
-			float ls = crispScale(1f, tw - 4, tiles[i][0]);
+			float ls = com.nucleus.client.ui.PixelScale.fit(this.font, tiles[i][0], 1f, tw - 4);
 			var lp = gfx.pose();
 			lp.pushMatrix();
 			try {
-				lp.translate(snap(tx + tw / 2f), snap(43f));
+				lp.translate(com.nucleus.client.ui.PixelScale.snap(tx + tw / 2f), com.nucleus.client.ui.PixelScale.snap(43f));
 				lp.scale(ls, ls);
 				gfx.centeredText(this.font, "§7" + tiles[i][0], 0, 0, 0xFFFFFFFF);
 			} finally {
@@ -567,8 +547,8 @@ public class RunHistoryScreen extends Screen {
 			var pose = gfx.pose();
 			pose.pushMatrix();
 			try {
-				float s = crispScale(1.4f, tw - 6, tiles[i][1]);
-				pose.translate(snap(tx + tw / 2f), snap(56f));
+				float s = com.nucleus.client.ui.PixelScale.fit(this.font, tiles[i][1], 1.4f, tw - 6);
+				pose.translate(com.nucleus.client.ui.PixelScale.snap(tx + tw / 2f), com.nucleus.client.ui.PixelScale.snap(56f));
 				pose.scale(s, s);
 				gfx.centeredText(this.font, tiles[i][1], 0, 0, vc);
 			} finally {
@@ -588,14 +568,14 @@ public class RunHistoryScreen extends Screen {
 			if (note != null) {
 				// Whole screen pixels only, or the pixel font's letters run
 				// into each other; a shorter text when the full one won't fit.
-				float ns = crispScale(0.6f, Integer.MAX_VALUE, note);
+				float ns = com.nucleus.client.ui.PixelScale.fit(this.font, note, 0.6f, Integer.MAX_VALUE);
 				if (this.font.width(note) * ns > tw - 4) {
 					note = shortNote;
-					ns = crispScale(0.6f, tw - 4, note);
+					ns = com.nucleus.client.ui.PixelScale.fit(this.font, note, 0.6f, tw - 4);
 				}
 				pose.pushMatrix();
 				try {
-					pose.translate(snap(tx + tw / 2f), snap(68.5f));
+					pose.translate(com.nucleus.client.ui.PixelScale.snap(tx + tw / 2f), com.nucleus.client.ui.PixelScale.snap(68.5f));
 					pose.scale(ns, ns);
 					gfx.centeredText(this.font, note, 0, 0, 0xFFFFFFFF);
 				} finally {
@@ -614,11 +594,11 @@ public class RunHistoryScreen extends Screen {
 				+ coins(totals.costs(), false) + " §8= " + (totals.profit() < 0 ? "§c" : "§a")
 				+ coins(totals.profit(), true) + " §7profit";
 		}
-		float ls = Math.min(1f, (panelX2() - panelX1() - 12) / (float) Math.max(1, this.font.width(line)));
+		float ls = com.nucleus.client.ui.PixelScale.fit(this.font, line, 1f, panelX2() - panelX1() - 12);
 		var lp = gfx.pose();
 		lp.pushMatrix();
 		try {
-			lp.translate(cx, 78f);
+			lp.translate(com.nucleus.client.ui.PixelScale.snap(cx), 78f);
 			lp.scale(ls, ls);
 			gfx.centeredText(this.font, line, 0, 0, 0xFFFFFFFF);
 		} finally {

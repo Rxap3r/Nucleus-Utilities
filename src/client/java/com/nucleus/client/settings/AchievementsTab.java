@@ -550,8 +550,9 @@ public abstract class AchievementsTab extends Screen {
 		var pose = gfx.pose();
 		pose.pushMatrix();
 		try {
+			float is = com.nucleus.client.ui.PixelScale.nearest(0.75f);
 			pose.translate(x1, y + 2);
-			pose.scale(0.75f, 0.75f);
+			pose.scale(is, is);
 			gfx.item(achCatIcon(s.cat()), 0, 0);
 		} finally {
 			pose.popMatrix();
@@ -634,8 +635,9 @@ public abstract class AchievementsTab extends Screen {
 		var pose = gfx.pose();
 		pose.pushMatrix();
 		try {
-			pose.translate(right - tagW * 0.75f, y1 + 4);
-			pose.scale(0.75f, 0.75f);
+			float ts = com.nucleus.client.ui.PixelScale.nearest(0.75f);
+			pose.translate(com.nucleus.client.ui.PixelScale.snap(right - tagW * ts), y1 + 4);
+			pose.scale(ts, ts);
 			gfx.text(this.font, tag, 0, 0, 0xFF000000 | (done ? tierRgb : UiKit.darken(tierRgb, 0.55f)), false);
 		} finally {
 			pose.popMatrix();
@@ -871,7 +873,9 @@ public abstract class AchievementsTab extends Screen {
 		int contentW = contentX2 - contentX1;
 		float max = Math.min((contentW - 8) / (float) ZOOM_NEED_W,
 			(this.height - 48 - contentTop) / (float) ZOOM_NEED_H);
-		float z = Math.min(ZOOM, max);
+		// Only zooms that land on whole screen pixels, or every letter in
+		// the settings goes uneven (GUI scale 4: 1.25x; 3: 1.33x; 2: none).
+		float z = com.nucleus.client.ui.PixelScale.floor(Math.min(ZOOM + 0.1f, max));
 		return z < 1.05f ? 1f : z;
 	}
 

@@ -330,11 +330,11 @@ public class DropsScreen extends Screen {
 		String foot = selected >= 0
 			? "§7Your price for §f" + result.rows().get(selected).name() + "§7 (coins each), then Set or Enter"
 			: "§8" + DropPrices.statusLine() + " • click an item to set your own price";
-		float fs = Math.min(1f, (panelX2() - panelX1() - 16) / (float) Math.max(1, this.font.width(foot)));
+		float fs = com.nucleus.client.ui.PixelScale.fit(this.font, foot, 1f, panelX2() - panelX1() - 16);
 		var pose = gfx.pose();
 		pose.pushMatrix();
 		try {
-			pose.translate(cx, this.height - 43f);
+			pose.translate(com.nucleus.client.ui.PixelScale.snap(cx), this.height - 43f);
 			pose.scale(fs, fs);
 			gfx.centeredText(this.font, foot, 0, 0, 0xFFFFFFFF);
 		} finally {
@@ -425,11 +425,11 @@ public class DropsScreen extends Screen {
 			gfx.fill(bx, top, bx + BAR_W, top + h, 0xFFC77DFF);
 		}
 		String foot = "§8Odds: SkyBlock wiki. Flawed gems, Treasurite and the free Fine gems have no row: chat adds their stacks up.";
-		float fs = Math.min(1f, (panelX2() - panelX1() - 16) / (float) Math.max(1, this.font.width(foot)));
+		float fs = com.nucleus.client.ui.PixelScale.fit(this.font, foot, 1f, panelX2() - panelX1() - 16);
 		var pose = gfx.pose();
 		pose.pushMatrix();
 		try {
-			pose.translate(cx, this.height - 43f);
+			pose.translate(com.nucleus.client.ui.PixelScale.snap(cx), this.height - 43f);
 			pose.scale(fs, fs);
 			gfx.centeredText(this.font, foot, 0, 0, 0xFFFFFFFF);
 		} finally {

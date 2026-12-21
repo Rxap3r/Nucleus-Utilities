@@ -142,9 +142,9 @@ public class WheelStatsScreen extends Screen {
 			int tx = x1 + i * (tw + gap);
 			gfx.fillGradient(tx, 38, tx + tw, 74, 0xC0202034, 0xC0101020);
 			gfx.fill(tx, 38, tx + tw, 39, 0xFF000000 | GOLD);
-			scaledCentered(gfx, "§7" + tiles[i][0], tx + tw / 2f, 43f, Math.min(1f, (tw - 4) / (float) width(tiles[i][0])),
+			scaledCentered(gfx, "§7" + tiles[i][0], tx + tw / 2f, 43f, com.nucleus.client.ui.PixelScale.fit(this.font, tiles[i][0], 1f, tw - 4),
 				0xFFFFFFFF);
-			scaledCentered(gfx, tiles[i][1], tx + tw / 2f, 56f, Math.min(1.4f, (tw - 6) / (float) width(tiles[i][1])),
+			scaledCentered(gfx, tiles[i][1], tx + tw / 2f, 56f, com.nucleus.client.ui.PixelScale.fit(this.font, tiles[i][1], 1.4f, tw - 6),
 				0xFF000000 | (i == 0 || i == 4 ? 0xFFFFFF : GREEN));
 		}
 	}
@@ -235,7 +235,7 @@ public class WheelStatsScreen extends Screen {
 		var pose = gfx.pose();
 		pose.pushMatrix();
 		try {
-			pose.translate(x, y);
+			pose.translate(com.nucleus.client.ui.PixelScale.snap(x), com.nucleus.client.ui.PixelScale.snap(y));
 			pose.scale(scale, scale);
 			gfx.centeredText(this.font, s, 0, 0, color);
 		} finally {
