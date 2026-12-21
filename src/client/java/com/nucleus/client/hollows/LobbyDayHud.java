@@ -50,7 +50,7 @@ public final class LobbyDayHud implements HudElement {
 		int x = NucleusMod.CONFIG.lobbyDayX;
 		int y = NucleusMod.CONFIG.lobbyDayY;
 		int pad = 3;
-		float s = NucleusMod.CONFIG.lobbyDayScale;
+		float s = com.nucleus.client.ui.PixelScale.nearest(NucleusMod.CONFIG.lobbyDayScale);
 		if (s < 0.5f || s > 3.0f) {
 			s = 1.0f;
 		}

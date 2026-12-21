@@ -94,7 +94,7 @@ public final class BalTimerHud implements HudElement {
 		float[] scales = HudText.ones(lines.length);
 		int x = NucleusMod.CONFIG.balTimerX;
 		int y = NucleusMod.CONFIG.balTimerY;
-		float s = NucleusMod.CONFIG.balTimerScale;
+		float s = com.nucleus.client.ui.PixelScale.nearest(NucleusMod.CONFIG.balTimerScale);
 		if (s < 0.5f || s > 3.0f) {
 			s = 1.0f;
 		}

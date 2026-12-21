@@ -61,7 +61,7 @@ public final class RngHud implements HudElement {
 			wmax = Math.max(wmax, client.font.width(l));
 		}
 		int pad = 3;
-		float scale = NucleusMod.CONFIG.rngHudScale;
+		float scale = com.nucleus.client.ui.PixelScale.nearest(NucleusMod.CONFIG.rngHudScale);
 		if (scale < 0.5f || scale > 3.0f) {
 			scale = 1.0f;
 		}

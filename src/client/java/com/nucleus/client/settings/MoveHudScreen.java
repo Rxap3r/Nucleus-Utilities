@@ -107,8 +107,9 @@ public class MoveHudScreen extends Screen {
 		client.execute(() -> client.gui.setScreen(new MoveHudScreen(parent)));
 	}
 
+	/** In range, then the nearest size that draws on whole screen pixels (what the HUD itself draws). */
 	private static float clampScale(float s) {
-		return Math.min(MAX_SCALE, Math.max(MIN_SCALE, s));
+		return com.nucleus.client.ui.PixelScale.step(s, 0, MIN_SCALE, MAX_SCALE);
 	}
 
 	@Override
@@ -397,7 +398,8 @@ public class MoveHudScreen extends Screen {
 	public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
 		Entry hit = entryAt(mouseX, mouseY);
 		if (hit != null && scrollY != 0) {
-			hit.scale = clampScale(hit.scale + (float) Math.signum(scrollY) * 0.1f);
+			// One sharp step up or down (GUI scale 3: 1.0, 1.33, 1.67...).
+			hit.scale = com.nucleus.client.ui.PixelScale.step(hit.scale, (int) Math.signum(scrollY), MIN_SCALE, MAX_SCALE);
 			hit.clamp(this.font, this.width, this.height);
 			saveAll();
 			return true;
@@ -452,7 +454,7 @@ public class MoveHudScreen extends Screen {
 	 * (the title lines are there), and inside its top edge if neither fits.
 	 */
 	private void drawLabel(GuiGraphicsExtractor gfx, Entry e, int left, int top, int bottom) {
-		String label = e.name + " · " + String.format("%.1f", e.scale) + "x";
+		String label = e.name + " · " + String.format(java.util.Locale.ROOT, "%.2f", e.scale).replaceAll("0$", "") + "x";
 		int lw = this.font.width(label);
 		int ly = top - 11;
 		if (ly < LABEL_TOP) {

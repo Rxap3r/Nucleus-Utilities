@@ -103,7 +103,7 @@ public final class RngdleHud implements HudElement {
 		int pad = 12;
 		int slot = showDesc ? 20 : 11;
 		int h = 12 + (int) (12 * numScale) + 14 + 11 + rows.size() * slot + 14;
-		float s = clampScale(NucleusMod.CONFIG.rngdleHudScale);
+		float s = com.nucleus.client.ui.PixelScale.nearest(clampScale(NucleusMod.CONFIG.rngdleHudScale));
 		float pop = RngdleGame.cardPop();
 		int bw = w + pad * 2;
 		int bh = h + pad * 2;

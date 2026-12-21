@@ -76,7 +76,7 @@ public final class AlertHud implements HudElement {
 			return;
 		}
 
-		float s = NucleusMod.CONFIG.alertScale;
+		float s = com.nucleus.client.ui.PixelScale.nearest(NucleusMod.CONFIG.alertScale);
 		if (s < 0.5f || s > 3.0f) {
 			s = 1.0f;
 		}

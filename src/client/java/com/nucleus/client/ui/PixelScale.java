@@ -54,6 +54,21 @@ public final class PixelScale {
 		return px <= g ? 1f : (float) (px / g);
 	}
 
+	/**
+	 * A HUD size moved {@code dir} sharp steps (-1, 0 or +1) and kept in
+	 * {@code min}..{@code max}: always a size on whole screen pixels.
+	 */
+	public static float step(float s, int dir, float min, float max) {
+		return step(s, dir, min, max, gui());
+	}
+
+	static float step(float s, int dir, float min, float max, double g) {
+		int lo = Math.max(1, (int) Math.ceil(min * g - 1e-4));
+		int hi = Math.max(lo, (int) Math.floor(max * g + 1e-4));
+		int px = (int) Math.round(s * g) + dir;
+		return (float) (Math.min(hi, Math.max(lo, px)) / g);
+	}
+
 	/** A position moved onto the nearest whole screen pixel. */
 	public static float snap(float v) {
 		double g = gui();

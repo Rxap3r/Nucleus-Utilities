@@ -85,7 +85,7 @@ public final class SpeedrunHud implements HudElement {
 
 		int x = NucleusMod.SPEEDRUN.speedTimerX;
 		int y = NucleusMod.SPEEDRUN.speedTimerY;
-		float s = NucleusMod.SPEEDRUN.speedTimerScale;
+		float s = com.nucleus.client.ui.PixelScale.nearest(NucleusMod.SPEEDRUN.speedTimerScale);
 		if (s < 0.5f || s > 3.0f) {
 			s = 1.0f;
 		}

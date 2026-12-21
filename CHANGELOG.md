@@ -58,6 +58,10 @@
   run into each other. A narrow tile shows a shorter note ("688 runs
   left"). The settings zoom is 1.25x on GUI scale 4, 1.33x on 3, and off
   on 2, where no in-between size is sharp.
+- **HUD sizes snap to sharp steps.** Scrolling over a HUD in Move GUI
+  elements now steps between sizes that draw on whole pixels (GUI scale
+  3: 1.0x, 1.33x, 1.67x...; scale 4: 1.0x, 1.25x, 1.5x...). A size you
+  set before shows at the nearest sharp one; 1.0x and 2.0x don't change.
 - **RNG meter sync reminder** (new, Run → HUD, "Remind me to sync the RNG
   meter", on): after every 50 runs without opening Hypixel's RNG Meter
   menu, chat reminds you to open it once so the count stays exact.
@@ -113,7 +117,9 @@
   `PixelScaleTest`) keeps scaled text on whole screen pixels; fractional
   scales made the pixel font overlap. Used by Run History, Wheel Stats,
   the drops page, the achievement tags and `AchievementsTab.pickZoom`.
-  Animations and player-sized HUDs don't use it.
+  Every info HUD draws at `PixelScale.nearest(its scale)`, and
+  `MoveHudScreen` steps sizes with `PixelScale.step`. Animations (wheel,
+  celebrations, item pop-ups, pet drop) don't use it.
 - `runs/CostOfRuns`: `plan` (pure maths, tested in `CostOfRunsTest`),
   `lines` for the command, `goalLine` for the settings line
   (`FeaturesTab.runGoalCostY`, drawn in `SettingsScreen.drawTabOverlay`).

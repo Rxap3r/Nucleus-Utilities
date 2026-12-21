@@ -30,4 +30,17 @@ class PixelScaleTest {
 		assertEquals(1f, PixelScale.floor(1.35f, 2));
 		assertEquals(1f, PixelScale.floor(1.3f, 3));
 	}
+
+	@Test
+	void hudSizesStepBetweenSharpSizes() {
+		// GUI scale 3: 1.0 -> 1.33 -> 1.67; an old 1.2 shows as the nearest, 1.33.
+		assertEquals(4f / 3f, PixelScale.step(1f, 1, 0.5f, 3f, 3), 1e-6);
+		assertEquals(5f / 3f, PixelScale.step(4f / 3f, 1, 0.5f, 3f, 3), 1e-6);
+		assertEquals(4f / 3f, PixelScale.step(1.2f, 0, 0.5f, 3f, 3), 1e-6);
+		assertEquals(1f, PixelScale.step(1.1f, 0, 0.5f, 3f, 3), 1e-6);
+		// Kept in range: 0.5 is the smallest, 3.0 the biggest.
+		assertEquals(0.5f, PixelScale.step(0.5f, -1, 0.5f, 3f, 2));
+		assertEquals(3f, PixelScale.step(3f, 1, 0.5f, 3f, 4));
+		assertEquals(2f / 3f, PixelScale.step(0.5f, 0, 0.5f, 3f, 3), 1e-6);
+	}
 }

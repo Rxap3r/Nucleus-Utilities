@@ -166,7 +166,7 @@ public final class ProfitHud implements HudElement {
 			wmax = Math.max(wmax, client.font.width(l));
 		}
 		int pad = 3;
-		float scale = NucleusMod.CONFIG.profitHudScale;
+		float scale = com.nucleus.client.ui.PixelScale.nearest(NucleusMod.CONFIG.profitHudScale);
 		if (scale < 0.5f || scale > 3.0f) {
 			scale = 1.0f;
 		}
