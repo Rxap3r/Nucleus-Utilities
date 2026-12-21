@@ -50,7 +50,9 @@
   shows the cost of your goal under its slider.
 - **RNG meter tile in Run History** (new): next to the other tiles, how
   far your goal or selected drop is (31%), its name and the runs left;
-  READY once you have enough XP.
+  READY once you have enough XP. The tile texts in Run History are drawn
+  on whole screen pixels, so small text and numbers no longer run into
+  each other; a narrow tile shows a shorter note ("688 runs left").
 - **RNG meter sync reminder** (new, Run → HUD, "Remind me to sync the RNG
   meter", on): after every 50 runs without opening Hypixel's RNG Meter
   menu, chat reminds you to open it once so the count stays exact.
@@ -102,6 +104,8 @@
 - `RngMeter.tile` (Run History's sixth tile) and `RngMeter.remindNow`
   (every `REMIND_EVERY` = 50 runs since the last sync, from `onBundle`),
   both tested in `RngMeterTest`. New config key `rngSyncReminder`.
+  `RunHistoryScreen.crispScale` / `snap` keep the tiles' scaled text on
+  whole screen pixels (fractional scales made the pixel font overlap).
 - `runs/CostOfRuns`: `plan` (pure maths, tested in `CostOfRunsTest`),
   `lines` for the command, `goalLine` for the settings line
   (`FeaturesTab.runGoalCostY`, drawn in `SettingsScreen.drawTabOverlay`).

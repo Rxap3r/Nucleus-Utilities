@@ -214,27 +214,28 @@ public final class RngMeter {
 	}
 
 	/**
-	 * The Run History tile: {value, small note}. "31%" with
+	 * The Run History tile: {value, small note, shorter note for a narrow tile}. "31%" with
 	 * "Divan's Alloy • 688 runs", "READY", or "--" before the first sync.
 	 */
 	public static String[] tile(Status st) {
 		if (!st.synced()) {
-			return new String[] { "--", "open the RNG Meter menu" };
+			return new String[] { "--", "open the RNG Meter menu", "open the menu" };
 		}
 		String xp = RunProfit.coins(st.xp(), false) + " XP";
 		if (st.target() == null) {
-			return new String[] { xp, "no drop selected" };
+			return new String[] { xp, "no drop selected", "no drop" };
 		}
 		String name = BundleOdds.name(st.target());
 		if (st.required() <= 0) {
-			return new String[] { xp, name };
+			return new String[] { xp, name, name };
 		}
 		if (st.ready()) {
-			return new String[] { "READY", name + (st.selected() ? " next bundle" : ": select it") };
+			return new String[] { "READY", name + (st.selected() ? " next bundle" : ": select it"),
+				st.selected() ? "next bundle" : "select it" };
 		}
 		long left = st.runsLeft();
-		return new String[] { Math.round(st.progress() * 100) + "%",
-			name + " • " + String.format(Locale.ROOT, "%,d run%s", left, left == 1 ? "" : "s") };
+		String runs = String.format(Locale.ROOT, "%,d run%s", left, left == 1 ? "" : "s");
+		return new String[] { Math.round(st.progress() * 100) + "%", name + " • " + runs, runs + " left" };
 	}
 
 	/** Average time of your last 20 finished runs, or 0. */

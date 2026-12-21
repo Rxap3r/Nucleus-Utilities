@@ -502,6 +502,26 @@ public class RunHistoryScreen extends Screen {
 		}
 	}
 
+	/**
+	 * The biggest text scale up to {@code want} that lands on whole screen
+	 * pixels and fits {@code maxW}; never below one pixel per font pixel.
+	 */
+	private float crispScale(float want, int maxW, String text) {
+		double g = Math.max(1.0, net.minecraft.client.Minecraft.getInstance().getWindow().getGuiScale());
+		int px = Math.max(1, (int) Math.round(want * g));
+		int w = Math.max(1, this.font.width(text));
+		while (px > 1 && w * px / g > maxW) {
+			px--;
+		}
+		return (float) (px / g);
+	}
+
+	/** A position moved onto the nearest whole screen pixel. */
+	private static float snap(float v) {
+		double g = Math.max(1.0, net.minecraft.client.Minecraft.getInstance().getWindow().getGuiScale());
+		return (float) (Math.round(v * g) / g);
+	}
+
 	/** The RNG meter tile's purple. */
 	private static final int RNG_PURPLE = 0xD58CFF;
 
@@ -532,11 +552,11 @@ public class RunHistoryScreen extends Screen {
 			int accent = i == rngTile ? RNG_PURPLE : i == timeTile ? 0x5AA9FF : 0xFFD34A;
 			gfx.fillGradient(tx, 38, tx + tw, 74, 0xC0202034, 0xC0101020);
 			gfx.fill(tx, 38, tx + tw, 39, 0xFF000000 | accent);
-			float ls = Math.min(1f, (tw - 4) / (float) Math.max(1, this.font.width(tiles[i][0])));
+			float ls = crispScale(1f, tw - 4, tiles[i][0]);
 			var lp = gfx.pose();
 			lp.pushMatrix();
 			try {
-				lp.translate(tx + tw / 2f, 43f);
+				lp.translate(snap(tx + tw / 2f), snap(43f));
 				lp.scale(ls, ls);
 				gfx.centeredText(this.font, "§7" + tiles[i][0], 0, 0, 0xFFFFFFFF);
 			} finally {
@@ -547,8 +567,8 @@ public class RunHistoryScreen extends Screen {
 			var pose = gfx.pose();
 			pose.pushMatrix();
 			try {
-				float s = Math.min(1.4f, (tw - 6) / (float) Math.max(1, this.font.width(tiles[i][1])));
-				pose.translate(tx + tw / 2f, 56f);
+				float s = crispScale(1.4f, tw - 6, tiles[i][1]);
+				pose.translate(snap(tx + tw / 2f), snap(56f));
 				pose.scale(s, s);
 				gfx.centeredText(this.font, tiles[i][1], 0, 0, vc);
 			} finally {
@@ -557,16 +577,25 @@ public class RunHistoryScreen extends Screen {
 			// Coins per hour counts one tool set's farming per run: say so.
 			long tool = RunProfit.toolMsPerRun();
 			String note = null;
+			String shortNote = null;
 			if (i == 1 && perHour != null && tool > 0) {
 				note = "§7incl. " + RunProfit.minSec(tool) + " tools/run";
+				shortNote = "§7+" + RunProfit.minSec(tool) + " tools";
 			} else if (i == rngTile) {
 				note = "§7" + rng[1];
+				shortNote = "§7" + rng[2];
 			}
 			if (note != null) {
-				float ns = Math.min(0.6f, (tw - 4) / (float) Math.max(1, this.font.width(note)));
+				// Whole screen pixels only, or the pixel font's letters run
+				// into each other; a shorter text when the full one won't fit.
+				float ns = crispScale(0.6f, Integer.MAX_VALUE, note);
+				if (this.font.width(note) * ns > tw - 4) {
+					note = shortNote;
+					ns = crispScale(0.6f, tw - 4, note);
+				}
 				pose.pushMatrix();
 				try {
-					pose.translate(tx + tw / 2f, 68.5f);
+					pose.translate(snap(tx + tw / 2f), snap(68.5f));
 					pose.scale(ns, ns);
 					gfx.centeredText(this.font, note, 0, 0, 0xFFFFFFFF);
 				} finally {

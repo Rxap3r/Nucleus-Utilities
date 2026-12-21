@@ -129,15 +129,15 @@ class RngMeterTest {
 
 	@Test
 	void runHistoryTileShowsPercentAndRunsLeft() {
-		assertEquals(List.of("--", "open the RNG Meter menu"),
+		assertEquals(List.of("--", "open the RNG Meter menu", "open the menu"),
 			List.of(RngMeter.tile(RngMeter.status(-1, null, ""))));
-		assertEquals(List.of("31%", "Divan's Alloy \u2022 688 runs"),
+		assertEquals(List.of("31%", "Divan's Alloy \u2022 688 runs", "688 runs left"),
 			List.of(RngMeter.tile(RngMeter.status(312_000, null, "DIVAN_ALLOY"))));
-		assertEquals(List.of("READY", "Divan's Alloy: select it"),
+		assertEquals(List.of("READY", "Divan's Alloy: select it", "select it"),
 			List.of(RngMeter.tile(RngMeter.status(1_000_000, null, "DIVAN_ALLOY"))));
-		assertEquals(List.of("READY", "Divan's Alloy next bundle"),
+		assertEquals(List.of("READY", "Divan's Alloy next bundle", "next bundle"),
 			List.of(RngMeter.tile(RngMeter.status(1_000_000, "DIVAN_ALLOY", ""))));
-		assertEquals(List.of("12.3k XP", "no drop selected"),
+		assertEquals(List.of("12.3k XP", "no drop selected", "no drop"),
 			List.of(RngMeter.tile(RngMeter.status(12_345, null, ""))));
 	}
 }
