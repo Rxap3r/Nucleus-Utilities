@@ -51,7 +51,10 @@
 - **Wheel themes** (new, Jackpot wheel → Look → Wheel theme): the
   wheel's rim, pegs, glow and background take a theme's colours, e.g.
   cyan for Precursor Remnants, lava orange for Khazad-dûm, silver with
-  one peg per crystal colour for Nucleus. It follows your menu theme by
+  one peg per crystal colour for Nucleus. The fire on a fast spin
+  matches too: blue for Precursor, pink for Fairy Grotto, green for
+  Goblin, gold for Divan, all five crystal colours for Nucleus (the rest
+  keep the classic orange). It follows your menu theme by
   default, or pick any theme you have unlocked on its own. The slices
   keep their colours, so every drop still looks the same. Space keeps
   the classic gold.
@@ -123,7 +126,9 @@
   falls back to the original until the copy is ready. `recolor` keeps the
   gold's shading and how much it was blended with the slice beside it
   (tested in `WheelSkinTest`). New config key `wheelTheme` ("" = follow
-  the menu theme); `MenuTheme.wheelTheme()` drops a locked choice back to
+  the menu theme); `WheelSkin.fire()` gives the flame, glow, ember and
+  heat-tint colours per theme (classic orange kept exactly as before,
+  tested); `MenuTheme.wheelTheme()` drops a locked choice back to
   the menu theme. The drop-down is `GamblingTab.buildWheelThemeRows`.
 - `RngMeter.tile` (Run History's sixth tile) and `RngMeter.remindNow`
   (every `REMIND_EVERY` = 50 runs since the last sync, from `onBundle`),

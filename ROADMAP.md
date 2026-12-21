@@ -48,7 +48,7 @@ and **profit tracking** for Crystal Nucleus runs, so those come first.
 - [x] **More sound packs and wheel themes**, plus a volume preview per pack:
   Casino and Fairy Grotto (theme and pack each), a ▶ preview button per
   pack and a volume slider per pack.
-- [x] **Wheel themes**: the wheel's rim, pegs and glow recoloured per
+- [x] **Wheel themes**: the wheel's rim, pegs, glow and fire recoloured per
   menu theme, or picked on their own (Jackpot wheel → Look).
 - [x] **Border hovers both ways** (`EdgePick`): slip over or roll back is
   a coin flip for every drop, near-miss borders preferred.

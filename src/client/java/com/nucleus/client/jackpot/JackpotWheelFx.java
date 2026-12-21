@@ -163,11 +163,11 @@ public final class JackpotWheelFx {
 		// Rim fire sits behind the wheel so the flames lick out from under
 		// the rim; the face itself glows hot with the same heat.
 		float heat = (float) JackpotWheel.wheelHeat();
-		drawWheelFire(gfx, cx, cy, r, heat, now, fa, false);
+		WheelSkin.Fire fire = WheelSkin.fire();
+		drawWheelFire(gfx, cx, cy, r, heat, now, fa, false, fire);
 		int wheelTint = tint;
 		if (heat > 0.04f) {
-			wheelTint = (fa << 24) | 0x00FF0000
-				| ((255 - (int) (60 * heat)) << 8) | (255 - (int) (120 * heat));
+			wheelTint = WheelSkin.heatTint(fire, heat, fa);
 		}
 		// Solid pre-rendered wheel: a single rotated blit (fast + perfectly round).
 		// Motion blur: smear the face along the arc it covers in ~1/30s,
@@ -176,9 +176,9 @@ public final class JackpotWheelFx {
 			* JackpotWheel.wheelBlur());
 		drawWheelTexture(gfx, cx, cy, theta, r, wheelTint, blurDeg);
 		// A few flames lick over the front of the rim too.
-		drawWheelFire(gfx, cx, cy, r, heat, now, fa, true);
+		drawWheelFire(gfx, cx, cy, r, heat, now, fa, true, fire);
 		drawLuckSparkles(gfx, cx, cy, r, theta, JackpotWheel.luckSparkle(), now, fa);
-		drawWheelEmbers(gfx, cx, cy, r, heat, now, fa);
+		drawWheelEmbers(gfx, cx, cy, r, heat, now, fa, fire);
 
 		// Two-part pointer: the flap swings on the spring, the mount plate
 		// stays put with its dome covering the flap's top joint. Both art
@@ -301,7 +301,8 @@ public final class JackpotWheelFx {
 	 * the front pass is a thinner set that overlaps the rim itself.
 	 */
 	static void drawWheelFire(GuiGraphicsExtractor gfx, int cx, int cy, int r,
-		float heat, long now, int fa, boolean front) {
+		float heat, long now, int fa, boolean front, WheelSkin.Fire fire) {
+		int[][] sets = fire.flames();
 		if (heat <= 0.04f || fa <= 4 || !hasTexture(FLAME_IDS[0]) || !hasTexture(GLOW_ID)) {
 			return;
 		}
@@ -312,12 +313,13 @@ public final class JackpotWheelFx {
 			for (int i = 0; i < halos; i++) {
 				double ang = -FIRE_SPAN + 2.0 * FIRE_SPAN * (i + 0.5) / halos;
 				float flick = 0.75f + 0.25f * (float) Math.sin(now / 130.0 + i * 1.7);
+				int[] c = sets[i % sets.length];
 				sprite(gfx, GLOW_ID, cx + (float) (r * 0.99 * Math.sin(ang)),
 					cy - (float) (r * 0.99 * Math.cos(ang)), 0f, hs, hs, 128, 128, false,
-					argb(af * heat * 150f * flick, 0xFF4A10));
+					argb(af * heat * 150f * flick, c[4]));
 				sprite(gfx, GLOW_ID, cx + (float) (r * 0.975 * Math.sin(ang)),
 					cy - (float) (r * 0.975 * Math.cos(ang)), 0f, hs * 0.55f, hs * 0.55f, 128, 128, false,
-					argb(af * heat * 170f * flick, 0xFF9A20));
+					argb(af * heat * 170f * flick, c[5]));
 			}
 		}
 		int licks = front ? (int) (14 + 30 * heat) : (int) (40 + 90 * heat);
@@ -344,18 +346,20 @@ public final class JackpotWheelFx {
 			float rot = (float) (ang - lean * (0.6f + 0.8f * hash(cs + 3)));
 			Identifier id = FLAME_IDS[Math.min(FLAME_IDS.length - 1, (int) (hash(cs + 4) * FLAME_IDS.length))];
 			float a = af * env * (0.55f + 0.45f * heat);
-			sprite(gfx, id, x, y, rot, wid * 1.25f, len, 128, 256, true, argb(a * 150f, 0xE0340C));
-			sprite(gfx, id, x, y, rot, wid * 0.9f, len * 0.82f, 128, 256, true, argb(a * 200f, 0xFF7A18));
-			sprite(gfx, id, x, y, rot, wid * 0.55f, len * 0.55f, 128, 256, true, argb(a * 230f, 0xFFD060));
+			int[] c = sets[i % sets.length];
+			sprite(gfx, id, x, y, rot, wid * 1.25f, len, 128, 256, true, argb(a * 150f, c[0]));
+			sprite(gfx, id, x, y, rot, wid * 0.9f, len * 0.82f, 128, 256, true, argb(a * 200f, c[1]));
+			sprite(gfx, id, x, y, rot, wid * 0.55f, len * 0.55f, 128, 256, true, argb(a * 230f, c[2]));
 			if (!front) {
-				sprite(gfx, id, x, y, rot, wid * 0.3f, len * 0.3f, 128, 256, true, argb(a * 220f, 0xFFF6D8));
+				sprite(gfx, id, x, y, rot, wid * 0.3f, len * 0.3f, 128, 256, true, argb(a * 220f, c[3]));
 			}
 		}
 	}
 
 	/** Glowing sparks thrown off the burning rim, drawn over the wheel. */
 	static void drawWheelEmbers(GuiGraphicsExtractor gfx, int cx, int cy, int r,
-		float heat, long now, int fa) {
+		float heat, long now, int fa, WheelSkin.Fire fire) {
+		int[][] sets = fire.flames();
 		if (heat <= 0.04f || fa <= 4 || !hasTexture(GLOW_ID)) {
 			return;
 		}
@@ -373,8 +377,9 @@ public final class JackpotWheelFx {
 			float x = cx + (float) (rad * Math.sin(ang));
 			float y = cy - (float) (rad * Math.cos(ang));
 			float alpha = fa * (1f - t);
-			sprite(gfx, GLOW_ID, x, y, 0f, size * 2.8f, size * 2.8f, 128, 128, false, argb(alpha * 0.5f, 0xFF5A10));
-			sprite(gfx, GLOW_ID, x, y, 0f, size, size, 128, 128, false, argb(alpha, 0xFFE9A0));
+			int[] c = sets[i % sets.length];
+			sprite(gfx, GLOW_ID, x, y, 0f, size * 2.8f, size * 2.8f, 128, 128, false, argb(alpha * 0.5f, c[6]));
+			sprite(gfx, GLOW_ID, x, y, 0f, size, size, 128, 128, false, argb(alpha, c[7]));
 		}
 	}
 

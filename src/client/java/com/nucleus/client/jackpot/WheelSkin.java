@@ -43,6 +43,59 @@ public final class WheelSkin {
 		// All five crystals around the rim, one per peg.
 		"nucleus", new Colors(0xE6E6F2, new int[] { 0xFFB31A, 0xB45CFF, 0x4FE07A, 0x4A8BFF, 0xFFE14D }));
 
+	/**
+	 * The wheel's fire in a theme's colours: each set is {flame edge,
+	 * middle, core, tip, outer glow, inner glow, ember halo, ember core};
+	 * licks take the sets in turn. {@code heat} is the
+	 * colour a hot wheel face is tinted toward.
+	 */
+	record Fire(int[][] flames, int heat) {
+	}
+
+	private static final int[] ORANGE = { 0xE0340C, 0xFF7A18, 0xFFD060, 0xFFF6D8, 0xFF4A10, 0xFF9A20, 0xFF5A10, 0xFFE9A0 };
+	private static final int[] AMETHYST = set(0x7A0CE0, 0xB45CFF, 0xE0B0FF, 0xF6EAFF);
+	private static final int[] JADE = set(0x0C9A3A, 0x4FE07A, 0xB0FFC8, 0xECFFF2);
+	private static final int[] SAPPHIRE = set(0x0C3AE0, 0x4A8BFF, 0xA8CCFF, 0xEAF2FF);
+	private static final int[] TOPAZ = set(0xC0A00C, 0xFFE14D, 0xFFF3A0, 0xFFFCE8);
+
+	/** A colour set from the four flame layers; the glows and embers mix them. */
+	static int[] set(int edge, int mid, int core, int tip) {
+		return new int[] { edge, mid, core, tip,
+			mix(edge, mid, 0.45f), mix(mid, core, 0.3f), mix(edge, mid, 0.6f), mix(core, tip, 0.5f) };
+	}
+
+	static int mix(int a, int b, float t) {
+		int r = Math.round(((a >> 16) & 255) * (1 - t) + ((b >> 16) & 255) * t);
+		int g = Math.round(((a >> 8) & 255) * (1 - t) + ((b >> 8) & 255) * t);
+		int bl = Math.round((a & 255) * (1 - t) + (b & 255) * t);
+		return (r << 16) | (g << 8) | bl;
+	}
+
+	/** The classic orange fire (every theme not listed in {@link #FIRES}). */
+	static final Fire CLASSIC_FIRE = new Fire(new int[][] { ORANGE }, 0xFFC387);
+
+	static final Map<String, Fire> FIRES = Map.of(
+		"precursor", new Fire(new int[][] { set(0x0C4FE0, 0x18A8FF, 0x60E8FF, 0xD8FBFF) }, 0xA8E4FF),
+		"fairy", new Fire(new int[][] { set(0xE00C8A, 0xFF4FC0, 0xFFA0E6, 0xFFE8F8) }, 0xFFB0E0),
+		"goblin", new Fire(new int[][] { set(0x2E9A0C, 0x5FE018, 0xB8FF60, 0xF0FFD8) }, 0xC8FFA0),
+		"divan", new Fire(new int[][] { set(0xC08A0C, 0xFFC418, 0xFFE680, 0xFFFBE0) }, 0xFFE0A0),
+		// One crystal colour per lick, all five in turn.
+		"nucleus", new Fire(new int[][] { ORANGE, AMETHYST, JADE, SAPPHIRE, TOPAZ }, 0xE8DCFF));
+
+	/** The fire for the wheel's current theme. Cheap; call once per frame. */
+	public static Fire fire() {
+		return FIRES.getOrDefault(MenuTheme.wheelTheme().id(), CLASSIC_FIRE);
+	}
+
+	/** The wheel face's tint at {@code heat} (0-1): white toward the fire's heat colour. */
+	static int heatTint(Fire f, float heat, int alpha) {
+		int h = f.heat();
+		int r = 255 - Math.round(heat * (255 - ((h >> 16) & 255)));
+		int g = 255 - Math.round(heat * (255 - ((h >> 8) & 255)));
+		int b = 255 - Math.round(heat * (255 - (h & 255)));
+		return (alpha << 24) | (r << 16) | (g << 8) | b;
+	}
+
 	private static String shownTheme = null;
 	private static Identifier shownId = null;
 	private static String buildingTheme = null;

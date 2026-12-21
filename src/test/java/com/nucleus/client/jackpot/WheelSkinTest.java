@@ -40,4 +40,16 @@ class WheelSkinTest {
 		int py = (int) Math.round(c - 950 * Math.cos(p));
 		assertEquals(0xFF00FF00, out[py * n + px]);
 	}
+
+	@Test
+	void classicFireKeepsTheOldHeatTintAndEverySetIsComplete() {
+		// The old tint: green down by 60 and blue down by 120 at full heat.
+		assertEquals(0xFFFFC387, WheelSkin.heatTint(WheelSkin.CLASSIC_FIRE, 1f, 255));
+		assertEquals(0xFFFFFFFF, WheelSkin.heatTint(WheelSkin.CLASSIC_FIRE, 0f, 255));
+		for (WheelSkin.Fire f : WheelSkin.FIRES.values()) {
+			for (int[] set : f.flames()) {
+				assertEquals(8, set.length);
+			}
+		}
+	}
 }
