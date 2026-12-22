@@ -37,6 +37,10 @@ public final class PetAlert {
 	}
 
 	private static boolean warnedWidget = false;
+	/** Reads in a row (one a second) without a Pet widget while surely in the Crystal Hollows. */
+	private static int widgetMisses = 0;
+	/** Misses before saying so: the tab list needs a moment to load after a warp. */
+	private static final int WIDGET_MISSES_TO_WARN = 5;
 	private static long lastAlertChatAt = 0L;
 	private static int tickCounter = 0;
 	private static boolean widgetFound = false;
@@ -80,6 +84,7 @@ public final class PetAlert {
 
 	public static void resetLobby() {
 		warnedWidget = false;
+		widgetMisses = 0;
 		lastAlertChatAt = 0L;
 		widgetFound = false;
 		lastZone = 0;
@@ -223,17 +228,23 @@ public final class PetAlert {
 			return;
 		}
 		if (!HollowsDetector.isInCrystalHollows()) {
+			widgetMisses = 0;
 			return;
 		}
 		parseWidget(client);
 		if (!widgetFound && chatPet == null) {
-			if (!warnedWidget) {
+			// Only when surely in the Hollows: until the tab list has loaded,
+			// isInCrystalHollows guesses from sidebar words other islands share.
+			widgetMisses = countWidgetMiss(widgetMisses, zone != 0 || HollowsDetector.tabArea(client)
+				.map(a -> a.toLowerCase(Locale.ROOT).contains("crystal hollows")).orElse(false));
+			if (!warnedWidget && widgetMisses >= WIDGET_MISSES_TO_WARN) {
 				warnedWidget = true;
 				ModChat.chat(client, net.minecraft.network.chat.Component.literal(
 					"§b[NUT] §ePet alert is on but no Pet tab widget found — run §f/tab §eand enable the Pet widget."));
 			}
 			return;
 		}
+		widgetMisses = 0;
 		if (alertActive()) {
 			long now = System.currentTimeMillis();
 			if (now - lastAlertChatAt > 60_000L) {
@@ -244,6 +255,11 @@ public final class PetAlert {
 						+ "§c)! Equip your §aMole §cpet for powder."));
 			}
 		}
+	}
+
+	/** Misses in a row after one more read without the widget; outside the Hollows it starts over. */
+	static int countWidgetMiss(int misses, boolean surelyInHollows) {
+		return surelyInHollows ? misses + 1 : 0;
 	}
 
 	private static void parseWidget(Minecraft client) {

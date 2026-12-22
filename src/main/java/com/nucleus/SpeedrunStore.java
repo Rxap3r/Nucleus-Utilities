@@ -51,9 +51,10 @@ public class SpeedrunStore {
 		.resolve("speedrun.json");
 
 	public static final List<String> DEFAULT_ORDER = List.of(
-		"yolkar", "amber", "sapphire", "tool", "jade", "amethyst", "topaz"
+		"yolkar", "amber", "sapphire", "jade", "amethyst", "topaz"
 	);
 
+	/** Split names. "tool" is no split any more, but older runs in Run History still list it. */
 	public static final Map<String, String> NAMES = Map.of(
 		"yolkar", "Give egg",
 		"amber", "Amber Crystal",
@@ -183,6 +184,9 @@ public class SpeedrunStore {
 	public long rngSyncedAt = 0;
 	/** Runs counted since the menu was last read (the sync gets less sure with time). */
 	public int rngRunsSinceSync = 0;
+	/** Scavenged tools one run needs (one of each of the four kinds). */
+	public static final int TOOLS_PER_SET = 4;
+
 	/** One finished speedrun: totals, per-split breakdown, bundle loot. */
 	public static class RunRecord {
 		public long finishedAt = 0;
@@ -232,6 +236,30 @@ public class SpeedrunStore {
 		 * Run History can add it on.
 		 */
 		public long toolSetMs = -1;
+		/**
+		 * How many of this run's four tools were farmed on the run timer (this
+		 * run, or left over from an earlier one). Their time is already in a
+		 * run time, so {@link #toolSetMs} leaves them out.
+		 */
+		public int toolsInRun = 0;
+
+		/**
+		 * Tool farming time put on the timer when the run started ("Tool
+		 * farming on the timer"). Part of {@link #totalMs}; 0 = none.
+		 */
+		public long farmedMs = 0;
+		/** {@link #farmedMs} is one set's usual time, not time measured right before this run. */
+		public boolean farmedIsSetTime = false;
+
+		/** The part of one set's farming time that was spent before the run; -1 = none. */
+		public long preparedMs(long setMs) {
+			if (farmedIsSetTime && farmedMs > 0L) {
+				return -1L; // the whole set is on the timer already
+			}
+			int prepared = TOOLS_PER_SET - Math.max(0, Math.min(TOOLS_PER_SET, toolsInRun));
+			long ms = setMs * prepared / TOOLS_PER_SET;
+			return ms > 0L ? ms : -1L;
+		}
 
 		/** The run's time, with its tool set time added when asked. */
 		public long shownMs(boolean withToolFarming) {
@@ -243,6 +271,17 @@ public class SpeedrunStore {
 	public static boolean countsForRecords(RunRecord r) {
 		return r != null && r.totalMs >= 0 && r.startRule >= 1 && !r.incomplete && !isTimeOnly(r);
 	}
+	/** The fastest run with tool farming on its timer, or null: those are only compared with each other. */
+	public RunRecord bestWithFarming() {
+		RunRecord best = null;
+		for (RunRecord r : runHistory) {
+			if (countsForRecords(r) && r.farmedMs > 0L && (best == null || r.totalMs < best.totalMs)) {
+				best = r;
+			}
+		}
+		return best;
+	}
+
 	/** A run whose only known detail is its time (from before full history was kept). */
 	private static RunRecord timeOnly(long totalMs) {
 		RunRecord r = new RunRecord();
@@ -303,12 +342,13 @@ public class SpeedrunStore {
 				NucleusLog.ignored(ex);
 			}
 			if (loaded.order != null && !loaded.order.isEmpty()) {
-				// Keep known ids in saved order; insert ids that are new
-				// since the save (e.g. "tool") at their default position:
-				// right after their nearest preceding default neighbor.
+				// Keep known ids in saved order (dropping old splits like
+				// "tool"); insert ids that are new since the save at their
+				// default position: right after their nearest preceding
+				// default neighbor.
 				List<String> clean = new ArrayList<>();
 				for (String id : loaded.order) {
-					if (NAMES.containsKey(id) && !clean.contains(id)) {
+					if (DEFAULT_ORDER.contains(id) && !clean.contains(id)) {
 						clean.add(id);
 					}
 				}
@@ -575,8 +615,9 @@ public class SpeedrunStore {
 		}
 		boolean changed = false;
 		for (RunRecord r : runHistory) {
-			if (r != null && r.toolSetMs <= 0L) {
-				r.toolSetMs = setMs;
+			// A run that farmed all its tools on the timer has none on purpose.
+			if (r != null && r.toolSetMs <= 0L && r.preparedMs(setMs) > 0L) {
+				r.toolSetMs = r.preparedMs(setMs);
 				changed = true;
 			}
 		}

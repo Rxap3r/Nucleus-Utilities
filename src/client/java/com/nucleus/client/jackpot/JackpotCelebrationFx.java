@@ -175,6 +175,9 @@ public final class JackpotCelebrationFx {
 		// Item name under the 3D pop, in the drop's colour: slams in with the
 		// reveal, then rides the same shine as the digits once locked.
 		String name = JackpotView.dropName();
+		if (JackpotAnimation.plannedAmount > 1L) {
+			name = JackpotAnimation.plannedAmount + "x " + name;
+		}
 		double nk = Math.max(0.0, Math.min(1.0, (rt - WinRollup.REVEAL_MS * 0.6) / 300.0));
 		if (nk > 0.0) {
 			float nameScale = fitScale(font, name, 2.1f * u, w * 0.9f) * (float) (2.2 - 1.2 * easeOutBackD(nk));

@@ -23,7 +23,7 @@ public final class CrystalMemory {
 	private static final Set<String> held = new LinkedHashSet<>();
 	/** Crystals placed at their statue. */
 	private static final Set<String> placed = new LinkedHashSet<>();
-	/** Quest steps finished ("yolkar", "tool"). */
+	/** Quest steps finished ("yolkar"). */
 	private static final Set<String> steps = new LinkedHashSet<>();
 	/**
 	 * The tab list lags a few seconds behind chat: it's ignored this long
@@ -75,7 +75,7 @@ public final class CrystalMemory {
 	/**
 	 * Every split id that is already done: held and placed crystals, the
 	 * quest steps seen, and the step that comes with a crystal (Amber comes
-	 * from giving Yolkar the egg, Jade from returning the scavenged tools).
+	 * from giving Yolkar the egg).
 	 */
 	public static synchronized List<String> doneSplits() {
 		Set<String> out = new LinkedHashSet<>(steps);
@@ -83,9 +83,6 @@ public final class CrystalMemory {
 		out.addAll(placed);
 		if (out.contains("amber")) {
 			out.add("yolkar");
-		}
-		if (out.contains("jade")) {
-			out.add("tool");
 		}
 		return new ArrayList<>(out);
 	}

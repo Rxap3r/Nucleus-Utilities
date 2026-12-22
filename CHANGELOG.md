@@ -1,5 +1,64 @@
 # Changelog
 
+## 3.1.2 (2026-12-22)
+
+### For players
+- **The README and every release page now start with what you need**:
+  Minecraft version, mod loader (Fabric), Fabric Loader, Fabric API and
+  Java. The release title names the Minecraft version too.
+- **The jackpot wheel always lands on the best drop of the bundle.** With
+  two wheel drops in one bundle, the last one listed won, so a Divan
+  Fragment could hide a Quick Claw. The order is Jade Dye, Divan's Alloy,
+  Quick Claw, Precious Pearl, Jaderald, Flawless Gemstone, Gemstone
+  Mixture, Divan Fragment.
+- **The run timer starts even when the next crystal comes quickly.** It
+  ignored every pickup in the 30 seconds after a run, so a fast Sapphire
+  was skipped and the timer only started at the second crystal. The real
+  "CRYSTAL FOUND (1/5)" message now always counts.
+- **Crystals named on a separate chat line are remembered**, so a run
+  started later doesn't wait for a crystal you already have.
+- **The Bal timer also starts when someone else kills Bal.** If you're in
+  Khazad-dûm and see him die or vanish, the countdown starts even without
+  the kill message in your chat. He has to be in view, within 40 blocks.
+- **The wheel shows what the drop itself is worth.** It used to show the
+  value of the whole loot bundle under the drop's name, which looked like
+  that drop's price. With more than one of it, the name says how many
+  ("2x Precious Pearl") and the coins count all of them. The whole
+  bundle's value is still in Run History and the profit HUD.
+- **Achievements:** "the guy" (share a lobby with XReap3r) is now called
+  "The GOAT"; if you had it, you keep it. "Is that... him?" is gone.
+- **The "no Pet tab widget found" message only shows in the Crystal
+  Hollows.** It could show on other islands too, or while the tab list
+  was still loading. Now the mod has to be sure you're in the Hollows and
+  the widget has to be missing for 5 seconds.
+- **Farming tools during the run now counts right.** That time is on the
+  run timer already, but coins per hour and "Add tool farming to run
+  times" still added a whole tool set on top. The mod now sees which tools
+  you pick up while the timer runs and only adds time for the ones you
+  farmed beforehand. No setting needed, and mixing both works. Extra tools
+  from one run count for the next. The finish line says how many of the
+  four were farmed during runs. Runs from before this version keep the
+  full set.
+- **"Give tool" is no longer a split.** Handing in the Scavenged tools
+  isn't timed any more, only getting the Jade Crystal is. The timer could
+  sit on "Give tool" at the start of a run. Older runs still list it, and
+  Jade's average in `/nut stats` mixes old and new runs.
+- **Tool farming on the timer** (new, Run → Run timer; nothing is added by
+  default): the timer starts at the first crystal with your tool farming
+  time already on it. Choose "Time I just farmed" (measured right before
+  the run) or "My time per tool set" (from the Mines of Divan settings).
+  Runs like that are marked "with farming" in Run History, list the
+  farming time, and have their own best time.
+
+### Code
+- `ToolPool` tracks farmed tools and time until a run uses them (tested);
+  `RunRecord.farmedMs` is the part put on the timer, `farmedIsSetTime`
+  says it was the set time. Config `runToolTime` (version 4).
+- `RunRecord.toolsInRun` (0 to 4) and `preparedMs`; `Scavenger.takeRunTools`
+  hands a finished run its tools; `RunProfit.toolMsPerRun(runs)` scales the
+  set time by the share farmed beforehand.
+- The release workflow fills that table from `gradle.properties`.
+
 ## 3.1.1 (2026-12-22)
 
 ### For players

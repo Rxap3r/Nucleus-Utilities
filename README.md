@@ -1,9 +1,22 @@
 # NUT - Nucleus Utilities
 
+| What you need | Version |
+|---|---|
+| **Minecraft** | **26.2** (Java Edition) |
+| **Mod loader** | **Fabric** (not Forge or NeoForge) |
+| **Fabric Loader** | 0.19.5 or newer |
+| **Fabric API** | a version made for 26.2 (built with 0.161.2+26.2) |
+| **Java** | 25 or newer (the Minecraft launcher ships it) |
+| **Where it runs** | only on your own game (client-side) |
+
+[Download the latest release](https://github.com/Rxap3r/Nucleus-Utilities/releases/latest)
+and take the file named `NUT-mc26.2-<version>.jar`. Steps are under
+[Install](#install).
+
 A Fabric client mod for Hypixel SkyBlock Crystal Nucleus runs. The main
 attraction is the **gambling wheel**: when your Nucleus loot bundle contains a
 rare drop, a wheel spins and reveals what you got, with the real coin value of
-the whole bundle.
+that drop.
 
 ## Features
 
@@ -31,7 +44,9 @@ the whole bundle.
   without selecting it, with progress and runs left on the profit HUD, its
   own RNG meter HUD and in `/nut rng`. Coins
   per hour also count the time to farm each run's set of Scavenged tools
-  (measured, or your own time).
+  (measured, or your own time); tools farmed during a run aren't added
+  again, since that time is already in the run. "Tool farming on the
+  timer" can start each run with the time you just farmed or your set time.
   A **run goal** HUD ("7 / 10 runs" with a bar) tracks a daily target.
 - **Run checklist and guide** (press `J`, or `/nut checklist` and
   `/nut guide`): a live checklist of what a run needs from your inventory
@@ -47,7 +62,7 @@ the whole bundle.
   survives a warp out if you're back within a minute (setting).
 - **Temple waypoints** (hotkey) for the jungle etherwarp and cheese, and
   custom waypoints per lobby that come back when you rejoin.
-- **Bal timer**: counts down to Bal's respawn after a kill you see, then shows READY for 30 seconds and "unknown" after that, since someone else may have killed him.
+- **Bal timer**: counts down to Bal's respawn after a kill, yours or one you see happen in Khazad-dûm, then shows READY for 30 seconds and "unknown" after that, since someone else may have killed him.
 - **Lobby day** display ("Day 17 / 35": lobbies lock on day 19 and shut
   down by day 35) that also says when the lobby is old, already visited,
   locked or closing, plus a warning on joining such a lobby.
@@ -196,6 +211,9 @@ mod under **XReap3r** ([Rxap3r](https://github.com/Rxap3r)). The main steps:
 - **3.1.1** (2026-12-22): wheel themes, a choice of bazaar prices, the cost
   of N runs, a folder for your own sounds, sharper text, and fixes for the
   RNG meter, the run timer and the item pop-ups.
+- **3.1.2** (2026-12-22): the wheel lands on the best drop and shows its own
+  price, the Bal timer starts on kills you only see, tool farming time can
+  go on the run timer, and the timer catches a quick first crystal.
 
 Every change since 3.0.0 is listed in [CHANGELOG.md](CHANGELOG.md), and the
 full dated record is the repository's commit history.

@@ -43,6 +43,10 @@ import com.nucleus.client.hollows.HollowsDetector;
  * is DESPAWNED for a respawn plus that hold. After that it's UNKNOWN,
  * since someone else may have killed him meanwhile.</li>
  * </ul>
+ * <li><b>Someone else's kill.</b> When you see him die or vanish without
+ * getting the death line, that starts the {@link BalTimer} too (see
+ * {@link #goneInView}). Only from inside Khazad-dûm with him in view: a
+ * timer that starts through walls would tell more than the game does.</li>
  * Polled every client tick in the Hollows, so changes show within 50ms.
  */
 public final class BalWatch {
@@ -66,7 +70,16 @@ public final class BalWatch {
 	/** A body vanishing further than this was a teleport, not a despawn (blocks). */
 	private static final double TELEPORT_RANGE = 96.0;
 
+	/** He counts as seen this long after he was last in view (a pillar or a turn in between). */
+	private static final long IN_VIEW_MS = 3_000L;
+	/** Further away than this a vanishing body may just have unloaded (blocks). */
+	private static final double DESPAWN_RANGE = 40.0;
+
 	private static long spawnLineAt = 0L;
+	/** Last time nothing blocked the view between the player and him. */
+	private static long inViewAt = 0L;
+	/** This body has started shrinking: he's dying, so it can't start the timer again. */
+	private static boolean dying = false;
 	private static boolean bodyPresent = false;
 	private static int bodySize = 0;
 	private static int maxSizeThisSpawn = 0;
@@ -85,6 +98,8 @@ public final class BalWatch {
 
 	public static void resetLobby() {
 		spawnLineAt = 0L;
+		inViewAt = 0L;
+		dying = false;
 		bodyPresent = false;
 		bodySize = 0;
 		maxSizeThisSpawn = 0;
@@ -97,9 +112,35 @@ public final class BalWatch {
 		loggedYog = false;
 	}
 
+	/** The Bal state line and the Bal timer both need him watched. */
+	private static boolean watching() {
+		return NucleusMod.CONFIG.balDetectorEnabled || NucleusMod.CONFIG.balTimerEnabled;
+	}
+
+	/**
+	 * Did the player just see him go? {@code sinceInView}: ms since he was
+	 * last in plain view. (Pure, tested.)
+	 */
+	static boolean goneInView(boolean inArena, double distance, long sinceInView) {
+		return inArena && distance <= DESPAWN_RANGE && sinceInView >= 0L && sinceInView < IN_VIEW_MS;
+	}
+
+	/** He only ever shrinks when he dies: well below the size he had reached. (Pure, tested.) */
+	static boolean shrinking(int size, int maxSize) {
+		return maxSize >= BIG_SIZE && size <= maxSize - 2;
+	}
+
+	/** Starts the respawn timer for a death seen without its chat line. */
+	private static void startTimerIfSeen(long now, double distance, String what) {
+		if (!BalTimer.isRunning() && goneInView(inArena, distance, now - inViewAt)) {
+			NucleusMod.LOGGER.info("BalWatch: saw Bal {}, starting the timer", what);
+			BalTimer.start();
+		}
+	}
+
 	/** Server chat: the spawn line (the death line is handled by {@link BalTimer}). */
 	public static void onGameMessage(String raw) {
-		if (raw == null || !NucleusMod.CONFIG.balDetectorEnabled) {
+		if (raw == null || !watching()) {
 			return;
 		}
 		String low = HollowsDetector.stripFormatting(raw).toLowerCase(Locale.ROOT);
@@ -122,7 +163,7 @@ public final class BalWatch {
 
 	/** Every client tick in the Hollows: is his body loaded, and how big is it? */
 	public static void tick(Minecraft client) {
-		if (!NucleusMod.CONFIG.balDetectorEnabled) {
+		if (!watching()) {
 			return;
 		}
 		if (client.player == null || client.level == null || !HollowsDetector.isInCrystalHollows()) {
@@ -155,6 +196,8 @@ public final class BalWatch {
 			int size = bal.getSize();
 			if (!bodyPresent) {
 				maxSizeThisSpawn = 0;
+				dying = false;
+				inViewAt = 0L;
 				NucleusMod.LOGGER.info("BalWatch: Bal appeared (size {}, {} blocks away)", size,
 					(int) Math.sqrt(bal.distanceToSqr(client.player)));
 			}
@@ -169,12 +212,22 @@ public final class BalWatch {
 				aliveSeenAt = now;
 			}
 			bodyPos = bal.position();
+			if (client.player.hasLineOfSight(bal)) {
+				inViewAt = now;
+			}
+			if (!dying && shrinking(size, maxSizeThisSpawn)) {
+				dying = true;
+				startTimerIfSeen(now, Math.sqrt(bal.distanceToSqr(client.player)), "die");
+			}
 		} else if (bodyPresent) {
 			bodyPresent = false;
 			double d = bodyPos == null ? 0 : Math.sqrt(bodyPos.distanceToSqr(client.player.position()));
 			boolean seenGo = d <= TELEPORT_RANGE;
 			if (seenGo) {
 				goneSeenAt = now;
+			}
+			if (!dying) {
+				startTimerIfSeen(now, d, "vanish");
 			}
 			NucleusMod.LOGGER.info("BalWatch: Bal gone ({} blocks away{})", (int) d, seenGo ? "" : ", teleported away");
 		}

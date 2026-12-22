@@ -107,7 +107,10 @@ waypoints, achievements, the lucky roll mini-game and the jackpot wheel
   presses Actions → release → Run workflow on `main`. The workflow reads
   `version=` from `gradle.properties`, builds, tags main (plain `3.0.0`, no
   "v") and publishes the release. Its notes are the matching `## <version>`
-  section of CHANGELOG.md. Before a release: raise the version, add a dated
+  section of CHANGELOG.md, under a "What you need" table the workflow
+  fills from `gradle.properties`. The README's table at the top is written
+  by hand: update it when the Minecraft, Fabric or Java version changes.
+  Before a release: raise the version, add a dated
   CHANGELOG section, open the PR to main (the owner merges it).
 - **Ask before making a test build (owner's rule).** Don't build and
   send a test jar after every change. When a

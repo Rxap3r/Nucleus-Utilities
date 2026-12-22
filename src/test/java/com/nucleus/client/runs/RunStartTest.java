@@ -54,7 +54,9 @@ class RunStartTest {
 		assertTrue(SpeedrunManager.splitHit("yolkar", "[npc] king yolkar: well done, you have proven yourself."));
 		// Only the NPC himself: a copy in chat doesn't count.
 		assertFalse(SpeedrunManager.splitHit("yolkar", "king yolkar: well done"));
-		assertTrue(SpeedrunManager.splitHit("tool", "you have returned the scavenged electron transmitter to the keeper!"));
+		// Handing in tools is no split: only the crystal counts.
+		assertFalse(SpeedrunManager.splitHit("jade", "you have returned the scavenged electron transmitter to the keeper!"));
+		assertFalse(com.nucleus.SpeedrunStore.DEFAULT_ORDER.contains("tool"));
 		assertTrue(SpeedrunManager.splitHit("sapphire", "you found the sapphire crystal!"));
 		assertFalse(SpeedrunManager.splitHit("amber", "[npc] king yolkar: she is stealing her amber crystal!"));
 		assertFalse(SpeedrunManager.splitHit("place", "you placed the jade crystal!"));
@@ -71,6 +73,18 @@ class RunStartTest {
 		assertFalse(RunStart.tooSoon(end + 90_000L, end, end + 80_000L));
 		// Never finished, no loot: a pickup always counts.
 		assertFalse(RunStart.tooSoon(end, 0L, 0L));
+	}
+
+	@Test
+	void aCountedPickupStartsTheNextRunHoweverSoon() {
+		long end = 1_000_000L;
+		// Sapphire seconds after the last run and its loot: it was ignored,
+		// so the timer only started at the second crystal.
+		assertFalse(RunStart.ignorePickup("\u2726 crystal found (1/5)", end + 12_000L, end, end + 9_000L));
+		assertFalse(RunStart.ignorePickup("crystal found (1/5)\n  sapphire crystal", end + 2_000L, end, end));
+		// Without the counter it can still be a line around the loot.
+		assertTrue(RunStart.ignorePickup("you found the jade crystal!", end + 12_000L, end, 0L));
+		assertFalse(RunStart.ignorePickup("you found the jade crystal!", end + 31_000L, end, 0L));
 	}
 
 	@Test

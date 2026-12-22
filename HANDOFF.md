@@ -11,10 +11,27 @@ state changes, so it never misleads.
   (2026-12-22) both held the same commit, with the unreleased 3.1.1 work.
 - 3.0.0 and 3.1.0 came out before this repository, so they have no tag,
   release page or PR here.
-- **3.1.1 is prepared** (version, CHANGELOG date, PR `dev` → `main`). Left:
-  the owner merges and runs Actions → release on `main`; then check the
-  release and fast-forward `dev` to main's merge commit. New work goes
-  under a new `## 3.1.2 (not released yet)` section in the CHANGELOG.
+- **3.1.1 is released** (2026-12-22). **3.1.2 is prepared**: version and
+  CHANGELOG are set on `dev`; it needs the PR to `main` merged and the
+  release workflow run. Later work goes in a new CHANGELOG section. In
+  3.1.2, none of it checked in game yet: the
+  "What you need" version table in the README and in future release notes
+  (the workflow's new notes step first runs for real at the next release),
+  and the wheel picking the best drop of a bundle
+  (`DropType.beats`; unit tested, not yet seen in game),
+  one lobby achievement removed and "the guy" renamed "The GOAT" (its id
+  stays `theguy`), and the missing Pet widget message limited to the
+  Crystal Hollows (`PetAlert`, not yet seen in game), and tools farmed
+  during a run no longer added on top of its time (`toolsInRun`, detected
+  from pickups while the timer runs; not yet seen in game). New choice
+  "Tool farming on the timer" (`runToolTime`: off / farmed / set,
+  `ToolPool`): the first crystal starts the timer with that time on it.
+  "Give tool" is no split any more (kept in `NAMES` for old runs). Its
+  settings row and Run History rows still need a look on a screenshot. The
+  wheel reveal now counts only its own drop (`DropPrices.amountOf`), so
+  drops under 1M always show MAX LOSE (the owner is fine with that). Pickup
+  lines with a counter now start a run right after the last one
+  (`RunStart.ignorePickup`); a Sapphire within 30 s was skipped before.
 - Test builds for the owner are the CI artifact links:
   `https://github.com/Rxap3r/Nucleus-Utilities/actions/runs/<run>/artifacts/<id>`
   (get the id with
@@ -95,7 +112,9 @@ packs on the Jackpot wheel page, lucky roll volume with the mini-game,
    the lobby"): READY lasts 30 s after the countdown, then "unknown";
    out of sight the state line goes "unknown" once a death it saw is
    older than a respawn + 30 s. Owner said 15, 20 or 30 s; 30 picked,
-   easy to change. Not checked on screen (HUD only shows in the Hollows).
+   easy to change. In 3.1.2 it also starts when `BalWatch` sees him
+   shrink or vanish in plain view (`goneInView`); check in game that the
+   minute still fits when only the vanishing was seen. Not checked on screen (HUD only shows in the Hollows).
 
 4. **Bazaar price choice** (Run → Run settings → Bazaar prices, config
    `lootPriceMode` sellOffer/instaSell, `costPriceMode` instaBuy/buyOrder):

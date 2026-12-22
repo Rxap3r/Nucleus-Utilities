@@ -58,6 +58,11 @@ public final class JackpotAnimation {
 		FLAWLESS_GEMSTONE("Flawless Gemstone", "S M A L L   W I N", 5000L, Tier.SMALL, 0xFFFF6EC7),
 		PRECIOUS_PEARL("Precious Pearl", "S M A L L   W I N", 5000L, Tier.SMALL, 0xFFE3CCF2);
 
+		/** Every drop, best first: the best one in a bundle gets the wheel. */
+		private static final List<DropType> BEST_FIRST = List.of(
+			JADE_DYE, DIVANS_ALLOY, QUICK_CLAW, PRECIOUS_PEARL,
+			JADERALD, FLAWLESS_GEMSTONE, GEMSTONE_MIXTURE, DIVAN_FRAGMENT);
+
 		public final String displayName;
 		/** MAXWIN headline, spaced for the casino look. */
 		public final String winText;
@@ -72,6 +77,11 @@ public final class JackpotAnimation {
 			this.durationMs = durationMs;
 			this.tier = tier;
 			this.color = color;
+		}
+
+		/** True when this is a better drop than {@code other} (the same drop is not better). */
+		boolean beats(DropType other) {
+			return BEST_FIRST.indexOf(this) < BEST_FIRST.indexOf(other);
 		}
 
 		/**
@@ -93,6 +103,9 @@ public final class JackpotAnimation {
 			};
 		}
 	}
+
+	/** Lines of one loot bundle arrive together: spins this close compete for the wheel. */
+	private static final long SAME_BUNDLE_MS = 3000L;
 
 	/**
 	 * Wheel slices, clockwise degrees from the top pointer. Slice k runs
@@ -196,8 +209,10 @@ public final class JackpotAnimation {
 	static double wheelBlurSmooth = 0;
 	/** True while the running sequence is a config-screen preview/test spin (no achievements). */
 	static boolean previewRun = false;
-	/** Coins the reveal pays out (the whole bundle on real spins). */
+	/** Coins the reveal pays out: the drop alone, all of its stack. */
 	static long plannedCoins = 0L;
+	/** How many of the drop {@link #plannedCoins} counts. */
+	static long plannedAmount = 1L;
 	/** The sad trombone only plays for payouts under this. */
 	static final long LOSE_BELOW_COINS = 1_000_000L;
 	/** Quick-spin leaves this much of the wheel's motion to play. */
@@ -262,9 +277,10 @@ public final class JackpotAnimation {
 		float sEarly = speedEarly();
 		float sWheel = speedWheel();
 		long now = System.currentTimeMillis();
-		// Same drop re-detected (bundle line + announcement for one item):
-		// never restart a fresh spin, or the wheel visibly jumps.
-		if (active && t == type && now - seqStart < 3000L) {
+		// A bundle can hold several wheel drops: only a better one takes over
+		// a fresh spin. The same drop seen twice (bundle line + announcement)
+		// never restarts it either, or the wheel visibly jumps.
+		if (active && preview == previewRun && now - seqStart < SAME_BUNDLE_MS && !t.beats(type)) {
 			return;
 		}
 		type = t;
@@ -516,20 +532,17 @@ public final class JackpotAnimation {
 	static final long BUNDLE_MAX_AGE_MS = 60_000L;
 
 	/**
-	 * Locks the payout into the roll-up and sizes MAXWIN to fit it. Real
-	 * spins count the whole loot bundle the drop came in (every line priced
-	 * and summed), so the number differs every run; the wheel stage re-runs
-	 * this once all of the bundle's chat lines are in. Previews (and a
-	 * bundle that can't be priced) fall back to the drop's own price.
+	 * Locks the payout into the roll-up and sizes MAXWIN to fit it: the
+	 * price of the drop the wheel landed on, times how many of it the bundle
+	 * held. The rest of the bundle is left out (Run History has it). The
+	 * wheel stage re-runs this once all of the bundle's chat lines are in.
+	 * Previews count one.
 	 */
 	static synchronized void planRollup() {
-		long coins = DropPrices.price(type, flawlessGem);
-		if (!previewRun) {
-			long bundle = DropPrices.bundleValue(JackpotDetector.recentBundleLines(BUNDLE_MAX_AGE_MS));
-			// The drop is one of the bundle's lines, so the total is at least
-			// its price unless a line failed to parse: never show less.
-			coins = Math.max(coins, bundle);
-		}
+		long amount = previewRun ? 1L : Math.max(1L, DropPrices.amountOf(
+			JackpotDetector.recentBundleLines(BUNDLE_MAX_AGE_MS), DropPrices.itemId(type, flawlessGem)));
+		long coins = DropPrices.price(type, flawlessGem) * amount;
+		plannedAmount = amount;
 		plannedCoins = coins;
 		double ms = WinRollup.plan(coins, type == DropType.JADE_DYE ? 3200.0 : 0.0);
 		if (NucleusMod.CONFIG.jackpotShortReveal) {

@@ -29,16 +29,17 @@ public final class ProfitHud implements HudElement {
 
 	/** Worked out at most once a second (run history can be long). */
 	private static long cachedAt = 0L;
-	private static Session cached = new Session(0, 0, 0L, 0L, 0L, 0L);
+	private static Session cached = new Session(0, 0, 0L, 0L, 0L, 0L, 0);
 
 	private ProfitHud() {
 	}
 
 	/**
 	 * Runs, runs with known loot, total profit, when the first run started
-	 * (0 = none), and the loot value and costs that make up the profit.
+	 * (0 = none), the loot value and costs that make up the profit, and how
+	 * many of the runs' tools were farmed on the run timer.
 	 */
-	public record Session(int runs, int priced, long profit, long firstStart, long loot, long costs) {
+	public record Session(int runs, int priced, long profit, long firstStart, long loot, long costs, int toolsInRuns) {
 		/** Profit per hour of wall time since the first run started, or null under a minute in. */
 		Long perHour(long now) {
 			return perHour(now, 0L, 0L);
@@ -83,6 +84,7 @@ public final class ProfitHud implements HudElement {
 	static Session compute(List<SpeedrunStore.RunRecord> history, long start) {
 		int runs = 0;
 		int priced = 0;
+		int toolsInRuns = 0;
 		long profit = 0L;
 		long loot = 0L;
 		long costs = 0L;
@@ -93,8 +95,10 @@ public final class ProfitHud implements HudElement {
 				break;
 			}
 			runs++;
+			toolsInRuns += r.toolsInRun;
 			if (r.totalMs > 0) {
-				firstStart = r.finishedAt - r.totalMs;
+				// A set time on the timer isn't time that passed here.
+				firstStart = r.finishedAt - r.totalMs + (r.farmedIsSetTime ? r.farmedMs : 0L);
 			}
 			if (r.loot != null && !r.loot.isEmpty()) {
 				long value = RunProfit.lootValue(r);
@@ -105,12 +109,13 @@ public final class ProfitHud implements HudElement {
 				profit += value - cost;
 			}
 		}
-		return new Session(runs, priced, profit, firstStart, loot, costs);
+		return new Session(runs, priced, profit, firstStart, loot, costs, toolsInRuns);
 	}
 
 	/** The HUD's lines and colours (also used by the move-HUD preview). */
 	public static String[] lines(Session s) {
-		Long perHour = s.perHour(System.currentTimeMillis(), RunProfit.toolMsPerRun(),
+		long setMs = NucleusMod.CONFIG.profitCountsToolFarming ? RunProfit.toolSetMs() : 0L;
+		Long perHour = s.perHour(System.currentTimeMillis(), RunProfit.preparedMs(setMs, s.runs(), s.toolsInRuns()),
 			s.firstStart() > 0L ? com.nucleus.client.divan.Scavenger.farmMsSince(s.firstStart()) : 0L);
 		boolean none = s.priced == 0;
 		String[] base = new String[] {

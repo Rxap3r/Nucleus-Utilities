@@ -143,7 +143,7 @@ public final class AchievementScanner {
 		return null;
 	}
 
-	/** Same-lobby player achievements (Cosmixi and the {@link Achievements#LOBBY_PLAYER_ACHIEVEMENTS} ones). */
+	/** Same-lobby player achievements ({@link Achievements#LOBBY_PLAYER_ACHIEVEMENTS}). */
 	static void checkLobbyPlayers(Minecraft client) {
 		try {
 			var connection = client.getConnection();
@@ -163,9 +163,6 @@ public final class AchievementScanner {
 				}
 				if (name == null) {
 					continue;
-				}
-				if (name.equalsIgnoreCase("Cosmixi")) {
-					unlockFun("cosmixi");
 				}
 				// unlockFun skips these on the named player's own client.
 				for (var lp : Achievements.LOBBY_PLAYER_ACHIEVEMENTS.entrySet()) {

@@ -49,6 +49,7 @@ public final class Scavenger {
 	 */
 	private static final java.util.ArrayDeque<long[]> farmLog = new java.util.ArrayDeque<>();
 	private static boolean farmDirty = false;
+	private static final ToolPool POOL = new ToolPool();
 
 	public static void onLeave() {
 		saveFarm();
@@ -80,7 +81,8 @@ public final class Scavenger {
 		// Rates only run in the Mines; everywhere else is baseline only.
 		// Counting also runs for coins per hour (Run History, profit HUD),
 		// even with the tracker HUD off.
-		boolean counting = NucleusMod.CONFIG.scavengerEnabled || NucleusMod.CONFIG.profitCountsToolFarming;
+		boolean counting = NucleusMod.CONFIG.scavengerEnabled || NucleusMod.CONFIG.profitCountsToolFarming
+			|| NucleusMod.CONFIG.runTimesWithTools || !"off".equals(NucleusMod.CONFIG.runToolTime);
 		wantScan = wantScan || counting;
 		boolean engaged = wantScan && counting && inMines;
 		// A run passes through the Mines to hand the tools in: that time is
@@ -152,6 +154,7 @@ public final class Scavenger {
 				NucleusMod.SPEEDRUN.toolFarmTools += afterTotal - beforeTotal;
 				farmDirty = true;
 			}
+			POOL.picked(afterTotal - beforeTotal, !farming);
 		}
 		boolean fullNow = distinctCount(current) >= 4;
 		if (fullNow && !hadFullSet) {
@@ -171,6 +174,7 @@ public final class Scavenger {
 		if (ms == 0L) {
 			return;
 		}
+		POOL.farmed(ms);
 		NucleusMod.SPEEDRUN.toolFarmMs = Math.max(0L, NucleusMod.SPEEDRUN.toolFarmMs + ms);
 		NucleusMod.SPEEDRUN.toolFarmToolMs = Math.max(0L, NucleusMod.SPEEDRUN.toolFarmToolMs + ms);
 		farmDirty = true;
@@ -191,6 +195,33 @@ public final class Scavenger {
 			farmDirty = false;
 			NucleusMod.SPEEDRUN.save();
 		}
+	}
+
+	/**
+	 * How many of a finished run's tools were farmed on the run timer (at
+	 * most one set). Extra ones stay for the next run: their time is already
+	 * in a run too.
+	 */
+	public static int takeRunTools() {
+		return POOL.finishRun();
+	}
+
+	/** Farming time of the tools for the run starting now, to put on its timer (0 = none farmed). */
+	public static long takeFarmingForRun() {
+		long ms = POOL.addToRun();
+		// It's run time from here on, so the profit HUD must not see it as
+		// farming between runs too.
+		long left = ms;
+		while (left > 0L && !farmLog.isEmpty()) {
+			long[] last = farmLog.peekLast();
+			long cut = Math.min(left, last[1]);
+			last[1] -= cut;
+			left -= cut;
+			if (last[1] <= 0L) {
+				farmLog.pollLast();
+			}
+		}
+		return ms;
 	}
 
 	/** Farming time (outside runs) this game session that ended at or after {@code since}. */

@@ -185,7 +185,7 @@ public abstract class FeaturesTab extends WaypointsTab {
 				NucleusMod.CONFIG.profitCountsToolFarming = val;
 				NucleusMod.CONFIG.save();
 			}).build();
-		tip(farmBox, "Every run uses one set of Scavenged\ntools, and farming it takes time too.\nOn: coins per hour (Run History, profit\nHUD, /nut runs) adds one set's farming\ntime to every run. Measured in the\nMines of Divan outside runs, or type\nyour own time below.");
+		tip(farmBox, "Every run uses one set of Scavenged\ntools, and farming it takes time too.\nOn: coins per hour (Run History, profit\nHUD, /nut runs) adds one set's farming\ntime to every run. Measured in the\nMines of Divan outside runs, or type\nyour own time below. Tools you farm\nduring a run aren't added again: that\ntime is in the run already.");
 		addRenderableWidget(farmBox);
 		y += rowH;
 
@@ -609,7 +609,7 @@ public abstract class FeaturesTab extends WaypointsTab {
 				NucleusMod.CONFIG.balTimerEnabled = val;
 				NucleusMod.CONFIG.save();
 			}).build();
-		tip(balTimerBox, "Countdown until Bal can spawn again (a minute\nafter a kill you see). READY for 30 s after,\nthen unknown: someone else may have killed him.");
+		tip(balTimerBox, "Countdown until Bal can spawn again (a minute\nafter a kill). Also starts when you see him die\nor vanish in Khazad-dum, whoever killed him.\nREADY for 30 s after, then unknown: someone\nelse may have killed him.");
 		addRenderableWidget(balTimerBox);
 		UiKit.NToggle balDetectorBox = UiKit.NToggle.builder(Component.literal("Bal state"), this.font)
 			.pos(cx + 5, y).selected(NucleusMod.CONFIG.balDetectorEnabled)

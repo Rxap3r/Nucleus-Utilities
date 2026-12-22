@@ -36,6 +36,17 @@ class ToolFarmingTest {
 	}
 
 	@Test
+	void toolsFarmedOnTheTimerAreNotAddedAgain() {
+		// Nothing farmed during runs: the whole set counts.
+		assertEquals(300_000L, RunProfit.preparedMs(300_000L, 5, 0));
+		assertEquals(300_000L, RunProfit.preparedMs(300_000L, 0, 0));
+		// Every run farmed its own four tools: nothing to add.
+		assertEquals(0L, RunProfit.preparedMs(300_000L, 5, 20));
+		// Half of the runs did, or every run got two of its four.
+		assertEquals(150_000L, RunProfit.preparedMs(300_000L, 2, 4));
+	}
+
+	@Test
 	void typedSetTimesAreRead() {
 		assertEquals(270, RunProfit.parseSetSeconds("4:30"));
 		assertEquals(270, RunProfit.parseSetSeconds("4m30s"));
