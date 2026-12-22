@@ -10,9 +10,11 @@ state changes, so it never misleads.
   sync it to `main` (CLAUDE.md rule). When this repository started
   (2026-12-22) both held the same commit, with the unreleased 3.1.1 work.
 - 3.0.0 and 3.1.0 came out before this repository, so they have no tag,
-  release page or PR here; 3.1.1 will be its first. The next fixes go under
-  `## 3.1.1 (not released yet)` in the CHANGELOG; `version=` is still
-  3.1.0 until the owner asks for a release.
+  release page or PR here.
+- **3.1.1 is prepared** (version, CHANGELOG date, PR `dev` → `main`). Left:
+  the owner merges and runs Actions → release on `main`; then check the
+  release and fast-forward `dev` to main's merge commit. New work goes
+  under a new `## 3.1.2 (not released yet)` section in the CHANGELOG.
 - Test builds for the owner are the CI artifact links:
   `https://github.com/Rxap3r/Nucleus-Utilities/actions/runs/<run>/artifacts/<id>`
   (get the id with
@@ -80,7 +82,7 @@ packs on the Jackpot wheel page, lucky roll volume with the mini-game,
 - Amber and Sapphire tabs are short; new features for those crystals go
   there.
 
-## Done on dev, not yet checked in game (3.1.1)
+## In 3.1.1, not yet checked in game
 
 1. **Sounds folder** (Look & Extras → Sounds of the whole mod, config
    `soundsFolder`): once set, every custom sound file row shows a
@@ -113,7 +115,7 @@ packs on the Jackpot wheel page, lucky roll volume with the mini-game,
    look in game on a real win and on a slow PC (the recolour runs once
    per theme on a background thread; its time is not measured yet).
 
-## Code review done, release 3.1.1 next
+## Code review (done for 3.1.1)
 
 The review of 3.1.0..dev is done (2026-12-22). All fixes are on `dev`,
 one commit per kind of change, each saying what changed and what was
@@ -138,12 +140,6 @@ settings page). Not checked in game: the 8-bit .wav fix and the dye sound.
 
 After the release (owner to decide, see ROADMAP "Code structure"):
 moving files into clearer folders.
-
-**Release** (can be done on Sonnet): raise `version=` to 3.1.1 in
-   `gradle.properties`, give the CHANGELOG section a date
-   (`## 3.1.1 (2026-12-..)`), open the PR `dev` → `main`, wait for CI and
-   report. The owner merges and runs the release workflow (CLAUDE.md
-   "Branches, PRs and releases").
 
 Other open points:
 
