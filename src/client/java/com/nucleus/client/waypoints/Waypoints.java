@@ -5,6 +5,7 @@ import java.util.List;
 
 import net.minecraft.core.BlockPos;
 
+import com.nucleus.NucleusLog;
 import com.nucleus.NucleusMod;
 
 /**
@@ -129,7 +130,8 @@ public final class Waypoints {
 				int z = clampCoord(Integer.parseInt(xyz[2].trim()));
 				addCustom(new BlockPos(x, y, z));
 				placed++;
-			} catch (NumberFormatException ignored) {
+			} catch (NumberFormatException ex) {
+				NucleusLog.ignored(ex);
 			}
 		}
 		return placed;
@@ -188,7 +190,8 @@ public final class Waypoints {
 					try {
 						pos.add(new BlockPos(clampCoord(Integer.parseInt(xyz[0].trim())),
 							clampCoord(Integer.parseInt(xyz[1].trim())), clampCoord(Integer.parseInt(xyz[2].trim()))));
-					} catch (NumberFormatException ignored) {
+					} catch (NumberFormatException ex) {
+						NucleusLog.ignored(ex);
 					}
 				}
 			}

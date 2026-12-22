@@ -485,7 +485,8 @@ public class SpeedrunStore {
 				// Keep the unreadable file for recovery and start fresh beside it.
 				try {
 					Files.move(RUNS_PATH, RUNS_PATH.resolveSibling("runs.broken-" + System.currentTimeMillis() + ".json"));
-				} catch (IOException ignored) {
+				} catch (IOException ex) {
+					NucleusLog.ignored(ex);
 				}
 			}
 		} else if (legacyRunData != null) {

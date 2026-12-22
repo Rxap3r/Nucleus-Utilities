@@ -7,6 +7,7 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
+import com.nucleus.NucleusLog;
 import com.nucleus.NucleusConfig;
 import com.nucleus.NucleusMod;
 import com.nucleus.client.ui.UiKit;
@@ -137,7 +138,8 @@ public abstract class SettingsTabs extends AchievementsTab {
 					NucleusMod.CONFIG.waypointOutlineWidth = w;
 				}
 			}
-		} catch (NumberFormatException ignored) {
+		} catch (NumberFormatException ex) {
+			NucleusLog.ignored(ex);
 		}
 		try {
 			if (oddsJaderaldBox != null) {
@@ -160,7 +162,8 @@ public abstract class SettingsTabs extends AchievementsTab {
 				NucleusMod.CONFIG.jackpotOddsPearl = parseOdds(oddsPearlBox.getValue(),
 					NucleusMod.CONFIG.jackpotOddsPearl);
 			}
-		} catch (NumberFormatException ignored) {
+		} catch (NumberFormatException ex) {
+			NucleusLog.ignored(ex);
 		}
 		if (soundIdBox != null) {
 			String id = soundIdBox.getValue().trim();
@@ -190,7 +193,8 @@ public abstract class SettingsTabs extends AchievementsTab {
 			if (v >= 1 && v <= 1000000) {
 				return v;
 			}
-		} catch (NumberFormatException ignored) {
+		} catch (NumberFormatException ex) {
+			NucleusLog.ignored(ex);
 		}
 		return fallback;
 	}

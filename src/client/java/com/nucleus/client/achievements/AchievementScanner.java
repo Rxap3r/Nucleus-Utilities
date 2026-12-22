@@ -132,7 +132,8 @@ public final class AchievementScanner {
 				if (m.find()) {
 					try {
 						return Math.max(0L, Long.parseLong(m.group(1).replace(",", "")));
-					} catch (NumberFormatException ignored) {
+					} catch (NumberFormatException ex) {
+						NucleusLog.ignored(ex);
 					}
 				}
 			}

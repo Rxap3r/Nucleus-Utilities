@@ -6,6 +6,8 @@ import javax.sound.sampled.AudioFormat;
 import javax.sound.sampled.AudioSystem;
 import javax.sound.sampled.SourceDataLine;
 
+import com.nucleus.NucleusLog;
+
 /**
  * One always-streaming, low-latency output line for every sound the mod
  * makes itself (the generated stress bed, the win score, and vanilla
@@ -196,7 +198,8 @@ public final class SynthMixer {
 					line.drain();
 					line.stop();
 					line.close();
-				} catch (Throwable ignored) {
+				} catch (Throwable ex) {
+					NucleusLog.ignored(ex);
 				}
 			}
 			synchronized (SynthMixer.class) {

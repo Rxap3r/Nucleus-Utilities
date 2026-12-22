@@ -4,6 +4,7 @@ import java.util.concurrent.ThreadLocalRandom;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+import com.nucleus.NucleusLog;
 import com.nucleus.NucleusMod;
 import com.nucleus.client.jackpot.JackpotAnimation.DropType;
 import com.nucleus.client.achievements.Achievements;
@@ -284,14 +285,16 @@ public final class JackpotDetector {
 		if (m.find()) {
 			try {
 				return Math.max(1, Integer.parseInt(m.group(1)));
-			} catch (NumberFormatException ignored) {
+			} catch (NumberFormatException ex) {
+				NucleusLog.ignored(ex);
 			}
 		}
 		m = TRAILING_AMOUNT.matcher(colorlessNorm);
 		if (m.find()) {
 			try {
 				return Math.max(1, Integer.parseInt(m.group(1)));
-			} catch (NumberFormatException ignored) {
+			} catch (NumberFormatException ex) {
+				NucleusLog.ignored(ex);
 			}
 		}
 		return 1;
