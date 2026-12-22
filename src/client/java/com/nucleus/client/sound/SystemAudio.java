@@ -92,47 +92,46 @@ public final class SystemAudio {
 		if (client == null || client.getResourceManager() == null) {
 			return false;
 		}
-		try {
-			CachedSound cached;
-			synchronized (CACHE) {
-				cached = CACHE.get(fileId.toString());
+		// Decoding a whole track takes a while: never on the game thread.
+		Thread thread = new Thread(() -> {
+			CachedSound sound = cached(fileId, () -> fileId.toString().toLowerCase(java.util.Locale.ROOT).endsWith(".mp3")
+				? decodeMp3(client, fileId) : decodeOgg(client, fileId, fileId));
+			float pit = pitch <= 0f ? 1.0f : pitch;
+			// Low-latency path first: straight into the always-open mixer line.
+			if (sound != null && !SynthMixer.playPcm(sound.pcm(), sound.format(), volume01, pit)) {
+				playPcm(sound, volume01, pit);
 			}
-			if (cached == null) {
-				cached = fileId.toString().toLowerCase(java.util.Locale.ROOT).endsWith(".mp3")
-					? decodeMp3(client, fileId)
-					: decodeOggFile(client, fileId);
-				if (cached == null) {
-					return false;
-				}
-				synchronized (CACHE) {
-					if (CACHE.size() >= MAX_CACHE) {
-						CACHE.clear();
-					}
-					CACHE.put(fileId.toString(), cached);
-				}
-			}
-			final CachedSound sound = cached;
-			final float vol = volume01;
-			final float pit = pitch <= 0f ? 1.0f : pitch;
-			// Low-latency path: straight into the always-open mixer line.
-			if (SynthMixer.playPcm(sound.pcm(), sound.format(), vol, pit)) {
-				return true;
-			}
-			Thread thread = new Thread(() -> playPcm(sound, vol, pit), "nucleus-system-sound");
-			thread.setDaemon(true);
-			thread.start();
-			return true;
-		} catch (Exception e) {
-			failOnce(fileId, "playFile threw: " + e);
-			return false;
-		}
+		}, "nucleus-system-sound");
+		thread.setDaemon(true);
+		thread.start();
+		return true;
 	}
 
-	/** Plain .ogg asset decode (shared by the event path below). */
-	private static CachedSound decodeOggFile(Minecraft client, Identifier file) {
+	/** The decoded sound from the cache, else from {@code decode} (null when that fails). */
+	private static CachedSound cached(Identifier file, java.util.function.Supplier<CachedSound> decode) {
+		synchronized (CACHE) {
+			CachedSound hit = CACHE.get(file.toString());
+			if (hit != null) {
+				return hit;
+			}
+		}
+		CachedSound made = decode.get();
+		if (made != null) {
+			synchronized (CACHE) {
+				if (CACHE.size() >= MAX_CACHE) {
+					CACHE.clear();
+				}
+				CACHE.put(file.toString(), made);
+			}
+		}
+		return made;
+	}
+
+	/** Sound file (.ogg) to normalized PCM; {@code logId} names it in a failure's log line. */
+	private static CachedSound decodeOgg(Minecraft client, Identifier logId, Identifier file) {
 		var resource = client.getResourceManager().getResource(file).orElse(null);
 		if (resource == null) {
-			failOnce(file, "missing resource");
+			failOnce(logId, "missing resource " + file);
 			return null;
 		}
 		try (InputStream in = resource.open();
@@ -154,7 +153,7 @@ public final class SystemAudio {
 			}
 			return new CachedSound(norm, format);
 		} catch (Exception e) {
-			failOnce(file, "ogg decode threw: " + e);
+			failOnce(logId, "decode threw for " + file + ": " + e);
 			return null;
 		}
 	}
@@ -258,21 +257,9 @@ public final class SystemAudio {
 			// minecraft:sounds/block/bone_block/break2.ogg) — re-applying
 			// the sounds.json converter double-prefixes it.
 			Identifier file = sound.getPath();
-			CachedSound cached;
-			synchronized (CACHE) {
-				cached = CACHE.get(file.toString());
-			}
+			CachedSound cached = cached(file, () -> decodeOgg(client, eventId, file));
 			if (cached == null) {
-				cached = decodeFile(client, eventId, file);
-				if (cached == null) {
-					return false;
-				}
-				synchronized (CACHE) {
-					if (CACHE.size() >= MAX_CACHE) {
-						CACHE.clear();
-					}
-					CACHE.put(file.toString(), cached);
-				}
+				return false;
 			}
 			final CachedSound finalSound = cached;
 			final float vol = volume01;
@@ -323,21 +310,9 @@ public final class SystemAudio {
 				return null;
 			}
 			Identifier file = sound.getPath();
-			CachedSound cached;
-			synchronized (CACHE) {
-				cached = CACHE.get(file.toString());
-			}
+			CachedSound cached = cached(file, () -> decodeOgg(client, event.location(), file));
 			if (cached == null) {
-				cached = decodeFile(client, event.location(), file);
-				if (cached == null) {
-					return null;
-				}
-				synchronized (CACHE) {
-					if (CACHE.size() >= MAX_CACHE) {
-						CACHE.clear();
-					}
-					CACHE.put(file.toString(), cached);
-				}
+				return null;
 			}
 			float[][] ch = SynthMixer.toFloat(cached.pcm(), cached.format());
 			if (ch == null) {
@@ -352,37 +327,6 @@ public final class SystemAudio {
 			}
 			return new float[][] { mono, { cached.format().getSampleRate() } };
 		} catch (Exception e) {
-			return null;
-		}
-	}
-
-	/** Sound file -> normalized decoded PCM (one cache entry per variant file). */
-	private static CachedSound decodeFile(Minecraft client, Identifier eventId, Identifier file) {
-		var resource = client.getResourceManager().getResource(file).orElse(null);
-		if (resource == null) {
-			failOnce(eventId, "missing resource " + file);
-			return null;
-		}
-		try (InputStream in = resource.open();
-			JOrbisAudioStream ogg = new JOrbisAudioStream(in)) {
-			AudioFormat format = ogg.getFormat();
-			ByteBuffer pcm = ogg.readAll();
-			byte[] bytes = new byte[pcm.remaining()];
-			pcm.get(bytes);
-			double prePeak = peakFraction(bytes, format);
-			byte[] norm = normalizePcm(bytes, format);
-			synchronized (LOGGED) {
-				if (LOGGED.add(file.toString())) {
-					NucleusMod.LOGGER.info(
-						"SystemAudio decoded {}: {} {}bit {}ch {}Hz, {} bytes, pre-norm peak {}%",
-						file, format.getEncoding(), format.getSampleSizeInBits(),
-						format.getChannels(), (int) format.getSampleRate(),
-						bytes.length, Math.round(prePeak * 100));
-				}
-			}
-			return new CachedSound(norm, format);
-		} catch (Exception e) {
-			failOnce(eventId, "decode threw for " + file + ": " + e);
 			return null;
 		}
 	}
@@ -412,9 +356,9 @@ public final class SystemAudio {
 			java.nio.ByteOrder order = format.isBigEndian()
 				? java.nio.ByteOrder.BIG_ENDIAN : java.nio.ByteOrder.LITTLE_ENDIAN;
 			java.nio.ByteBuffer in = java.nio.ByteBuffer.wrap(pcm).order(order);
-			double fullScale = floating ? 1.0
-				: unsigned ? (bits == 32 ? 4294967295.0 : (1L << bits) - 1.0)
-				: (1L << (bits - 1)) * 1.0;
+			double fullScale = floating ? 1.0 : (double) (1L << (bits - 1));
+			// Unsigned samples are silent at their middle value, not at 0.
+			long mid = unsigned ? 1L << (bits - 1) : 0L;
 			double peak = 0.0;
 			int frames = pcm.length / stride;
 			for (int f = 0; f < frames; f++) {
@@ -425,15 +369,15 @@ public final class SystemAudio {
 						s = Math.abs(in.getFloat(off));
 					} else if (bits == 8) {
 						int v = unsigned ? in.get(off) & 0xFF : in.get(off);
-						s = Math.abs((double) v);
+						s = Math.abs((double) (v - mid));
 					} else if (bits == 16) {
 						int v = unsigned ? in.getShort(off) & 0xFFFF : in.getShort(off);
-						s = Math.abs((double) v);
+						s = Math.abs((double) (v - mid));
 					} else if (bits == 24) {
 						s = Math.abs((double) read24(pcm, off, format.isBigEndian()));
 					} else {
 						long v = unsigned ? in.getInt(off) & 0xFFFFFFFFL : in.getInt(off);
-						s = Math.abs((double) v);
+						s = Math.abs((double) (v - mid));
 					}
 					if (s > peak) {
 						peak = s;
@@ -612,6 +556,8 @@ public final class SystemAudio {
 			byte[] out = pcm.clone();
 			java.nio.ByteBuffer in = java.nio.ByteBuffer.wrap(pcm).order(order);
 			java.nio.ByteBuffer dst = java.nio.ByteBuffer.wrap(out).order(order);
+			// Unsigned samples are silent at their middle value: scale around that.
+			long mid = unsigned ? 1L << (bits - 1) : 0L;
 			int frames = pcm.length / stride;
 			for (int f = 0; f < frames; f++) {
 				for (int c = 0; c < channels; c++) {
@@ -623,12 +569,12 @@ public final class SystemAudio {
 						int s = unsigned ? in.get(off) & 0xFF : in.get(off);
 						int lo = unsigned ? 0 : -128;
 						int hi = unsigned ? 255 : 127;
-						dst.put(off, (byte) clampLong(Math.round(s * mult), lo, hi));
+						dst.put(off, (byte) clampLong(Math.round(mid + (s - mid) * mult), lo, hi));
 					} else if (bits == 16) {
 						int s = unsigned ? in.getShort(off) & 0xFFFF : in.getShort(off);
 						int lo = unsigned ? 0 : -32768;
 						int hi = unsigned ? 65535 : 32767;
-						dst.putShort(off, (short) clampLong(Math.round(s * mult), lo, hi));
+						dst.putShort(off, (short) clampLong(Math.round(mid + (s - mid) * mult), lo, hi));
 					} else if (bits == 24) {
 						int s = read24(pcm, off, format.isBigEndian());
 						s = (int) clampLong(Math.round(s * mult), -8388608L, 8388607L);
@@ -637,7 +583,7 @@ public final class SystemAudio {
 						long s = unsigned ? in.getInt(off) & 0xFFFFFFFFL : in.getInt(off);
 						long lo = unsigned ? 0L : -2147483648L;
 						long hi = unsigned ? 4294967295L : 2147483647L;
-						dst.putInt(off, (int) clampLong(Math.round(s * mult), lo, hi));
+						dst.putInt(off, (int) clampLong(Math.round(mid + (s - mid) * mult), lo, hi));
 					}
 				}
 			}
