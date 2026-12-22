@@ -50,10 +50,7 @@ public final class LobbyDayHud implements HudElement {
 		int x = NucleusMod.CONFIG.lobbyDayX;
 		int y = NucleusMod.CONFIG.lobbyDayY;
 		int pad = 3;
-		float s = com.nucleus.client.ui.PixelScale.nearest(NucleusMod.CONFIG.lobbyDayScale);
-		if (s < 0.5f || s > 3.0f) {
-			s = 1.0f;
-		}
+		float s = com.nucleus.client.ui.PixelScale.hud(NucleusMod.CONFIG.lobbyDayScale);
 		String warn = LobbyDay.warning(LobbyDay.currentDay(), BadLobbyAlert.visitedBefore());
 		int rows = warn.isEmpty() ? 2 : 3;
 		int textW = Math.max(client.font.width(line1), client.font.width(line2));

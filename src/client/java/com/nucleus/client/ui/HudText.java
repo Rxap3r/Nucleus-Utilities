@@ -1,5 +1,6 @@
 package com.nucleus.client.ui;
 
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 
@@ -50,6 +51,35 @@ public final class HudText {
 			return min;
 		}
 		return Math.min(Math.max(min, pos), max);
+	}
+
+	/**
+	 * A plain text HUD: the lines in a tinted box at a saved position and
+	 * size, kept on screen. Used by the profit, RNG meter and run goal HUDs.
+	 */
+	public static void box(GuiGraphicsExtractor gfx, Minecraft client, String[] lines, int[] colors,
+		int savedX, int savedY, float savedScale) {
+		int wmax = 0;
+		for (String l : lines) {
+			wmax = Math.max(wmax, client.font.width(l));
+		}
+		int pad = 3;
+		int h = lines.length * 10 - 1;
+		float scale = PixelScale.hud(savedScale);
+		int x = clamp(savedX, wmax, pad, scale, client.getWindow().getGuiScaledWidth());
+		int y = clamp(savedY, h, pad, scale, client.getWindow().getGuiScaledHeight());
+		var pose = gfx.pose();
+		pose.pushMatrix();
+		pose.translate((float) x, (float) y);
+		pose.scale(scale, scale);
+		try {
+			gfx.fill(-pad, -pad, wmax + pad, h + pad, HudTint.bg());
+			for (int i = 0; i < lines.length; i++) {
+				gfx.text(client.font, lines[i], 0, i * 10, colors[i], true);
+			}
+		} finally {
+			pose.popMatrix();
+		}
 	}
 
 	public static void draw(GuiGraphicsExtractor gfx, Font font,

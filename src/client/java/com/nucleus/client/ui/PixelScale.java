@@ -28,6 +28,12 @@ public final class PixelScale {
 		return (float) (Math.max(1, Math.round(want * g)) / g);
 	}
 
+	/** A saved HUD size as it's drawn: on whole screen pixels, normal size when it's out of range. */
+	public static float hud(float saved) {
+		float s = nearest(saved);
+		return s < 0.5f || s > 3.0f ? 1.0f : s;
+	}
+
 	/**
 	 * The biggest whole-pixel scale up to {@code want} at which {@code text}
 	 * fits {@code maxW}; one screen pixel per font pixel at the least.

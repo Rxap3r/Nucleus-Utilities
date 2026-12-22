@@ -13,7 +13,6 @@ import com.nucleus.client.hollows.HollowsDetector;
 import com.nucleus.client.jackpot.JackpotAnimation;
 import com.nucleus.client.settings.MoveHudScreen;
 import com.nucleus.client.ui.HudText;
-import com.nucleus.client.ui.HudTint;
 
 /**
  * Daily run goal ("10 runs today"): a small HUD with the count and a
@@ -108,29 +107,6 @@ public final class RunGoal implements HudElement {
 		int done = runsToday();
 		String[] lines = lines(done, goal);
 		int[] colors = colors(done, goal);
-		int wmax = 0;
-		for (String l : lines) {
-			wmax = Math.max(wmax, client.font.width(l));
-		}
-		int pad = 3;
-		float scale = com.nucleus.client.ui.PixelScale.nearest(NucleusMod.CONFIG.runGoalHudScale);
-		if (scale < 0.5f || scale > 3.0f) {
-			scale = 1.0f;
-		}
-		int x = HudText.clamp(NucleusMod.CONFIG.runGoalHudX, wmax, pad, scale, client.getWindow().getGuiScaledWidth());
-		int y = HudText.clamp(NucleusMod.CONFIG.runGoalHudY, lines.length * 10 - 1, pad, scale,
-			client.getWindow().getGuiScaledHeight());
-		var pose = gfx.pose();
-		pose.pushMatrix();
-		pose.translate((float) x, (float) y);
-		pose.scale(scale, scale);
-		try {
-			gfx.fill(-pad, -pad, wmax + pad, lines.length * 10 - 1 + pad, HudTint.bg());
-			for (int i = 0; i < lines.length; i++) {
-				gfx.text(client.font, lines[i], 0, i * 10, colors[i], true);
-			}
-		} finally {
-			pose.popMatrix();
-		}
+		HudText.box(gfx, client, lines, colors, NucleusMod.CONFIG.runGoalHudX, NucleusMod.CONFIG.runGoalHudY, NucleusMod.CONFIG.runGoalHudScale);
 	}
 }

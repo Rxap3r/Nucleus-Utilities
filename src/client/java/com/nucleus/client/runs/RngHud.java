@@ -9,7 +9,6 @@ import com.nucleus.client.ui.HudText;
 import com.nucleus.client.hollows.HollowsDetector;
 import com.nucleus.client.jackpot.JackpotAnimation;
 import com.nucleus.client.settings.MoveHudScreen;
-import com.nucleus.client.ui.HudTint;
 
 /**
  * Own RNG meter HUD (Crystal Hollows): the selected drop or your goal,
@@ -56,29 +55,6 @@ public final class RngHud implements HudElement {
 		RngMeter.Status st = RngMeter.status();
 		String[] lines = RngMeter.hudLines(st);
 		int[] colors = colors(lines, st);
-		int wmax = 0;
-		for (String l : lines) {
-			wmax = Math.max(wmax, client.font.width(l));
-		}
-		int pad = 3;
-		float scale = com.nucleus.client.ui.PixelScale.nearest(NucleusMod.CONFIG.rngHudScale);
-		if (scale < 0.5f || scale > 3.0f) {
-			scale = 1.0f;
-		}
-		int x = HudText.clamp(NucleusMod.CONFIG.rngHudX, wmax, pad, scale, client.getWindow().getGuiScaledWidth());
-		int y = HudText.clamp(NucleusMod.CONFIG.rngHudY, lines.length * 10 - 1, pad, scale,
-			client.getWindow().getGuiScaledHeight());
-		var pose = gfx.pose();
-		pose.pushMatrix();
-		pose.translate((float) x, (float) y);
-		pose.scale(scale, scale);
-		try {
-			gfx.fill(-pad, -pad, wmax + pad, lines.length * 10 - 1 + pad, HudTint.bg());
-			for (int i = 0; i < lines.length; i++) {
-				gfx.text(client.font, lines[i], 0, i * 10, colors[i], true);
-			}
-		} finally {
-			pose.popMatrix();
-		}
+		HudText.box(gfx, client, lines, colors, NucleusMod.CONFIG.rngHudX, NucleusMod.CONFIG.rngHudY, NucleusMod.CONFIG.rngHudScale);
 	}
 }

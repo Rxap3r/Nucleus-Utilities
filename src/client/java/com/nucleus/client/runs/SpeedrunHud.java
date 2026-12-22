@@ -85,10 +85,7 @@ public final class SpeedrunHud implements HudElement {
 
 		int x = NucleusMod.SPEEDRUN.speedTimerX;
 		int y = NucleusMod.SPEEDRUN.speedTimerY;
-		float s = com.nucleus.client.ui.PixelScale.nearest(NucleusMod.SPEEDRUN.speedTimerScale);
-		if (s < 0.5f || s > 3.0f) {
-			s = 1.0f;
-		}
+		float s = com.nucleus.client.ui.PixelScale.hud(NucleusMod.SPEEDRUN.speedTimerScale);
 		List<Row> rows = NucleusMod.CONFIG.showSplitsHud ? splitRows() : List.of();
 		int[] cols = columns(client.font, rows);
 		int w1 = client.font.width(line1);

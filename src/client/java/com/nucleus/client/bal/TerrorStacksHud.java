@@ -44,10 +44,7 @@ public final class TerrorStacksHud implements HudElement {
 		int width = client.font.width(text);
 		int x = NucleusMod.CONFIG.terrorStacksX;
 		int y = NucleusMod.CONFIG.terrorStacksY;
-		float s = com.nucleus.client.ui.PixelScale.nearest(NucleusMod.CONFIG.terrorStacksScale);
-		if (s < 0.5f || s > 3.0f) {
-			s = 1.0f;
-		}
+		float s = com.nucleus.client.ui.PixelScale.hud(NucleusMod.CONFIG.terrorStacksScale);
 		x = HudText.clamp(x, width, pad, s, client.getWindow().getGuiScaledWidth());
 		y = HudText.clamp(y, 9, pad, s, client.getWindow().getGuiScaledHeight());
 		var pose = gfx.pose();

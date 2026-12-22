@@ -530,43 +530,17 @@ public final class DropPrices {
 		// Run costs (SkyHanni's profit model): bazaar first, lowest BIN only
 		// when the bazaar doesn't list the item.
 		for (String id : BUNDLE_AH_IDS) {
-			if (got.containsKey(id)) {
-				continue;
-			}
-			try {
-				JsonObject o = getJson(String.format(Locale.ROOT, BIN_URL, id)).getAsJsonObject();
-				long p = o.has("lowest") ? o.get("lowest").getAsLong() : 0L;
-				if (p > 0L) {
-					got.put(id, p);
-				}
-			} catch (Exception e) {
-				NucleusMod.LOGGER.warn("Lowest BIN fetch failed for {}: {}", id, e.toString());
+			if (!got.containsKey(id)) {
+				fetchLowestBin(id, got);
 			}
 		}
 		for (String id : COST_IDS) {
-			if (got.containsKey(id)) {
-				continue;
-			}
-			try {
-				JsonObject o = getJson(String.format(Locale.ROOT, BIN_URL, id)).getAsJsonObject();
-				long p = o.has("lowest") ? o.get("lowest").getAsLong() : 0L;
-				if (p > 0L) {
-					got.put(id, p);
-				}
-			} catch (Exception e) {
-				NucleusMod.LOGGER.warn("Lowest BIN fetch failed for {}: {}", id, e.toString());
+			if (!got.containsKey(id)) {
+				fetchLowestBin(id, got);
 			}
 		}
 		for (String id : BIN_IDS) {
-			try {
-				JsonObject o = getJson(String.format(Locale.ROOT, BIN_URL, id)).getAsJsonObject();
-				long p = o.has("lowest") ? o.get("lowest").getAsLong() : 0L;
-				if (p > 0L) {
-					got.put(id, p);
-				}
-			} catch (Exception e) {
-				NucleusMod.LOGGER.warn("Lowest BIN fetch failed for {}: {}", id, e.toString());
-			}
+			fetchLowestBin(id, got);
 		}
 		if (got.isEmpty()) {
 			// Offline / API down: try again in a minute, not ten.
@@ -583,14 +557,36 @@ public final class DropPrices {
 		NucleusMod.LOGGER.info("Drop prices refreshed ({} items)", got.size());
 	}
 
+	/** Puts an item's lowest auction price into {@code got}; a failed request leaves it out. */
+	private static void fetchLowestBin(String id, Map<String, Long> got) {
+		try {
+			JsonObject o = getJson(String.format(Locale.ROOT, BIN_URL, id)).getAsJsonObject();
+			long p = o.has("lowest") ? o.get("lowest").getAsLong() : 0L;
+			if (p > 0L) {
+				got.put(id, p);
+			}
+		} catch (Exception e) {
+			NucleusMod.LOGGER.warn("Lowest BIN fetch failed for {}: {}", id, e.toString());
+		}
+	}
+
 	/** Insta-buy = cheapest sell offer; quick_status.buyPrice if the book is empty. */
+	private static long bazaarInstaBuy(JsonObject products, String id) {
+		return bazaarBest(products, id, "buy_summary", "buyPrice");
+	}
+
 	/** The best buy order (what selling right away gets), 0 when there's none. */
 	private static long bazaarTopOrder(JsonObject products, String id) {
+		return bazaarBest(products, id, "sell_summary", "sellPrice");
+	}
+
+	/** First price on one side of an item's order book, else its quick_status price, else 0. */
+	private static long bazaarBest(JsonObject products, String id, String book, String quick) {
 		if (products == null || !products.has(id)) {
 			return 0L;
 		}
 		JsonObject p = products.getAsJsonObject(id);
-		JsonArray orders = p.has("sell_summary") ? p.getAsJsonArray("sell_summary") : null;
+		JsonArray orders = p.has(book) ? p.getAsJsonArray(book) : null;
 		if (orders != null && !orders.isEmpty()) {
 			double v = orders.get(0).getAsJsonObject().get("pricePerUnit").getAsDouble();
 			if (v > 0) {
@@ -598,7 +594,7 @@ public final class DropPrices {
 			}
 		}
 		if (p.has("quick_status")) {
-			double v = p.getAsJsonObject("quick_status").get("sellPrice").getAsDouble();
+			double v = p.getAsJsonObject("quick_status").get(quick).getAsDouble();
 			if (v > 0) {
 				return Math.round(v);
 			}
@@ -606,26 +602,6 @@ public final class DropPrices {
 		return 0L;
 	}
 
-	private static long bazaarInstaBuy(JsonObject products, String id) {
-		if (products == null || !products.has(id)) {
-			return 0L;
-		}
-		JsonObject p = products.getAsJsonObject(id);
-		JsonArray offers = p.has("buy_summary") ? p.getAsJsonArray("buy_summary") : null;
-		if (offers != null && !offers.isEmpty()) {
-			double v = offers.get(0).getAsJsonObject().get("pricePerUnit").getAsDouble();
-			if (v > 0) {
-				return Math.round(v);
-			}
-		}
-		if (p.has("quick_status")) {
-			double v = p.getAsJsonObject("quick_status").get("buyPrice").getAsDouble();
-			if (v > 0) {
-				return Math.round(v);
-			}
-		}
-		return 0L;
-	}
 
 	private static void loadDiskOnce() {
 		if (diskLoaded) {

@@ -14,7 +14,6 @@ import com.nucleus.SpeedrunStore;
 import com.nucleus.client.hollows.HollowsDetector;
 import com.nucleus.client.jackpot.JackpotAnimation;
 import com.nucleus.client.settings.MoveHudScreen;
-import com.nucleus.client.ui.HudTint;
 
 /**
  * Session profit HUD (Crystal Hollows): profit of the runs finished since
@@ -158,31 +157,6 @@ public final class ProfitHud implements HudElement {
 		Session s = session();
 		String[] lines = lines(s);
 		int[] colors = colors(s);
-
-		int x = NucleusMod.CONFIG.profitHudX;
-		int y = NucleusMod.CONFIG.profitHudY;
-		int wmax = 0;
-		for (String l : lines) {
-			wmax = Math.max(wmax, client.font.width(l));
-		}
-		int pad = 3;
-		float scale = com.nucleus.client.ui.PixelScale.nearest(NucleusMod.CONFIG.profitHudScale);
-		if (scale < 0.5f || scale > 3.0f) {
-			scale = 1.0f;
-		}
-		x = HudText.clamp(x, wmax, pad, scale, client.getWindow().getGuiScaledWidth());
-		y = HudText.clamp(y, lines.length * 10 - 1, pad, scale, client.getWindow().getGuiScaledHeight());
-		var pose = gfx.pose();
-		pose.pushMatrix();
-		pose.translate((float) x, (float) y);
-		pose.scale(scale, scale);
-		try {
-			gfx.fill(-pad, -pad, wmax + pad, lines.length * 10 - 1 + pad, HudTint.bg());
-			for (int i = 0; i < lines.length; i++) {
-				gfx.text(client.font, lines[i], 0, i * 10, colors[i], true);
-			}
-		} finally {
-			pose.popMatrix();
-		}
+		HudText.box(gfx, client, lines, colors, NucleusMod.CONFIG.profitHudX, NucleusMod.CONFIG.profitHudY, NucleusMod.CONFIG.profitHudScale);
 	}
 }

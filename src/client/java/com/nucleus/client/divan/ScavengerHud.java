@@ -62,10 +62,7 @@ public final class ScavengerHud implements HudElement {
 		int y = NucleusMod.CONFIG.scavengerY;
 		int wmax = Math.max(client.font.width(line1), Math.max(client.font.width(line2), client.font.width(line3)));
 		int pad = 3;
-		float s = com.nucleus.client.ui.PixelScale.nearest(NucleusMod.CONFIG.scavengerScale);
-		if (s < 0.5f || s > 3.0f) {
-			s = 1.0f;
-		}
+		float s = com.nucleus.client.ui.PixelScale.hud(NucleusMod.CONFIG.scavengerScale);
 		x = HudText.clamp(x, wmax, pad, s, client.getWindow().getGuiScaledWidth());
 		y = HudText.clamp(y, 3 * 10 - 1, pad, s, client.getWindow().getGuiScaledHeight());
 		var pose = gfx.pose();

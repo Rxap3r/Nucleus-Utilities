@@ -564,7 +564,6 @@ public class SpeedrunStore {
 		}
 	}
 
-	/** Run data changed: written to runs.json shortly (see {@link #flushRuns}). */
 	/**
 	 * Gives every run without a tool set time this one (runs saved before
 	 * it was stored). Runs that have one keep theirs. True when any changed.
@@ -586,6 +585,7 @@ public class SpeedrunStore {
 		return changed;
 	}
 
+	/** Run data changed: written to runs.json shortly (see {@link #flushRuns}). */
 	public void markRunsDirty() {
 		runsDirtyAt = System.currentTimeMillis();
 	}

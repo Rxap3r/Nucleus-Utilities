@@ -271,7 +271,6 @@ public final class ItemPopup {
 	private static void pickShown(Minecraft minecraft, ItemStack s) {
 		shown = s;
 		shownView = ItemDisplayContext.FIXED;
-		String fixedBox = describe(minecraft, s, ItemDisplayContext.FIXED);
 		if (visible(minecraft, s, ItemDisplayContext.FIXED)) {
 			return;
 		}
@@ -289,7 +288,7 @@ public final class ItemPopup {
 			used = "its vanilla base " + base.getItem();
 		}
 		NucleusMod.LOGGER.info("[NUT] Item pop-up: {} shows nothing in the item frame view ({}), using {}",
-			s.getHoverName().getString(), fixedBox, used);
+			s.getHoverName().getString(), describe(minecraft, s, ItemDisplayContext.FIXED), used);
 	}
 
 	/** True when the item's model in this view has a size and sits near the middle. */

@@ -141,11 +141,7 @@ public final class RunProfit {
 	 * else nothing (no set measured yet). 0 when the setting is off.
 	 */
 	public static long toolMsPerRun() {
-		if (!com.nucleus.NucleusMod.CONFIG.profitCountsToolFarming) {
-			return 0L;
-		}
-		return toolMsPerRun(com.nucleus.NucleusMod.CONFIG.toolSetSeconds,
-			com.nucleus.NucleusMod.SPEEDRUN.toolFarmToolMs, com.nucleus.NucleusMod.SPEEDRUN.toolFarmTools);
+		return com.nucleus.NucleusMod.CONFIG.profitCountsToolFarming ? toolSetMs() : 0L;
 	}
 
 	/**

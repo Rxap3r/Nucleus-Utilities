@@ -76,10 +76,7 @@ public final class AlertHud implements HudElement {
 			return;
 		}
 
-		float s = com.nucleus.client.ui.PixelScale.nearest(NucleusMod.CONFIG.alertScale);
-		if (s < 0.5f || s > 3.0f) {
-			s = 1.0f;
-		}
+		float s = com.nucleus.client.ui.PixelScale.hud(NucleusMod.CONFIG.alertScale);
 		String[] lines = line2 == null ? new String[] { line1 } : new String[] { line1, line2 };
 		int[] colors = line2 == null ? new int[] { color1 } : new int[] { color1, 0xFFFFAA00 };
 		int pad = 3;
