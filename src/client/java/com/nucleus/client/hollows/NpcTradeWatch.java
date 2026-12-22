@@ -171,6 +171,11 @@ public final class NpcTradeWatch {
 	}
 
 	private static void checkNow(Minecraft client) {
+		if (!HollowsDetector.isInCrystalHollows()) {
+			// The quest NPCs only live there. Start over silently on return.
+			seeded = false;
+			return;
+		}
 		Map<String, Integer> counts = new HashMap<>();
 		try {
 			for (net.minecraft.world.item.ItemStack stack : client.player.getInventory().getNonEquipmentItems()) {
@@ -201,11 +206,6 @@ public final class NpcTradeWatch {
 		if (containerWasOpen || !seeded) {
 			containerWasOpen = false;
 			LAST_COUNTS.clear();
-			LAST_COUNTS.putAll(counts);
-			seeded = true;
-			return;
-		}
-		if (!seeded) {
 			LAST_COUNTS.putAll(counts);
 			seeded = true;
 			return;
