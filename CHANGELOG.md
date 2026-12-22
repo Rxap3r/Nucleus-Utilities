@@ -1,6 +1,6 @@
 # Changelog
 
-## 3.1.2 (not released yet)
+## 3.1.2 (2026-12-22)
 
 ### For players
 - **The README and every release page now start with what you need**:

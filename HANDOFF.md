@@ -11,8 +11,10 @@ state changes, so it never misleads.
   (2026-12-22) both held the same commit, with the unreleased 3.1.1 work.
 - 3.0.0 and 3.1.0 came out before this repository, so they have no tag,
   release page or PR here.
-- **3.1.1 is released** (2026-12-22). New work goes under
-  `## 3.1.2 (not released yet)` in the CHANGELOG. So far on `dev`: the
+- **3.1.1 is released** (2026-12-22). **3.1.2 is prepared**: version and
+  CHANGELOG are set on `dev`; it needs the PR to `main` merged and the
+  release workflow run. Later work goes in a new CHANGELOG section. In
+  3.1.2, none of it checked in game yet: the
   "What you need" version table in the README and in future release notes
   (the workflow's new notes step first runs for real at the next release),
   and the wheel picking the best drop of a bundle
