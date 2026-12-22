@@ -311,6 +311,22 @@ regrouped or simplified. Done so far: Mines & NPCs and Jungle Temple became
 the Crystals page (one tab per crystal) and a Quest NPCs page. Amber and
 Sapphire tabs are still short; new features for those crystals go there.
 
+## Code structure (after 3.1.1)
+
+From the code review on 2026-12-22. Nothing here is broken; it keeps the
+code easy to find things in. Best done right after a release, since moving
+files makes earlier commits harder to undo.
+
+- [ ] Split the `runs` package (over 20 files): prices, costs, profit and
+  drop odds into `profit`, the RNG meter into its own package, and
+  `ObjectiveSounds` and `SoundFolder` into `sound`.
+- [ ] Split `FeaturesTab` (over 1,000 lines) by settings page, like
+  `WaypointsTab` and `GamblingTab`.
+- [ ] Move the chat summaries out of `SpeedrunManager` (about 1,000 lines), so it only
+  runs the timer.
+- [ ] Use imports instead of full class names inside the code (about 540
+  places).
+
 ## Ideas (maybe)
 
 - [x] **Guide: what adds Nucleus loot** (owner's idea, 2026-12-20): Miner's

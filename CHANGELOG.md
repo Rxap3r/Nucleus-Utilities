@@ -119,7 +119,23 @@
 - Run History buttons: "Back to list" is now "Back" on a run's page, the
   apparatus toggle reads "Apparatus instead of parts" to make room.
 
+- **Runs no longer count as free when prices weren't loaded yet.** Such a
+  run was saved with a cost of 0, so its profit was too high. It's now
+  priced later, and runs already saved that way are corrected.
+- **Your own 8-bit .wav sounds no longer come out distorted.** Normal
+  16-bit files sound the same as before.
+- **Fewer hiccups:** the wheel's theme colours and the dye sound are
+  prepared in the background instead of stopping the game for a moment.
+  Menus and Run History do less work on every frame.
+- **Picking a menu theme colours the wheel right away**, so the first
+  spin after it doesn't start with the gold wheel.
+
 ### Code notes
+- **Code review before the release:** one commit per kind of change, so
+  each can be undone on its own. Unused code and 197 unused imports are
+  gone; code that was copied around (HUD boxes, HUD sizes, price
+  requests, sound decoding) now exists once; ten silently swallowed
+  errors are logged; quest trades are only watched in the Hollows.
 - `jackpot/WheelSkin` recolours the gold of `wheel.png` (rim, dividers,
   hub and pegs) once per theme on a background thread and registers it as
   a `DynamicTexture`; `JackpotWheelFx` blits `WheelSkin.texture()`, which
