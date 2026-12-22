@@ -129,51 +129,56 @@ public final class WheelSkin {
 	private static void build(String theme, Colors colors) {
 		buildingTheme = theme;
 		Minecraft mc = Minecraft.getInstance();
-		CompletableFuture.supplyAsync(() -> {
-			try (InputStream in = mc.getResourceManager().open(JackpotHud.WHEEL_ID);
-				NativeImage src = NativeImage.read(in)) {
-				int w = src.getWidth();
-				int h = src.getHeight();
-				int[] px = src.getPixels();
-				return new Object[] { w, h, recolor(px, w, h, colors.rim(), colors.pegs()) };
-			} catch (Exception ex) {
-				NucleusLog.ignored(ex);
-				return null;
-			}
-		}).thenAccept(res -> mc.execute(() -> upload(theme, res)));
+		CompletableFuture.supplyAsync(() -> recolored(mc, colors))
+			.thenAccept(img -> mc.execute(() -> upload(theme, img)));
 	}
 
-	private static void upload(String theme, Object[] res) {
-		if (!theme.equals(buildingTheme)) {
-			return; // the theme changed again meanwhile
-		}
-		buildingTheme = null;
-		if (res == null) {
-			shownTheme = theme;
-			shownId = JackpotHud.WHEEL_ID; // couldn't recolour: keep the gold one
-			return;
-		}
-		int w = (Integer) res[0];
-		int h = (Integer) res[1];
-		int[] px = (int[]) res[2];
-		try {
-			NativeImage img = new NativeImage(w, h, false);
+	/** The recoloured wheel image, or null when it can't be made. Slow (4 million pixels): never on the render thread. */
+	private static NativeImage recolored(Minecraft mc, Colors colors) {
+		NativeImage img = null;
+		try (InputStream in = mc.getResourceManager().open(JackpotHud.WHEEL_ID)) {
+			img = NativeImage.read(in);
+			int w = img.getWidth();
+			int h = img.getHeight();
+			int[] px = recolor(img.getPixels(), w, h, colors.rim(), colors.pegs());
 			for (int y = 0; y < h; y++) {
 				for (int x = 0; x < w; x++) {
 					img.setPixel(x, y, px[y * w + x]);
 				}
 			}
-			Identifier id = NucleusMod.id("jackpot/wheel_skin_" + (builds++));
-			Minecraft.getInstance().getTextureManager().register(id, new DynamicTexture(() -> "NUT wheel " + theme, img));
-			if (shownId != null && !shownId.equals(JackpotHud.WHEEL_ID)) {
-				Minecraft.getInstance().getTextureManager().release(shownId);
-			}
-			shownTheme = theme;
-			shownId = id;
+			return img;
 		} catch (Exception ex) {
 			NucleusLog.ignored(ex);
-			shownTheme = theme;
-			shownId = JackpotHud.WHEEL_ID;
+			if (img != null) {
+				img.close();
+			}
+			return null;
+		}
+	}
+
+	/** Render thread: turns the finished image into the wheel's texture ({@code img} null = keep the gold one). */
+	private static void upload(String theme, NativeImage img) {
+		if (!theme.equals(buildingTheme)) {
+			if (img != null) {
+				img.close(); // the theme changed again meanwhile
+			}
+			return;
+		}
+		buildingTheme = null;
+		Identifier old = shownId;
+		shownTheme = theme;
+		shownId = JackpotHud.WHEEL_ID;
+		if (img != null) {
+			try {
+				Identifier id = NucleusMod.id("jackpot/wheel_skin_" + (builds++));
+				Minecraft.getInstance().getTextureManager().register(id, new DynamicTexture(() -> "NUT wheel " + theme, img));
+				shownId = id;
+			} catch (Exception ex) {
+				NucleusLog.ignored(ex);
+			}
+		}
+		if (old != null && !old.equals(JackpotHud.WHEEL_ID)) {
+			Minecraft.getInstance().getTextureManager().release(old);
 		}
 	}
 

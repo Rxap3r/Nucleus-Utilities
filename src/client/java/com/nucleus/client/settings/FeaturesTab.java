@@ -948,6 +948,7 @@ public abstract class FeaturesTab extends WaypointsTab {
 			String label = th.name() + (th == active ? "  \u2714" : open ? "" : "  \u00a78" + th.unlockPct() + "%");
 			UiKit.NButton b = UiKit.NButton.create(Component.literal(label), btn -> {
 				MenuTheme.select(theme);
+				com.nucleus.client.jackpot.WheelSkin.prepare();
 				rebuildWidgets();
 			}).pos(cx - 150, y).size(300, 20).accent(th.title()[0]).build();
 			b.selected(th == active);

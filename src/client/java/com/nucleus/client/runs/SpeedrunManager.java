@@ -951,7 +951,8 @@ public final class SpeedrunManager {
 		record.loot = new ArrayList<>(runLoot);
 		record.lootValue = DropPrices.bundleValue(record.loot);
 		record.apparatus = NucleusMod.CONFIG.nucleusUsesApparatus;
-		record.runCost = DropPrices.runCost(record.apparatus);
+		long runCost = DropPrices.runCost(record.apparatus);
+		record.runCost = runCost > 0L ? runCost : -1L; // prices not loaded yet: priced live later
 		record.goblinEgg = NucleusMod.CONFIG.costGoblinEgg;
 		long egg = record.goblinEgg ? DropPrices.goblinEggPrice() : 0L;
 		record.eggCost = egg > 0L ? egg : -1L;

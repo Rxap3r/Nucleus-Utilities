@@ -40,7 +40,8 @@ public final class RunProfit {
 	 * now), plus the Goblin Egg when it counts (its price at finish, else now).
 	 */
 	static long cost(SpeedrunStore.RunRecord r) {
-		long base = r.runCost >= 0 ? r.runCost : DropPrices.runCost(usedApparatus(r));
+		// 0 counts as unknown too: runs finished before prices loaded were saved with it.
+		long base = r.runCost > 0 ? r.runCost : DropPrices.runCost(usedApparatus(r));
 		return withEgg(base, countsEgg(r), r.eggCost, countsEgg(r) && r.eggCost < 0 ? DropPrices.goblinEggPrice() : 0L);
 	}
 
