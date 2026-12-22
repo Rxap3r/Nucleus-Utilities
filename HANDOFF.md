@@ -11,26 +11,10 @@ state changes, so it never misleads.
   (2026-12-22) both held the same commit, with the unreleased 3.1.1 work.
 - 3.0.0 and 3.1.0 came out before this repository, so they have no tag,
   release page or PR here.
-- **3.1.2 is released** (2026-12-22, PR 2). New work goes in a new
-  CHANGELOG section, `## 3.1.3 (not released yet)`. In 3.1.2, none of it
-  checked in game yet: the
-  "What you need" version table in the README and in future release notes
-  (the workflow's new notes step worked for 3.1.2),
-  and the wheel picking the best drop of a bundle
-  (`DropType.beats`; unit tested, not yet seen in game),
-  one lobby achievement removed and "the guy" renamed "The GOAT" (its id
-  stays `theguy`), and the missing Pet widget message limited to the
-  Crystal Hollows (`PetAlert`, not yet seen in game), and tools farmed
-  during a run no longer added on top of its time (`toolsInRun`, detected
-  from pickups while the timer runs; not yet seen in game). New choice
-  "Tool farming on the timer" (`runToolTime`: off / farmed / set,
-  `ToolPool`): the first crystal starts the timer with that time on it.
-  "Give tool" is no split any more (kept in `NAMES` for old runs). Its
-  settings row and Run History rows still need a look on a screenshot. The
-  wheel reveal now counts only its own drop (`DropPrices.amountOf`), so
-  drops under 1M always show MAX LOSE (the owner is fine with that). Pickup
-  lines with a counter now start a run right after the last one
-  (`RunStart.ignorePickup`); a Sapphire within 30 s was skipped before.
+- **3.1.2 is released** (2026-12-22, PR 2); the release page and its notes
+  were checked. Nothing newer is waiting. New work goes in a new CHANGELOG
+  section, `## 3.1.3 (not released yet)`; raise `version=` with it at the
+  next release.
 - Test builds for the owner are the CI artifact links:
   `https://github.com/Rxap3r/Nucleus-Utilities/actions/runs/<run>/artifacts/<id>`
   (get the id with
@@ -98,6 +82,39 @@ packs on the Jackpot wheel page, lucky roll volume with the mini-game,
 - Amber and Sapphire tabs are short; new features for those crystals go
   there.
 
+## In 3.1.2, not yet checked in game
+
+It was released with the tests passing but without a try in game, so start
+here when something is reported. No screenshots were taken either.
+
+1. **Run timer start** (`RunStart.ignorePickup`): a pickup line with a
+   counter, "CRYSTAL FOUND (1/5)", now starts a run even within 30 s of
+   the last one; lines without a counter are still ignored then. Reported
+   as "Sapphire didn't start the timer, Amber did"; the 30 s rule is the
+   likely cause, not proven from a log. If it happens again, look for
+   "Speedrun: ignored a crystal pickup line" in latest.log. Also check
+   that loot lines don't start a run again.
+2. **Tool farming on the timer** (`runToolTime`: off / farmed / set,
+   default off; `ToolPool`, `RunRecord.farmedMs`, `farmedIsSetTime`): the
+   first crystal starts the timer with that time on it. With "set", tools
+   farmed during the run count twice (known, not solved). A start by hand
+   adds nothing.
+3. **"Give tool" is no split any more** (still in `NAMES` for old runs).
+   Jade's average in `/nut stats` mixes old and new runs.
+4. **No double counting of tools farmed during a run** (`toolsInRun`, seen
+   from pickups while the timer runs).
+5. **Bal timer on a kill you only see** (`BalWatch.goneInView`,
+   `shrinking`): in Khazad-dum, within 40 blocks, in view in the last 3 s.
+   Check that the minute still fits when only the vanishing was seen.
+6. **Wheel**: lands on the best drop (`DropType.beats`) and shows that
+   drop's own price (`DropPrices.amountOf`). Drops under 1M always show
+   MAX LOSE; the owner is fine with that. Older spins in the wheel stats
+   keep the bundle's value.
+7. **Missing Pet widget message** only in the Crystal Hollows (`PetAlert`).
+8. **Screenshots to take**: the Run timer page with the "Tool farming on
+   the timer" drop-down open, a "with farming" run in Run History, and
+   the wheel reveal ("2x Precious Pearl").
+
 ## In 3.1.1, not yet checked in game
 
 1. **Sounds folder** (Look & Extras → Sounds of the whole mod, config
@@ -111,9 +128,7 @@ packs on the Jackpot wheel page, lucky roll volume with the mini-game,
    the lobby"): READY lasts 30 s after the countdown, then "unknown";
    out of sight the state line goes "unknown" once a death it saw is
    older than a respawn + 30 s. Owner said 15, 20 or 30 s; 30 picked,
-   easy to change. In 3.1.2 it also starts when `BalWatch` sees him
-   shrink or vanish in plain view (`goneInView`); check in game that the
-   minute still fits when only the vanishing was seen. Not checked on screen (HUD only shows in the Hollows).
+   easy to change. Not checked on screen (HUD only shows in the Hollows).
 
 4. **Bazaar price choice** (Run → Run settings → Bazaar prices, config
    `lootPriceMode` sellOffer/instaSell, `costPriceMode` instaBuy/buyOrder):
@@ -171,7 +186,7 @@ Other open points:
 
 2026-12-21, build 7e2f76d: RNG meter kept across restarts; the timer no
 longer starts itself after a run (Hoppity egg lines and pickups right
-after a finish are ignored); own run cost prices in Run settings with the
+after a finish are ignored; 3.1.2 loosened that, see above); own run cost prices in Run settings with the
 Goblin Egg switch and "+ egg" labels; first crystal and tool farming time
 in Run History (`runTimesWithTools`).
 
@@ -200,6 +215,7 @@ they show on screen; the HUD page holds whole-run or lobby things.
 
 ## Open questions to the owner
 
+- "Give egg": still a split. Should it go too, like "Give tool"?
 - Per-trigger sounds (a different sound per run step): owner says keep
   it on the roadmap.
 - Optional grey line on the HUD page pointing to the Bal and Terror
