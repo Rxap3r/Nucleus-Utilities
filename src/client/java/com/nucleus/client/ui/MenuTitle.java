@@ -2,19 +2,9 @@ package com.nucleus.client.ui;
 
 import com.nucleus.NucleusLog;
 
-import java.util.function.Supplier;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.components.AbstractButton;
-import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.gui.components.EditBox;
-import net.minecraft.client.gui.components.Tooltip;
-import net.minecraft.client.gui.narration.NarratedElementType;
-import net.minecraft.client.gui.narration.NarrationElementOutput;
-import net.minecraft.client.input.InputWithModifiers;
-import net.minecraft.network.chat.Component;
-import net.minecraft.world.item.ItemStack;
 import static com.nucleus.client.ui.UiKit.*;
 import static com.nucleus.client.ui.MenuBackdrop.*;
 

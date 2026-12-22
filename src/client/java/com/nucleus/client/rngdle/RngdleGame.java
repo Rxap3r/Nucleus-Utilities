@@ -3,9 +3,7 @@ package com.nucleus.client.rngdle;
 import com.nucleus.NucleusLog;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;

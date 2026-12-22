@@ -4,15 +4,9 @@ import com.nucleus.NucleusLog;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.concurrent.ThreadLocalRandom;
 import net.minecraft.client.Minecraft;
-import net.minecraft.core.component.DataComponents;
-import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.util.Mth;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import com.nucleus.NucleusMod;
 import static com.nucleus.client.jackpot.JackpotAnimation.*;
 import static com.nucleus.client.jackpot.JackpotGeometry.*;

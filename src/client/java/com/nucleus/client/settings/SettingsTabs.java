@@ -1,17 +1,12 @@
 package com.nucleus.client.settings;
 
-import com.nucleus.NucleusLog;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
-import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.input.KeyEvent;
 import net.minecraft.network.chat.Component;
-import com.mojang.blaze3d.platform.InputConstants;
 import com.nucleus.NucleusConfig;
 import com.nucleus.NucleusMod;
 import com.nucleus.client.ui.UiKit;

@@ -1,15 +1,5 @@
 package com.nucleus.client.achievements;
 
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.regex.Pattern;
-import net.minecraft.client.Minecraft;
-import net.minecraft.network.chat.Component;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.world.item.ItemStack;
-import com.nucleus.NucleusMod;
-import com.nucleus.SpeedrunStore;
 import static com.nucleus.client.achievements.AchievementScanner.*;
 import static com.nucleus.client.achievements.AchievementText.*;
 import static com.nucleus.client.achievements.Achievements.*;

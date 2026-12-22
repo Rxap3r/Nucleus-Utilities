@@ -9,7 +9,6 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
 
 import com.nucleus.NucleusLog;
-import com.nucleus.NucleusMod;
 import com.nucleus.client.hollows.HollowsDetector;
 import com.nucleus.client.hollows.PetAlert;
 

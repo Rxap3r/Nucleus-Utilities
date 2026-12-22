@@ -1,12 +1,6 @@
 package com.nucleus.client.rngdle;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
-import net.minecraft.client.Minecraft;
-import net.minecraft.network.chat.Component;
-import com.nucleus.NucleusMod;
 import static com.nucleus.client.rngdle.RngdleAnalyzer.*;
 import static com.nucleus.client.rngdle.RngdlePatterns.*;
 import static com.nucleus.client.rngdle.RngdleGame.*;

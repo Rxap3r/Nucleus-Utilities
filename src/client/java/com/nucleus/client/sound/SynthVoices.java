@@ -1,7 +1,5 @@
 package com.nucleus.client.sound;
 
-import java.util.ArrayList;
-import java.util.List;
 import static com.nucleus.client.sound.Synth.*;
 
 /**

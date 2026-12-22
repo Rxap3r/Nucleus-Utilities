@@ -10,7 +10,6 @@ import java.util.regex.Pattern;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.world.item.ItemStack;
 
 import com.nucleus.NucleusMod;
 import com.nucleus.SpeedrunStore;

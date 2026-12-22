@@ -6,18 +6,14 @@ import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
 
 import java.util.HashMap;
-import java.util.Locale;
 import java.util.Map;
 
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElement;
 
 import com.nucleus.NucleusMod;
-import com.nucleus.client.jackpot.JackpotAnimation.Coin;
-import com.nucleus.client.jackpot.JackpotAnimation.DropType;
 import com.nucleus.client.jackpot.JackpotAnimation.Stage;
 import static com.nucleus.client.jackpot.JackpotWheelFx.*;
 import static com.nucleus.client.jackpot.JackpotCelebrationFx.*;
