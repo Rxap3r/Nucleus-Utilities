@@ -82,7 +82,7 @@ public final class Scavenger {
 		// Counting also runs for coins per hour (Run History, profit HUD),
 		// even with the tracker HUD off.
 		boolean counting = NucleusMod.CONFIG.scavengerEnabled || NucleusMod.CONFIG.profitCountsToolFarming
-			|| NucleusMod.CONFIG.runTimesWithTools || NucleusMod.CONFIG.runTimerAddsFarming;
+			|| NucleusMod.CONFIG.runTimesWithTools || !"off".equals(NucleusMod.CONFIG.runToolTime);
 		wantScan = wantScan || counting;
 		boolean engaged = wantScan && counting && inMines;
 		// A run passes through the Mines to hand the tools in: that time is

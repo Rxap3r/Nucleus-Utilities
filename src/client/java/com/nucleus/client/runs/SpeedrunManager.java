@@ -109,6 +109,8 @@ public final class SpeedrunManager {
 	private static String startCrystal = null;
 	/** Tool farming time put on this run's timer at the start (0 = none). */
 	private static long farmedMs = 0L;
+	/** That time is one set's usual time, not measured before this run. */
+	private static boolean farmedIsSetTime = false;
 	/**
 	 * When you left the Crystal Hollows during a run (0 = you're there).
 	 * The run waits {@link #AWAY_MS} for you to come back before it ends.
@@ -723,10 +725,8 @@ public final class SpeedrunManager {
 				nameExpectedUntil = 0L;
 			}
 		}
-		for (String id : new String[] { "yolkar", "tool" }) {
-			if (splitHit(id, norm)) {
-				CrystalMemory.step(id);
-			}
+		if (splitHit("yolkar", norm)) {
+			CrystalMemory.step("yolkar");
 		}
 		if (state != State.RUNNING) {
 			if (!NucleusMod.CONFIG.speedrunEnabled) {
@@ -821,7 +821,6 @@ public final class SpeedrunManager {
 		return switch (id) {
 			case "yolkar" -> ChatLines.isNpc(norm) && norm.contains("yolkar")
 				&& (norm.contains("well done") || norm.contains("covering you in my foul stench"));
-			case "tool" -> norm.contains("you have returned the scavenged");
 			case "amber", "sapphire", "jade", "amethyst", "topaz" ->
 				!norm.contains("[npc]") && norm.contains(id + " crystal");
 			default -> false;
@@ -862,8 +861,13 @@ public final class SpeedrunManager {
 		unnamedStartUntil = !byHand && crystal == null ? System.currentTimeMillis() + 4000L : 0L;
 		finishedIncomplete = null;
 		// Before the state changes: from then on farming counts as run time.
-		farmedMs = !byHand && NucleusMod.CONFIG.runTimerAddsFarming
-			? com.nucleus.client.divan.Scavenger.takeFarmingForRun() : 0L;
+		String toolTime = byHand ? "off" : NucleusMod.CONFIG.runToolTime;
+		farmedIsSetTime = "set".equals(toolTime);
+		farmedMs = switch (toolTime) {
+			case "farmed" -> com.nucleus.client.divan.Scavenger.takeFarmingForRun();
+			case "set" -> RunProfit.toolSetMs();
+			default -> 0L;
+		};
 		compareSplits = new java.util.HashMap<>(NucleusMod.SPEEDRUN.bestRunSplits);
 		SpeedrunStore.RunRecord farmBest = farmedMs > 0L ? NucleusMod.SPEEDRUN.bestWithFarming() : null;
 		if (farmBest != null) {
@@ -894,7 +898,10 @@ public final class SpeedrunManager {
 				+ (crystal == null ? "First crystal found" : "First crystal: §f" + NucleusMod.SPEEDRUN.displayName(crystal))
 				+ " §8(" + runOrder.size() + " splits to go)"));
 			if (farmedMs > 0L) {
-				ModChat.chat(client, Component.literal("§8Tool farming added to the timer: §7+" + SpeedrunStore.fmt(farmedMs)));
+				ModChat.chat(client, Component.literal("§8Tool farming added to the timer: §7+" + SpeedrunStore.fmt(farmedMs)
+					+ (farmedIsSetTime ? " §8(your time per tool set)" : " §8(just farmed)")));
+			} else if (farmedIsSetTime) {
+				ModChat.chat(client, Component.literal("§8No tool farming added: type your time per tool set in the Mines of Divan settings."));
 			}
 			java.util.List<String> skipped = new ArrayList<>(already);
 			skipped.retainAll(NucleusMod.SPEEDRUN.runSnapshot());
@@ -971,6 +978,7 @@ public final class SpeedrunManager {
 		record.totalMs = total;
 		record.startCrystal = startCrystal;
 		record.farmedMs = farmedMs;
+		record.farmedIsSetTime = farmedMs > 0L && farmedIsSetTime;
 		record.toolsInRun = com.nucleus.client.divan.Scavenger.takeRunTools();
 		record.toolSetMs = record.preparedMs(RunProfit.toolSetMs());
 		record.ids = new ArrayList<>(runOrder);
@@ -1029,7 +1037,7 @@ public final class SpeedrunManager {
 				+ " §8(+" + SpeedrunStore.fmt(record.toolSetMs)
 				+ (record.toolsInRun > 0 ? " for tools farmed before)" : " for one tool set)")));
 		}
-		if (record.toolsInRun > 0 && (NucleusMod.CONFIG.runTimesWithTools || NucleusMod.CONFIG.profitCountsToolFarming)) {
+		if (record.toolsInRun > 0 && !record.farmedIsSetTime && (NucleusMod.CONFIG.runTimesWithTools || NucleusMod.CONFIG.profitCountsToolFarming)) {
 			ModChat.chat(client, Component.literal("§8Tools farmed during runs: §7" + record.toolsInRun + " of "
 				+ SpeedrunStore.TOOLS_PER_SET + " §8(already in the run time, not added again)"));
 		}

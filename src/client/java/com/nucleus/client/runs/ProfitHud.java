@@ -97,7 +97,8 @@ public final class ProfitHud implements HudElement {
 			runs++;
 			toolsInRuns += r.toolsInRun;
 			if (r.totalMs > 0) {
-				firstStart = r.finishedAt - r.totalMs;
+				// A set time on the timer isn't time that passed here.
+				firstStart = r.finishedAt - r.totalMs + (r.farmedIsSetTime ? r.farmedMs : 0L);
 			}
 			if (r.loot != null && !r.loot.isEmpty()) {
 				long value = RunProfit.lootValue(r);

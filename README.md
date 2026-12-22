@@ -45,8 +45,8 @@ that drop.
   own RNG meter HUD and in `/nut rng`. Coins
   per hour also count the time to farm each run's set of Scavenged tools
   (measured, or your own time); tools farmed during a run aren't added
-  again, since that time is already in the run. With "I farm tools during
-  the run" on, the timer starts with the time you spent farming them.
+  again, since that time is already in the run. "Tool farming on the
+  timer" can start each run with the time you just farmed or your set time.
   A **run goal** HUD ("7 / 10 runs" with a bar) tracks a daily target.
 - **Run checklist and guide** (press `J`, or `/nut checklist` and
   `/nut guide`): a live checklist of what a run needs from your inventory

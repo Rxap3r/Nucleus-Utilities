@@ -21,9 +21,10 @@ state changes, so it never misleads.
   stays `theguy`), and the missing Pet widget message limited to the
   Crystal Hollows (`PetAlert`, not yet seen in game), and tools farmed
   during a run no longer added on top of its time (`toolsInRun`, detected
-  from pickups while the timer runs; not yet seen in game). New switch
-  "I farm tools during the run" (`runTimerAddsFarming`, `ToolPool`): the
-  first crystal starts the timer with this run's farming time on it. Its
+  from pickups while the timer runs; not yet seen in game). New choice
+  "Tool farming on the timer" (`runToolTime`: off / farmed / set,
+  `ToolPool`): the first crystal starts the timer with that time on it.
+  "Give tool" is no split any more (kept in `NAMES` for old runs). Its
   settings row and Run History rows still need a look on a screenshot. The
   wheel reveal now counts only its own drop (`DropPrices.amountOf`), so
   drops under 1M always show MAX LOSE (the owner is fine with that). Pickup

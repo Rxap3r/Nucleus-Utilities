@@ -51,9 +51,10 @@ public class SpeedrunStore {
 		.resolve("speedrun.json");
 
 	public static final List<String> DEFAULT_ORDER = List.of(
-		"yolkar", "amber", "sapphire", "tool", "jade", "amethyst", "topaz"
+		"yolkar", "amber", "sapphire", "jade", "amethyst", "topaz"
 	);
 
+	/** Split names. "tool" is no split any more, but older runs in Run History still list it. */
 	public static final Map<String, String> NAMES = Map.of(
 		"yolkar", "Give egg",
 		"amber", "Amber Crystal",
@@ -243,13 +244,18 @@ public class SpeedrunStore {
 		public int toolsInRun = 0;
 
 		/**
-		 * Tool farming time put on the timer when the run started ("I farm
-		 * tools during the run"). Part of {@link #totalMs}; 0 = none.
+		 * Tool farming time put on the timer when the run started ("Tool
+		 * farming on the timer"). Part of {@link #totalMs}; 0 = none.
 		 */
 		public long farmedMs = 0;
+		/** {@link #farmedMs} is one set's usual time, not time measured right before this run. */
+		public boolean farmedIsSetTime = false;
 
 		/** The part of one set's farming time that was spent before the run; -1 = none. */
 		public long preparedMs(long setMs) {
+			if (farmedIsSetTime && farmedMs > 0L) {
+				return -1L; // the whole set is on the timer already
+			}
 			int prepared = TOOLS_PER_SET - Math.max(0, Math.min(TOOLS_PER_SET, toolsInRun));
 			long ms = setMs * prepared / TOOLS_PER_SET;
 			return ms > 0L ? ms : -1L;
@@ -336,12 +342,13 @@ public class SpeedrunStore {
 				NucleusLog.ignored(ex);
 			}
 			if (loaded.order != null && !loaded.order.isEmpty()) {
-				// Keep known ids in saved order; insert ids that are new
-				// since the save (e.g. "tool") at their default position:
-				// right after their nearest preceding default neighbor.
+				// Keep known ids in saved order (dropping old splits like
+				// "tool"); insert ids that are new since the save at their
+				// default position: right after their nearest preceding
+				// default neighbor.
 				List<String> clean = new ArrayList<>();
 				for (String id : loaded.order) {
-					if (NAMES.containsKey(id) && !clean.contains(id)) {
+					if (DEFAULT_ORDER.contains(id) && !clean.contains(id)) {
 						clean.add(id);
 					}
 				}

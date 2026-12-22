@@ -133,6 +133,14 @@ class SpeedrunStoreTest {
 	}
 
 	@Test
+	void aSetTimeOnTheTimerIsNotAddedAgain() {
+		SpeedrunStore.RunRecord r = run(540_000L, 1, false);
+		r.farmedMs = 240_000L;
+		r.farmedIsSetTime = true;
+		assertEquals(-1L, r.preparedMs(240_000L));
+	}
+
+	@Test
 	void runsWithFarmingHaveTheirOwnBest() {
 		SpeedrunStore s = new SpeedrunStore();
 		assertEquals(null, s.bestWithFarming());

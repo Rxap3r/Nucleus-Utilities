@@ -39,17 +39,21 @@
   from one run count for the next. The finish line says how many of the
   four were farmed during runs. Runs from before this version keep the
   full set.
-- **I farm tools during the run** (new, off by default, Run → Run timer,
-  under "Add tool farming to run times"): for runs where you farm the
-  tools yourself, like Jade first. The timer still starts at the first
-  crystal, but begins with the time you really spent farming this run's
-  tools. Runs like that are marked "with farming" in Run History, list the
+- **"Give tool" is no longer a split.** Handing in the Scavenged tools
+  isn't timed any more, only getting the Jade Crystal is. The timer could
+  sit on "Give tool" at the start of a run. Older runs still list it, and
+  Jade's average in `/nut stats` mixes old and new runs.
+- **Tool farming on the timer** (new, Run → Run timer; nothing is added by
+  default): the timer starts at the first crystal with your tool farming
+  time already on it. Choose "Time I just farmed" (measured right before
+  the run) or "My time per tool set" (from the Mines of Divan settings).
+  Runs like that are marked "with farming" in Run History, list the
   farming time, and have their own best time.
 
 ### Code
 - `ToolPool` tracks farmed tools and time until a run uses them (tested);
-  `RunRecord.farmedMs` is the part put on the timer, config
-  `runTimerAddsFarming`.
+  `RunRecord.farmedMs` is the part put on the timer, `farmedIsSetTime`
+  says it was the set time. Config `runToolTime` (version 4).
 - `RunRecord.toolsInRun` (0 to 4) and `preparedMs`; `Scavenger.takeRunTools`
   hands a finished run its tools; `RunProfit.toolMsPerRun(runs)` scales the
   set time by the share farmed beforehand.

@@ -152,7 +152,7 @@ public final class RunProfit {
 		}
 		int inRuns = 0;
 		for (SpeedrunStore.RunRecord r : runs) {
-			inRuns += r.toolsInRun;
+			inRuns += r.farmedIsSetTime ? TOOLS_PER_SET : r.toolsInRun;
 		}
 		return preparedMs(toolSetMs(), runs.size(), inRuns);
 	}

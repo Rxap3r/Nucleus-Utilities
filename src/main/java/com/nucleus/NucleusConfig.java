@@ -119,10 +119,13 @@ public class NucleusConfig {
 	/** Take King Yolkar's Goblin Egg off each run's profit (off: you get it yourself). */
 	public boolean costGoblinEgg = false;
 	/**
-	 * Tools are farmed as part of the run: when the first crystal starts the
-	 * timer, the time spent farming this run's tools is put on it.
+	 * Tool farming time put on the run timer when the first crystal starts
+	 * it: "off" (none), "farmed" (the time just spent on this run's tools)
+	 * or "set" (one set's time: your own, else the measured average).
 	 */
-	public boolean runTimerAddsFarming = false;
+	public String runToolTime = "off";
+	/** The on/off switch runToolTime replaced (test builds only); read from old files, never written. */
+	public Boolean runTimerAddsFarming;
 	/** Run History and the finish line show run times with the tool farming before the run added. */
 	public boolean runTimesWithTools = false;
 	/** Which Minecraft sound that is (its id). */
@@ -380,7 +383,7 @@ public class NucleusConfig {
 	public Boolean ruleSafeDefaultsApplied;
 
 	/** The schema version this build writes; see {@link #migrate()}. */
-	public static final int CONFIG_VERSION = 3;
+	public static final int CONFIG_VERSION = 4;
 	/** Version of the loaded file. Files from before versioning read as 0. */
 	public int configVersion = 0;
 
@@ -438,6 +441,11 @@ public class NucleusConfig {
 			// 3.0.0: the holiday effects switch became a mode; off stays off.
 			seasonMode = "off";
 		}
+		if (configVersion < 4 && Boolean.TRUE.equals(runTimerAddsFarming)) {
+			// 3.1.2: the "I farm tools during the run" switch became a choice.
+			runToolTime = "farmed";
+		}
+		runTimerAddsFarming = null;
 		terrorStacksScaleBumped = null;
 		ruleSafeDefaultsApplied = null;
 		seasonalEffects = null;
@@ -465,6 +473,9 @@ public class NucleusConfig {
 		}
 		if (runLeaveRule < 0 || runLeaveRule > 2) {
 			runLeaveRule = d.runLeaveRule;
+		}
+		if (!"farmed".equals(runToolTime) && !"set".equals(runToolTime)) {
+			runToolTime = d.runToolTime;
 		}
 		if (seasonMode == null || seasonMode.isBlank()) {
 			seasonMode = d.seasonMode;

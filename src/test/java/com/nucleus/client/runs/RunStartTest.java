@@ -54,7 +54,9 @@ class RunStartTest {
 		assertTrue(SpeedrunManager.splitHit("yolkar", "[npc] king yolkar: well done, you have proven yourself."));
 		// Only the NPC himself: a copy in chat doesn't count.
 		assertFalse(SpeedrunManager.splitHit("yolkar", "king yolkar: well done"));
-		assertTrue(SpeedrunManager.splitHit("tool", "you have returned the scavenged electron transmitter to the keeper!"));
+		// Handing in tools is no split: only the crystal counts.
+		assertFalse(SpeedrunManager.splitHit("jade", "you have returned the scavenged electron transmitter to the keeper!"));
+		assertFalse(com.nucleus.SpeedrunStore.DEFAULT_ORDER.contains("tool"));
 		assertTrue(SpeedrunManager.splitHit("sapphire", "you found the sapphire crystal!"));
 		assertFalse(SpeedrunManager.splitHit("amber", "[npc] king yolkar: she is stealing her amber crystal!"));
 		assertFalse(SpeedrunManager.splitHit("place", "you placed the jade crystal!"));

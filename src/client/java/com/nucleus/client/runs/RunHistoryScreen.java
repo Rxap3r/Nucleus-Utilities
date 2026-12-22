@@ -306,7 +306,8 @@ public class RunHistoryScreen extends Screen {
 		return switch (runNote(r)) {
 			case "incomplete" -> "Incomplete: no splits were seen or the time is impossible. Not a record.";
 			case "old timer" -> "Old timer: it started at the warp spot, so it isn't a record now.";
-			case "with farming" -> "The time includes " + SpeedrunStore.fmt(r.farmedMs) + " of tool farming before the first crystal.";
+			case "with farming" -> "The time includes " + SpeedrunStore.fmt(r.farmedMs) + (r.farmedIsSetTime ? " for one tool set (your set time)."
+				: " of tool farming before the first crystal.");
 			case "by hand" -> "The timer was started by hand.";
 			default -> "";
 		};

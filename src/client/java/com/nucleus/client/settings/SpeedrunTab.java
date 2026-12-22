@@ -34,7 +34,7 @@ public abstract class SpeedrunTab extends SettingsTabs {
 				}
 				NucleusMod.CONFIG.save();
 			}).build();
-		tip(timerBox, "Times every Nucleus run from your first crystal\npickup to the 5th placement, with a split per step\n(egg, crystals, tools...). Switch splits on or off\nbelow; the final \"Place\" split always stays on.");
+		tip(timerBox, "Times every Nucleus run from your first crystal\npickup to the 5th placement, with a split per step\n(egg and crystals). Switch splits on or off\nbelow; the final \"Place\" split always stays on.");
 		addRenderableWidget(timerBox);
 		y += rowH;
 
@@ -68,15 +68,15 @@ public abstract class SpeedrunTab extends SettingsTabs {
 		addRenderableWidget(withToolsBox);
 		y += rowH;
 
-		UiKit.NToggle farmInRunBox = UiKit.NToggle.builder(Component.literal("I farm tools during the run"), this.font)
-			.pos(cx - 150, y).selected(NucleusMod.CONFIG.runTimerAddsFarming)
-			.onValueChange((box, val) -> {
-				NucleusMod.CONFIG.runTimerAddsFarming = val;
-				NucleusMod.CONFIG.save();
-			}).build();
-		tip(farmInRunBox, "For runs where you farm the Scavenged tools\nyourself instead of preparing them. The timer\nstill starts at your first crystal, but begins\nwith the time you just spent farming this run's\ntools (Jade first: the whole set). These runs\nare marked in Run History and get their own\nbest time.");
-		addRenderableWidget(farmInRunBox);
+		dropdownButton(cx - 150, y, 300, "runToolTime", toolTimeLabel(), "Handing in the Scavenged tools is no split: only\nthe Jade Crystal counts. Here you choose which\ntool farming time goes on the timer when your\nfirst crystal starts it. Runs with that time are\nmarked in Run History and get their own best time.");
 		y += rowH;
+		y = dropdownList(cx, y, "runToolTime", java.util.List.of(
+			new Choice("off", Component.literal("Don't add any"), "The timer starts at 0:00."),
+			new Choice("farmed", Component.literal("Time I just farmed"),
+				"The time you really spent farming this run's\ntools right before it (Jade first: the whole set)."),
+			new Choice("set", Component.literal("My time per tool set"),
+				"For tools farmed ahead: every run starts with the\nTime per tool set from the Mines of Divan settings\n(empty there: your measured average).")),
+			NucleusMod.CONFIG.runToolTime, v -> NucleusMod.CONFIG.runToolTime = v);
 
 		for (String id : new java.util.ArrayList<>(NucleusMod.SPEEDRUN.order)) {
 			y = addSplitRow(cx, y, id, true, true);
@@ -131,6 +131,14 @@ public abstract class SpeedrunTab extends SettingsTabs {
 		y += rowH;
 
 		return y;
+	}
+
+	static Component toolTimeLabel() {
+		return Component.literal("Tool farming on the timer: " + switch (NucleusMod.CONFIG.runToolTime) {
+			case "farmed" -> "just farmed";
+			case "set" -> "time per tool set";
+			default -> "none";
+		});
 	}
 
 	static Component leaveLabel() {

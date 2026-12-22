@@ -69,6 +69,17 @@ class NucleusConfigTest {
 	}
 
 	@Test
+	void toolFarmingSwitchBecameAChoice() {
+		NucleusConfig on = migrated("{\"configVersion\": 3, \"runTimerAddsFarming\": true}");
+		assertEquals("farmed", on.runToolTime);
+		assertNull(on.runTimerAddsFarming);
+		assertEquals("off", migrated("{\"configVersion\": 3, \"runTimerAddsFarming\": false}").runToolTime);
+		NucleusConfig bad = new Gson().fromJson("{\"runToolTime\": \"x\"}", NucleusConfig.class);
+		bad.sanitize();
+		assertEquals("off", bad.runToolTime);
+	}
+
+	@Test
 	void oldFileHasNoStepSoundsAndANewOneCopiesTheRunSound() {
 		NucleusConfig c = new Gson().fromJson("{\"objectiveSoundId\": \"minecraft:a.b\","
 			+ " \"objectiveSoundVolume\": 120}", NucleusConfig.class);
