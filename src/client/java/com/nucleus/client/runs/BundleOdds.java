@@ -32,8 +32,6 @@ public final class BundleOdds {
 	public static final int TOTAL_WEIGHT = 307_212;
 	/** Chance per roll that it's replaced by a Jade Dye. */
 	public static final double JADE_DYE_PER_ROLL = 0.00001;
-	/** Rolls per bundle without any perks (14 + 0..6). */
-	public static final double BASE_ROLLS = 17.0;
 	/** Bundles needed before the measured roll count is used. */
 	public static final int MIN_BUNDLES_TO_MEASURE = 20;
 	/** Used until enough bundles were seen: Miner's Blessing, High Roller and a level 100 Mole. */
@@ -176,11 +174,6 @@ public final class BundleOdds {
 	/** True if this item gets a luck row (its rolls can be counted). */
 	public static boolean countable(String id) {
 		return COUNTABLE.containsKey(id);
-	}
-
-	/** Every item with a luck row, in table order (rarest first). */
-	public static List<String> countableIds() {
-		return new ArrayList<>(COUNTABLE.keySet());
 	}
 
 	/** Chance that one roll is this item (all its table entries together). */

@@ -77,16 +77,6 @@ public final class JackpotPreview {
 		};
 	}
 
-	/** Next picker id after the given one (wraps around). */
-	public static String nextPreview(String id) {
-		for (int i = 0; i < PREVIEW_OPTIONS.length; i++) {
-			if (PREVIEW_OPTIONS[i].equals(id)) {
-				return PREVIEW_OPTIONS[(i + 1) % PREVIEW_OPTIONS.length];
-			}
-		}
-		return PREVIEW_OPTIONS[0];
-	}
-
 	/** Test button entry: fixed drop for a chosen id, gamble for random. */
 	public static DropType startPreview(String id) {
 		synchronized (JackpotAnimation.class) {

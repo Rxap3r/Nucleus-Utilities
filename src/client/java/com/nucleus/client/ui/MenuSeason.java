@@ -205,20 +205,6 @@ public final class MenuSeason {
 		return null;
 	}
 
-	public static String nextMode(String m) {
-		java.util.List<String> order = new java.util.ArrayList<>();
-		order.add("real");
-		order.add("skyblock");
-		for (Season s : Season.values()) {
-			if (s != Season.NONE) {
-				order.add(s.name());
-			}
-		}
-		order.add("off");
-		int i = order.indexOf(m);
-		return order.get((i + 1) % order.size());
-	}
-
 	// SkyBlock calendar: year 1 began 2019-06-11 17:55 UTC; a day is 20 minutes,
 	// a month 31 days, a year 12 months (Early Spring ... Late Winter).
 	static final long SB_EPOCH_S = 1560275700L;

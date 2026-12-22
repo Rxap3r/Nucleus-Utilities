@@ -89,7 +89,6 @@ public final class FlapperPhysics {
 	private static double lastTheta = Double.NaN;
 	private static long lastStepAt = 0L;
 	private static int contactPeg = -1;
-	private static double contactA = 0.0;
 
 	/**
 	 * Recomputes the geometry for a GUI size with the exact layout
@@ -426,7 +425,6 @@ public final class FlapperPhysics {
 				double a = ((PEG_ANG[i] + theta) % 360.0 + 540.0) % 360.0 - 180.0;
 				if (Math.abs(a) <= NEAR_DEG && overlap(phi - Math.copySign(0.004, phi), i, a) != 0) {
 					contactPeg = i;
-					contactA = a;
 				}
 			}
 		}
@@ -506,7 +504,6 @@ public final class FlapperPhysics {
 				phi += vel * h;
 			}
 			int touching = -1;
-			double touchA = 0.0;
 			for (int i = 0; i < PEGS; i++) {
 				double a = ((PEG_ANG[i] + th) % 360.0 + 540.0) % 360.0 - 180.0;
 				if (Math.abs(a) > NEAR_DEG) {
@@ -515,7 +512,6 @@ public final class FlapperPhysics {
 				double before = phi;
 				if (resolve(i, a)) {
 					touching = i;
-					touchA = a;
 					// One-sided contact: the peg kills any velocity into it,
 					// motion away from it (the spring following a backing
 					// peg, or the flap flung ahead) stays free.
@@ -533,13 +529,11 @@ public final class FlapperPhysics {
 					double a = ((PEG_ANG[i] + th) % 360.0 + 540.0) % 360.0 - 180.0;
 					if (Math.abs(a) <= NEAR_DEG && overlap(probe, i, a) != 0) {
 						touching = i;
-						touchA = a;
 					}
 				}
 			}
 			if (touching >= 0) {
 				contactPeg = touching;
-				contactA = touchA;
 			} else if (contactPeg >= 0) {
 				// Lost the peg. Only a peg that has slid past the tip with the
 				// flap really bent is the click; a peg backing away (or the

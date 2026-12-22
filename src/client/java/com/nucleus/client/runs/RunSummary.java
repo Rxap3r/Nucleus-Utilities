@@ -72,9 +72,4 @@ public final class RunSummary {
 		}
 		return new Period(from, runs, priced, profit, timed == 0 ? -1 : time / timed);
 	}
-
-	/** The day a run finished on, in {@code zone}. */
-	static LocalDate dayOf(long at, ZoneId zone) {
-		return Instant.ofEpochMilli(at).atZone(zone).toLocalDate();
-	}
 }

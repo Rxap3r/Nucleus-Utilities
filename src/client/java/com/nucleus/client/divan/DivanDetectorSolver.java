@@ -461,11 +461,6 @@ public final class DivanDetectorSolver {
 		return v * v;
 	}
 
-	/** Candidate spots for the current anchor (empty until it is found). */
-	public static List<BlockPos> candidates() {
-		return CANDIDATES;
-	}
-
 	/** Candidate nearest to the feet within {@code maxSq}, or null. */
 	public static BlockPos nearestCandidate(Vec3 feet, double maxSq) {
 		BlockPos best = null;

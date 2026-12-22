@@ -30,13 +30,4 @@ class MenuSeasonTest {
 		assertEquals(Season.CHRISTMAS, MenuSeason.bySkyBlockDate(at(400, 11, 25)));
 		assertEquals(Season.NEW_YEAR, MenuSeason.bySkyBlockDate(at(400, 11, 30)));
 	}
-
-	@Test
-	void buttonCyclesThroughEveryMode() {
-		assertEquals("skyblock", MenuSeason.nextMode("real"));
-		assertEquals("WINTER", MenuSeason.nextMode("skyblock"));
-		assertEquals("off", MenuSeason.nextMode("HALLOWEEN"));
-		assertEquals("real", MenuSeason.nextMode("off"));
-		assertEquals("real", MenuSeason.nextMode("junk"));
-	}
 }

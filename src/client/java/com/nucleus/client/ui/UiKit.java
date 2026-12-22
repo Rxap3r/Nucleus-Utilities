@@ -308,11 +308,6 @@ public final class UiKit {
 			return selected;
 		}
 
-		/** Sets the switch from code (no change callback). */
-		public void setSelected(boolean value) {
-			selected = value;
-		}
-
 		@Override
 		public void onPress(InputWithModifiers input) {
 			selected = !selected;

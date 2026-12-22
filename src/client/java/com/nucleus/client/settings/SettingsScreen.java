@@ -347,7 +347,6 @@ public class SettingsScreen extends SoundsTab {
 		oddsFlawlessBox = null;
 		oddsPearlBox = null;
 		soundIdBox = null;
-		customPathBox = null;
 		catBalY = -1;
 		catGamblingY = -1;
 		catCrystalsY = -1;
@@ -362,9 +361,6 @@ public class SettingsScreen extends SoundsTab {
 		subLabels.clear();
 		boxLabels.clear();
 		themeSwatches.clear();
-		color1Button = null;
-		color2Button = null;
-		color3Button = null;
 		moreBaseY.clear();
 		tips.clear();
 

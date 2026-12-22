@@ -65,7 +65,6 @@ public abstract class SettingsTabs extends AchievementsTab {
 	}
 
 	final java.util.List<BoxLabel> boxLabels = new java.util.ArrayList<>();
-	EditBox customPathBox;
 	EditBox oddsFlawlessBox;
 	EditBox oddsFragmentBox;
 	EditBox oddsJaderaldBox;
@@ -174,12 +173,6 @@ public abstract class SettingsTabs extends AchievementsTab {
 				NucleusMod.CONFIG.objectiveSoundId = id;
 			}
 		}
-		if (customPathBox != null) {
-			String path = customPathBox.getValue().trim();
-			if (path.length() <= 260) {
-				NucleusMod.CONFIG.customSoundPath = path;
-			}
-		}
 		NucleusMod.CONFIG.save();
 		Minecraft.getInstance().gui.setScreen(null);
 	}
@@ -259,33 +252,6 @@ public abstract class SettingsTabs extends AchievementsTab {
 
 		addDoneRow(cx, this.height - 40);
 		applyMoreScroll();
-	}
-
-	static int nextColor(int current) {
-		for (int i = 0; i < PALETTE.length; i++) {
-			if (PALETTE[i] == current) {
-				return PALETTE[(i + 1) % PALETTE.length];
-			}
-		}
-		return PALETTE[0];
-	}
-
-	void refreshColorButtons() {
-		if (color1Button != null) {
-			color1Button.setMessage(colorButtonLabel(1, NucleusMod.CONFIG.waypoint1Color));
-		}
-		if (color2Button != null) {
-			color2Button.setMessage(colorButtonLabel(2, NucleusMod.CONFIG.waypoint2Color));
-		}
-		if (color3Button != null) {
-			color3Button.setMessage(colorButtonLabel(3, NucleusMod.CONFIG.waypoint3Color));
-		}
-		if (customColorButton != null) {
-			customColorButton.setMessage(customColorLabel(NucleusMod.CONFIG.customWaypointColor));
-		}
-		if (divanChestColorButton != null) {
-			divanChestColorButton.setMessage(divanChestColorLabel(NucleusMod.CONFIG.divanChestColor));
-		}
 	}
 
 	static String colorName(int argb) {

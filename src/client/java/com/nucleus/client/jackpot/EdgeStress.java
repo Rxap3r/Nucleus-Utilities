@@ -274,7 +274,6 @@ public final class EdgeStress {
 		private double grainAcc = 0.0;
 		private double grainT = 1.0;
 		private double grainFc = 1200.0;
-		private double lastT = -1.0;
 
 		Bed(EdgeFinale p, double start, long seed) {
 			this.p = p;
@@ -384,7 +383,6 @@ public final class EdgeStress {
 				}
 			}
 			grainT += dt;
-			lastT = t;
 
 			return (drone + shep + whine + hiss + str + creak + breath) * gate;
 		}

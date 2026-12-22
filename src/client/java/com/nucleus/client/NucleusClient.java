@@ -237,7 +237,6 @@ public class NucleusClient implements ClientModInitializer {
 		SpeedrunManager.onLeave();
 		Scavenger.onLeave();
 		PetAlert.resetLobby();
-		CrystalTracker.reset();
 		NpcMarkers.clear();
 		NpcTradeWatch.reset();
 		DyeCelebration.reset();
