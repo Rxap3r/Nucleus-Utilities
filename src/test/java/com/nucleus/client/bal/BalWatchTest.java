@@ -40,6 +40,26 @@ class BalWatchTest {
 	}
 
 	@Test
+	void onlyADeathInPlainViewStartsTheTimer() {
+		assertTrue(BalWatch.goneInView(true, 20.0, 0L));
+		assertTrue(BalWatch.goneInView(true, 20.0, 2_000L));
+		// Never in view, or not for a while: he was behind a wall.
+		assertFalse(BalWatch.goneInView(true, 20.0, T));
+		assertFalse(BalWatch.goneInView(true, 20.0, 3_000L));
+		// Outside Khazad-dum, or so far off that he may just have unloaded.
+		assertFalse(BalWatch.goneInView(false, 20.0, 0L));
+		assertFalse(BalWatch.goneInView(true, 60.0, 0L));
+	}
+
+	@Test
+	void shrinkingFromABigSizeIsDying() {
+		assertTrue(BalWatch.shrinking(27, 29));
+		assertTrue(BalWatch.shrinking(18, 23));
+		assertFalse(BalWatch.shrinking(29, 29));
+		assertFalse(BalWatch.shrinking(7, 11));
+	}
+
+	@Test
 	void inTheAreaWhatYouSeeWins() {
 		assertEquals(BalState.SPAWNED, BalWatch.decide(T, false, false, true, true, true, 0L, 0L, 0L, T));
 		assertEquals(BalState.SPAWNING, BalWatch.decide(T, false, false, true, false, true, 0L, 0L, 0L, T));

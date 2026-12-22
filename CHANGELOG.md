@@ -11,6 +11,9 @@
   Fragment could hide a Quick Claw. The order is Jade Dye, Divan's Alloy,
   Quick Claw, Precious Pearl, Jaderald, Flawless Gemstone, Gemstone
   Mixture, Divan Fragment.
+- **The Bal timer also starts when someone else kills Bal.** If you're in
+  Khazad-dûm and see him die or vanish, the countdown starts even without
+  the kill message in your chat. He has to be in view, within 40 blocks.
 - **The wheel's coin total says what it counts.** It's the whole loot
   bundle, but it only said "COINS" under the drop's name, so it looked like
   that drop's price. It now says "COINS IN THE WHOLE BUNDLE", with the

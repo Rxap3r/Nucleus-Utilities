@@ -609,7 +609,7 @@ public abstract class FeaturesTab extends WaypointsTab {
 				NucleusMod.CONFIG.balTimerEnabled = val;
 				NucleusMod.CONFIG.save();
 			}).build();
-		tip(balTimerBox, "Countdown until Bal can spawn again (a minute\nafter a kill you see). READY for 30 s after,\nthen unknown: someone else may have killed him.");
+		tip(balTimerBox, "Countdown until Bal can spawn again (a minute\nafter a kill). Also starts when you see him die\nor vanish in Khazad-dum, whoever killed him.\nREADY for 30 s after, then unknown: someone\nelse may have killed him.");
 		addRenderableWidget(balTimerBox);
 		UiKit.NToggle balDetectorBox = UiKit.NToggle.builder(Component.literal("Bal state"), this.font)
 			.pos(cx + 5, y).selected(NucleusMod.CONFIG.balDetectorEnabled)

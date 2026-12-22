@@ -9,7 +9,8 @@ import com.nucleus.client.runs.ObjectiveSounds;
 
 /**
  * 1-minute Bal respawn timer for the Crystal Hollows.
- * Starts when the Bal kill chat message is seen, ticks on the client tick,
+ * Starts when the Bal kill chat message is seen, or when {@link BalWatch}
+ * sees him die or vanish (someone else's kill), ticks on the client tick,
  * announces when the cooldown ends. Display is gated to Crystal Hollows;
  * the countdown itself runs anywhere once started. Positioning is done
  * in the Bal timer move screen (menu mode, mouse visible).

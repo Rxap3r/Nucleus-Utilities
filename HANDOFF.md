@@ -107,7 +107,9 @@ packs on the Jackpot wheel page, lucky roll volume with the mini-game,
    the lobby"): READY lasts 30 s after the countdown, then "unknown";
    out of sight the state line goes "unknown" once a death it saw is
    older than a respawn + 30 s. Owner said 15, 20 or 30 s; 30 picked,
-   easy to change. Not checked on screen (HUD only shows in the Hollows).
+   easy to change. In 3.1.2 it also starts when `BalWatch` sees him
+   shrink or vanish in plain view (`goneInView`); check in game that the
+   minute still fits when only the vanishing was seen. Not checked on screen (HUD only shows in the Hollows).
 
 4. **Bazaar price choice** (Run → Run settings → Bazaar prices, config
    `lootPriceMode` sellOffer/instaSell, `costPriceMode` instaBuy/buyOrder):

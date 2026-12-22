@@ -234,8 +234,8 @@ Crystal line. When someone else kills Bal and you don't get those lines,
 it doesn't know he's respawning, so it's only right when you're alone in
 the lobby. Options to look at:
 
-- [ ] Also start the countdown when the Bal detector (`BalWatch`) sees
-  him die or vanish nearby, whoever killed him.
+- [x] Also start the countdown when the Bal detector (`BalWatch`) sees
+  him die or vanish nearby, whoever killed him (only in plain view).
 - [x] Show "unknown" instead of a wrong time when the mod couldn't see
   the kill (READY lasts 30 s after the countdown, then unknown).
 - [ ] Or drop the countdown and lean on the Bal state line (spawning,

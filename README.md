@@ -62,7 +62,7 @@ the whole bundle.
   survives a warp out if you're back within a minute (setting).
 - **Temple waypoints** (hotkey) for the jungle etherwarp and cheese, and
   custom waypoints per lobby that come back when you rejoin.
-- **Bal timer**: counts down to Bal's respawn after a kill you see, then shows READY for 30 seconds and "unknown" after that, since someone else may have killed him.
+- **Bal timer**: counts down to Bal's respawn after a kill, yours or one you see happen in Khazad-dûm, then shows READY for 30 seconds and "unknown" after that, since someone else may have killed him.
 - **Lobby day** display ("Day 17 / 35": lobbies lock on day 19 and shut
   down by day 35) that also says when the lobby is old, already visited,
   locked or closing, plus a warning on joining such a lobby.
