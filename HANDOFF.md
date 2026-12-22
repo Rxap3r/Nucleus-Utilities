@@ -21,7 +21,10 @@ state changes, so it never misleads.
   stays `theguy`), and the missing Pet widget message limited to the
   Crystal Hollows (`PetAlert`, not yet seen in game), and tools farmed
   during a run no longer added on top of its time (`toolsInRun`, detected
-  from pickups while the timer runs; not yet seen in game).
+  from pickups while the timer runs; not yet seen in game). New switch
+  "I farm tools during the run" (`runTimerAddsFarming`, `ToolPool`): the
+  first crystal starts the timer with this run's farming time on it. Its
+  settings row and Run History rows still need a look on a screenshot.
 - Test builds for the owner are the CI artifact links:
   `https://github.com/Rxap3r/Nucleus-Utilities/actions/runs/<run>/artifacts/<id>`
   (get the id with

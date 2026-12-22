@@ -118,6 +118,11 @@ public class NucleusConfig {
 	public boolean hideNpcDialogue = false;
 	/** Take King Yolkar's Goblin Egg off each run's profit (off: you get it yourself). */
 	public boolean costGoblinEgg = false;
+	/**
+	 * Tools are farmed as part of the run: when the first crystal starts the
+	 * timer, the time spent farming this run's tools is put on it.
+	 */
+	public boolean runTimerAddsFarming = false;
 	/** Run History and the finish line show run times with the tool farming before the run added. */
 	public boolean runTimesWithTools = false;
 	/** Which Minecraft sound that is (its id). */

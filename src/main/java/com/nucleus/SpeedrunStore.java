@@ -242,6 +242,12 @@ public class SpeedrunStore {
 		 */
 		public int toolsInRun = 0;
 
+		/**
+		 * Tool farming time put on the timer when the run started ("I farm
+		 * tools during the run"). Part of {@link #totalMs}; 0 = none.
+		 */
+		public long farmedMs = 0;
+
 		/** The part of one set's farming time that was spent before the run; -1 = none. */
 		public long preparedMs(long setMs) {
 			int prepared = TOOLS_PER_SET - Math.max(0, Math.min(TOOLS_PER_SET, toolsInRun));
@@ -259,6 +265,17 @@ public class SpeedrunStore {
 	public static boolean countsForRecords(RunRecord r) {
 		return r != null && r.totalMs >= 0 && r.startRule >= 1 && !r.incomplete && !isTimeOnly(r);
 	}
+	/** The fastest run with tool farming on its timer, or null: those are only compared with each other. */
+	public RunRecord bestWithFarming() {
+		RunRecord best = null;
+		for (RunRecord r : runHistory) {
+			if (countsForRecords(r) && r.farmedMs > 0L && (best == null || r.totalMs < best.totalMs)) {
+				best = r;
+			}
+		}
+		return best;
+	}
+
 	/** A run whose only known detail is its time (from before full history was kept). */
 	private static RunRecord timeOnly(long totalMs) {
 		RunRecord r = new RunRecord();

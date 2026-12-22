@@ -133,6 +133,21 @@ class SpeedrunStoreTest {
 	}
 
 	@Test
+	void runsWithFarmingHaveTheirOwnBest() {
+		SpeedrunStore s = new SpeedrunStore();
+		assertEquals(null, s.bestWithFarming());
+		SpeedrunStore.RunRecord prepared = run(300_000L, 1, false);
+		SpeedrunStore.RunRecord slow = run(500_000L, 1, false);
+		slow.farmedMs = 150_000L;
+		SpeedrunStore.RunRecord fast = run(450_000L, 1, false);
+		fast.farmedMs = 120_000L;
+		SpeedrunStore.RunRecord broken = run(400_000L, 1, true);
+		broken.farmedMs = 120_000L;
+		s.runHistory.addAll(java.util.List.of(prepared, slow, fast, broken));
+		assertEquals(fast, s.bestWithFarming());
+	}
+
+	@Test
 	void oldRunsGetTodaysSetTimeOnceAndKeepIt() {
 		SpeedrunStore s = new SpeedrunStore();
 		SpeedrunStore.RunRecord old = run(300_000L, 1, false);

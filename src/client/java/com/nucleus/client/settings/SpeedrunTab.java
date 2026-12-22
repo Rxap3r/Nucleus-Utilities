@@ -68,6 +68,16 @@ public abstract class SpeedrunTab extends SettingsTabs {
 		addRenderableWidget(withToolsBox);
 		y += rowH;
 
+		UiKit.NToggle farmInRunBox = UiKit.NToggle.builder(Component.literal("I farm tools during the run"), this.font)
+			.pos(cx - 150, y).selected(NucleusMod.CONFIG.runTimerAddsFarming)
+			.onValueChange((box, val) -> {
+				NucleusMod.CONFIG.runTimerAddsFarming = val;
+				NucleusMod.CONFIG.save();
+			}).build();
+		tip(farmInRunBox, "For runs where you farm the Scavenged tools\nyourself instead of preparing them. The timer\nstill starts at your first crystal, but begins\nwith the time you just spent farming this run's\ntools (Jade first: the whole set). These runs\nare marked in Run History and get their own\nbest time.");
+		addRenderableWidget(farmInRunBox);
+		y += rowH;
+
 		for (String id : new java.util.ArrayList<>(NucleusMod.SPEEDRUN.order)) {
 			y = addSplitRow(cx, y, id, true, true);
 		}
