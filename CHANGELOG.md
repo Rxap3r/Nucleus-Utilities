@@ -1,5 +1,15 @@
 # Changelog
 
+## 3.1.2 (not released yet)
+
+### For players
+- **The README and every release page now start with what you need**:
+  Minecraft version, mod loader (Fabric), Fabric Loader, Fabric API and
+  Java. The release title names the Minecraft version too.
+
+### Code
+- The release workflow fills that table from `gradle.properties`.
+
 ## 3.1.1 (2026-12-22)
 
 ### For players

@@ -1,5 +1,18 @@
 # NUT - Nucleus Utilities
 
+| What you need | Version |
+|---|---|
+| **Minecraft** | **26.2** (Java Edition) |
+| **Mod loader** | **Fabric** (not Forge or NeoForge) |
+| **Fabric Loader** | 0.19.5 or newer |
+| **Fabric API** | a version made for 26.2 (built with 0.161.2+26.2) |
+| **Java** | 25 or newer (the Minecraft launcher ships it) |
+| **Where it runs** | only on your own game (client-side) |
+
+[Download the latest release](https://github.com/Rxap3r/Nucleus-Utilities/releases/latest)
+and take the file named `NUT-mc26.2-<version>.jar`. Steps are under
+[Install](#install).
+
 A Fabric client mod for Hypixel SkyBlock Crystal Nucleus runs. The main
 attraction is the **gambling wheel**: when your Nucleus loot bundle contains a
 rare drop, a wheel spins and reveals what you got, with the real coin value of

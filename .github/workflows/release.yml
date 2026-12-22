@@ -8,7 +8,8 @@
 #   2. GitHub -> Actions -> release -> "Run workflow" (branch: main).
 #      The workflow builds, tags main with that version (plain, no "v":
 #      3.0.0) and publishes the release with the jars and that version's
-#      CHANGELOG section as the notes.
+#      CHANGELOG section as the notes, under a table of the game, loader
+#      and Fabric API versions it needs.
 #
 # Pushing a tag (git tag 3.0.0 ; git push origin 3.0.0) still works too.
 
@@ -62,6 +63,17 @@ jobs:
         run: ./gradlew build
       - name: release notes from CHANGELOG.md
         run: |
+          # The versions table on top comes from gradle.properties, so it
+          # always matches what this jar was built for.
+          prop() { grep "^$1=" gradle.properties | cut -d= -f2 | tr -d '[:space:]'; }
+          mc=$(prop minecraft_version)
+          loader=$(prop loader_version)
+          api=$(prop fabric_api_version)
+          if [ -z "$mc" ] || [ -z "$loader" ] || [ -z "$api" ]; then
+            echo "::error::A version is missing in gradle.properties"
+            exit 1
+          fi
+          echo "MC_VERSION=$mc" >> "$GITHUB_ENV"
           awk -v v="$VERSION" '
             $0 ~ "^## " v "( |$)" { f = 1; next }
             /^## / { if (f) exit }
@@ -70,12 +82,25 @@ jobs:
             echo "::error::CHANGELOG.md has no '## $VERSION' section"
             exit 1
           fi
+          {
+            echo "| What you need | Version |"
+            echo "|---|---|"
+            echo "| **Minecraft** | **$mc** (Java Edition) |"
+            echo "| **Mod loader** | **Fabric** (not Forge or NeoForge) |"
+            echo "| **Fabric Loader** | $loader or newer |"
+            echo "| **Fabric API** | a version made for $mc (built with $api) |"
+            echo "| **Java** | 25 or newer (the Minecraft launcher ships it) |"
+            echo
+            echo "**Download:** \`NUT-mc$mc-$VERSION.jar\` below. The \`sources\` jar is only the code, you don't need it."
+            echo
+            cat notes.md
+          } > release-notes.md
       - name: create GitHub release with jars
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           gh release create "$VERSION" \
             --target "$GITHUB_SHA" \
-            --title "NUT $VERSION" \
-            --notes-file notes.md \
+            --title "NUT $VERSION (Fabric, Minecraft $MC_VERSION)" \
+            --notes-file release-notes.md \
             build/libs/*.jar

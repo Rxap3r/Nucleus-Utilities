@@ -11,10 +11,10 @@ state changes, so it never misleads.
   (2026-12-22) both held the same commit, with the unreleased 3.1.1 work.
 - 3.0.0 and 3.1.0 came out before this repository, so they have no tag,
   release page or PR here.
-- **3.1.1 is prepared** (version, CHANGELOG date, PR `dev` → `main`). Left:
-  the owner merges and runs Actions → release on `main`; then check the
-  release and fast-forward `dev` to main's merge commit. New work goes
-  under a new `## 3.1.2 (not released yet)` section in the CHANGELOG.
+- **3.1.1 is released** (2026-12-22). New work goes under
+  `## 3.1.2 (not released yet)` in the CHANGELOG. So far on `dev`: the
+  "What you need" version table in the README and in future release notes
+  (the workflow's new notes step first runs for real at the next release).
 - Test builds for the owner are the CI artifact links:
   `https://github.com/Rxap3r/Nucleus-Utilities/actions/runs/<run>/artifacts/<id>`
   (get the id with
