@@ -18,7 +18,8 @@ state changes, so it never misleads.
   and the wheel picking the best drop of a bundle
   (`DropType.beats`; unit tested, not yet seen in game),
   one lobby achievement removed and "the guy" renamed "The GOAT" (its id
-  stays `theguy`).
+  stays `theguy`), and the missing Pet widget message limited to the
+  Nucleus and the Mines (`PetAlert`, not yet seen in game).
 - Test builds for the owner are the CI artifact links:
   `https://github.com/Rxap3r/Nucleus-Utilities/actions/runs/<run>/artifacts/<id>`
   (get the id with

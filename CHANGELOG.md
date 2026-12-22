@@ -13,6 +13,10 @@
   Mixture, Divan Fragment.
 - **Achievements:** "the guy" (share a lobby with XReap3r) is now called
   "The GOAT"; if you had it, you keep it. "Is that... him?" is gone.
+- **The "no Pet tab widget found" message only shows in the Nucleus and
+  the Mines of Divan**, where the wrong pet alert works. It used to show
+  anywhere in the Crystal Hollows, even while the tab list was still
+  loading; now the widget has to be missing for 5 seconds.
 
 ### Code
 - The release workflow fills that table from `gradle.properties`.

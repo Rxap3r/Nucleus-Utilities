@@ -50,6 +50,12 @@ class PetWidgetTest {
 	}
 
 	@Test
+	void missingWidgetOnlyCountsInTheNucleusAndMines() {
+		assertEquals(3, PetAlert.countWidgetMiss(2, true));
+		assertEquals(0, PetAlert.countWidgetMiss(4, false));
+	}
+
+	@Test
 	void noWidget() {
 		assertFalse(PetAlert.readWidget(List.of("Area: Crystal Nucleus", "Info")).found());
 	}
