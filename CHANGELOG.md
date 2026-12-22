@@ -6,6 +6,11 @@
 - **The README and every release page now start with what you need**:
   Minecraft version, mod loader (Fabric), Fabric Loader, Fabric API and
   Java. The release title names the Minecraft version too.
+- **The jackpot wheel always lands on the best drop of the bundle.** With
+  two wheel drops in one bundle, the last one listed won, so a Divan
+  Fragment could hide a Quick Claw. The order is Jade Dye, Divan's Alloy,
+  Quick Claw, Precious Pearl, Jaderald, Flawless Gemstone, Gemstone
+  Mixture, Divan Fragment.
 
 ### Code
 - The release workflow fills that table from `gradle.properties`.

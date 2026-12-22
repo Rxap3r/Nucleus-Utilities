@@ -58,6 +58,11 @@ public final class JackpotAnimation {
 		FLAWLESS_GEMSTONE("Flawless Gemstone", "S M A L L   W I N", 5000L, Tier.SMALL, 0xFFFF6EC7),
 		PRECIOUS_PEARL("Precious Pearl", "S M A L L   W I N", 5000L, Tier.SMALL, 0xFFE3CCF2);
 
+		/** Every drop, best first: the best one in a bundle gets the wheel. */
+		private static final List<DropType> BEST_FIRST = List.of(
+			JADE_DYE, DIVANS_ALLOY, QUICK_CLAW, PRECIOUS_PEARL,
+			JADERALD, FLAWLESS_GEMSTONE, GEMSTONE_MIXTURE, DIVAN_FRAGMENT);
+
 		public final String displayName;
 		/** MAXWIN headline, spaced for the casino look. */
 		public final String winText;
@@ -72,6 +77,11 @@ public final class JackpotAnimation {
 			this.durationMs = durationMs;
 			this.tier = tier;
 			this.color = color;
+		}
+
+		/** True when this is a better drop than {@code other} (the same drop is not better). */
+		boolean beats(DropType other) {
+			return BEST_FIRST.indexOf(this) < BEST_FIRST.indexOf(other);
 		}
 
 		/**
@@ -93,6 +103,9 @@ public final class JackpotAnimation {
 			};
 		}
 	}
+
+	/** Lines of one loot bundle arrive together: spins this close compete for the wheel. */
+	private static final long SAME_BUNDLE_MS = 3000L;
 
 	/**
 	 * Wheel slices, clockwise degrees from the top pointer. Slice k runs
@@ -262,9 +275,10 @@ public final class JackpotAnimation {
 		float sEarly = speedEarly();
 		float sWheel = speedWheel();
 		long now = System.currentTimeMillis();
-		// Same drop re-detected (bundle line + announcement for one item):
-		// never restart a fresh spin, or the wheel visibly jumps.
-		if (active && t == type && now - seqStart < 3000L) {
+		// A bundle can hold several wheel drops: only a better one takes over
+		// a fresh spin. The same drop seen twice (bundle line + announcement)
+		// never restarts it either, or the wheel visibly jumps.
+		if (active && preview == previewRun && now - seqStart < SAME_BUNDLE_MS && !t.beats(type)) {
 			return;
 		}
 		type = t;

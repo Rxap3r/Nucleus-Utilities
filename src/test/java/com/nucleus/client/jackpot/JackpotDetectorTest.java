@@ -23,6 +23,18 @@ class JackpotDetectorTest {
 	}
 
 	@Test
+	void bestDropInABundleGetsTheWheel() {
+		assertTrue(DropType.QUICK_CLAW.beats(DropType.DIVAN_FRAGMENT));
+		assertFalse(DropType.DIVAN_FRAGMENT.beats(DropType.QUICK_CLAW));
+		assertFalse(DropType.QUICK_CLAW.beats(DropType.QUICK_CLAW));
+		assertTrue(DropType.JADE_DYE.beats(DropType.DIVANS_ALLOY));
+		// Every drop has a place in the order: a fragment never beats any of them.
+		for (DropType t : DropType.values()) {
+			assertEquals(t != DropType.DIVAN_FRAGMENT, t.beats(DropType.DIVAN_FRAGMENT));
+		}
+	}
+
+	@Test
 	void announcementsNeedADropPrefix() {
 		assertEquals(DropType.QUICK_CLAW, JackpotDetector.matchAnnouncement("rare drop! quick claw"));
 		assertEquals(DropType.DIVANS_ALLOY, JackpotDetector.matchAnnouncement("crazy rare drop! divans alloy (+300% magic find)"));

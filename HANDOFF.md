@@ -14,7 +14,9 @@ state changes, so it never misleads.
 - **3.1.1 is released** (2026-12-22). New work goes under
   `## 3.1.2 (not released yet)` in the CHANGELOG. So far on `dev`: the
   "What you need" version table in the README and in future release notes
-  (the workflow's new notes step first runs for real at the next release).
+  (the workflow's new notes step first runs for real at the next release),
+  and the wheel picking the best drop of a bundle
+  (`DropType.beats`; unit tested, not yet seen in game).
 - Test builds for the owner are the CI artifact links:
   `https://github.com/Rxap3r/Nucleus-Utilities/actions/runs/<run>/artifacts/<id>`
   (get the id with
