@@ -11,6 +11,12 @@
   Fragment could hide a Quick Claw. The order is Jade Dye, Divan's Alloy,
   Quick Claw, Precious Pearl, Jaderald, Flawless Gemstone, Gemstone
   Mixture, Divan Fragment.
+- **The run timer starts even when the next crystal comes quickly.** It
+  ignored every pickup in the 30 seconds after a run, so a fast Sapphire
+  was skipped and the timer only started at the second crystal. The real
+  "CRYSTAL FOUND (1/5)" message now always counts.
+- **Crystals named on a separate chat line are remembered**, so a run
+  started later doesn't wait for a crystal you already have.
 - **The Bal timer also starts when someone else kills Bal.** If you're in
   Khazad-dûm and see him die or vanish, the countdown starts even without
   the kill message in your chat. He has to be in view, within 40 blocks.

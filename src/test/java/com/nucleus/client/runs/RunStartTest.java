@@ -74,6 +74,18 @@ class RunStartTest {
 	}
 
 	@Test
+	void aCountedPickupStartsTheNextRunHoweverSoon() {
+		long end = 1_000_000L;
+		// Sapphire seconds after the last run and its loot: it was ignored,
+		// so the timer only started at the second crystal.
+		assertFalse(RunStart.ignorePickup("\u2726 crystal found (1/5)", end + 12_000L, end, end + 9_000L));
+		assertFalse(RunStart.ignorePickup("crystal found (1/5)\n  sapphire crystal", end + 2_000L, end, end));
+		// Without the counter it can still be a line around the loot.
+		assertTrue(RunStart.ignorePickup("you found the jade crystal!", end + 12_000L, end, 0L));
+		assertFalse(RunStart.ignorePickup("you found the jade crystal!", end + 31_000L, end, 0L));
+	}
+
+	@Test
 	void hoppityEggLinesAreNoPickup() {
 		// The owner's log: this started a run 90 s after the last one ended.
 		assertNull(RunStart.pickup("hoppity's hunt you found a chocolate dinner egg in between jade and sapphire crystals!"));

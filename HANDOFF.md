@@ -26,7 +26,9 @@ state changes, so it never misleads.
   first crystal starts the timer with this run's farming time on it. Its
   settings row and Run History rows still need a look on a screenshot. The
   wheel reveal now counts only its own drop (`DropPrices.amountOf`), so
-  drops under 1M always show MAX LOSE; ask the owner if that should change.
+  drops under 1M always show MAX LOSE (the owner is fine with that). Pickup
+  lines with a counter now start a run right after the last one
+  (`RunStart.ignorePickup`); a Sapphire within 30 s was skipped before.
 - Test builds for the owner are the CI artifact links:
   `https://github.com/Rxap3r/Nucleus-Utilities/actions/runs/<run>/artifacts/<id>`
   (get the id with

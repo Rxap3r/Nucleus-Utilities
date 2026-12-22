@@ -103,6 +103,8 @@ public final class SpeedrunManager {
 	 * pickup, not a split.
 	 */
 	private static long unnamedStartUntil = 0L;
+	/** A pickup line without a name just came: until then, the next line naming a crystal says which. */
+	private static long nameExpectedUntil = 0L;
 	/** The crystal whose pickup started this run (saved with it, shown at 0:00). */
 	private static String startCrystal = null;
 	/** Tool farming time put on this run's timer at the start (0 = none). */
@@ -654,12 +656,12 @@ public final class SpeedrunManager {
 	}
 
 	/**
-	 * A pickup line right after a run ended or next to bundle loot: not the
-	 * next run's first crystal (it started the timer at once). Logged, so
-	 * the line can be found in latest.log.
+	 * A pickup line without a counter right after a run ended or next to
+	 * bundle loot: not the next run's first crystal (it started the timer at
+	 * once). Logged, so the line can be found in latest.log.
 	 */
 	private static boolean ignoredPickup(String norm) {
-		if (!RunStart.tooSoon(System.currentTimeMillis(), lastFinishedAt, lastLootAt)) {
+		if (!RunStart.ignorePickup(norm, System.currentTimeMillis(), lastFinishedAt, lastLootAt)) {
 			return false;
 		}
 		NucleusMod.LOGGER.info("Speedrun: ignored a crystal pickup line right after a run or its loot: {}", norm);
@@ -710,6 +712,16 @@ public final class SpeedrunManager {
 		}
 		if (found != null) {
 			CrystalMemory.found(found.crystal());
+			nameExpectedUntil = found.named() ? 0L : System.currentTimeMillis() + 4000L;
+		} else if (nameExpectedUntil > 0L && !norm.contains("placed") && !norm.contains("[npc]")) {
+			// "CRYSTAL FOUND (2/5)" with the name on its own line below.
+			String c = RunStart.crystalIn(norm);
+			if (c != null) {
+				if (System.currentTimeMillis() < nameExpectedUntil) {
+					CrystalMemory.found(c);
+				}
+				nameExpectedUntil = 0L;
+			}
 		}
 		for (String id : new String[] { "yolkar", "tool" }) {
 			if (splitHit(id, norm)) {
