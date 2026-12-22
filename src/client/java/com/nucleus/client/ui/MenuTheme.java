@@ -109,8 +109,22 @@ public final class MenuTheme {
 		sessionUnlockAll = true;
 	}
 
-	/** Whole-number share of achievements unlocked (0-100). */
+	/** How long a counted share is reused: drawing asks for it many times a frame. */
+	private static final long PCT_REUSE_MS = 250L;
+	private static long pctCountedAt = 0L;
+	private static int pct = 0;
+
+	/** Whole-number share of achievements unlocked (0-100), at most a quarter second old. */
 	public static int achievementPct() {
+		long now = System.currentTimeMillis();
+		if (now - pctCountedAt >= PCT_REUSE_MS || now < pctCountedAt) {
+			pct = countAchievementPct();
+			pctCountedAt = now;
+		}
+		return pct;
+	}
+
+	private static int countAchievementPct() {
 		int total = Achievements.shownCount();
 		if (total == 0) {
 			return 0;
@@ -129,8 +143,8 @@ public final class MenuTheme {
 	}
 
 	/** Anything unlocked at this share of achievements (themes, sound packs). */
-	public static boolean unlockedAt(int pct) {
-		return pct <= 0 || sessionUnlockAll || achievementPct() >= pct;
+	public static boolean unlockedAt(int share) {
+		return share <= 0 || sessionUnlockAll || achievementPct() >= share;
 	}
 
 	/** The theme to draw with: the chosen one if unlocked, else Space. */

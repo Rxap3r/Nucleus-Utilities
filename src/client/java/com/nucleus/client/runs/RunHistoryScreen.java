@@ -56,6 +56,8 @@ public class RunHistoryScreen extends Screen {
 	/** Run number (1 = first ever) of each row in {@link #view}. */
 	private List<Integer> viewNumbers = new ArrayList<>();
 	private int selected = -1;
+	/** Average run time, worked out when the page opens (it sorts every run). */
+	private long avgMs = -1L;
 	private double scroll = 0;
 	/** {average, best, total, count} for the stat tiles, worked out once per open (not every frame). */
 	private long[] stats = new long[4];
@@ -106,6 +108,7 @@ public class RunHistoryScreen extends Screen {
 		List<SpeedrunStore.RunRecord> all = NucleusMod.SPEEDRUN.runHistory;
 		runCount = all.size();
 		stats = profitStats(all);
+		avgMs = NucleusMod.SPEEDRUN.trimmedAverageMs();
 		totals = RunProfit.totals(all);
 		java.time.ZoneId zone = java.time.ZoneId.systemDefault();
 		java.time.LocalDate today = java.time.LocalDate.now(zone);
@@ -509,7 +512,6 @@ public class RunHistoryScreen extends Screen {
 	private void drawStats(GuiGraphicsExtractor gfx, int cx) {
 		long[] st = stats;
 		int n = (int) st[3];
-		long avgMs = NucleusMod.SPEEDRUN.trimmedAverageMs();
 		Long perHour = n == 0 ? null : coinsPerHour(st[0], avgMs, RunProfit.toolMsPerRun());
 		String[][] tiles = {
 			{ "PROFIT / RUN", n == 0 ? "--" : coins(st[0], true) },
