@@ -239,7 +239,7 @@ public abstract class AchievementsTab extends Screen {
 			case "blimey" -> vanilla(net.minecraft.world.item.Items.DIAMOND_PICKAXE);
 			case "why" -> vanilla(net.minecraft.world.item.Items.BLUE_EGG);
 			case "boomer" -> vanilla(net.minecraft.world.item.Items.COMPARATOR);
-			case "cosmixi", "theguy", "lobby3" -> vanilla(net.minecraft.world.item.Items.PLAYER_HEAD);
+			case "theguy", "lobby3" -> vanilla(net.minecraft.world.item.Items.PLAYER_HEAD);
 			case "larper" -> skyHead("Royal Pigeon", "c429253b8ed84abcbbd39049cba928cefc3f08b7280d249987402dc7ab2f0a25",
 				"abd5bd6b-e321-3d53-b935-4e8c13e23c2d", true);
 			case "nt" -> vanilla(net.minecraft.world.item.Items.NETHER_STAR);

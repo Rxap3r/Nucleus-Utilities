@@ -11,6 +11,8 @@
   Fragment could hide a Quick Claw. The order is Jade Dye, Divan's Alloy,
   Quick Claw, Precious Pearl, Jaderald, Flawless Gemstone, Gemstone
   Mixture, Divan Fragment.
+- **Achievements:** "the guy" (share a lobby with XReap3r) is now called
+  "The GOAT"; if you had it, you keep it. "Is that... him?" is gone.
 
 ### Code
 - The release workflow fills that table from `gradle.properties`.

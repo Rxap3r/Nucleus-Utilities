@@ -16,7 +16,9 @@ state changes, so it never misleads.
   "What you need" version table in the README and in future release notes
   (the workflow's new notes step first runs for real at the next release),
   and the wheel picking the best drop of a bundle
-  (`DropType.beats`; unit tested, not yet seen in game).
+  (`DropType.beats`; unit tested, not yet seen in game),
+  one lobby achievement removed and "the guy" renamed "The GOAT" (its id
+  stays `theguy`).
 - Test builds for the owner are the CI artifact links:
   `https://github.com/Rxap3r/Nucleus-Utilities/actions/runs/<run>/artifacts/<id>`
   (get the id with
