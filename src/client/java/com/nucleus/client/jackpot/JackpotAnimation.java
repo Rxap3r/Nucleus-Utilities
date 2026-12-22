@@ -211,6 +211,8 @@ public final class JackpotAnimation {
 	static boolean previewRun = false;
 	/** Coins the reveal pays out (the whole bundle on real spins). */
 	static long plannedCoins = 0L;
+	/** The drop's own price when {@link #plannedCoins} is a whole bundle worth more than it, else 0. */
+	static long plannedDropCoins = 0L;
 	/** The sad trombone only plays for payouts under this. */
 	static final long LOSE_BELOW_COINS = 1_000_000L;
 	/** Quick-spin leaves this much of the wheel's motion to play. */
@@ -538,6 +540,7 @@ public final class JackpotAnimation {
 	 */
 	static synchronized void planRollup() {
 		long coins = DropPrices.price(type, flawlessGem);
+		long dropCoins = coins;
 		if (!previewRun) {
 			long bundle = DropPrices.bundleValue(JackpotDetector.recentBundleLines(BUNDLE_MAX_AGE_MS));
 			// The drop is one of the bundle's lines, so the total is at least
@@ -545,6 +548,7 @@ public final class JackpotAnimation {
 			coins = Math.max(coins, bundle);
 		}
 		plannedCoins = coins;
+		plannedDropCoins = coins > dropCoins ? dropCoins : 0L;
 		double ms = WinRollup.plan(coins, type == DropType.JADE_DYE ? 3200.0 : 0.0);
 		if (NucleusMod.CONFIG.jackpotShortReveal) {
 			// Short reveal: the counter still lands, then a beat instead of the full celebration.

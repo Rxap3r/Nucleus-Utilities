@@ -11,6 +11,10 @@
   Fragment could hide a Quick Claw. The order is Jade Dye, Divan's Alloy,
   Quick Claw, Precious Pearl, Jaderald, Flawless Gemstone, Gemstone
   Mixture, Divan Fragment.
+- **The wheel's coin total says what it counts.** It's the whole loot
+  bundle, but it only said "COINS" under the drop's name, so it looked like
+  that drop's price. It now says "COINS IN THE WHOLE BUNDLE", with the
+  drop's own price next to its name.
 - **Achievements:** "the guy" (share a lobby with XReap3r) is now called
   "The GOAT"; if you had it, you keep it. "Is that... him?" is gone.
 - **The "no Pet tab widget found" message only shows in the Crystal

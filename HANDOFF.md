@@ -24,7 +24,9 @@ state changes, so it never misleads.
   from pickups while the timer runs; not yet seen in game). New switch
   "I farm tools during the run" (`runTimerAddsFarming`, `ToolPool`): the
   first crystal starts the timer with this run's farming time on it. Its
-  settings row and Run History rows still need a look on a screenshot.
+  settings row and Run History rows still need a look on a screenshot, and
+  so does the wheel reveal's new "COINS IN THE WHOLE BUNDLE" line and the
+  drop's price after its name (`plannedDropCoins`).
 - Test builds for the owner are the CI artifact links:
   `https://github.com/Rxap3r/Nucleus-Utilities/actions/runs/<run>/artifacts/<id>`
   (get the id with
