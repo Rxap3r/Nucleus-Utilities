@@ -37,7 +37,7 @@ public final class PetAlert {
 	}
 
 	private static boolean warnedWidget = false;
-	/** Reads in a row (one a second) without a Pet widget while in the Nucleus or the Mines. */
+	/** Reads in a row (one a second) without a Pet widget while surely in the Crystal Hollows. */
 	private static int widgetMisses = 0;
 	/** Misses before saying so: the tab list needs a moment to load after a warp. */
 	private static final int WIDGET_MISSES_TO_WARN = 5;
@@ -228,12 +228,15 @@ public final class PetAlert {
 			return;
 		}
 		if (!HollowsDetector.isInCrystalHollows()) {
+			widgetMisses = 0;
 			return;
 		}
 		parseWidget(client);
 		if (!widgetFound && chatPet == null) {
-			// Only where the alert itself works: elsewhere the pet doesn't matter.
-			widgetMisses = countWidgetMiss(widgetMisses, zone != 0);
+			// Only when surely in the Hollows: until the tab list has loaded,
+			// isInCrystalHollows guesses from sidebar words other islands share.
+			widgetMisses = countWidgetMiss(widgetMisses, zone != 0 || HollowsDetector.tabArea(client)
+				.map(a -> a.toLowerCase(Locale.ROOT).contains("crystal hollows")).orElse(false));
 			if (!warnedWidget && widgetMisses >= WIDGET_MISSES_TO_WARN) {
 				warnedWidget = true;
 				ModChat.chat(client, net.minecraft.network.chat.Component.literal(
@@ -254,9 +257,9 @@ public final class PetAlert {
 		}
 	}
 
-	/** Misses in a row after one more read without the widget; outside the Nucleus and the Mines it starts over. */
-	static int countWidgetMiss(int misses, boolean inAlertZone) {
-		return inAlertZone ? misses + 1 : 0;
+	/** Misses in a row after one more read without the widget; outside the Hollows it starts over. */
+	static int countWidgetMiss(int misses, boolean surelyInHollows) {
+		return surelyInHollows ? misses + 1 : 0;
 	}
 
 	private static void parseWidget(Minecraft client) {

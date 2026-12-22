@@ -50,7 +50,7 @@ class PetWidgetTest {
 	}
 
 	@Test
-	void missingWidgetOnlyCountsInTheNucleusAndMines() {
+	void missingWidgetOnlyCountsInTheHollows() {
 		assertEquals(3, PetAlert.countWidgetMiss(2, true));
 		assertEquals(0, PetAlert.countWidgetMiss(4, false));
 	}
