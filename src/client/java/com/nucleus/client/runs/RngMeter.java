@@ -198,7 +198,7 @@ public final class RngMeter {
 		} else {
 			long left = st.runsLeft();
 			double hours = hoursLeft(st, avgRunMs(NucleusMod.SPEEDRUN.runHistory)
-				+ (NucleusMod.CONFIG.profitCountsToolFarming ? RunProfit.toolMsPerRun() : 0));
+				+ recentToolMs(NucleusMod.SPEEDRUN.runHistory));
 			last = String.format(Locale.ROOT, "%,d run%s left", left, left == 1 ? "" : "s")
 				+ (hours > 0 ? String.format(Locale.ROOT, " • ~%.0f h", Math.max(1, hours)) : "");
 		}
@@ -236,6 +236,11 @@ public final class RngMeter {
 		long left = st.runsLeft();
 		String runs = String.format(Locale.ROOT, "%,d run%s", left, left == 1 ? "" : "s");
 		return new String[] { Math.round(st.progress() * 100) + "%", name + " • " + runs, runs + " left" };
+	}
+
+	/** Tool farming time a run adds, going by the last 20 runs (like the average run time). */
+	private static long recentToolMs(List<com.nucleus.SpeedrunStore.RunRecord> history) {
+		return RunProfit.toolMsPerRun(history.subList(Math.max(0, history.size() - 20), history.size()));
 	}
 
 	/** Average time of your last 20 finished runs, or 0. */
@@ -478,7 +483,7 @@ public final class RngMeter {
 			out.add("§7Nucleus XP: §d" + String.format(Locale.ROOT, "%,d / %,d", st.xp(), st.required()) + " §7("
 				+ Math.round(st.progress() * 100) + "%)");
 			long left = st.runsLeft();
-			double hours = hoursLeft(st, avgRunMs(NucleusMod.SPEEDRUN.runHistory) + (NucleusMod.CONFIG.profitCountsToolFarming ? RunProfit.toolMsPerRun() : 0));
+			double hours = hoursLeft(st, avgRunMs(NucleusMod.SPEEDRUN.runHistory) + recentToolMs(NucleusMod.SPEEDRUN.runHistory));
 			out.add("§7Runs left: §e" + (left == 0 ? (st.selected() ? "none, the next bundle has it" : "none") : String.format(Locale.ROOT, "%,d", left))
 				+ (hours > 0 && left > 0 ? String.format(Locale.ROOT, " §8(about %.0f h of runs)", Math.max(1, hours)) : ""));
 			if (st.selected()) {

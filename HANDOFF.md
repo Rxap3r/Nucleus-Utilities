@@ -19,7 +19,9 @@ state changes, so it never misleads.
   (`DropType.beats`; unit tested, not yet seen in game),
   one lobby achievement removed and "the guy" renamed "The GOAT" (its id
   stays `theguy`), and the missing Pet widget message limited to the
-  Crystal Hollows (`PetAlert`, not yet seen in game).
+  Crystal Hollows (`PetAlert`, not yet seen in game), and tools farmed
+  during a run no longer added on top of its time (`toolsInRun`, detected
+  from pickups while the timer runs; not yet seen in game).
 - Test builds for the owner are the CI artifact links:
   `https://github.com/Rxap3r/Nucleus-Utilities/actions/runs/<run>/artifacts/<id>`
   (get the id with

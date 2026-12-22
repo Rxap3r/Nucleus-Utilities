@@ -138,10 +138,32 @@ public final class RunProfit {
 	/**
 	 * Time to farm one set of Scavenged tools, counted once per run in
 	 * coins per hour: your own time when set, else your measured average,
-	 * else nothing (no set measured yet). 0 when the setting is off.
+	 * else nothing (no set measured yet). 0 when the setting is off. Tools
+	 * farmed on the run timer are left out: that time is in the run already.
 	 */
 	public static long toolMsPerRun() {
-		return com.nucleus.NucleusMod.CONFIG.profitCountsToolFarming ? toolSetMs() : 0L;
+		return toolMsPerRun(com.nucleus.NucleusMod.SPEEDRUN.runHistory);
+	}
+
+	/** Same, for the share of tools these runs had farmed beforehand. */
+	public static long toolMsPerRun(List<SpeedrunStore.RunRecord> runs) {
+		if (!com.nucleus.NucleusMod.CONFIG.profitCountsToolFarming) {
+			return 0L;
+		}
+		int inRuns = 0;
+		for (SpeedrunStore.RunRecord r : runs) {
+			inRuns += r.toolsInRun;
+		}
+		return preparedMs(toolSetMs(), runs.size(), inRuns);
+	}
+
+	/** One set's time, less the share of tools that {@code runs} runs farmed on the timer. */
+	static long preparedMs(long setMs, int runs, int toolsInRuns) {
+		if (runs <= 0) {
+			return setMs;
+		}
+		long needed = (long) runs * TOOLS_PER_SET;
+		return setMs * Math.max(0L, needed - Math.max(0, toolsInRuns)) / needed;
 	}
 
 	/**
@@ -154,7 +176,7 @@ public final class RunProfit {
 	}
 
 	/** Tools needed for one run (one of each of the four kinds). */
-	public static final int TOOLS_PER_SET = 4;
+	public static final int TOOLS_PER_SET = SpeedrunStore.TOOLS_PER_SET;
 
 	/** Your own time, else measured farming time per four tools picked up, else 0. */
 	static long toolMsPerRun(int ownSeconds, long farmedMs, int farmedTools) {

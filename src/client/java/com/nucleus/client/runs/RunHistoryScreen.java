@@ -241,7 +241,7 @@ public class RunHistoryScreen extends Screen {
 			}).pos(toolsX, this.height - 28).size(100, 20).accent(0xC2A94E).build();
 			tools.selected(NucleusMod.CONFIG.runTimesWithTools);
 			tools.setTooltip(net.minecraft.client.gui.components.Tooltip.create(Component.literal(
-				"Show run times with one tool set's farming\ntime added (Time per tool set, Mines of\nDivan settings). Each run keeps the set time\nit was saved with. Best times stay the run alone.")));
+				"Show run times with one tool set's farming\ntime added (Time per tool set, Mines of\nDivan settings). Each run keeps the set time\nit was saved with; tools farmed during a run\naren't added again. Best times stay the run alone.")));
 			addRenderableWidget(tools);
 		}
 		int backW = selected >= 0 ? 56 : 100;
@@ -512,7 +512,8 @@ public class RunHistoryScreen extends Screen {
 	private void drawStats(GuiGraphicsExtractor gfx, int cx) {
 		long[] st = stats;
 		int n = (int) st[3];
-		Long perHour = n == 0 ? null : coinsPerHour(st[0], avgMs, RunProfit.toolMsPerRun());
+		long tool = RunProfit.toolMsPerRun();
+		Long perHour = n == 0 ? null : coinsPerHour(st[0], avgMs, tool);
 		String[][] tiles = {
 			{ "PROFIT / RUN", n == 0 ? "--" : coins(st[0], true) },
 			{ "COINS / HOUR", perHour == null ? "--" : coins(perHour, true) },
@@ -557,7 +558,6 @@ public class RunHistoryScreen extends Screen {
 				pose.popMatrix();
 			}
 			// Coins per hour counts one tool set's farming per run: say so.
-			long tool = RunProfit.toolMsPerRun();
 			String note = null;
 			String shortNote = null;
 			if (i == 1 && perHour != null && tool > 0) {
@@ -712,7 +712,7 @@ public class RunHistoryScreen extends Screen {
 			if (NucleusMod.CONFIG.runTimesWithTools && r.toolSetMs > 0) {
 				// Before the timer: farming the tools in the Mines.
 				gfx.fill(x1, y + 2, x1 + 3, y + 7, 0xFF8888AA);
-				gfx.text(this.font, "Tool farming (one set)", x1 + 8, y, 0xFFB8B8C8, false);
+				gfx.text(this.font, r.toolsInRun > 0 ? "Tool farming (before the run)" : "Tool farming (one set)", x1 + 8, y, 0xFFB8B8C8, false);
 				String t = "§8+" + SpeedrunStore.fmt(r.toolSetMs);
 				gfx.text(this.font, t, x2 - this.font.width(t), y, 0xFFFFFF55, false);
 				y += 11;

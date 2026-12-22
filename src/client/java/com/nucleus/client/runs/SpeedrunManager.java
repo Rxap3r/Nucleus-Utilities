@@ -943,8 +943,8 @@ public final class SpeedrunManager {
 		record.finishedAt = System.currentTimeMillis();
 		record.totalMs = total;
 		record.startCrystal = startCrystal;
-		long setMs = RunProfit.toolSetMs();
-		record.toolSetMs = setMs > 0L ? setMs : -1L;
+		record.toolsInRun = com.nucleus.client.divan.Scavenger.takeRunTools();
+		record.toolSetMs = record.preparedMs(RunProfit.toolSetMs());
 		record.ids = new ArrayList<>(runOrder);
 		record.splits = new ArrayList<>(splitTimes);
 		record.segments = new ArrayList<>(segmentTimes);
@@ -991,7 +991,12 @@ public final class SpeedrunManager {
 				+ " §8Next run starts at the first crystal."));
 		if (NucleusMod.CONFIG.runTimesWithTools && record.toolSetMs > 0) {
 			ModChat.chat(client, Component.literal("§8With tool farming: §7" + SpeedrunStore.fmt(record.shownMs(true))
-				+ " §8(+" + SpeedrunStore.fmt(record.toolSetMs) + " for one tool set)"));
+				+ " §8(+" + SpeedrunStore.fmt(record.toolSetMs)
+				+ (record.toolsInRun > 0 ? " for tools farmed before)" : " for one tool set)")));
+		}
+		if (record.toolsInRun > 0 && (NucleusMod.CONFIG.runTimesWithTools || NucleusMod.CONFIG.profitCountsToolFarming)) {
+			ModChat.chat(client, Component.literal("§8Tools farmed during runs: §7" + record.toolsInRun + " of "
+				+ SpeedrunStore.TOOLS_PER_SET + " §8(already in the run time, not added again)"));
 		}
 		lobbyTotals.add(total);
 		if (NucleusMod.CONFIG.autoSafeMode && !NucleusMod.CONFIG.safeMode) {

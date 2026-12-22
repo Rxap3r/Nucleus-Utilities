@@ -185,7 +185,7 @@ public abstract class FeaturesTab extends WaypointsTab {
 				NucleusMod.CONFIG.profitCountsToolFarming = val;
 				NucleusMod.CONFIG.save();
 			}).build();
-		tip(farmBox, "Every run uses one set of Scavenged\ntools, and farming it takes time too.\nOn: coins per hour (Run History, profit\nHUD, /nut runs) adds one set's farming\ntime to every run. Measured in the\nMines of Divan outside runs, or type\nyour own time below.");
+		tip(farmBox, "Every run uses one set of Scavenged\ntools, and farming it takes time too.\nOn: coins per hour (Run History, profit\nHUD, /nut runs) adds one set's farming\ntime to every run. Measured in the\nMines of Divan outside runs, or type\nyour own time below. Tools you farm\nduring a run aren't added again: that\ntime is in the run already.");
 		addRenderableWidget(farmBox);
 		y += rowH;
 

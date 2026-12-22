@@ -17,8 +17,19 @@
   Hollows.** It could show on other islands too, or while the tab list
   was still loading. Now the mod has to be sure you're in the Hollows and
   the widget has to be missing for 5 seconds.
+- **Farming tools during the run now counts right.** That time is on the
+  run timer already, but coins per hour and "Add tool farming to run
+  times" still added a whole tool set on top. The mod now sees which tools
+  you pick up while the timer runs and only adds time for the ones you
+  farmed beforehand. No setting needed, and mixing both works. Extra tools
+  from one run count for the next. The finish line says how many of the
+  four were farmed during runs. Runs from before this version keep the
+  full set.
 
 ### Code
+- `RunRecord.toolsInRun` (0 to 4) and `preparedMs`; `Scavenger.takeRunTools`
+  hands a finished run its tools; `RunProfit.toolMsPerRun(runs)` scales the
+  set time by the share farmed beforehand.
 - The release workflow fills that table from `gradle.properties`.
 
 ## 3.1.1 (2026-12-22)

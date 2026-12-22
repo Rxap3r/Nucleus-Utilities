@@ -183,6 +183,9 @@ public class SpeedrunStore {
 	public long rngSyncedAt = 0;
 	/** Runs counted since the menu was last read (the sync gets less sure with time). */
 	public int rngRunsSinceSync = 0;
+	/** Scavenged tools one run needs (one of each of the four kinds). */
+	public static final int TOOLS_PER_SET = 4;
+
 	/** One finished speedrun: totals, per-split breakdown, bundle loot. */
 	public static class RunRecord {
 		public long finishedAt = 0;
@@ -232,6 +235,19 @@ public class SpeedrunStore {
 		 * Run History can add it on.
 		 */
 		public long toolSetMs = -1;
+		/**
+		 * How many of this run's four tools were farmed on the run timer (this
+		 * run, or left over from an earlier one). Their time is already in a
+		 * run time, so {@link #toolSetMs} leaves them out.
+		 */
+		public int toolsInRun = 0;
+
+		/** The part of one set's farming time that was spent before the run; -1 = none. */
+		public long preparedMs(long setMs) {
+			int prepared = TOOLS_PER_SET - Math.max(0, Math.min(TOOLS_PER_SET, toolsInRun));
+			long ms = setMs * prepared / TOOLS_PER_SET;
+			return ms > 0L ? ms : -1L;
+		}
 
 		/** The run's time, with its tool set time added when asked. */
 		public long shownMs(boolean withToolFarming) {
@@ -575,8 +591,9 @@ public class SpeedrunStore {
 		}
 		boolean changed = false;
 		for (RunRecord r : runHistory) {
-			if (r != null && r.toolSetMs <= 0L) {
-				r.toolSetMs = setMs;
+			// A run that farmed all its tools on the timer has none on purpose.
+			if (r != null && r.toolSetMs <= 0L && r.preparedMs(setMs) > 0L) {
+				r.toolSetMs = r.preparedMs(setMs);
 				changed = true;
 			}
 		}

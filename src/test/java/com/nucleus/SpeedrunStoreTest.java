@@ -117,6 +117,22 @@ class SpeedrunStoreTest {
 	}
 
 	@Test
+	void toolsFarmedDuringTheRunAreLeftOut() {
+		SpeedrunStore.RunRecord r = run(300_000L, 1, false);
+		assertEquals(240_000L, r.preparedMs(240_000L));
+		assertEquals(-1L, r.preparedMs(0L));
+		r.toolsInRun = 1;
+		assertEquals(180_000L, r.preparedMs(240_000L));
+		r.toolsInRun = 4;
+		assertEquals(-1L, r.preparedMs(240_000L));
+		// Opening Run History doesn't fill a set time in for it either.
+		SpeedrunStore s = new SpeedrunStore();
+		s.runHistory.add(r);
+		assertFalse(s.fillToolSetTimes(240_000L));
+		assertEquals(300_000L, r.shownMs(true));
+	}
+
+	@Test
 	void oldRunsGetTodaysSetTimeOnceAndKeepIt() {
 		SpeedrunStore s = new SpeedrunStore();
 		SpeedrunStore.RunRecord old = run(300_000L, 1, false);

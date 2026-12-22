@@ -49,6 +49,8 @@ public final class Scavenger {
 	 */
 	private static final java.util.ArrayDeque<long[]> farmLog = new java.util.ArrayDeque<>();
 	private static boolean farmDirty = false;
+	/** Tools picked up while the run timer ran and not yet counted for a run. */
+	private static int runTools = 0;
 
 	public static void onLeave() {
 		saveFarm();
@@ -80,7 +82,8 @@ public final class Scavenger {
 		// Rates only run in the Mines; everywhere else is baseline only.
 		// Counting also runs for coins per hour (Run History, profit HUD),
 		// even with the tracker HUD off.
-		boolean counting = NucleusMod.CONFIG.scavengerEnabled || NucleusMod.CONFIG.profitCountsToolFarming;
+		boolean counting = NucleusMod.CONFIG.scavengerEnabled || NucleusMod.CONFIG.profitCountsToolFarming
+			|| NucleusMod.CONFIG.runTimesWithTools;
 		wantScan = wantScan || counting;
 		boolean engaged = wantScan && counting && inMines;
 		// A run passes through the Mines to hand the tools in: that time is
@@ -151,6 +154,8 @@ public final class Scavenger {
 			if (farming) {
 				NucleusMod.SPEEDRUN.toolFarmTools += afterTotal - beforeTotal;
 				farmDirty = true;
+			} else {
+				runTools += afterTotal - beforeTotal;
 			}
 		}
 		boolean fullNow = distinctCount(current) >= 4;
@@ -191,6 +196,17 @@ public final class Scavenger {
 			farmDirty = false;
 			NucleusMod.SPEEDRUN.save();
 		}
+	}
+
+	/**
+	 * How many of a finished run's tools were farmed on the run timer (at
+	 * most one set). Extra ones stay for the next run: their time is already
+	 * in a run too.
+	 */
+	public static int takeRunTools() {
+		int n = Math.min(com.nucleus.SpeedrunStore.TOOLS_PER_SET, runTools);
+		runTools -= n;
+		return n;
 	}
 
 	/** Farming time (outside runs) this game session that ended at or after {@code since}. */

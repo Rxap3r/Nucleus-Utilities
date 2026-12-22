@@ -44,7 +44,8 @@ the whole bundle.
   without selecting it, with progress and runs left on the profit HUD, its
   own RNG meter HUD and in `/nut rng`. Coins
   per hour also count the time to farm each run's set of Scavenged tools
-  (measured, or your own time).
+  (measured, or your own time); tools farmed during a run aren't added
+  again, since that time is already in the run.
   A **run goal** HUD ("7 / 10 runs" with a bar) tracks a daily target.
 - **Run checklist and guide** (press `J`, or `/nut checklist` and
   `/nut guide`): a live checklist of what a run needs from your inventory
