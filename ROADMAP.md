@@ -200,7 +200,7 @@ Next:
   `src/main/resources/assets/nucleus/icon.png`.
 - [x] **Better description** (2026-12-20): now about Crystal Nucleus runs.
   The "authors" entry stays "Reap3r" (owner's choice). Still open: an
-  "issues" link (the repo is private, so players can't open its issues).
+  "issues" link (possible now that the repo is public).
 - [ ] **A page to click on.** A full page with text, pictures and links in
   the Modrinth app (and on modrinth.com) only exists for mods published on
   Modrinth; for a local jar the app only shows the name, icon and

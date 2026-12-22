@@ -187,12 +187,15 @@ mod under **XReap3r** ([Rxap3r](https://github.com/Rxap3r)). The main steps:
   profit tracking (profit HUD, drops page, your own prices, Run History
   summary and CSV export), wheel stats, themes and sound packs, the HUD
   editor, shortcut commands and holiday effects.
-- **3.1.0** (coming): a run timer that starts at the first crystal and
+- **3.1.0** (2026-12-20): a run timer that starts at the first crystal and
   survives warping out, skips crystals you already have and flags
   impossible runs; coins per hour that counts tool farming; a clearer Divan
   chest locator (line, through walls, found sound); fairer wheel power,
   luck and border hovers; tidier settings in 12 sections, with a tab for
   each crystal.
+- **3.1.1** (2026-12-22): wheel themes, a choice of bazaar prices, the cost
+  of N runs, a folder for your own sounds, sharper text, and fixes for the
+  RNG meter, the run timer and the item pop-ups.
 
 Every change since 3.0.0 is listed in [CHANGELOG.md](CHANGELOG.md), and the
 full dated record is the repository's commit history.

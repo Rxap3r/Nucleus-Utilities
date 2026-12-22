@@ -1,6 +1,6 @@
 # Changelog
 
-## 3.1.1 (not released yet)
+## 3.1.1 (2026-12-22)
 
 ### For players
 - **The RNG meter remembers where it was after you restart the game.**
@@ -118,7 +118,6 @@
   despawned, ded).
 - Run History buttons: "Back to list" is now "Back" on a run's page, the
   apparatus toggle reads "Apparatus instead of parts" to make room.
-
 - **Runs no longer count as free when prices weren't loaded yet.** Such a
   run was saved with a cost of 0, so its profit was too high. It's now
   priced later, and runs already saved that way are corrected.
