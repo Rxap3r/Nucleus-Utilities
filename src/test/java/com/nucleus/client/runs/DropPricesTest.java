@@ -88,4 +88,14 @@ class DropPricesTest {
 			com.nucleus.NucleusMod.CONFIG.costGoblinEgg = was;
 		}
 	}
+
+	@Test
+	void theWheelCountsOnlyItsOwnDrop() {
+		java.util.List<String> bundle = java.util.List.of("2x Precious Pearl", "Divan Fragment", "Flawless Ruby Gemstone x3",
+			"Precious Pearl", "+500 Gemstone Powder");
+		assertEquals(3L, DropPrices.amountOf(bundle, "PRECIOUS_PEARL"));
+		assertEquals(3L, DropPrices.amountOf(bundle, "FLAWLESS_RUBY_GEM"));
+		assertEquals(1L, DropPrices.amountOf(bundle, "DIVAN_FRAGMENT"));
+		assertEquals(0L, DropPrices.amountOf(bundle, "JADERALD"));
+	}
 }

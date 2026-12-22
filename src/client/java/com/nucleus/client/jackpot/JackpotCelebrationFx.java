@@ -167,11 +167,7 @@ public final class JackpotCelebrationFx {
 		float numY = h * 0.84f;
 		casinoLine(gfx, font, num, cx + sx + jx, numY + sy, ns, numFaces, a, 0f, now, shine);
 		float ls = 1.25f * u;
-		// The total counts everything in the bundle: say so, or it reads as
-		// the price of the drop named above it.
-		long dropCoins = JackpotAnimation.plannedDropCoins;
-		String coins = dropCoins > 0L ? "COINS IN THE WHOLE BUNDLE" : "COINS";
-		ls = fitScale(font, coins, ls, w * 0.9f);
+		String coins = "COINS";
 		int[] coinFaces = new int[coins.length()];
 		java.util.Arrays.fill(coinFaces, 0xFFFFF4C8);
 		casinoLine(gfx, font, coins, cx + sx, numY + sy + 4.6f * ns + 5f * ls, ls, coinFaces, a, 0f, now, -1f);
@@ -179,8 +175,8 @@ public final class JackpotCelebrationFx {
 		// Item name under the 3D pop, in the drop's colour: slams in with the
 		// reveal, then rides the same shine as the digits once locked.
 		String name = JackpotView.dropName();
-		if (dropCoins > 0L) {
-			name += " (" + com.nucleus.client.runs.RunProfit.coins(dropCoins, false) + ")";
+		if (JackpotAnimation.plannedAmount > 1L) {
+			name = JackpotAnimation.plannedAmount + "x " + name;
 		}
 		double nk = Math.max(0.0, Math.min(1.0, (rt - WinRollup.REVEAL_MS * 0.6) / 300.0));
 		if (nk > 0.0) {

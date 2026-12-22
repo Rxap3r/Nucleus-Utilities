@@ -16,7 +16,7 @@ and take the file named `NUT-mc26.2-<version>.jar`. Steps are under
 A Fabric client mod for Hypixel SkyBlock Crystal Nucleus runs. The main
 attraction is the **gambling wheel**: when your Nucleus loot bundle contains a
 rare drop, a wheel spins and reveals what you got, with the real coin value of
-the whole bundle.
+that drop.
 
 ## Features
 

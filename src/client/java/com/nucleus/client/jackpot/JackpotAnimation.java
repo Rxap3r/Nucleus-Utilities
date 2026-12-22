@@ -209,10 +209,10 @@ public final class JackpotAnimation {
 	static double wheelBlurSmooth = 0;
 	/** True while the running sequence is a config-screen preview/test spin (no achievements). */
 	static boolean previewRun = false;
-	/** Coins the reveal pays out (the whole bundle on real spins). */
+	/** Coins the reveal pays out: the drop alone, all of its stack. */
 	static long plannedCoins = 0L;
-	/** The drop's own price when {@link #plannedCoins} is a whole bundle worth more than it, else 0. */
-	static long plannedDropCoins = 0L;
+	/** How many of the drop {@link #plannedCoins} counts. */
+	static long plannedAmount = 1L;
 	/** The sad trombone only plays for payouts under this. */
 	static final long LOSE_BELOW_COINS = 1_000_000L;
 	/** Quick-spin leaves this much of the wheel's motion to play. */
@@ -532,23 +532,18 @@ public final class JackpotAnimation {
 	static final long BUNDLE_MAX_AGE_MS = 60_000L;
 
 	/**
-	 * Locks the payout into the roll-up and sizes MAXWIN to fit it. Real
-	 * spins count the whole loot bundle the drop came in (every line priced
-	 * and summed), so the number differs every run; the wheel stage re-runs
-	 * this once all of the bundle's chat lines are in. Previews (and a
-	 * bundle that can't be priced) fall back to the drop's own price.
+	 * Locks the payout into the roll-up and sizes MAXWIN to fit it: the
+	 * price of the drop the wheel landed on, times how many of it the bundle
+	 * held. The rest of the bundle is left out (Run History has it). The
+	 * wheel stage re-runs this once all of the bundle's chat lines are in.
+	 * Previews count one.
 	 */
 	static synchronized void planRollup() {
-		long coins = DropPrices.price(type, flawlessGem);
-		long dropCoins = coins;
-		if (!previewRun) {
-			long bundle = DropPrices.bundleValue(JackpotDetector.recentBundleLines(BUNDLE_MAX_AGE_MS));
-			// The drop is one of the bundle's lines, so the total is at least
-			// its price unless a line failed to parse: never show less.
-			coins = Math.max(coins, bundle);
-		}
+		long amount = previewRun ? 1L : Math.max(1L, DropPrices.amountOf(
+			JackpotDetector.recentBundleLines(BUNDLE_MAX_AGE_MS), DropPrices.itemId(type, flawlessGem)));
+		long coins = DropPrices.price(type, flawlessGem) * amount;
+		plannedAmount = amount;
 		plannedCoins = coins;
-		plannedDropCoins = coins > dropCoins ? dropCoins : 0L;
 		double ms = WinRollup.plan(coins, type == DropType.JADE_DYE ? 3200.0 : 0.0);
 		if (NucleusMod.CONFIG.jackpotShortReveal) {
 			// Short reveal: the counter still lands, then a beat instead of the full celebration.

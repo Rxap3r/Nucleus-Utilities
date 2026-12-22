@@ -14,10 +14,11 @@
 - **The Bal timer also starts when someone else kills Bal.** If you're in
   Khazad-dûm and see him die or vanish, the countdown starts even without
   the kill message in your chat. He has to be in view, within 40 blocks.
-- **The wheel's coin total says what it counts.** It's the whole loot
-  bundle, but it only said "COINS" under the drop's name, so it looked like
-  that drop's price. It now says "COINS IN THE WHOLE BUNDLE", with the
-  drop's own price next to its name.
+- **The wheel shows what the drop itself is worth.** It used to show the
+  value of the whole loot bundle under the drop's name, which looked like
+  that drop's price. With more than one of it, the name says how many
+  ("2x Precious Pearl") and the coins count all of them. The whole
+  bundle's value is still in Run History and the profit HUD.
 - **Achievements:** "the guy" (share a lobby with XReap3r) is now called
   "The GOAT"; if you had it, you keep it. "Is that... him?" is gone.
 - **The "no Pet tab widget found" message only shows in the Crystal

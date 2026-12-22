@@ -323,6 +323,18 @@ public final class DropPrices {
 		return total;
 	}
 
+	/** How many of item {@code id} these bundle lines hold (stack amounts added up). */
+	public static long amountOf(java.util.List<String> lines, String id) {
+		long n = 0L;
+		for (String line : lines) {
+			Line l = parse(line);
+			if (l != null && l.id().equals(id)) {
+				n += l.amount();
+			}
+		}
+		return n;
+	}
+
 	/**
 	 * Coins one nucleus run costs, like SkyHanni's tracker: the Jungle Key
 	 * plus the six robot parts for Professor Robot, or a Precursor Apparatus

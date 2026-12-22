@@ -43,7 +43,7 @@ public final class WheelStats {
 		public String drop;
 		/** Shown name ("Flawless Ruby" for a flawless gem). */
 		public String name;
-		/** Coins paid out: the whole bundle's value. */
+		/** Coins paid out: the drop's value (the whole bundle's before 3.1.2). */
 		public long coins;
 		/** The wheel teetered on a peg before settling. */
 		public boolean edge;
