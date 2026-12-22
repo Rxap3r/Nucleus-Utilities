@@ -1,0 +1,216 @@
+# Handoff: where the project stands
+
+Last updated 2026-12-22. Read CLAUDE.md first (rules, build, workflow);
+this file is the current state on top of it. Update or trim it when the
+state changes, so it never misleads.
+
+## Branches and releases
+
+- `dev` holds the newest work and is normally ahead of `main`; never
+  sync it to `main` (CLAUDE.md rule). When this repository started
+  (2026-12-22) both held the same commit, with the unreleased 3.1.1 work.
+- 3.0.0 and 3.1.0 came out before this repository, so they have no tag,
+  release page or PR here; 3.1.1 will be its first. The next fixes go under
+  `## 3.1.1 (not released yet)` in the CHANGELOG; `version=` is still
+  3.1.0 until the owner asks for a release.
+- Test builds for the owner are the CI artifact links:
+  `https://github.com/Rxap3r/Nucleus-Utilities/actions/runs/<run>/artifacts/<id>`
+  (get the id with
+  `gh api repos/Rxap3r/Nucleus-Utilities/actions/runs/<run>/artifacts --jq '.artifacts[0].id'`).
+  Artifact downloads are blocked in cloud sessions; just give the link.
+
+## What 3.1.0 contains (all on dev, see CHANGELOG for details)
+
+- Settings regrouped into 12 sections across 5 tabs, then a **Crystals**
+  page with one tab per crystal (see "Settings layout" below).
+- Run timer: starts at the first crystal pickup; survives warping out
+  (setting "Leaving the Hollows": keep timing 1 min / pause 1 min / end);
+  remembers crystals already held or placed across lobbies
+  (`runs/CrystalMemory`); flags impossible runs.
+- Coins per hour counts Scavenged tool farming time (measured, or the
+  player's own set time) — the owner called this important.
+- Divan chest locator: line from the crosshair and box through walls (on by
+  default, the owner's rule decision), a sound when the chest is found
+  (choice of sound or own .wav file, its own volume slider, plays on the first marker),
+  hide the Metal Detector "You found..." and "PICK IT UP!" chat lines, metal detector mute with a 2 s grace.
+- Quest NPC boxes through walls (own switch, on; the NPC boxes themselves
+  stay off by default). Never lines to NPCs.
+- Divan's Alloy wheel win shows the real item (from the inventory, else a
+  netherite stand-in).
+- Wheel power/luck rolls follow the drop; more varied border hovers.
+- Lucky roll mini-game off by default for new installs (no migration).
+- Profit: costs, all-time drops page, own prices; HUD editor fixes;
+  shortcut commands (`/nut waypoints`, `alerts`, `wheel`, `sounds`,
+  `timer`, `themes`, `achievements`).
+- Guide: armadillo cheese for the Jungle Temple, written from the owner's
+  own steps (two Autopet rules on rod cast, cast to clip through each of
+  the wall's two blocks).
+- Drops page Luck view (`runs/BundleOdds`, `DropsScreen.renderLuck`): got
+  vs expected from the wiki's bundle weights; rolls per bundle Auto
+  (measured after 20 runs, 20 until then) or picked.
+- README has a History section: fork of Mado's mod, rebuilt under XReap3r.
+  Keep that credit.
+
+## Settings layout (current)
+
+Sidebar order: Run (Run timer with the run sounds, Run History, HUD, Run settings:
+leaving a lobby and SAFE MODE), Hollows (Crystals with a General tab for the quest NPCs, Waypoints), Jackpot wheel (Jackpot
+wheel), Look & Extras (Themes, Extras), Achievements.
+Choices with more than two options are drop-downs (owner's wish):
+`SettingsTabs.dropdownButton` + `dropdownList`, one open at a time
+(`openDropdown`). Right-click in the HUD editor opens that HUD's settings
+(`MoveHudScreen.settingsOf`). "Hide HUDs in menus" and "Hide HUDs on the player list" (Tab held) wrap the info HUDs in
+`NucleusClient.hiddenInMenus`.
+Sounds live with their feature (owner's rule): wheel volume and sound
+packs on the Jackpot wheel page, lucky roll volume with the mini-game,
+"Ignore Minecraft volume sliders" and achievement volume in Extras
+("Sounds of the whole mod"), each run step's own sound on its tab.
+
+- Crystals (`FeaturesTab.buildCrystalsSection`): a row of five tabs, open
+  one in `SettingsTabs.crystalTab` (0 Jade, 1 Amber, 2 Amethyst,
+  3 Sapphire, 4 Topaz; names, areas, colours in `CRYSTAL_*`). Rows come
+  from `buildJadeRows`, `buildAmberRows`, `buildTempleRows` (WaypointsTab),
+  `buildSapphireRows`, `buildTopazRows`. Each ends with that crystal's
+  run-step sound (`addTriggerRow`, now in `SettingsTabs`). Scroll is kept
+  per crystal (`sectionKey` 20-24 of the Hollows tab).
+- Shortcuts can name a crystal: `Shortcut(tab, section, crystal)`;
+  `SettingsScreen.open(tab, section, crystal)`.
+- Waypoints page holds custom waypoints plus how all waypoints look
+  (through walls, dimming, labels, outline).
+- Amber and Sapphire tabs are short; new features for those crystals go
+  there.
+
+## Done on dev, not yet checked in game (3.1.1)
+
+1. **Sounds folder** (Look & Extras → Sounds of the whole mod, config
+   `soundsFolder`): once set, every custom sound file row shows a
+   drop-down of its .wav files (`SettingsTabs.soundFileRow`). Checked on
+   screenshots; the folder picker window itself only works in game.
+2. **Guide**: armadillo cheese now starts "at Waypoint 3" (owner's
+   suggestion). Ask the owner whether WP3 is exactly the corner.
+
+3. **Bal timer** (owner: "it only really works if I'm the only one in
+   the lobby"): READY lasts 30 s after the countdown, then "unknown";
+   out of sight the state line goes "unknown" once a death it saw is
+   older than a respawn + 30 s. Owner said 15, 20 or 30 s; 30 picked,
+   easy to change. Not checked on screen (HUD only shows in the Hollows).
+
+4. **Bazaar price choice** (Run → Run settings → Bazaar prices, config
+   `lootPriceMode` sellOffer/instaSell, `costPriceMode` instaBuy/buyOrder):
+   loot at sell offer or the best buy order, run costs at insta-buy or
+   the best buy order. Checked on screenshots; the buy-order prices only
+   load with live bazaar data, so the numbers need checking in game.
+5. **`/nut cost [runs]`** and the cost line under the run goal slider.
+   Checked on screenshots with made-up prices and runs; real prices and
+   Run History need checking in game.
+6. **RNG meter tile in Run History and the sync reminder** (every 50
+   runs without a menu sync). Tile checked on a screenshot with made-up
+   data; the reminder only shows after real runs.
+7. **Wheel themes** (Jackpot wheel → Look → Wheel theme, config
+   `wheelTheme`, `jackpot/WheelSkin`). Checked on screenshots with
+   Casino, Precursor, Nucleus and Khazad-dûm in a test world (themed fire
+   seen on Nucleus and Precursor); needs a
+   look in game on a real win and on a slow PC (the recolour runs once
+   per theme on a background thread; its time is not measured yet).
+
+## Code review done, release 3.1.1 next
+
+The review of 3.1.0..dev is done (2026-12-22). All fixes are on `dev`,
+one commit per kind of change, each saying what changed and what was
+removed. To undo one: `git revert <commit>`.
+
+- `9fc4bf0` Fix free run costs and the wheel recolour freeze
+- `9d5dfd1` Stop recounting achievements and re-sorting runs every frame
+- `0ae42b5` Remove code that nothing uses
+- `b8472f6` Remove 197 unused import lines
+- `282d5fe` Write shared code once instead of copying it
+- `17dd39e` Log the ten errors that were swallowed silently
+- `700f1d7` Fix distorted 8-bit .wav sounds and the dye sound's freeze
+- `0e3159a` Only watch the inventory for quest trades in the Crystal Hollows
+
+Of the inherited code, this was read: everything that runs every tick,
+the HUDs, the mixins, the sound output and the wheel's drawing. Not read
+in full: the lucky roll mini-game (`rngdle`), the wheel's physics and
+music, most of the achievements and the older parts of the settings
+pages. Those were only scanned for unused code and swallowed errors.
+Checked with the tests and one headless run (HUD box, themed wheel,
+settings page). Not checked in game: the 8-bit .wav fix and the dye sound.
+
+After the release (owner to decide, see ROADMAP "Code structure"):
+moving files into clearer folders.
+
+**Release** (can be done on Sonnet): raise `version=` to 3.1.1 in
+   `gradle.properties`, give the CHANGELOG section a date
+   (`## 3.1.1 (2026-12-..)`), open the PR `dev` → `main`, wait for CI and
+   report. The owner merges and runs the release workflow (CLAUDE.md
+   "Branches, PRs and releases").
+
+Other open points:
+
+- The owner noticed nothing odd while testing a0225d1. The review's
+  commits came after that build.
+- Bad lobby alert on a rejoin: owner still has to check it.
+- Ask the owner whether the settings need tidying after this batch
+  (CLAUDE.md "Keep the settings tidy").
+
+## Checked in game by the owner
+
+2026-12-21, build 7e2f76d: RNG meter kept across restarts; the timer no
+longer starts itself after a run (Hoppity egg lines and pickups right
+after a finish are ignored); own run cost prices in Run settings with the
+Goblin Egg switch and "+ egg" labels; first crystal and tool farming time
+in Run History (`runTimesWithTools`).
+
+2026-12-20, build 23fc00b: the 3D item pop-ups draw again (Divan's
+Alloy shows on the wheel; real cause was 26.2's reversed depth in
+`ItemPopup.render`), and "Hide NPC dialogue in chat" works.
+
+2026-12-20: wrong pet alert after a warp/rejoin is fixed (owner
+confirmed). Mod description shows in Mod Menu; not on Modrinth since NUT
+isn't listed there (expected).
+
+2026-12-20, build 8808c49: /nut stats spacing and alignment, new mod
+icon, guide (loot section), lower settings title, hide-finds also hiding
+"PICK IT UP!", chest found sound volume slider and own .wav, the Sound
+button on each run step, metal detector mute grace, Crystals page (one
+tab per crystal), RNG meter sync from the RNG menu, drops page Luck view,
+Run settings page, run goal HUD (counts today's runs right), lobby day
+HUD "Day N / 35", HUD page groups, wrong pet alert without the 5-crystal
+wait. Earlier: chest box through walls, Browse... no longer freezes, the
+chest sound and "You found" hiding.
+
+Nothing can be tested on Hypixel from a cloud session.
+
+Settings rule (owner's): one crystal's settings stay on its tab even when
+they show on screen; the HUD page holds whole-run or lobby things.
+
+## Open questions to the owner
+
+- Per-trigger sounds (a different sound per run step): owner says keep
+  it on the roadmap.
+- Optional grey line on the HUD page pointing to the Bal and Terror
+  stacks HUDs: owner wants to come back to it later.
+
+## Ideas on the roadmap (not started)
+
+- RNG meter tracker: built (`runs/RngMeter`). The owner confirmed the
+  menu sync works. The owner keeps no drop selected while saving XP, so
+  there's a goal drop (`CONFIG.rngGoal`, Run → HUD), a chat note once the
+  stored XP is enough, and an own HUD (`runs/RngHud`, off by default).
+  XP per run is measured between two syncs (`rngXpAtSync`,
+  `rngXpPerRun`, 1,000-2,000 accepted) for shard boosts.
+  Goal, chat note, HUD and the per-run measurement are untested in game.
+- Tool set time: now farming time per 4 tools picked up
+  (`toolFarmTools`, `toolFarmToolMs`); the old per-set count was wrong.
+- Ongoing: after bigger changes, ask whether the settings need tidying.
+
+## Session tips
+
+- JDK in the cloud container: `/usr/lib/jvm/java-25-openjdk-amd64`. Some
+  containers have no Java 25 at all: `apt-get install -y
+  openjdk-25-jdk-headless` fixes it.
+- The build needs maven.fabricmc.net and the Mojang hosts. The Default
+  environment blocks them (HTTP 403): use an environment that allows them.
+- Headless screenshots: the DevShots recipe in CLAUDE.md works. Scroll a
+  settings page with `screen.mouseScrolled(width/2, height/2, 0, -N)`;
+  open a crystal tab with `SettingsScreen.open(Tab.HOLLOWS, 0, crystal)`.
