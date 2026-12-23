@@ -45,8 +45,9 @@ that drop.
   own RNG meter HUD and in `/nut rng`. Coins
   per hour also count the time to farm each run's set of Scavenged tools
   (measured, or your own time); tools farmed during a run aren't added
-  again, since that time is already in the run. "Tool farming on the
-  timer" can start each run with the time you just farmed or your set time.
+  again, since that time is already in the run. With "Tool farming"
+  on "Beforehand", your time per tool set goes on the run timer at the Jade
+  Crystal; a run that starts with Jade always starts with that time.
   A **run goal** HUD ("7 / 10 runs" with a bar) tracks a daily target.
 - **Run checklist and guide** (press `J`, or `/nut checklist` and
   `/nut guide`): a live checklist of what a run needs from your inventory
@@ -91,6 +92,7 @@ heads and always look right).
 | Command | What it does |
 |---|---|
 | `/nut` (or `/nut settings`) | Open the settings |
+| `/nut setup` | Quick setup: when you farm tools, robot parts or apparatus, Goblin Egg and prices in one small window (also a button in the settings) |
 | `/nut help` | List the commands in chat |
 | `/nut runs` | Run History (every run, sortable) |
 | `/nut stats` | All-time, recent and today's run stats in chat |
@@ -211,6 +213,8 @@ mod under **XReap3r** ([Rxap3r](https://github.com/Rxap3r)). The main steps:
 - **3.1.1** (2026-12-22): wheel themes, a choice of bazaar prices, the cost
   of N runs, a folder for your own sounds, sharper text, and fixes for the
   RNG meter, the run timer and the item pop-ups.
+- **3.1.3** (2026-12-23): Quick setup (`/nut setup`), tool farming is two
+  choices instead of three, and settings have the same name in every menu.
 - **3.1.2** (2026-12-22): the wheel lands on the best drop and shows its own
   price, the Bal timer starts on kills you only see, tool farming time can
   go on the run timer, and the timer catches a quick first crystal.

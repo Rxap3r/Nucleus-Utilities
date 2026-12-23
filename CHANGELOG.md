@@ -1,5 +1,42 @@
 # Changelog
 
+## 3.1.3 (2026-12-23)
+
+### For players
+- **Quick setup** (new, `/nut setup` or the button at the bottom of the
+  settings): the core settings in one small window. Pick when you farm
+  your tools (beforehand or during the run), what you
+  give Professor Robot (six parts or a Precursor Apparatus), whether you
+  buy the Goblin Egg, and which prices count. It shows what one run costs
+  you with those choices. They're the same settings as on the full pages.
+- **Tool farming: two choices instead of three** (Run → Run timer, or
+  Quick setup). "Beforehand" adds your time per tool set to the timer when
+  you pick up the Jade Crystal. "During the run" adds nothing, because
+  that time is on the timer already. If Jade is your first crystal, the
+  timer starts with your time per tool set either way. "Time I just
+  farmed" and "My time per tool set" are now "Beforehand"; "Don't add any"
+  is now "During the run". Tools farmed during a run no longer count
+  twice.
+- **The same setting has the same name in every menu**: "Robot hand-in"
+  (it had three names), "Goblin Egg", "Pay run costs at", "Value loot at",
+  "Tool farming", "Time per tool set" and "Times with tools" (was "Add
+  tool farming to run times").
+- **The split list on the Run timer page has its own heading.**
+- **The "RNG meter synced" chat line says what its numbers mean**, e.g.
+  "Divan's Alloy 17% stored • 751 runs left". The percentage is the XP you
+  have stored; the runs left also count your extra XP per run.
+
+### Code
+- `runToolTime` is "before" or "during" (config version 5 moves the old
+  values); `SpeedrunManager.onJade` adds the time, and
+  `RunRecord.farmedAtJade` says it came mid-run. `ToolPool` no longer
+  measures time.
+- `settings/SettingNames`: names of settings shown in more than one menu.
+- `settings/QuickSetupScreen`: writes the existing config fields, no new
+  ones.
+- `RngMeter.syncLine` writes that chat line; the HUDs keep the short
+  `hudLine`.
+
 ## 3.1.2 (2026-12-22)
 
 ### For players

@@ -74,6 +74,17 @@ class RngMeterTest {
 	}
 
 	@Test
+	void syncLineSaysWhatTheNumbersAre() {
+		assertEquals("RNG goal: Divan's Alloy 17% stored • 751 runs left",
+			RngMeter.syncLine(RngMeter.status(174_000, null, "DIVAN_ALLOY", 1_100)));
+		assertEquals("RNG: Pickonimbus 2000 75% stored • 1 run left",
+			RngMeter.syncLine(new RngMeter.Status(3_001, "PICKONIMBUS", 4_000)));
+		assertEquals("RNG: Divan's Alloy 100% • guaranteed",
+			RngMeter.syncLine(new RngMeter.Status(1_000_000, "DIVAN_ALLOY", 1_000_000)));
+		assertEquals("RNG meter: no drop selected", RngMeter.syncLine(RngMeter.status(5_000, null, "")));
+	}
+
+	@Test
 	void everyMeterDropHasOddsAndAName() {
 		for (String id : RngMeter.REQUIRED.keySet()) {
 			assertTrue(BundleOdds.perRoll(id) > 0, id);

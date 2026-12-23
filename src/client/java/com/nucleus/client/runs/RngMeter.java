@@ -177,6 +177,22 @@ public final class RngMeter {
 			+ (left == 0 ? "guaranteed" : String.format(Locale.ROOT, "%,d run%s", left, left == 1 ? "" : "s"));
 	}
 
+	/**
+	 * The chat line after a menu sync, e.g. "RNG goal: Divan's Alloy 17%
+	 * stored • 751 runs left". Says what each number is: the percentage is
+	 * stored XP, while the runs left also count an XP boost, so the two don't
+	 * add up to 1,000 runs. The HUD keeps the short {@link #hudLine}.
+	 */
+	static String syncLine(Status st) {
+		long left = st.runsLeft();
+		if (left <= 0) {
+			return hudLine(st);
+		}
+		return (st.selected() ? "RNG: " : "RNG goal: ") + BundleOdds.name(st.target()) + " "
+			+ Math.round(st.progress() * 100) + "% stored • "
+			+ String.format(Locale.ROOT, "%,d run%s left", left, left == 1 ? "" : "s");
+	}
+
 	/** Lines of the own RNG meter HUD. */
 	public static String[] hudLines(Status st) {
 		if (!st.synced()) {
@@ -459,7 +475,7 @@ public final class RngMeter {
 		MenuRead shown = new MenuRead(s.rngXp, s.rngTarget, s.rngTarget == null);
 		if (!shown.equals(lastAnnounced)) {
 			lastAnnounced = shown;
-			ModChat.chat(client, Component.literal("§b[NUT] §7RNG meter synced: §d" + hudLine(status())));
+			ModChat.chat(client, Component.literal("§b[NUT] §7RNG meter synced: §d" + syncLine(status())));
 		}
 	}
 
