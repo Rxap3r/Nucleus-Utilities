@@ -71,12 +71,21 @@ class NucleusConfigTest {
 	@Test
 	void toolFarmingSwitchBecameAChoice() {
 		NucleusConfig on = migrated("{\"configVersion\": 3, \"runTimerAddsFarming\": true}");
-		assertEquals("farmed", on.runToolTime);
+		assertEquals("before", on.runToolTime);
 		assertNull(on.runTimerAddsFarming);
-		assertEquals("off", migrated("{\"configVersion\": 3, \"runTimerAddsFarming\": false}").runToolTime);
+		assertEquals("during", migrated("{\"configVersion\": 3, \"runTimerAddsFarming\": false}").runToolTime);
 		NucleusConfig bad = new Gson().fromJson("{\"runToolTime\": \"x\"}", NucleusConfig.class);
 		bad.sanitize();
-		assertEquals("off", bad.runToolTime);
+		assertEquals("during", bad.runToolTime);
+	}
+
+	@Test
+	void toolFarmingChoicesBecameTwo() {
+		assertEquals("before", migrated("{\"configVersion\": 4, \"runToolTime\": \"farmed\"}").runToolTime);
+		assertEquals("before", migrated("{\"configVersion\": 4, \"runToolTime\": \"set\"}").runToolTime);
+		assertEquals("during", migrated("{\"configVersion\": 4, \"runToolTime\": \"off\"}").runToolTime);
+		assertEquals("before", migrated("{\"configVersion\": 5, \"runToolTime\": \"before\"}").runToolTime);
+		assertEquals("during", new NucleusConfig().runToolTime);
 	}
 
 	@Test

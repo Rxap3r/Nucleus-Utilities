@@ -275,6 +275,9 @@ package per feature (README "Development" has the full list):
   Terror stacks on Topaz, low tools alert on Jade). The HUD page holds what
   covers the whole run or lobby (lobby age, bad lobby and wrong pet
   alerts, profit, RNG meter).
+- **Same setting, same name everywhere (owner's rule).** A setting shown in
+  more than one menu takes its name and choices from
+  `settings/SettingNames`; never type them again in a screen.
 - The settings screen has two layouts: a sidebar with names when the screen
   is wide, and an icon-only tab row when it's narrow. The icon row shows the
   open section's name under it. `panelTop` and `contentTop` change with the

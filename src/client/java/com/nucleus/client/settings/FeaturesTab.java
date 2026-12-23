@@ -189,7 +189,7 @@ public abstract class FeaturesTab extends WaypointsTab {
 		addRenderableWidget(farmBox);
 		y += rowH;
 
-		EditBox setTimeBox = new UiKit.NEditBox(this.font, cx - 150, y + 1, 168, 18, Component.literal("Time per tool set"));
+		EditBox setTimeBox = new UiKit.NEditBox(this.font, cx - 150, y + 1, 168, 18, Component.literal(SettingNames.TOOL_SET_TIME));
 		setTimeBox.setMaxLength(10);
 		setTimeBox.setValue(NucleusMod.CONFIG.toolSetSeconds > 0 ? minSecTyped(NucleusMod.CONFIG.toolSetSeconds) : "");
 		setTimeBox.setHint(Component.literal(measuredSetHint()));
@@ -297,15 +297,7 @@ public abstract class FeaturesTab extends WaypointsTab {
 		y = buildPriceModeRows(cx, y);
 		subLabel(y, "Run costs (empty: bazaar price)");
 		y += 13;
-		UiKit.NToggle apparatusBox = UiKit.NToggle.builder(Component.literal("I hand in a Precursor Apparatus"), this.font)
-			.pos(cx - 150, y).selected(NucleusMod.CONFIG.nucleusUsesApparatus)
-			.onValueChange((box, val) -> {
-				NucleusMod.CONFIG.nucleusUsesApparatus = val;
-				NucleusMod.CONFIG.save();
-			}).build();
-		tip(apparatusBox, "Run profit takes off one Precursor Apparatus\ninstead of the six robot parts. Same switch\nas on the Sapphire tab and in Run History.");
-		addRenderableWidget(apparatusBox);
-		y += rowH;
+		y = robotRow(cx, y);
 		y = costRow(cx, y, "Jungle Key", com.nucleus.client.runs.DropPrices.JUNGLE_KEY,
 			com.nucleus.client.runs.DropPrices.costMarketPrice(com.nucleus.client.runs.DropPrices.JUNGLE_KEY));
 		y = costRow(cx, y, "Robot parts (all 6)", com.nucleus.client.runs.DropPrices.ROBOT_PARTS_SET,
@@ -313,17 +305,14 @@ public abstract class FeaturesTab extends WaypointsTab {
 		y = costRow(cx, y, "Precursor Apparatus", com.nucleus.client.runs.DropPrices.APPARATUS,
 			com.nucleus.client.runs.DropPrices.costMarketPrice(com.nucleus.client.runs.DropPrices.APPARATUS));
 
-		UiKit.NToggle eggBox = UiKit.NToggle.builder(Component.literal("Count the Goblin Egg"), this.font)
-			.pos(cx - 150, y).selected(NucleusMod.CONFIG.costGoblinEgg)
-			.onValueChange((box, val) -> {
-				NucleusMod.CONFIG.costGoblinEgg = val;
-				NucleusMod.CONFIG.save();
-				scrollMemory.put(sectionKey(), moreScroll);
-				rebuildWidgets();
-			}).build();
-		tip(eggBox, "Takes King Yolkar's Goblin Egg off each\nrun's profit. Leave it off if you get your\neggs yourself in the Goblin Queen's Den.\nNew runs remember it; runs from before\nthis switch follow it.");
-		addRenderableWidget(eggBox);
+		dropdownButton(cx - 150, y, 300, "goblinEgg", Component.literal(SettingNames.with(SettingNames.EGG,
+			NucleusMod.CONFIG.costGoblinEgg ? SettingNames.EGG_BUY : SettingNames.EGG_OWN)),
+			"Whether King Yolkar's Goblin Egg is taken off\neach run's profit. New runs remember it; runs\nfrom before this setting follow it.");
 		y += rowH;
+		y = dropdownList(cx, y, "goblinEgg", java.util.List.of(
+			new Choice("false", Component.literal(SettingNames.EGG_OWN), SettingNames.EGG_OWN_TIP),
+			new Choice("true", Component.literal(SettingNames.EGG_BUY), SettingNames.EGG_BUY_TIP)),
+			String.valueOf(NucleusMod.CONFIG.costGoblinEgg), v -> NucleusMod.CONFIG.costGoblinEgg = Boolean.parseBoolean(v));
 		if (NucleusMod.CONFIG.costGoblinEgg) {
 			y = costRow(cx, y, "Goblin Egg", com.nucleus.client.runs.DropPrices.GOBLIN_EGG,
 				com.nucleus.client.runs.DropPrices.costMarketPrice(com.nucleus.client.runs.DropPrices.GOBLIN_EGG));
@@ -342,28 +331,42 @@ public abstract class FeaturesTab extends WaypointsTab {
 		y += 13;
 		boolean instaSell = "instaSell".equals(NucleusMod.CONFIG.lootPriceMode);
 		dropdownButton(cx - 150, y, 300, "lootPrice",
-			Component.literal("Value loot at: " + (instaSell ? "Sell instantly" : "Sell offer")),
+			Component.literal(SettingNames.with(SettingNames.LOOT_PRICE,
+				instaSell ? SettingNames.SELL_INSTANTLY : SettingNames.SELL_OFFER)),
 			"Which bazaar price your loot is worth in\nprofit, coins per hour and the wheel.\nSell offer: what listing it earns (higher).\nSell instantly: what selling it right away\nearns (lower). New runs use it; past runs\nkeep their value.");
 		y += rowH;
 		y = dropdownList(cx, y, "lootPrice", java.util.List.of(
-			new Choice("sellOffer", Component.literal("Sell offer"),
+			new Choice("sellOffer", Component.literal(SettingNames.SELL_OFFER),
 				"Loot at the cheapest sell offer: what you\nget when you list it and wait."),
-			new Choice("instaSell", Component.literal("Sell instantly"),
+			new Choice("instaSell", Component.literal(SettingNames.SELL_INSTANTLY),
 				"Loot at the best buy order: what you get\nwhen you sell it right away.")),
 			instaSell ? "instaSell" : "sellOffer", v -> NucleusMod.CONFIG.lootPriceMode = v);
 
 		boolean buyOrder = "buyOrder".equals(NucleusMod.CONFIG.costPriceMode);
 		dropdownButton(cx - 150, y, 300, "costPrice",
-			Component.literal("Pay run costs at: " + (buyOrder ? "Buy order" : "Instant-buy")),
+			Component.literal(SettingNames.with(SettingNames.COST_PRICE,
+				buyOrder ? SettingNames.BUY_ORDER : SettingNames.INSTANT_BUY)),
 			"Which bazaar price the Jungle Key, robot\nparts, apparatus and Goblin Egg cost.\nInstant-buy: buying right away (higher).\nBuy order: placing an order and waiting\n(lower). Your own prices below still win.\nNew runs use it; past runs keep their cost.");
 		y += rowH;
 		y = dropdownList(cx, y, "costPrice", java.util.List.of(
-			new Choice("instaBuy", Component.literal("Instant-buy"),
+			new Choice("instaBuy", Component.literal(SettingNames.INSTANT_BUY),
 				"Run costs at the cheapest sell offer:\nwhat you pay to buy right away."),
-			new Choice("buyOrder", Component.literal("Buy order"),
+			new Choice("buyOrder", Component.literal(SettingNames.BUY_ORDER),
 				"Run costs at the best buy order: what\nyou pay with an order and some waiting.")),
 			buyOrder ? "buyOrder" : "instaBuy", v -> NucleusMod.CONFIG.costPriceMode = v);
 		return y;
+	}
+
+	/** What Professor Robot gets: the same row in Run settings and on the Sapphire tab. */
+	int robotRow(int cx, int y) {
+		dropdownButton(cx - 150, y, 300, "robotHandIn",
+			Component.literal(SettingNames.robot(NucleusMod.CONFIG.nucleusUsesApparatus)),
+			"What you give Professor Robot. Run profit\ntakes that off. Also in Run History.");
+		return dropdownList(cx, y + 22, "robotHandIn", java.util.List.of(
+			new Choice("false", Component.literal(SettingNames.ROBOT_PARTS), SettingNames.ROBOT_PARTS_TIP),
+			new Choice("true", Component.literal(SettingNames.APPARATUS), SettingNames.APPARATUS_TIP)),
+			String.valueOf(NucleusMod.CONFIG.nucleusUsesApparatus),
+			v -> NucleusMod.CONFIG.nucleusUsesApparatus = Boolean.parseBoolean(v));
 	}
 
 	/** One run cost: its name on the left, your own price (or empty) on the right. */
@@ -654,15 +657,7 @@ public abstract class FeaturesTab extends WaypointsTab {
 	/** Crystals page, Sapphire tab: Professor Robot. */
 	int buildSapphireRows(int cx, int y) {
 		int rowH = 22;
-		UiKit.NToggle apparatusBox = UiKit.NToggle.builder(Component.literal("I hand in a Precursor Apparatus"), this.font)
-			.pos(cx - 150, y).selected(NucleusMod.CONFIG.nucleusUsesApparatus)
-			.onValueChange((box, val) -> {
-				NucleusMod.CONFIG.nucleusUsesApparatus = val;
-				NucleusMod.CONFIG.save();
-			}).build();
-		tip(apparatusBox, "Run profit takes off one Precursor Apparatus\ninstead of the six robot parts. Same switch\nas in Run settings and Run History.");
-		addRenderableWidget(apparatusBox);
-		y += rowH;
+		y = robotRow(cx, y);
 
 		subLabel(y, "Run-step sounds");
 		y += 13;

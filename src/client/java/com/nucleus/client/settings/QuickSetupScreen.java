@@ -74,24 +74,21 @@ public class QuickSetupScreen extends Screen {
 
 		NucleusConfig c = NucleusMod.CONFIG;
 		choices(0, c.runToolTime, v -> c.runToolTime = v,
-			new Pick("off", "During the run", "You farm the tools while the timer runs, or you\ndon't want farming time on the timer.\nThe timer starts at 0:00."),
-			new Pick("farmed", "Right before", "You farm this run's tools, then start the run.\nThe timer starts with the time you just spent\nfarming them."),
-			new Pick("set", "Ahead of time", "You farm many tools at once and use them up\nlater. Every run starts with your time per\ntool set."));
-		if ("set".equals(c.runToolTime)) {
-			addSetTimeBox();
-		}
+			new Pick("before", SettingNames.BEFOREHAND, SettingNames.BEFOREHAND_TIP),
+			new Pick("during", SettingNames.DURING_RUN, SettingNames.DURING_RUN_TIP));
+		addSetTimeBox();
 		choices(2, String.valueOf(c.nucleusUsesApparatus), v -> c.nucleusUsesApparatus = Boolean.parseBoolean(v),
-			new Pick("false", "6 robot parts", "You hand Professor Robot the six parts\none by one. Run costs count all six."),
-			new Pick("true", "Precursor Apparatus", "You hand Professor Robot one Precursor\nApparatus. Run costs count that instead\nof the six parts."));
+			new Pick("false", SettingNames.ROBOT_PARTS, SettingNames.ROBOT_PARTS_TIP),
+			new Pick("true", SettingNames.APPARATUS, SettingNames.APPARATUS_TIP));
 		choices(3, String.valueOf(c.costGoblinEgg), v -> c.costGoblinEgg = Boolean.parseBoolean(v),
-			new Pick("false", "I get it myself", "From the Goblin Queen's Den.\nIt isn't counted as a run cost."),
-			new Pick("true", "I buy it", "The Goblin Egg's price is taken off\neach run's profit."));
+			new Pick("false", SettingNames.EGG_OWN, SettingNames.EGG_OWN_TIP),
+			new Pick("true", SettingNames.EGG_BUY, SettingNames.EGG_BUY_TIP));
 		choices(4, c.costPriceMode, v -> c.costPriceMode = v,
-			new Pick("instaBuy", "Instant-buy", "Run costs at the price for buying\nright away (higher)."),
-			new Pick("buyOrder", "Buy order", "Run costs at the price for placing an\norder and waiting (lower)."));
+			new Pick("instaBuy", SettingNames.INSTANT_BUY, "Run costs at the price for buying\nright away (higher)."),
+			new Pick("buyOrder", SettingNames.BUY_ORDER, "Run costs at the price for placing an\norder and waiting (lower)."));
 		choices(5, c.lootPriceMode, v -> c.lootPriceMode = v,
-			new Pick("sellOffer", "Sell offer", "Loot at the price for listing it\nand waiting (higher)."),
-			new Pick("instaSell", "Sell instantly", "Loot at the price for selling it\nright away (lower)."));
+			new Pick("sellOffer", SettingNames.SELL_OFFER, "Loot at the price for listing it\nand waiting (higher)."),
+			new Pick("instaSell", SettingNames.SELL_INSTANTLY, "Loot at the price for selling it\nright away (lower)."));
 
 		int cx = this.width / 2;
 		int by = this.height - 30;
@@ -134,7 +131,7 @@ public class QuickSetupScreen extends Screen {
 	private void addSetTimeBox() {
 		int x = choicesX();
 		EditBox box = new UiKit.NEditBox(this.font, x, rowY(1) + 1, panelX2() - 10 - x, 18,
-			Component.literal("Time per tool set"));
+			Component.literal(SettingNames.TOOL_SET_TIME));
 		box.setMaxLength(10);
 		int own = NucleusMod.CONFIG.toolSetSeconds;
 		box.setValue(own > 0 ? FeaturesTab.minSecTyped(own) : "");
@@ -165,18 +162,12 @@ public class QuickSetupScreen extends Screen {
 		super.extractRenderState(gfx, mouseX, mouseY, partialTick);
 		MenuTitle.shimmer(gfx, this.font, "QUICK SETUP", this.width / 2f, 8f, 1.6f);
 		gfx.centeredText(this.font, "§7How do you do your runs?", this.width / 2, 27, 0xFFFFFFFF);
-		label(gfx, 0, "I farm tools");
-		label(gfx, 2, "I give the robot");
-		label(gfx, 3, "Goblin Egg");
-		label(gfx, 4, "I buy items with");
-		label(gfx, 5, "I sell loot with");
-		if ("set".equals(NucleusMod.CONFIG.runToolTime)) {
-			label(gfx, 1, "Time per tool set");
-		} else {
-			gfx.text(this.font, "farmed".equals(NucleusMod.CONFIG.runToolTime)
-				? "§7Timer starts with your farming time" : "§7Timer starts at 0:00",
-				choicesX(), rowY(1) + 2, 0xFFFFFFFF, true);
-		}
+		label(gfx, 0, SettingNames.TOOL_FARMING);
+		label(gfx, 1, SettingNames.TOOL_SET_TIME);
+		label(gfx, 2, SettingNames.ROBOT);
+		label(gfx, 3, SettingNames.EGG);
+		label(gfx, 4, SettingNames.COST_PRICE);
+		label(gfx, 5, SettingNames.LOOT_PRICE);
 		long cost = CostOfRuns.costPerRun();
 		String line = cost <= 0 ? "§7Cost of a run: prices not loaded yet"
 			: "§7One run costs you §6" + RunProfit.coins(cost, false) + " §8("

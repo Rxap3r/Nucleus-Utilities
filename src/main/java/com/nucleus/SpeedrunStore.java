@@ -244,11 +244,13 @@ public class SpeedrunStore {
 		public int toolsInRun = 0;
 
 		/**
-		 * Tool farming time put on the timer when the run started ("Tool
-		 * farming on the timer"). Part of {@link #totalMs}; 0 = none.
+		 * Tool farming time put on the timer, at the start or at the Jade
+		 * pickup ({@link #farmedAtJade}). Part of {@link #totalMs}; 0 = none.
 		 */
 		public long farmedMs = 0;
-		/** {@link #farmedMs} is one set's usual time, not time measured right before this run. */
+		/** {@link #farmedMs} was added at the Jade pickup during the run, not at the start. */
+		public boolean farmedAtJade = false;
+		/** {@link #farmedMs} is one set's usual time, not time measured right before this run (3.1.2 could do that). */
 		public boolean farmedIsSetTime = false;
 
 		/** The part of one set's farming time that was spent before the run; -1 = none. */

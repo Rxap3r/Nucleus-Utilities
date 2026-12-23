@@ -51,7 +51,7 @@ public final class DropPrices {
 	/** What a nucleus run costs: the Jungle Key plus Professor Robot's parts (or an apparatus). */
 	public static final String JUNGLE_KEY = "JUNGLE_KEY";
 	public static final String APPARATUS = "PRECURSOR_APPARATUS";
-	/** King Yolkar's Goblin Egg: counted only with "Count the Goblin Egg" on. */
+	/** King Yolkar's Goblin Egg: counted only when you say you buy it. */
 	public static final String GOBLIN_EGG = "GOBLIN_EGG";
 	/** Own-price key for all six robot parts together (no market price of its own). */
 	public static final String ROBOT_PARTS_SET = "ROBOT_PARTS";

@@ -107,10 +107,12 @@ public final class SpeedrunManager {
 	private static long nameExpectedUntil = 0L;
 	/** The crystal whose pickup started this run (saved with it, shown at 0:00). */
 	private static String startCrystal = null;
-	/** Tool farming time put on this run's timer at the start (0 = none). */
+	/** Tool farming time put on this run's timer: one set's time (0 = none). */
 	private static long farmedMs = 0L;
-	/** That time is one set's usual time, not measured before this run. */
-	private static boolean farmedIsSetTime = false;
+	/** It was added at the Jade pickup during the run, not at the start. */
+	private static boolean farmedAtJade = false;
+	/** This run had its Jade pickup, or had Jade from the start: no farming time comes any more. */
+	private static boolean jadeDone = false;
 	/**
 	 * When you left the Crystal Hollows during a run (0 = you're there).
 	 * The run waits {@link #AWAY_MS} for you to come back before it ends.
@@ -739,6 +741,10 @@ public final class SpeedrunManager {
 			}
 			return;
 		}
+		boolean namesStart = unnamedStartUntil > 0L && System.currentTimeMillis() < unnamedStartUntil;
+		if (!norm.contains("placed") && splitHit("jade", norm)) {
+			onJade(client, namesStart);
+		}
 		if (splitIdx >= runOrder.size()) {
 			return;
 		}
@@ -860,16 +866,15 @@ public final class SpeedrunManager {
 		startRule = byHand ? 2 : 1;
 		unnamedStartUntil = !byHand && crystal == null ? System.currentTimeMillis() + 4000L : 0L;
 		finishedIncomplete = null;
-		// Before the state changes: from then on farming counts as run time.
-		String toolTime = byHand ? "off" : NucleusMod.CONFIG.runToolTime;
-		farmedIsSetTime = "set".equals(toolTime);
-		farmedMs = switch (toolTime) {
-			case "farmed" -> com.nucleus.client.divan.Scavenger.takeFarmingForRun();
-			case "set" -> RunProfit.toolSetMs();
-			default -> 0L;
-		};
+		// Jade first: its tools were farmed before the timer, so their time
+		// goes on it at the start (whatever the setting).
+		boolean jadeFirst = "jade".equals(crystal);
+		jadeDone = jadeFirst || already.contains("jade");
+		farmedAtJade = false;
+		farmedMs = jadeFirst ? RunProfit.toolSetMs() : 0L;
+		boolean getsFarming = farmedMs > 0L || (!jadeDone && farmedBeforehand() && RunProfit.toolSetMs() > 0L);
 		compareSplits = new java.util.HashMap<>(NucleusMod.SPEEDRUN.bestRunSplits);
-		SpeedrunStore.RunRecord farmBest = farmedMs > 0L ? NucleusMod.SPEEDRUN.bestWithFarming() : null;
+		SpeedrunStore.RunRecord farmBest = getsFarming ? NucleusMod.SPEEDRUN.bestWithFarming() : null;
 		if (farmBest != null) {
 			compareSplits.clear();
 			for (int i = 0; i < farmBest.ids.size() && i < farmBest.splits.size(); i++) {
@@ -897,11 +902,8 @@ public final class SpeedrunManager {
 			ModChat.chat(client, Component.literal("§b[NUT] §fSpeedrun started! §7"
 				+ (crystal == null ? "First crystal found" : "First crystal: §f" + NucleusMod.SPEEDRUN.displayName(crystal))
 				+ " §8(" + runOrder.size() + " splits to go)"));
-			if (farmedMs > 0L) {
-				ModChat.chat(client, Component.literal("§8Tool farming added to the timer: §7+" + SpeedrunStore.fmt(farmedMs)
-					+ (farmedIsSetTime ? " §8(your time per tool set)" : " §8(just farmed)")));
-			} else if (farmedIsSetTime) {
-				ModChat.chat(client, Component.literal("§8No tool farming added: type your time per tool set in the Mines of Divan settings."));
+			if (jadeFirst) {
+				sayFarming(client);
 			}
 			java.util.List<String> skipped = new ArrayList<>(already);
 			skipped.retainAll(NucleusMod.SPEEDRUN.runSnapshot());
@@ -917,6 +919,37 @@ public final class SpeedrunManager {
 				ModChat.chat(client, Component.literal("§8You found crystals the mod didn't see; their splits tick off when you place them."));
 			}
 		}
+	}
+
+	private static boolean farmedBeforehand() {
+		return "before".equals(NucleusMod.CONFIG.runToolTime);
+	}
+
+	/**
+	 * The Jade Crystal was picked up while the timer runs. Tools farmed
+	 * beforehand: one set's time goes on the timer now, so the Jade split
+	 * holds it like a run that farms on the way. {@code started}: this pickup
+	 * is the one that started the run (its name came a moment later), which
+	 * adds the time whatever the setting.
+	 */
+	private static void onJade(Minecraft client, boolean started) {
+		if (jadeDone) {
+			return;
+		}
+		jadeDone = true;
+		if (!started && !farmedBeforehand()) {
+			return;
+		}
+		farmedMs = RunProfit.toolSetMs();
+		farmedAtJade = !started && farmedMs > 0L;
+		runStartMs -= farmedMs;
+		sayFarming(client);
+	}
+
+	private static void sayFarming(Minecraft client) {
+		ModChat.chat(client, Component.literal(farmedMs > 0L
+			? "§8Tool farming added to the timer: §7+" + SpeedrunStore.fmt(farmedMs) + " §8(your time per tool set)"
+			: "§8No tool farming added: the mod doesn't know your time per tool set yet. Type it in with §7/nut setup§8."));
 	}
 
 	private static void completeHead(Minecraft client, boolean skipped) {
@@ -942,7 +975,7 @@ public final class SpeedrunManager {
 
 	/** Segment duration = time since the previous split completed (the first: since the first crystal). */
 	private static void recordSegment(long elapsed) {
-		long prev = splitTimes.size() > 1 ? splitTimes.get(splitTimes.size() - 2) : farmedMs;
+		long prev = splitTimes.size() > 1 ? splitTimes.get(splitTimes.size() - 2) : farmedAtJade ? 0L : farmedMs;
 		segmentTimes.add(elapsed - prev);
 	}
 
@@ -978,7 +1011,8 @@ public final class SpeedrunManager {
 		record.totalMs = total;
 		record.startCrystal = startCrystal;
 		record.farmedMs = farmedMs;
-		record.farmedIsSetTime = farmedMs > 0L && farmedIsSetTime;
+		record.farmedIsSetTime = farmedMs > 0L;
+		record.farmedAtJade = farmedAtJade;
 		record.toolsInRun = com.nucleus.client.divan.Scavenger.takeRunTools();
 		record.toolSetMs = record.preparedMs(RunProfit.toolSetMs());
 		record.ids = new ArrayList<>(runOrder);

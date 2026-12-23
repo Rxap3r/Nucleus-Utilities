@@ -96,11 +96,12 @@ here when something is reported. No screenshots were taken either.
    likely cause, not proven from a log. If it happens again, look for
    "Speedrun: ignored a crystal pickup line" in latest.log. Also check
    that loot lines don't start a run again.
-2. **Tool farming on the timer** (`runToolTime`: off / farmed / set,
-   default off; `ToolPool`, `RunRecord.farmedMs`, `farmedIsSetTime`): the
-   first crystal starts the timer with that time on it. With "set", tools
-   farmed during the run count twice (known, not solved). A start by hand
-   adds nothing.
+2. **Tool farming** (reworked on `dev` after 3.1.2; `runToolTime`: before /
+   during, default during): "before" adds the time per tool set at the Jade
+   pickup, and a run that starts with Jade starts with it either way
+   (`SpeedrunManager.onJade`, `farmedAtJade`). Played through with made-up
+   chat lines, not on Hypixel. A run that starts with Jade already in hand
+   from earlier adds nothing.
 3. **"Give tool" is no split any more** (still in `NAMES` for old runs).
    Jade's average in `/nut stats` mixes old and new runs.
 4. **No double counting of tools farmed during a run** (`toolsInRun`, seen

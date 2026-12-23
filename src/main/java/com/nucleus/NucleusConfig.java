@@ -119,11 +119,12 @@ public class NucleusConfig {
 	/** Take King Yolkar's Goblin Egg off each run's profit (off: you get it yourself). */
 	public boolean costGoblinEgg = false;
 	/**
-	 * Tool farming time put on the run timer when the first crystal starts
-	 * it: "off" (none), "farmed" (the time just spent on this run's tools)
-	 * or "set" (one set's time: your own, else the measured average).
+	 * When you farm the Scavenged tools. "before": the time per tool set
+	 * (your own, else the measured average) goes on the run timer at the
+	 * Jade pickup. "during": it's on the timer already, so nothing is added.
+	 * Either way a run that starts with Jade starts with that time.
 	 */
-	public String runToolTime = "off";
+	public String runToolTime = "during";
 	/** The on/off switch runToolTime replaced (test builds only); read from old files, never written. */
 	public Boolean runTimerAddsFarming;
 	/** Run History and the finish line show run times with the tool farming before the run added. */
@@ -383,7 +384,7 @@ public class NucleusConfig {
 	public Boolean ruleSafeDefaultsApplied;
 
 	/** The schema version this build writes; see {@link #migrate()}. */
-	public static final int CONFIG_VERSION = 4;
+	public static final int CONFIG_VERSION = 5;
 	/** Version of the loaded file. Files from before versioning read as 0. */
 	public int configVersion = 0;
 
@@ -445,6 +446,10 @@ public class NucleusConfig {
 			// 3.1.2: the "I farm tools during the run" switch became a choice.
 			runToolTime = "farmed";
 		}
+		if (configVersion < 5) {
+			// 3.1.3: three choices became two; both that added time are "before".
+			runToolTime = "farmed".equals(runToolTime) || "set".equals(runToolTime) ? "before" : "during";
+		}
 		runTimerAddsFarming = null;
 		terrorStacksScaleBumped = null;
 		ruleSafeDefaultsApplied = null;
@@ -474,7 +479,7 @@ public class NucleusConfig {
 		if (runLeaveRule < 0 || runLeaveRule > 2) {
 			runLeaveRule = d.runLeaveRule;
 		}
-		if (!"farmed".equals(runToolTime) && !"set".equals(runToolTime)) {
+		if (!"before".equals(runToolTime)) {
 			runToolTime = d.runToolTime;
 		}
 		if (seasonMode == null || seasonMode.isBlank()) {
