@@ -1,6 +1,6 @@
 # Handoff: where the project stands
 
-Last updated 2026-12-22. Read CLAUDE.md first (rules, build, workflow);
+Last updated 2026-12-23. Read CLAUDE.md first (rules, build, workflow);
 this file is the current state on top of it. Update or trim it when the
 state changes, so it never misleads.
 
@@ -12,11 +12,13 @@ state changes, so it never misleads.
 - 3.0.0 and 3.1.0 came out before this repository, so they have no tag,
   release page or PR here.
 - **3.1.2 is released** (2026-12-22, PR 2); the release page and its notes
-  were checked. New on `dev` since: the clearer "RNG meter synced" chat
-  line and the Quick setup window (`/nut setup`,
-  `settings/QuickSetupScreen`; checked on screenshots, untested in game). New work goes in the CHANGELOG section
-  `## 3.1.3 (not released yet)`; raise `version=` with it at the
-  next release.
+  were checked.
+- **3.1.3 is prepared** (version raised, CHANGELOG dated 2026-12-23): Quick
+  setup window (`/nut setup`, `settings/QuickSetupScreen`), two tool
+  farming choices, shared setting names, clearer "RNG meter synced" line.
+  Checked on screenshots and with made-up chat lines, untested in game. It
+  is out once its PR is merged and the release workflow has run on `main`.
+  After that, new work goes in a new CHANGELOG section.
 - Test builds for the owner are the CI artifact links:
   `https://github.com/Rxap3r/Nucleus-Utilities/actions/runs/<run>/artifacts/<id>`
   (get the id with
@@ -96,7 +98,7 @@ here when something is reported. No screenshots were taken either.
    likely cause, not proven from a log. If it happens again, look for
    "Speedrun: ignored a crystal pickup line" in latest.log. Also check
    that loot lines don't start a run again.
-2. **Tool farming** (reworked on `dev` after 3.1.2; `runToolTime`: before /
+2. **Tool farming** (reworked in 3.1.3; `runToolTime`: before /
    during, default during): "before" adds the time per tool set at the Jade
    pickup, and a run that starts with Jade starts with it either way
    (`SpeedrunManager.onJade`, `farmedAtJade`). Played through with made-up

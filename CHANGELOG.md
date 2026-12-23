@@ -1,6 +1,6 @@
 # Changelog
 
-## 3.1.3 (not released yet)
+## 3.1.3 (2026-12-23)
 
 ### For players
 - **Quick setup** (new, `/nut setup` or the button at the bottom of the
