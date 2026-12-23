@@ -213,11 +213,11 @@ mod under **XReap3r** ([Rxap3r](https://github.com/Rxap3r)). The main steps:
 - **3.1.1** (2026-12-22): wheel themes, a choice of bazaar prices, the cost
   of N runs, a folder for your own sounds, sharper text, and fixes for the
   RNG meter, the run timer and the item pop-ups.
-- **3.1.3** (2026-12-23): Quick setup (`/nut setup`), tool farming is two
-  choices instead of three, and settings have the same name in every menu.
 - **3.1.2** (2026-12-22): the wheel lands on the best drop and shows its own
   price, the Bal timer starts on kills you only see, tool farming time can
   go on the run timer, and the timer catches a quick first crystal.
+- **3.1.3** (2026-12-23): Quick setup (`/nut setup`), tool farming is two
+  choices instead of three, and settings have the same name in every menu.
 
 Every change since 3.0.0 is listed in [CHANGELOG.md](CHANGELOG.md), and the
 full dated record is the repository's commit history.
