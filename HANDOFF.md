@@ -13,7 +13,8 @@ state changes, so it never misleads.
   release page or PR here.
 - **3.1.2 is released** (2026-12-22, PR 2); the release page and its notes
   were checked. New on `dev` since: the clearer "RNG meter synced" chat
-  line (untested in game). New work goes in the CHANGELOG section
+  line and the Quick setup window (`/nut setup`,
+  `settings/QuickSetupScreen`; checked on screenshots, untested in game). New work goes in the CHANGELOG section
   `## 3.1.3 (not released yet)`; raise `version=` with it at the
   next release.
 - Test builds for the owner are the CI artifact links:

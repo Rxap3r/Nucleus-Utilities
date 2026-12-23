@@ -91,6 +91,7 @@ heads and always look right).
 | Command | What it does |
 |---|---|
 | `/nut` (or `/nut settings`) | Open the settings |
+| `/nut setup` | Quick setup: when you farm tools, robot parts or apparatus, Goblin Egg and prices in one small window (also a button in the settings) |
 | `/nut help` | List the commands in chat |
 | `/nut runs` | Run History (every run, sortable) |
 | `/nut stats` | All-time, recent and today's run stats in chat |

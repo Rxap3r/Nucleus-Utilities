@@ -30,6 +30,7 @@ import com.nucleus.client.runs.ProfitHud;
 import com.nucleus.client.runs.RunHistoryScreen;
 import com.nucleus.client.runs.SpeedrunManager;
 import com.nucleus.client.settings.MoveHudScreen;
+import com.nucleus.client.settings.QuickSetupScreen;
 import com.nucleus.client.settings.SettingsScreen;
 import com.nucleus.client.settings.SettingsShortcuts;
 import com.nucleus.client.ui.MenuSeason;
@@ -37,7 +38,7 @@ import com.nucleus.client.ui.MenuTheme;
 import com.nucleus.client.waypoints.Waypoints;
 
 /**
- * The only client command, /nut, and its subcommands: settings, help, runs
+ * The only client command, /nut, and its subcommands: settings, setup, help, runs
  * (Run History), stats (in chat), lobby (current lobby totals), checklist,
  * guide, wheelstats, session/drops (every drop), profit reset, stop (cancel the run), safe [on|off]
  * (SAFE MODE), the settings shortcuts (waypoints, alerts, hud, wheel,
@@ -83,6 +84,10 @@ public final class ModCommands {
 			dispatcher.register(ClientCommands.literal("nut")
 				.executes(ModCommands::openGui)
 				.then(ClientCommands.literal("settings").executes(ModCommands::openGui))
+				.then(ClientCommands.literal("setup").executes(ctx -> {
+					QuickSetupScreen.open(null);
+					return 1;
+				}))
 				.then(ClientCommands.literal("help").executes(ModCommands::help))
 				.then(ClientCommands.literal("runs").executes(ModCommands::runsScreen))
 				.then(ClientCommands.literal("stats").executes(ModCommands::history))
@@ -194,6 +199,7 @@ public final class ModCommands {
 		String[] lines = {
 			"§b[NUT] §6§lCommands",
 			"§e/nut §7(or §e/nut settings§7) - open the settings",
+			"§e/nut setup §7- quick setup: tools, robot parts or apparatus, prices",
 			"§e/nut runs §7- Run History (every run, sortable)",
 			"§e/nut stats §7- all-time, recent and today's run stats in chat",
 			"§e/nut lobby §7- runs in this lobby so far",

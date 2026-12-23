@@ -113,14 +113,18 @@ public abstract class SettingsTabs extends AchievementsTab {
 		super(title);
 	}
 
-	/** Bottom row on every tab: unified mover next to Done. */
+	/** Bottom row on every tab: the HUD mover, Quick setup and Done. */
 	void addDoneRow(int cx, int y) {
 		Button moveButton = UiKit.NButton.create(Component.literal("Move GUI elements"), btn -> MoveHudScreen.open(this))
-			.pos(cx - 155, y).size(150, 20).build();
+			.pos(cx - 155, y).size(104, 20).build();
 		tip(moveButton, "Move and resize every HUD element.");
 		addRenderableWidget(moveButton);
+		Button setupButton = UiKit.NButton.create(Component.literal("Quick setup"), btn -> QuickSetupScreen.open(this))
+			.pos(cx - 46, y).size(98, 20).build();
+		tip(setupButton, "The core settings in one window: when you farm\ntools, robot parts or apparatus, and prices.\nAlso: /nut setup");
+		addRenderableWidget(setupButton);
 		addRenderableWidget(UiKit.NButton.create(Component.literal("Done"), btn -> saveAndClose())
-			.pos(cx + 5, y).size(150, 20).build());
+			.pos(cx + 57, y).size(98, 20).build());
 	}
 
 	void buildAchievementsTab(int cx, int startY) {

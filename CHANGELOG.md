@@ -3,11 +3,19 @@
 ## 3.1.3 (not released yet)
 
 ### For players
+- **Quick setup** (new, `/nut setup` or the button at the bottom of the
+  settings): the core settings in one small window. Pick when you farm
+  your tools (during the run, right before it or ahead of time), what you
+  give Professor Robot (six parts or a Precursor Apparatus), whether you
+  buy the Goblin Egg, and which prices count. It shows what one run costs
+  you with those choices. They're the same settings as on the full pages.
 - **The "RNG meter synced" chat line says what its numbers mean**, e.g.
   "Divan's Alloy 17% stored • 751 runs left". The percentage is the XP you
   have stored; the runs left also count your extra XP per run.
 
 ### Code
+- `settings/QuickSetupScreen`: writes the existing config fields, no new
+  ones.
 - `RngMeter.syncLine` writes that chat line; the HUDs keep the short
   `hudLine`.
 
