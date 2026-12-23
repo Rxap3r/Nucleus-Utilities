@@ -12,8 +12,9 @@ state changes, so it never misleads.
 - 3.0.0 and 3.1.0 came out before this repository, so they have no tag,
   release page or PR here.
 - **3.1.2 is released** (2026-12-22, PR 2); the release page and its notes
-  were checked. Nothing newer is waiting. New work goes in a new CHANGELOG
-  section, `## 3.1.3 (not released yet)`; raise `version=` with it at the
+  were checked. New on `dev` since: the clearer "RNG meter synced" chat
+  line (untested in game). New work goes in the CHANGELOG section
+  `## 3.1.3 (not released yet)`; raise `version=` with it at the
   next release.
 - Test builds for the owner are the CI artifact links:
   `https://github.com/Rxap3r/Nucleus-Utilities/actions/runs/<run>/artifacts/<id>`

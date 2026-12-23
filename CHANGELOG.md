@@ -1,5 +1,16 @@
 # Changelog
 
+## 3.1.3 (not released yet)
+
+### For players
+- **The "RNG meter synced" chat line says what its numbers mean**, e.g.
+  "Divan's Alloy 17% stored • 751 runs left". The percentage is the XP you
+  have stored; the runs left also count your extra XP per run.
+
+### Code
+- `RngMeter.syncLine` writes that chat line; the HUDs keep the short
+  `hudLine`.
+
 ## 3.1.2 (2026-12-22)
 
 ### For players
