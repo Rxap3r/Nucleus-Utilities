@@ -242,6 +242,20 @@ the lobby. Options to look at:
   spawned, despawned), which reads what's really there.
 - [x] Kill lines only reach players near Bal (owner checked).
 
+## Later: release on Modrinth (owner's idea, research first)
+
+- [ ] **Find out how much work it is to publish the mod on Modrinth**, next
+  to the GitHub releases. Questions to answer:
+  - What the project page needs (description, icon, pictures, license) and
+    what Modrinth's rules say about a mod like this one.
+  - How the review works and how long it takes.
+  - Which sounds, pictures and code from others are in the jar, and whether
+    their licenses allow it there.
+  - Whether the release workflow can upload each version by itself.
+  - What becomes public with the page, and what upkeep it brings.
+- It would also give the mod the full page in the Modrinth app (see "mod
+  icon and description" above).
+
 ## Later: structure waypoints (owner's idea, explore first)
 
 Part of the bigger goal: NUT as the one utility mod for Crystal Nucleus
