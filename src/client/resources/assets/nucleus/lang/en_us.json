@@ -1,10 +1,10 @@
 {
-  "key.nucleus.set_waypoints": "Set Temple Waypoints",
-  "key.nucleus.set_custom_waypoint": "Set Custom Waypoint",
-  "key.nucleus.remove_last_custom": "Remove Last Custom Waypoint",
-  "key.nucleus.quick_spin": "Quick-spin Gambling Wheel",
-  "key.nucleus.open_guide": "Run Checklist & Guide",
-  "key.nucleus.start_timer": "Start Run Timer by Hand",
+  "key.nucleus.set_waypoints": "Place temple waypoints",
+  "key.nucleus.set_custom_waypoint": "Place custom waypoint",
+  "key.nucleus.remove_last_custom": "Remove last custom waypoint",
+  "key.nucleus.quick_spin": "Quick-spin the wheel",
+  "key.nucleus.open_guide": "Run checklist and guide",
+  "key.nucleus.start_timer": "Start run timer by hand",
   "category.nucleus.main": "NUT - Nucleus Utilities",
   "key.category.nucleus.main": "NUT - Nucleus Utilities"
 }

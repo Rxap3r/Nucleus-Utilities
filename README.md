@@ -121,10 +121,10 @@ heads and always look right).
 | `/nut debug alloy` | Testing: show how the Divan's Alloy wheel pop-up item draws, and play the pop-up |
 | `/nut debug season <name\|auto>` | Testing: preview a seasonal look |
 
-Hotkeys (rebind them in Controls, under "NUT - Nucleus Utilities"; the
-waypoint and quick-spin ones also in `/nut`, with a Clear button): **G**
-places the temple waypoints, **H** sets a custom waypoint. "Remove last custom
-waypoint" and "Quick-spin gambling wheel" are unbound by default. Quick-spin
+Hotkeys (change or clear them in `/nut` or in Controls, under "NUT - Nucleus
+Utilities"): **G** places the temple waypoints, **H** a custom waypoint, **J**
+opens the run checklist and guide. "Remove last custom waypoint", "Quick-spin
+the wheel" and "Start run timer by hand" have no key by default. Quick-spin
 jumps the wheel to its last second, and during the reveal it skips the rest.
 
 ## Development

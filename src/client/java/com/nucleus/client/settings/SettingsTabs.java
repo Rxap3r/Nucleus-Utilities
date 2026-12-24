@@ -191,11 +191,15 @@ public abstract class SettingsTabs extends AchievementsTab {
 		}
 	}
 
-	/** A hotkey button with a Clear button next to it; returns the next row's y. */
-	int keyRow(int cx, int y, String name, KeyMapping mapping, String tipText) {
+	/**
+	 * A hotkey button with a Clear button next to it; returns the next row's y.
+	 * The name is the one in Minecraft's Controls (lang file), so both match.
+	 */
+	int keyRow(int cx, int y, KeyMapping mapping, String tipText) {
 		boolean listening = mapping != null && listeningFor == mapping;
 		Component label = listening ? Component.literal("> press a key <")
-			: Component.literal(name + ": ").append(mapping == null || mapping.isUnbound()
+			: Component.empty().append(mapping == null ? Component.literal("Hotkey") : Component.translatable(mapping.getName()))
+				.append(": ").append(mapping == null || mapping.isUnbound()
 				? Component.literal("not set") : mapping.getTranslatedKeyMessage());
 		UiKit.NButton keyButton = UiKit.NButton.create(label, btn -> {
 			listeningFor = listening ? null : mapping;

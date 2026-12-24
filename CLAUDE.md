@@ -278,6 +278,11 @@ package per feature (README "Development" has the full list):
 - **Same setting, same name everywhere (owner's rule).** A setting shown in
   more than one menu takes its name and choices from
   `settings/SettingNames`; never type them again in a screen.
+- **Every hotkey is in both places (owner's rule)**: Minecraft's Controls
+  and the mod's settings. A new hotkey is registered in `ModKeybinds`, named
+  in `lang/en_us.json` and gets a `keyRow` (with its Clear button) on the
+  settings page it belongs to; both show the name from the lang file.
+  `HotkeyRowsTest` fails if one is missing.
 - The settings screen has two layouts: a sidebar with names when the screen
   is wide, and an icon-only tab row when it's narrow. The icon row shows the
   open section's name under it. `panelTop` and `contentTop` change with the

@@ -5,6 +5,7 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.network.chat.Component;
 import com.nucleus.NucleusMod;
+import com.nucleus.client.ModKeybinds;
 import com.nucleus.client.ui.MenuTheme;
 import com.nucleus.client.ModChat;
 import com.nucleus.client.bal.BalPetDrop;
@@ -395,11 +396,15 @@ public abstract class FeaturesTab extends WaypointsTab {
 		return y + 22;
 	}
 
-	/** Run tab, "Run settings": leaving a lobby, then SAFE MODE. */
+	/** Run tab, "Run settings": the guide's hotkey, leaving a lobby, then SAFE MODE. */
 	int buildAlertsSection(int cx, int y) {
 		int rowH = 22;
 		catAlertsY = y;
 		y += 14;
+
+		subLabel(y, "Run guide");
+		y += 13;
+		y = keyRow(cx, y, ModKeybinds.OPEN_GUIDE, "Key that opens and closes the checklist and guide.");
 
 		subLabel(y, "When you leave a lobby");
 		y += 13;

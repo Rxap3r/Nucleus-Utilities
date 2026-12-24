@@ -136,7 +136,7 @@ public class SettingsScreen extends SoundsTab {
 		RUN_HISTORY,
 		new Section(Tab.RUN, 1, "HUD", "Lobby age, bad lobby and wrong pet alerts, profit, RNG meter.",
 			net.minecraft.world.item.Items.ITEM_FRAME),
-		new Section(Tab.RUN, 2, "Run settings", "Leaving a lobby, SAFE MODE and run costs.",
+		new Section(Tab.RUN, 2, "Run settings", "Guide key, leaving a lobby, SAFE MODE and run costs.",
 			net.minecraft.world.item.Items.ENDER_PEARL),
 		new Section(Tab.HOLLOWS, 0, "Crystals", "General (quest NPCs), then one tab per crystal.",
 			net.minecraft.world.item.Items.AMETHYST_SHARD),

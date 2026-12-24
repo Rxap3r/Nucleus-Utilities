@@ -38,7 +38,7 @@ public abstract class WaypointsTab extends SpeedrunTab {
 		y += rowH;
 
 		if (!auto) {
-			y = keyRow(cx, y, "Place hotkey", ModKeybinds.SET_WAYPOINTS, "Key that places the temple waypoints.");
+			y = keyRow(cx, y, ModKeybinds.SET_WAYPOINTS, "Key that places the temple waypoints.");
 			Button setNowButton = UiKit.NButton.create(Component.literal("Place now"), btn -> {
 				Minecraft client = Minecraft.getInstance();
 				if (client.player != null) {
@@ -128,9 +128,9 @@ public abstract class WaypointsTab extends SpeedrunTab {
 
 		subLabel(y, "Place and remove (marks where you stand)");
 		y += 13;
-		y = keyRow(cx, y, "Place hotkey", ModKeybinds.SET_CUSTOM,
+		y = keyRow(cx, y, ModKeybinds.SET_CUSTOM,
 			"Key that places a waypoint where you stand.");
-		y = keyRow(cx, y, "Remove-last hotkey", ModKeybinds.REMOVE_LAST_CUSTOM,
+		y = keyRow(cx, y, ModKeybinds.REMOVE_LAST_CUSTOM,
 			"Key that removes your newest waypoint.");
 		Button setCustomButton = UiKit.NButton.create(Component.literal("Place one here"), btn -> {
 			Minecraft client = Minecraft.getInstance();

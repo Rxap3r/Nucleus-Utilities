@@ -42,7 +42,7 @@ public abstract class GamblingTab extends FeaturesTab {
 		addRenderableWidget(gamblingBox);
 		y += rowH;
 
-		y = keyRow(cx, y, "Quick-spin hotkey", ModKeybinds.QUICK_SPIN,
+		y = keyRow(cx, y, ModKeybinds.QUICK_SPIN,
 			"Press while the wheel is spinning to jump it\nto its last second.");
 
 		IntSlider speedEarlySlider = new IntSlider(cx - 150, y, 300, "Intro speed",

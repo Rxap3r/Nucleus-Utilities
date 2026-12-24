@@ -3,9 +3,11 @@
 ## 3.1.4 (not released yet)
 
 ### For players
-- **Clear button next to every hotkey in the settings** (temple waypoints,
-  placing and removing your own waypoints, wheel quick-spin): one click and
-  no key does it anymore. An empty hotkey says "not set".
+- **Every hotkey is in the settings and in Minecraft's Controls**, with the
+  same name in both. New in the settings: "Start run timer by hand" (Run →
+  Run timer) and "Run checklist and guide" (Run → Run settings).
+- **Clear button next to every hotkey in the settings**: one click and no
+  key does it anymore. An empty hotkey says "not set".
 - **Hotkey buttons show "> press a key <" while they wait for a key.** The
   waypoint ones didn't.
 - **"Remove waypoints" on the Amethyst tab only removes the temple
@@ -14,7 +16,8 @@
 
 ### Code
 - `SettingsTabs.keyRow` builds every hotkey row; `listeningFor` replaces
-  the four separate flags and key handlers.
+  the four separate flags and key handlers. Names come from the lang file.
+- `HotkeyRowsTest`: every hotkey is registered, named and has a row.
 
 ## 3.1.3 (2026-12-23)
 
