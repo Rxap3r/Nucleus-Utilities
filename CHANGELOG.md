@@ -1,6 +1,6 @@
 # Changelog
 
-## 3.1.4 (not released yet)
+## 3.1.4 (2026-12-24)
 
 ### For players
 - **The Divan chest locator no longer locks onto other chests.** Any chest
@@ -16,9 +16,8 @@
   usual time for it, from your newest 10 runs where it wasn't first. Until
   you have 3 of those it's 0:25 for Amethyst and Sapphire, 0:30 for Amber
   and Topaz, and 0:20 for Jade on top of the tool farming. A run that
-  starts with Jade says both in one chat line, with the total. Older runs
-  with a "Give tool" split don't count for Jade's usual time: their Jade
-  split was only the last few seconds.
+  starts with Jade says both in one chat line, with the total. Tools
+  you farm during a run are timed and taken off Jade's usual time.
 - **Best times start fresh with it**, because these runs are longer: runs
   with and without the added time are only compared with their own kind.
   Older runs stay in Run History, and switching the setting off brings the
@@ -45,8 +44,6 @@
 - **"Times with tools" is gone** (Run timer and Run History). "Tool
   farming" does its job: "Beforehand" puts that time on the timer, and
   tools farmed during a run are in the time already.
-- **Jade's usual time also learns from runs where you farm tools.** The
-  farming is timed and taken off, so it no longer stays at the estimate.
 - **One best time when you farm during the run.** A run that starts with
   Jade no longer shows a separate "Best with farming" then; "Beforehand"
   still has it.
@@ -70,6 +67,12 @@
   `SpeedrunStore.comparable` says which runs share the best times.
 - `hollows/CrystalChat` decides which lines are crystal messages; the found
   block is told from the loot bundle by its border colour.
+- `divan/ToolSetClock` times each full tool set; `SpeedrunStore` keeps the
+  last five (`toolSetTimes`). `RunRecord.jadeFarmMs` holds the farming in a
+  run's Jade split. `runTimesWithTools` is removed.
+- The `key` split goes by `ChatLines.isKeyHandIn`; `keepEggSplit` keeps
+  "Give egg" on for older saves. `ChatLines.isNoBreakLine` finds the
+  "can't break blocks" line.
 - `HotkeyRowsTest`: every hotkey is registered, named and has a row.
 
 ## 3.1.3 (2026-12-23)

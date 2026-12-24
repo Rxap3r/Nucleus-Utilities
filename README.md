@@ -221,6 +221,11 @@ mod under **XReap3r** ([Rxap3r](https://github.com/Rxap3r)). The main steps:
   go on the run timer, and the timer catches a quick first crystal.
 - **3.1.3** (2026-12-23): Quick setup (`/nut setup`), tool farming is two
   choices instead of three, and settings have the same name in every menu.
+- **3.1.4** (2026-12-24): the timer adds your first crystal's usual time,
+  tool farming goes by your last full set, a "Give key" split, "Time in
+  runs" in Run History, switches to hide crystal and "can't break blocks"
+  messages, every hotkey in the settings, and the Divan locator no longer
+  marks other chests.
 
 Every change since 3.0.0 is listed in [CHANGELOG.md](CHANGELOG.md), and the
 full dated record is the repository's commit history.
