@@ -236,7 +236,7 @@ public class SpeedrunStore {
 		public String startCrystal = null;
 		/**
 		 * Time to farm one set of Scavenged tools when this run was saved
-		 * (your "Time per tool set", else the measured average), -1 = none
+		 * (your "Time per tool set", else your last full set's), -1 = none
 		 * known. Players farm many sets ahead, so it's the set time, not
 		 * what happened before the run. Kept per run: a later, slower set
 		 * time doesn't change older runs. Never part of {@link #totalMs};

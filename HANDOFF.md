@@ -117,7 +117,9 @@ Tests pass, and each was tried in a test world with made-up chat lines.
    still be marked when close.
 
 Open: "Times with tools" does nearly the same as tool farming "Beforehand"
-now. Ask the owner whether to remove it.
+now. Ask the owner whether to remove it. Also open: a player who always
+farms during the run never gets a measured Jade time, because runs with
+`toolsInRun` don't count for it (`FirstCrystal.took`), so 0:20 stays.
 
 Decided: the three temple waypoints stay as they are. Moving Waypoint 1
 and adding a fourth was discussed; Waypoint 1 turned out to be reachable

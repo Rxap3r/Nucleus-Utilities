@@ -96,4 +96,16 @@ class FirstCrystalTest {
 		}
 		assertEquals(new FirstCrystal.Time(25_000L, true), FirstCrystal.of("amethyst", h));
 	}
+
+	@Test
+	void olderRunsWithAGiveToolSplitDontCountForJade() {
+		List<RunRecord> h = new ArrayList<>();
+		for (int i = 0; i < 3; i++) {
+			RunRecord r = run("amber", "tool", 40_000L);
+			r.ids.add("jade");
+			r.segments.add(7_500L);
+			h.add(r);
+		}
+		assertEquals(new FirstCrystal.Time(20_000L, false), FirstCrystal.of("jade", h));
+	}
 }

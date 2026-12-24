@@ -35,7 +35,7 @@ public abstract class SpeedrunTab extends SettingsTabs {
 				}
 				NucleusMod.CONFIG.save();
 			}).build();
-		tip(timerBox, "Times every Nucleus run from your first crystal\npickup to the 5th placement, with a split per step\n(egg and crystals). Switch splits on or off\nbelow; the final \"Place\" split always stays on.");
+		tip(timerBox, "Times every Nucleus run from your first crystal\npickup to the 5th placement, with a split per step\n(egg, key and crystals). Switch splits on or off\nbelow; the final \"Place\" split always stays on.");
 		addRenderableWidget(timerBox);
 		y += rowH;
 		y = keyRow(cx, y, ModKeybinds.START_TIMER, "Key that starts (or restarts) the run timer.");

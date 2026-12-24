@@ -77,8 +77,10 @@ public final class FirstCrystal {
 			ms += Math.max(0L, segment(r, "key"));
 		}
 		if (crystal.equals("jade")) {
-			if (r.toolsInRun > 0) {
-				return -1L; // the split has tool farming in it
+			if (r.toolsInRun > 0 || r.ids.contains("tool")) {
+				// The split has tool farming in it, or (older runs) is only
+				// the short rest after "Give tool".
+				return -1L;
 			}
 			ms -= r.farmedAtJade ? r.farmedMs : 0L;
 		}

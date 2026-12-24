@@ -87,7 +87,7 @@ public class NucleusConfig {
 	 * tools per run (every run uses a set for the Jade Crystal).
 	 */
 	public boolean profitCountsToolFarming = true;
-	/** Your own time per tool set in seconds; 0 = use the measured average. */
+	/** Your own time per tool set in seconds; 0 = use your last full set's. */
 	public int toolSetSeconds = 0;
 	/**
 	 * Random rolls per loot bundle for the drops page's luck view, in
@@ -124,7 +124,7 @@ public class NucleusConfig {
 	public boolean costGoblinEgg = false;
 	/**
 	 * When you farm the Scavenged tools. "before": the time per tool set
-	 * (your own, else the measured average) goes on the run timer at the
+	 * (your own, else your last full set's) goes on the run timer at the
 	 * Jade pickup. "during": it's on the timer already, so nothing is added.
 	 * Either way a run that starts with Jade starts with that time.
 	 */

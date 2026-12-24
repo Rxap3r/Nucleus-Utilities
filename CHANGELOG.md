@@ -16,7 +16,9 @@
   usual time for it, from your newest 10 runs where it wasn't first. Until
   you have 3 of those it's 0:25 for Amethyst and Sapphire, 0:30 for Amber
   and Topaz, and 0:20 for Jade on top of the tool farming. A run that
-  starts with Jade says both in one chat line, with the total.
+  starts with Jade says both in one chat line, with the total. Older runs
+  with a "Give tool" split don't count for Jade's usual time: their Jade
+  split was only the last few seconds.
 - **Best times start fresh with it**, because these runs are longer: runs
   with and without the added time are only compared with their own kind.
   Older runs stay in Run History, and switching the setting off brings the
