@@ -193,4 +193,25 @@ class SpeedrunStoreTest {
 		// Nothing known yet: nothing filled.
 		assertFalse(new SpeedrunStore().fillToolSetTimes(0L));
 	}
+
+	@Test
+	void stepSplitsAreOffForNewPlayersOnly() {
+		SpeedrunStore fresh = new SpeedrunStore();
+		assertFalse(fresh.isEnabled("yolkar"));
+		assertFalse(fresh.isEnabled("key"));
+		assertTrue(fresh.isEnabled("amber"));
+		// A save from before "Give key" keeps "Give egg" as it was.
+		List<String> oldOrder = List.of("amber", "yolkar", "sapphire", "jade", "amethyst", "topaz");
+		SpeedrunStore old = new SpeedrunStore();
+		SpeedrunStore.keepEggSplit(oldOrder, old.enabled);
+		assertTrue(old.isEnabled("yolkar"));
+		assertFalse(old.isEnabled("key"));
+		SpeedrunStore off = new SpeedrunStore();
+		off.enabled.put("yolkar", false);
+		SpeedrunStore.keepEggSplit(oldOrder, off.enabled);
+		assertFalse(off.isEnabled("yolkar"));
+		// A new player's save stays off when it's loaded again.
+		SpeedrunStore.keepEggSplit(fresh.order, fresh.enabled);
+		assertFalse(fresh.isEnabled("yolkar"));
+	}
 }

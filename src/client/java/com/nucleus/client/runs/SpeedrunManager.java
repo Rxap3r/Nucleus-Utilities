@@ -39,6 +39,8 @@ import com.nucleus.client.hollows.PetAlert;
  * <ul>
  * <li>Yolkar egg: his NPC success dialogue ("Well done," / "covering you in
  * my foul stench") — NPC-gated so chat copycats can't fire it.</li>
+ * <li>Jungle Key: the Door Guardian's "A Jungle Key! I will open the door
+ * for you."</li>
  * <li>First tool: a Keeper's return line ("you have returned the
  * scavenged", per the Keepers of Divan wiki dialogue).</li>
  * <li>Amber/Sapphire/Jade/Amethyst: first non-NPC, non-player chat mention
@@ -582,6 +584,9 @@ public final class SpeedrunManager {
 		}
 		for (String id : ids) {
 			Long segBest = NucleusMod.SPEEDRUN.bestSegments.get(id);
+			if (segBest == null && !NucleusMod.SPEEDRUN.isEnabled(id)) {
+				continue; // switched off and never timed
+			}
 			long segAvg = NucleusMod.SPEEDRUN.segmentAverageMs(id);
 			Component name = Component.literal("  ").append(Component.literal(NucleusMod.SPEEDRUN.displayName(id))
 				.withColor(SpeedrunStore.colorOf(id)));
@@ -734,6 +739,9 @@ public final class SpeedrunManager {
 		if (splitHit("yolkar", norm)) {
 			CrystalMemory.step("yolkar");
 		}
+		if (splitHit("key", norm)) {
+			CrystalMemory.step("key");
+		}
 		if (state != State.RUNNING) {
 			if (!NucleusMod.CONFIG.speedrunEnabled) {
 				return;
@@ -837,6 +845,7 @@ public final class SpeedrunManager {
 		return switch (id) {
 			case "yolkar" -> ChatLines.isNpc(norm) && norm.contains("yolkar")
 				&& (norm.contains("well done") || norm.contains("covering you in my foul stench"));
+			case "key" -> ChatLines.isNpc(norm) && ChatLines.isKeyHandIn(norm);
 			case "amber", "sapphire", "jade", "amethyst", "topaz" ->
 				!norm.contains("[npc]") && norm.contains(id + " crystal");
 			default -> false;

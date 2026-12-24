@@ -51,8 +51,11 @@ public class SpeedrunStore {
 		.resolve("speedrun.json");
 
 	public static final List<String> DEFAULT_ORDER = List.of(
-		"yolkar", "amber", "sapphire", "jade", "amethyst", "topaz"
+		"yolkar", "amber", "sapphire", "jade", "key", "amethyst", "topaz"
 	);
+
+	/** Steps on the way to a crystal: splits you switch on yourself. */
+	private static final Set<String> OFF_BY_DEFAULT = Set.of("yolkar", "key");
 
 	/** Split names. "tool" is no split any more, but older runs in Run History still list it. */
 	public static final Map<String, String> NAMES = Map.of(
@@ -61,6 +64,7 @@ public class SpeedrunStore {
 		"sapphire", "Sapphire Crystal",
 		"tool", "Give tool",
 		"jade", "Jade Crystal",
+		"key", "Give key",
 		"amethyst", "Amethyst Crystal",
 		"topaz", "Topaz Crystal",
 		"place", "Place all crystals"
@@ -73,6 +77,7 @@ public class SpeedrunStore {
 		"sapphire", 0x5555FF,
 		"tool", 0x2ECC71,
 		"jade", 0x55FF55,
+		"key", 0xCC77FF,
 		"amethyst", 0x9933FF,
 		"topaz", 0xFFFF55,
 		"place", 0x55FFFF
@@ -407,6 +412,7 @@ public class SpeedrunStore {
 			}
 			if (loaded.enabled != null) {
 				enabled = new HashMap<>(loaded.enabled);
+				keepEggSplit(loaded.order, enabled);
 			}
 			if (loaded.splitNames != null) {
 				splitNames = new HashMap<>(loaded.splitNames);
@@ -739,7 +745,17 @@ public class SpeedrunStore {
 
 	public boolean isEnabled(String id) {
 		Boolean v = enabled.get(id);
-		return v == null || v;
+		return v == null ? !OFF_BY_DEFAULT.contains(id) : v;
+	}
+
+	/**
+	 * "Give egg" was on by default until 3.1.3: a save from then (its split
+	 * list has no "key" yet) keeps it on unless it was switched off.
+	 */
+	static void keepEggSplit(List<String> savedOrder, Map<String, Boolean> enabled) {
+		if (savedOrder != null && !savedOrder.isEmpty() && !savedOrder.contains("key")) {
+			enabled.putIfAbsent("yolkar", true);
+		}
 	}
 
 	public void setEnabled(String id, boolean value) {

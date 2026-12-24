@@ -83,4 +83,17 @@ class FirstCrystalTest {
 		assertEquals("§8First crystal added to the timer: §7+0:25.0 §8(your usual time)",
 			FirstCrystal.addedLine(new FirstCrystal.Time(25_000L, true), 0L));
 	}
+
+	@Test
+	void theKeySplitCountsTowardAmethyst() {
+		List<RunRecord> h = new ArrayList<>();
+		for (int i = 0; i < 3; i++) {
+			RunRecord r = run("jade", "key", 10_000L);
+			r.ids = List.of("key", "amethyst", "place");
+			r.splits = List.of(10_000L, 25_000L, 60_000L);
+			r.segments = List.of(10_000L, 15_000L, 35_000L);
+			h.add(r);
+		}
+		assertEquals(new FirstCrystal.Time(25_000L, true), FirstCrystal.of("amethyst", h));
+	}
 }

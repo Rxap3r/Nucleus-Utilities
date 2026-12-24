@@ -190,9 +190,7 @@ public final class ObjectiveSounds {
 		}
 		// Door Guardian: "A Jungle Key! I will open the door for you."
 		// Backs up the inventory tick below in case counting misses.
-		if (norm.contains("kalhuiki door guardian")
-			&& norm.contains("jungle key")
-			&& norm.contains("i will open the door")) {
+		if (ChatLines.isKeyHandIn(norm)) {
 			onObjective(Trigger.KEY);
 		}
 	}

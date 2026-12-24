@@ -76,6 +76,12 @@ public final class ChatLines {
 		return strippedLower != null && strippedLower.trim().startsWith("[npc]");
 	}
 
+	/** The Door Guardian took the Jungle Key: "A Jungle Key! I will open the door for you." */
+	public static boolean isKeyHandIn(String strippedLower) {
+		return strippedLower != null && strippedLower.contains("kalhuiki door guardian")
+			&& strippedLower.contains("jungle key") && strippedLower.contains("i will open the door");
+	}
+
 	/**
 	 * "Hide "can't break blocks" messages": what a protected area (the
 	 * Nucleus, the Jungle Temple) answers when you try to break a block.

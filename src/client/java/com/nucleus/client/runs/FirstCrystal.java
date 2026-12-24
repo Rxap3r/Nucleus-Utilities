@@ -72,6 +72,10 @@ public final class FirstCrystal {
 			// Handing King Yolkar the egg is part of getting Amber.
 			ms += Math.max(0L, segment(r, "yolkar"));
 		}
+		if (crystal.equals("amethyst")) {
+			// And the Jungle Key is part of getting Amethyst.
+			ms += Math.max(0L, segment(r, "key"));
+		}
 		if (crystal.equals("jade")) {
 			if (r.toolsInRun > 0) {
 				return -1L; // the split has tool farming in it

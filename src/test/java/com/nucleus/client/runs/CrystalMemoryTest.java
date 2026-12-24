@@ -25,6 +25,12 @@ class CrystalMemoryTest {
 		List<String> done = CrystalMemory.doneSplits();
 		assertTrue(done.containsAll(List.of("amber", "jade", "yolkar")));
 		assertFalse(done.contains("sapphire"));
+		assertFalse(done.contains("key"));
+		CrystalMemory.found("amethyst");
+		assertTrue(CrystalMemory.doneSplits().contains("key"));
+		CrystalMemory.clear();
+		CrystalMemory.found("amber");
+		CrystalMemory.found("jade");
 		assertEquals(2, CrystalMemory.knownFound());
 	}
 

@@ -30,6 +30,11 @@
   Crystals → General): hides "A magical force surrounding this area
   prevents you from breaking blocks!", like in the Nucleus or at the
   Jungle Temple.
+- **"Give key" split** (new, off by default; Run → Run timer): ticks off
+  when the Door Guardian takes your Jungle Key, so the Amethyst split shows
+  your time inside the temple.
+- **The "Give egg" split is off by default for new players.** If you
+  already use the mod, it stays the way you had it.
 - **The run guide uses the new name "Robot hand-in"** for that setting.
 - **Clear button next to every hotkey in the settings**: one click and no
   key does it anymore. An empty hotkey says "not set".
