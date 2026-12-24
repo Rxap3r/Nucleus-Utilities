@@ -145,7 +145,7 @@ public class QuickSetupScreen extends Screen {
 			}
 		});
 		box.setTooltip(Tooltip.create(Component.literal(
-			"How long you need to farm all four tools,\nlike 4:30 or 5m. Empty: your measured average.")));
+			"How long you need to farm all four tools,\nlike 4:30 or 5m. Empty: your last full set.")));
 		addRenderableWidget(box);
 	}
 

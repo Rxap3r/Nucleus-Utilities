@@ -78,6 +78,7 @@ class SpeedrunStoreTest {
 		saved.rngSyncedAt = 1_700_000_000_000L;
 		saved.rngRunsSinceSync = 8;
 		saved.toolFarmTools = 12;
+		saved.lastToolSetMs = 31_000L;
 		saved.toolFarmToolMs = 360_000L;
 		saved.toolFarmMs = 90_000L;
 		saved.toolFarmSets = 3;
@@ -92,6 +93,7 @@ class SpeedrunStoreTest {
 		assertEquals(1_700_000_000_000L, s.rngSyncedAt);
 		assertEquals(8, s.rngRunsSinceSync);
 		assertEquals(12, s.toolFarmTools);
+		assertEquals(31_000L, s.lastToolSetMs);
 		assertEquals(360_000L, s.toolFarmToolMs);
 		assertEquals(90_000L, s.toolFarmMs);
 		assertEquals(3, s.toolFarmSets);

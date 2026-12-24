@@ -172,6 +172,8 @@ public class SpeedrunStore {
 	 */
 	public int toolFarmTools = 0;
 	public long toolFarmToolMs = 0;
+	/** How long the last full set of four tools took (0 = none timed yet). */
+	public long lastToolSetMs = 0;
 	/**
 	 * Crystal Nucleus RNG meter, read from Hypixel's RNG Meter menu and
 	 * counted on from there (+1,000 per finished run). {@code rngXp} -1 =
@@ -545,6 +547,7 @@ public class SpeedrunStore {
 		toolFarmSets = Math.max(0, loaded.toolFarmSets);
 		toolFarmTools = Math.max(0, loaded.toolFarmTools);
 		toolFarmToolMs = Math.max(0L, loaded.toolFarmToolMs);
+		lastToolSetMs = Math.max(0L, loaded.lastToolSetMs);
 		rngXp = Math.max(-1L, loaded.rngXp);
 		rngTarget = loaded.rngTarget;
 		rngXpAtSync = Math.max(-1L, loaded.rngXpAtSync);

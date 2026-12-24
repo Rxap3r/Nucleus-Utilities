@@ -101,6 +101,10 @@ Tests pass, and each was tried in a test world with made-up chat lines.
    Guardian's chat line (`ChatLines.isKeyHandIn`); check that it ticks off
    in game. "Give egg" is off for new installs only
    (`SpeedrunStore.keepEggSplit`). Also newer than the last test build.
+   **Time per tool set = the last full set** (`divan/ToolSetClock`,
+   `lastToolSetMs`), the old average only until one is timed. Check it in
+   game with tools farmed before and during a run, and the settings row
+   ("Use last set") on a screenshot. Also newer than the last test build.
 3. **First crystal's time** (`runs/FirstCrystal`, `RunRecord.firstMs`, on by
    default): the usual time from the newest 10 runs, after 3 of them.
    Only Amethyst's starting value (0:25) comes from the owner; the others

@@ -44,7 +44,7 @@ that drop.
   without selecting it, with progress and runs left on the profit HUD, its
   own RNG meter HUD and in `/nut rng`. Coins
   per hour also count the time to farm each run's set of Scavenged tools
-  (measured, or your own time); tools farmed during a run aren't added
+  (your last full set, or your own time); tools farmed during a run aren't added
   again, since that time is already in the run. With "Tool farming"
   on "Beforehand", your time per tool set goes on the run timer at the Jade
   Crystal; a run that starts with Jade always starts with that time.

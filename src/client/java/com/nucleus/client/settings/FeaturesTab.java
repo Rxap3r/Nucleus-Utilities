@@ -186,7 +186,7 @@ public abstract class FeaturesTab extends WaypointsTab {
 				NucleusMod.CONFIG.profitCountsToolFarming = val;
 				NucleusMod.CONFIG.save();
 			}).build();
-		tip(farmBox, "Every run uses one set of Scavenged\ntools, and farming it takes time too.\nOn: coins per hour (Run History, profit\nHUD, /nut runs) adds one set's farming\ntime to every run. Measured in the\nMines of Divan outside runs, or type\nyour own time below. Tools you farm\nduring a run aren't added again: that\ntime is in the run already.");
+		tip(farmBox, "Every run uses one set of Scavenged\ntools, and farming it takes time too.\nOn: coins per hour (Run History, profit\nHUD, /nut runs) adds one set's farming\ntime to every run. That's your\nlast full set of four, or type your own\ntime below. Tools you farm\nduring a run aren't added again: that\ntime is in the run already.");
 		addRenderableWidget(farmBox);
 		y += rowH;
 
@@ -202,12 +202,12 @@ public abstract class FeaturesTab extends WaypointsTab {
 				NucleusMod.CONFIG.save();
 			}
 		});
-		tip(setTimeBox, "Your own time to farm one full set\nof the four Scavenged tools, like\n4:30 or 5m. Leave it empty to use\nyour measured average: farming time\nper 4 tools picked up, saved for good\n(needs 4 tools farmed with this version).\nUsed for coins per hour and, when on,\nrun times with tool farming. Each new\nrun saves the time set right then.");
+		tip(setTimeBox, "Your own time to farm one full set\nof the four Scavenged tools, like\n4:30 or 5m. Leave it empty to use\nthe time of your last full set, measured\nin the Mines of Divan.\nUsed for coins per hour and, when on,\nrun times with tool farming. Each new\nrun saves the time set right then.");
 		addRenderableWidget(setTimeBox);
-		Button measuredButton = UiKit.NButton.create(Component.literal("Use measured"), btn -> {
+		Button measuredButton = UiKit.NButton.create(Component.literal("Use last set"), btn -> {
 			setTimeBox.setValue("");
 		}).pos(cx + 22, y).size(128, 20).build();
-		tip(measuredButton, "Clear your own time and use\nthe measured average:\n" + measuredSetHint().replace("Measured: ", "") + ".");
+		tip(measuredButton, "Clear your own time and use the time\nof your last full set of four tools.\n" + measuredSetHint());
 		addRenderableWidget(measuredButton);
 		y += rowH;
 
@@ -470,13 +470,16 @@ public abstract class FeaturesTab extends WaypointsTab {
 		return (sec / 60) + ":" + String.format("%02d", sec % 60);
 	}
 
-	/** The measured tool-set time, as the box's grey hint. */
+	/** The measured tool-set time, as the box's grey hint: your last set, or the average until one is timed. */
 	static String measuredSetHint() {
+		if (NucleusMod.SPEEDRUN.lastToolSetMs > 0L) {
+			return "Last set: " + com.nucleus.client.runs.RunProfit.minSec(NucleusMod.SPEEDRUN.lastToolSetMs);
+		}
 		int tools = NucleusMod.SPEEDRUN.toolFarmTools;
 		if (tools < com.nucleus.client.runs.RunProfit.TOOLS_PER_SET) {
-			return "Measured: needs 4 tools";
+			return "Last set: none yet";
 		}
-		return "Measured: " + com.nucleus.client.runs.RunProfit.minSec(
+		return "Average: " + com.nucleus.client.runs.RunProfit.minSec(
 			NucleusMod.SPEEDRUN.toolFarmToolMs * com.nucleus.client.runs.RunProfit.TOOLS_PER_SET / tools)
 			+ " (" + tools + " tools)";
 	}

@@ -35,6 +35,10 @@
   your time inside the temple.
 - **The "Give egg" split is off by default for new players.** If you
   already use the mod, it stays the way you had it.
+- **The time per tool set is your last full set now**, not an all-time
+  average, so it follows you as you get faster. It counts your time in the
+  Mines of Divan up to the fourth tool, during a run too. A time you typed
+  in yourself still comes first; "Use last set" clears it.
 - **The run guide uses the new name "Robot hand-in"** for that setting.
 - **Clear button next to every hotkey in the settings**: one click and no
   key does it anymore. An empty hotkey says "not set".

@@ -79,14 +79,14 @@ public abstract class SpeedrunTab extends SettingsTabs {
 				NucleusMod.CONFIG.runTimesWithTools = val;
 				NucleusMod.CONFIG.save();
 			}).build();
-		tip(withToolsBox, "Run History and the finish line show each run\nwith one tool set's farming time added (Time\nper tool set in the Mines of Divan settings,\nor your measured average). Each run keeps the\nset time it was saved with, so a slower set\nlater doesn't change older runs. Tools farmed\nduring a run aren't added again. The timer and\nbest times stay the run alone. Also a button\nin Run History.");
+		tip(withToolsBox, "Run History and the finish line show each run\nwith one tool set's farming time added (Time\nper tool set in the Mines of Divan settings,\nor your last full set). Each run keeps the\nset time it was saved with, so a slower set\nlater doesn't change older runs. Tools farmed\nduring a run aren't added again. The timer and\nbest times stay the run alone. Also a button\nin Run History.");
 		addRenderableWidget(withToolsBox);
 		y += rowH;
 
 		boolean before = "before".equals(NucleusMod.CONFIG.runToolTime);
 		dropdownButton(cx - 150, y, 300, "runToolTime", Component.literal(SettingNames.with(SettingNames.TOOL_FARMING,
 			before ? SettingNames.BEFOREHAND : SettingNames.DURING_RUN)),
-			"When you farm the Scavenged tools for a run.\nBeforehand: your Time per tool set (Mines of\nDivan settings, or your measured average) is\nadded to the timer at the Jade Crystal.\nRuns with that time are marked in Run History\nand have their own best time.");
+			"When you farm the Scavenged tools for a run.\nBeforehand: your Time per tool set (Mines of\nDivan settings, or your last full set) is\nadded to the timer at the Jade Crystal.\nRuns with that time are marked in Run History\nand have their own best time.");
 		y += rowH;
 		y = dropdownList(cx, y, "runToolTime", java.util.List.of(
 			new Choice("before", Component.literal(SettingNames.BEFOREHAND), SettingNames.BEFOREHAND_TIP),
