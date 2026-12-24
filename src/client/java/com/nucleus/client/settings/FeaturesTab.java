@@ -235,10 +235,10 @@ public abstract class FeaturesTab extends WaypointsTab {
 		return y;
 	}
 
-	/** Crystals page, General tab: crystal messages, then the quest NPCs and their boxes. */
+	/** Crystals page, General tab: chat messages to hide, then the quest NPCs and their boxes. */
 	int buildQuestNpcRows(int cx, int y) {
 		int rowH = 22;
-		subLabel(y, "Crystal messages");
+		subLabel(y, "Chat messages");
 		y += 13;
 		UiKit.NToggle crystalChatBox = UiKit.NToggle.builder(Component.literal("Hide crystal messages in chat"), this.font)
 			.pos(cx - 150, y).selected(NucleusMod.CONFIG.hideCrystalChat)
@@ -248,6 +248,16 @@ public abstract class FeaturesTab extends WaypointsTab {
 			}).build();
 		tip(crystalChatBox, "Hides the \"Crystal found\" box, \"You placed\nthe ... Crystal!\" and the line you get when\na crystal isn't found yet or is already\nplaced. Your loot always shows, and the\nmod still reads the lines for the timer.");
 		addRenderableWidget(crystalChatBox);
+		y += rowH;
+
+		UiKit.NToggle noBreakBox = UiKit.NToggle.builder(Component.literal("Hide \"can't break blocks\" messages"), this.font)
+			.pos(cx - 150, y).selected(NucleusMod.CONFIG.hideNoBreakChat)
+			.onValueChange((box, val) -> {
+				NucleusMod.CONFIG.hideNoBreakChat = val;
+				NucleusMod.CONFIG.save();
+			}).build();
+		tip(noBreakBox, "Hides \"A magical force surrounding this area\nprevents you from breaking blocks!\" in chat,\nlike in the Nucleus or at the Jungle Temple.");
+		addRenderableWidget(noBreakBox);
 		y += rowH + 4;
 
 		subLabel(y, "Quest NPCs");

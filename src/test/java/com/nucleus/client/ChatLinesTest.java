@@ -40,4 +40,12 @@ class ChatLinesTest {
 		assertFalse(ChatLines.isHollowsNpcTalk("[MVP+] Someone: [NPC] fake", true));
 		assertFalse(ChatLines.isHollowsNpcTalk(null, true));
 	}
+
+	@Test
+	void protectedAreaLine() {
+		assertTrue(ChatLines.isNoBreakLine("A magical force surrounding this area prevents you from breaking blocks!"));
+		assertFalse(ChatLines.isNoBreakLine("[MVP+] Steve: a magical force surrounding this area prevents you from breaking blocks!"));
+		assertFalse(ChatLines.isNoBreakLine("You need a tool with a Breaking Power of 7 to mine Jade Gemstone Block!"));
+		assertFalse(ChatLines.isNoBreakLine(null));
+	}
 }

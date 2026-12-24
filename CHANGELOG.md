@@ -26,6 +26,10 @@
   the ... Crystal!", "Keep exploring the Crystal Hollows...", the line for a
   crystal you haven't found or already placed, and the mod's own "Crystals
   placed x/5". The loot bundle always shows, and the timer still counts.
+- **Hide "can't break blocks" messages** (new, off by default; Hollows →
+  Crystals → General): hides "A magical force surrounding this area
+  prevents you from breaking blocks!", like in the Nucleus or at the
+  Jungle Temple.
 - **The run guide uses the new name "Robot hand-in"** for that setting.
 - **Clear button next to every hotkey in the settings**: one click and no
   key does it anymore. An empty hotkey says "not set".

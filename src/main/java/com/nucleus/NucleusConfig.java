@@ -118,6 +118,8 @@ public class NucleusConfig {
 	public boolean hideNpcDialogue = false;
 	/** Hide the crystal found, placed and "not found yet" chat lines (the mod still reads them). */
 	public boolean hideCrystalChat = false;
+	/** Hide "A magical force surrounding this area prevents you from breaking blocks!". */
+	public boolean hideNoBreakChat = false;
 	/** Take King Yolkar's Goblin Egg off each run's profit (off: you get it yourself). */
 	public boolean costGoblinEgg = false;
 	/**

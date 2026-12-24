@@ -112,12 +112,12 @@ public class NucleusClient implements ClientModInitializer {
 			DropPrices.refreshIfStale();
 		});
 
-		// "Hide Metal Detector finds", "Hide NPC dialogue" and "Hide crystal messages": the line is
+		// "Hide Metal Detector finds", "Hide NPC dialogue" and the other "Hide ..." switches: the line is
 		// read first (locator, sounds, splits, stats), so hiding only skips
 		// showing it.
 		ClientReceiveMessageEvents.ALLOW_GAME.register((message, overlay) -> {
 			if (overlay || !(NucleusMod.CONFIG.hideDetectorFinds || NucleusMod.CONFIG.hideNpcDialogue
-				|| NucleusMod.CONFIG.hideCrystalChat)) {
+				|| NucleusMod.CONFIG.hideCrystalChat || NucleusMod.CONFIG.hideNoBreakChat)) {
 				return true;
 			}
 			try {
@@ -129,6 +129,10 @@ public class NucleusClient implements ClientModInitializer {
 				}
 				if (NucleusMod.CONFIG.hideCrystalChat && HollowsDetector.isInCrystalHollows()
 					&& CrystalChat.hides(stripped, CrystalChat.isPurpleBorder(message), System.currentTimeMillis())) {
+					return false;
+				}
+				if (NucleusMod.CONFIG.hideNoBreakChat && HollowsDetector.isInCrystalHollows()
+					&& ChatLines.isNoBreakLine(stripped)) {
 					return false;
 				}
 				if (!NucleusMod.CONFIG.hideDetectorFinds) {
