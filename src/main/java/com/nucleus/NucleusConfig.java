@@ -116,6 +116,8 @@ public class NucleusConfig {
 	public boolean hideDetectorFinds = false;
 	/** Hide [NPC] chat lines in the Crystal Hollows (the mod still reads them). */
 	public boolean hideNpcDialogue = false;
+	/** Hide the crystal found, placed and "not found yet" chat lines (the mod still reads them). */
+	public boolean hideCrystalChat = false;
 	/** Take King Yolkar's Goblin Egg off each run's profit (off: you get it yourself). */
 	public boolean costGoblinEgg = false;
 	/**

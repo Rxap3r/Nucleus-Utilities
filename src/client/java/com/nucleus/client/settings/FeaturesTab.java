@@ -235,9 +235,21 @@ public abstract class FeaturesTab extends WaypointsTab {
 		return y;
 	}
 
-	/** Hollows tab, "Quest NPCs": boxes around the NPCs you hand items to. */
+	/** Crystals page, General tab: crystal messages, then the quest NPCs and their boxes. */
 	int buildQuestNpcRows(int cx, int y) {
 		int rowH = 22;
+		subLabel(y, "Crystal messages");
+		y += 13;
+		UiKit.NToggle crystalChatBox = UiKit.NToggle.builder(Component.literal("Hide crystal messages in chat"), this.font)
+			.pos(cx - 150, y).selected(NucleusMod.CONFIG.hideCrystalChat)
+			.onValueChange((box, val) -> {
+				NucleusMod.CONFIG.hideCrystalChat = val;
+				NucleusMod.CONFIG.save();
+			}).build();
+		tip(crystalChatBox, "Hides the \"Crystal found\" box, \"You placed\nthe ... Crystal!\" and the line you get when\na crystal isn't found yet or is already\nplaced. Your loot always shows, and the\nmod still reads the lines for the timer.");
+		addRenderableWidget(crystalChatBox);
+		y += rowH + 4;
+
 		subLabel(y, "Quest NPCs");
 		y += 13;
 
@@ -695,7 +707,7 @@ public abstract class FeaturesTab extends WaypointsTab {
 				Component.literal(tabName(idx)).withColor(tabColor(idx)), btn -> setCrystal(idx))
 				.pos(x, y).size(w, 20).accent(tabColor(idx)).build();
 			b.selected(idx == crystalTab);
-			tip(b, idx == GENERAL ? "Settings for all crystals: the quest NPCs."
+			tip(b, idx == GENERAL ? "Settings for all crystals: chat messages\nand the quest NPCs."
 				: CRYSTAL_NAMES[idx] + " Crystal: " + CRYSTAL_AREAS[idx] + ".");
 			addRenderableWidget(b);
 			x += w + gap;

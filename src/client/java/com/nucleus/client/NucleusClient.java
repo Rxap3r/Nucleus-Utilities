@@ -33,6 +33,7 @@ import com.nucleus.client.divan.Scavenger;
 import com.nucleus.client.divan.ScavengerHud;
 import com.nucleus.client.hollows.AlertHud;
 import com.nucleus.client.hollows.BadLobbyAlert;
+import com.nucleus.client.hollows.CrystalChat;
 import com.nucleus.client.hollows.CrystalTracker;
 import com.nucleus.client.hollows.HideBundleBox;
 import com.nucleus.client.hollows.HollowsDetector;
@@ -111,11 +112,12 @@ public class NucleusClient implements ClientModInitializer {
 			DropPrices.refreshIfStale();
 		});
 
-		// "Hide Metal Detector finds" and "Hide NPC dialogue": the line is
+		// "Hide Metal Detector finds", "Hide NPC dialogue" and "Hide crystal messages": the line is
 		// read first (locator, sounds, splits, stats), so hiding only skips
 		// showing it.
 		ClientReceiveMessageEvents.ALLOW_GAME.register((message, overlay) -> {
-			if (overlay || !(NucleusMod.CONFIG.hideDetectorFinds || NucleusMod.CONFIG.hideNpcDialogue)) {
+			if (overlay || !(NucleusMod.CONFIG.hideDetectorFinds || NucleusMod.CONFIG.hideNpcDialogue
+				|| NucleusMod.CONFIG.hideCrystalChat)) {
 				return true;
 			}
 			try {
@@ -123,6 +125,10 @@ public class NucleusClient implements ClientModInitializer {
 				String stripped = HollowsDetector.stripFormatting(message.getString());
 				if (NucleusMod.CONFIG.hideNpcDialogue
 					&& ChatLines.isHollowsNpcTalk(stripped, HollowsDetector.isInCrystalHollows())) {
+					return false;
+				}
+				if (NucleusMod.CONFIG.hideCrystalChat && HollowsDetector.isInCrystalHollows()
+					&& CrystalChat.hides(stripped, CrystalChat.isPurpleBorder(message), System.currentTimeMillis())) {
 					return false;
 				}
 				if (!NucleusMod.CONFIG.hideDetectorFinds) {

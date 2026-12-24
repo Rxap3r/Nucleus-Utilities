@@ -6,6 +6,12 @@
 - **Every hotkey is in the settings and in Minecraft's Controls**, with the
   same name in both. New in the settings: "Start run timer by hand" (Run →
   Run timer) and "Run checklist and guide" (Run → Run settings).
+- **Hide crystal messages in chat** (new, off by default; Hollows →
+  Crystals → General): hides the "CRYSTAL FOUND (x/5)" box, "You placed
+  the ... Crystal!", "Keep exploring the Crystal Hollows...", the line for a
+  crystal you haven't found or already placed, and the mod's own "Crystals
+  placed x/5". The loot bundle always shows, and the timer still counts.
+- **The run guide uses the new name "Robot hand-in"** for that setting.
 - **Clear button next to every hotkey in the settings**: one click and no
   key does it anymore. An empty hotkey says "not set".
 - **Hotkey buttons show "> press a key <" while they wait for a key.** The
@@ -17,6 +23,8 @@
 ### Code
 - `SettingsTabs.keyRow` builds every hotkey row; `listeningFor` replaces
   the four separate flags and key handlers. Names come from the lang file.
+- `hollows/CrystalChat` decides which lines are crystal messages; the found
+  block is told from the loot bundle by its border colour.
 - `HotkeyRowsTest`: every hotkey is registered, named and has a row.
 
 ## 3.1.3 (2026-12-23)

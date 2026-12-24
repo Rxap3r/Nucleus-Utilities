@@ -14,7 +14,10 @@ state changes, so it never misleads.
 - **3.1.3 is released** (2026-12-23, PR 3); the release page, jar and notes
   were checked. On `dev` since: all six hotkeys in
   the settings, each with a Clear button (`SettingsTabs.keyRow`; clicked through in a
-  test world). New work goes in the CHANGELOG section
+  test world). Also "Hide crystal messages
+  in chat" (`hollows/CrystalChat`): Hypixel's wording for clicking a spot
+  whose crystal is missing isn't confirmed, so that pattern is a broad guess.
+  New work goes in the CHANGELOG section
   `## 3.1.4 (not released yet)`;
   raise `version=` with it at the next release.
 - Test builds for the owner are the CI artifact links:

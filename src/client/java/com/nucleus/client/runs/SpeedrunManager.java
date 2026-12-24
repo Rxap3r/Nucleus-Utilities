@@ -770,7 +770,8 @@ public final class SpeedrunManager {
 			finishFromPlace(client);
 			return;
 		}
-		if (norm.contains("you placed the") && norm.contains("crystal") && runOrder.contains("place")
+		if (!NucleusMod.CONFIG.hideCrystalChat
+			&& norm.contains("you placed the") && norm.contains("crystal") && runOrder.contains("place")
 			&& (splitIdx == runOrder.size() - 1 || NucleusMod.CONFIG.autoSplits)) {
 			ModChat.chat(client, Component.literal("§b[NUT] §7Crystals placed: §e"
 				+ Math.min(placeCount, 5) + "§7/§e5"));
