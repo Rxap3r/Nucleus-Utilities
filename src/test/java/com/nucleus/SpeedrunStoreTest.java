@@ -179,4 +179,14 @@ class SpeedrunStoreTest {
 		assertEquals(180_000L, s.lastToolSetMs());
 		assertEquals(32_000L, s.middleToolSetMs());
 	}
+
+	@Test
+	void timeInAllRuns() {
+		SpeedrunStore s = new SpeedrunStore();
+		assertEquals("0m", SpeedrunStore.hours(s.totalRunMs()));
+		s.runTotals.addAll(List.of(2_400_000L, 1_500_000L));
+		assertEquals("1h 05m", SpeedrunStore.hours(s.totalRunMs()));
+		assertEquals("42m", SpeedrunStore.hours(42 * 60_000L));
+		assertEquals("1,250h 00m", SpeedrunStore.hours(1_250 * 3_600_000L));
+	}
 }

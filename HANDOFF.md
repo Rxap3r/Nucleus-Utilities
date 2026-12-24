@@ -106,7 +106,8 @@ Tests pass, and each was tried in a test world with made-up chat lines.
    `SpeedrunStore.toolSetTimes`), the old average only until one is timed.
    Farming in the Jade split is saved with the run (`jadeFarmMs`) and taken
    off Jade's usual time. "Times with tools" is removed; check Run History's
-   bottom buttons on a screenshot. Check it in
+   bottom buttons and its seven stat tiles ("TIME IN RUNS" is new) on a
+   screenshot. Check it in
    game with tools farmed before and during a run, and the settings row
    ("Use last set") on a screenshot. Also newer than the last test build.
 3. **First crystal's time** (`runs/FirstCrystal`, `RunRecord.firstMs`, on by

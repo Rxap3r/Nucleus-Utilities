@@ -59,6 +59,8 @@ public class RunHistoryScreen extends Screen {
 	private int selected = -1;
 	/** Average run time, worked out when the page opens (it sorts every run). */
 	private long avgMs = -1L;
+	/** Every run's time added up. */
+	private long allRunsMs = 0L;
 	private double scroll = 0;
 	/** {average, best, total, count} for the stat tiles, worked out once per open (not every frame). */
 	private long[] stats = new long[4];
@@ -106,6 +108,7 @@ public class RunHistoryScreen extends Screen {
 		runCount = all.size();
 		stats = profitStats(all);
 		avgMs = NucleusMod.SPEEDRUN.trimmedAverageMs();
+		allRunsMs = NucleusMod.SPEEDRUN.totalRunMs();
 		totals = RunProfit.totals(all);
 		java.time.ZoneId zone = java.time.ZoneId.systemDefault();
 		java.time.LocalDate today = java.time.LocalDate.now(zone);
@@ -498,7 +501,7 @@ public class RunHistoryScreen extends Screen {
 	/** The RNG meter tile's purple. */
 	private static final int RNG_PURPLE = 0xD58CFF;
 
-	/** Stat tiles: average profit per run, coins per hour, best, total, average time, RNG meter. */
+	/** Stat tiles: average profit per run, coins per hour, best, total, average time, time in all runs, RNG meter. */
 	private void drawStats(GuiGraphicsExtractor gfx, int cx) {
 		long[] st = stats;
 		int n = (int) st[3];
@@ -510,10 +513,11 @@ public class RunHistoryScreen extends Screen {
 			{ "BEST RUN", n == 0 ? "--" : coins(st[1], true) },
 			{ "TOTAL", n == 0 ? "--" : coins(st[2], true) },
 			{ "AVG TIME", SpeedrunStore.fmt(avgMs) },
+			{ "TIME IN RUNS", runCount == 0 ? "--" : SpeedrunStore.hours(allRunsMs) },
 			null,
 		};
 		int rngTile = tiles.length - 1;
-		int timeTile = rngTile - 1;
+		int timeTile = rngTile - 2; // and the one after it
 		String[] rng = RngMeter.tile(RngMeter.status());
 		tiles[rngTile] = new String[] { "RNG METER", rng[0] };
 		int x1 = panelX1() + 8;
@@ -522,7 +526,7 @@ public class RunHistoryScreen extends Screen {
 		int tw = (x2 - x1 - gap * (tiles.length - 1)) / tiles.length;
 		for (int i = 0; i < tiles.length; i++) {
 			int tx = x1 + i * (tw + gap);
-			int accent = i == rngTile ? RNG_PURPLE : i == timeTile ? 0x5AA9FF : 0xFFD34A;
+			int accent = i == rngTile ? RNG_PURPLE : i >= timeTile ? 0x5AA9FF : 0xFFD34A;
 			gfx.fillGradient(tx, 38, tx + tw, 74, 0xC0202034, 0xC0101020);
 			gfx.fill(tx, 38, tx + tw, 39, 0xFF000000 | accent);
 			float ls = com.nucleus.client.ui.PixelScale.fit(this.font, tiles[i][0], 1f, tw - 4);
@@ -536,7 +540,7 @@ public class RunHistoryScreen extends Screen {
 				lp.popMatrix();
 			}
 			int vc = 0xFF000000 | (i == rngTile ? (tiles[i][1].equals("--") ? 0x888888 : RNG_PURPLE)
-				: tiles[i][1].startsWith("-") ? RED : i == timeTile ? 0xFFFFFF : GREEN);
+				: tiles[i][1].startsWith("-") ? RED : i >= timeTile ? 0xFFFFFF : GREEN);
 			var pose = gfx.pose();
 			pose.pushMatrix();
 			try {

@@ -1030,6 +1030,21 @@ public class SpeedrunStore {
 		return sum / trimmed.size();
 	}
 
+	/** Every saved run's time added up. */
+	public long totalRunMs() {
+		long sum = 0L;
+		for (Long t : runTotals) {
+			sum += t == null ? 0L : Math.max(0L, t);
+		}
+		return sum;
+	}
+
+	/** A long time as "50h 12m", or "42m" under an hour. */
+	public static String hours(long ms) {
+		long min = Math.max(0L, ms) / 60_000L;
+		return min < 60 ? min + "m" : String.format(java.util.Locale.ROOT, "%,dh %02dm", min / 60, min % 60);
+	}
+
 	public static String fmt(long ms) {
 		if (ms < 0) {
 			return "--:--.-";

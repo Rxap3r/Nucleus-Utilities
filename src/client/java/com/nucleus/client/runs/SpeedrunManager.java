@@ -523,6 +523,8 @@ public final class SpeedrunManager {
 		ModChat.chat(client, statRow("Best", best));
 		ModChat.chat(client, statRow("Average", "\u00a7e" + SpeedrunStore.fmt(NucleusMod.SPEEDRUN.trimmedAverageMs())
 			+ " \u00a78(slowest and fastest 1% left out)"));
+		ModChat.chat(client, statRow("All runs", "\u00a7e" + SpeedrunStore.hours(NucleusMod.SPEEDRUN.totalRunMs())
+			+ " \u00a78(every run added up)"));
 		List<Long> totals = NucleusMod.SPEEDRUN.runTotals;
 		if (totals.size() >= 2) {
 			int k = Math.min(10, totals.size());

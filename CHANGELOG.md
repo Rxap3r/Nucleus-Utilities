@@ -50,6 +50,8 @@
 - **One best time when you farm during the run.** A run that starts with
   Jade no longer shows a separate "Best with farming" then; "Beforehand"
   still has it.
+- **"Time in runs"** (new, in Run History next to the average time, and in
+  `/nut stats`): the time of every saved run added up, like "50h 12m".
 - **The run guide uses the new name "Robot hand-in"** for that setting.
 - **Clear button next to every hotkey in the settings**: one click and no
   key does it anymore. An empty hotkey says "not set".
