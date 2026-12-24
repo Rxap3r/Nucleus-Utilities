@@ -9,11 +9,13 @@ import org.junit.jupiter.api.Test;
 class ToolFarmingTest {
 	@Test
 	void ownTimeWinsOverTheMeasuredOne() {
-		assertEquals(270_000L, RunProfit.toolMsPerRun(270, 600_000L, 8));
+		assertEquals(270_000L, RunProfit.toolMsPerRun(270, 30_000L, 600_000L, 8));
+		// The last full set beats the all-time average.
+		assertEquals(30_000L, RunProfit.toolMsPerRun(0, 30_000L, 600_000L, 8));
 		// 10 minutes for 8 tools = two sets of four: 5 minutes a set.
-		assertEquals(300_000L, RunProfit.toolMsPerRun(0, 600_000L, 8));
-		assertEquals(0L, RunProfit.toolMsPerRun(0, 600_000L, 3));
-		assertEquals(0L, RunProfit.toolMsPerRun(0, 600_000L, 0));
+		assertEquals(300_000L, RunProfit.toolMsPerRun(0, 0L, 600_000L, 8));
+		assertEquals(0L, RunProfit.toolMsPerRun(0, 0L, 600_000L, 3));
+		assertEquals(0L, RunProfit.toolMsPerRun(0, 0L, 600_000L, 0));
 	}
 
 	@Test

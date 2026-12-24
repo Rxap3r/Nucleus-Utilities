@@ -1,5 +1,80 @@
 # Changelog
 
+## 3.1.4 (2026-12-24)
+
+### For players
+- **The Divan chest locator no longer locks onto other chests.** Any chest
+  within 5 blocks counted as the treasure, like a Great Explorer chest you
+  mined free, and it stayed marked. Now the detector's distance has to fit
+  the chest, and a wrong one is dropped at the next reading.
+- **Every hotkey is in the settings and in Minecraft's Controls**, with the
+  same name in both. New in the settings: "Start run timer by hand" (Run →
+  Run timer) and "Run checklist and guide" (Run → Run settings).
+- **Time for the first crystal** (new, on by default; Run → Run timer, "Add
+  time for the first crystal"). The timer starts when you pick up your first
+  crystal, so the time that crystal took was missing. Now it's added: your
+  usual time for it, from your newest 10 runs where it wasn't first. Until
+  you have 3 of those it's 0:25 for Amethyst and Sapphire, 0:30 for Amber
+  and Topaz, and 0:20 for Jade on top of the tool farming. A run that
+  starts with Jade says both in one chat line, with the total. Tools
+  you farm during a run are timed and taken off Jade's usual time.
+- **Best times start fresh with it**, because these runs are longer: runs
+  with and without the added time are only compared with their own kind.
+  Older runs stay in Run History, and switching the setting off brings the
+  old bests back. Achievements still go by the run without the added time.
+- **Hide crystal messages in chat** (new, off by default; Hollows →
+  Crystals → General): hides the "CRYSTAL FOUND (x/5)" box, "You placed
+  the ... Crystal!", "Keep exploring the Crystal Hollows...", the line for a
+  crystal you haven't found or already placed, and the mod's own "Crystals
+  placed x/5". The loot bundle always shows, and the timer still counts.
+- **Hide "can't break blocks" messages** (new, off by default; Hollows →
+  Crystals → General): hides "A magical force surrounding this area
+  prevents you from breaking blocks!", like in the Nucleus or at the
+  Jungle Temple.
+- **"Give key" split** (new, off by default; Run → Run timer): ticks off
+  when the Door Guardian takes your Jungle Key, so the Amethyst split shows
+  your time inside the temple.
+- **The "Give egg" split is off by default for new players.** If you
+  already use the mod, it stays the way you had it.
+- **The time per tool set is your last full set now**, not an all-time
+  average, so it follows you as you get faster. It counts your time in the
+  Mines of Divan up to the fourth tool, during a run too. A time you typed
+  in yourself still comes first; "Use last set" clears it. Coins per hour
+  uses the middle one of your last 5 sets, so one odd set doesn't move it.
+- **"Times with tools" is gone** (Run timer and Run History). "Tool
+  farming" does its job: "Beforehand" puts that time on the timer, and
+  tools farmed during a run are in the time already.
+- **One best time when you farm during the run.** A run that starts with
+  Jade no longer shows a separate "Best with farming" then; "Beforehand"
+  still has it.
+- **"Time in runs"** (new, in Run History next to the average time, and in
+  `/nut stats`): the time of every saved run added up, like "50h 12m".
+- **The run guide uses the new name "Robot hand-in"** for that setting.
+- **Clear button next to every hotkey in the settings**: one click and no
+  key does it anymore. An empty hotkey says "not set".
+- **Hotkey buttons show "> press a key <" while they wait for a key.** The
+  waypoint ones didn't.
+- **"Remove waypoints" on the Amethyst tab only removes the temple
+  waypoints.** It was called "Clear" and also deleted your own waypoints.
+  "Set now" next to it is now "Place now".
+
+### Code
+- `SettingsTabs.keyRow` builds every hotkey row; `listeningFor` replaces
+  the four separate flags and key handlers. Names come from the lang file.
+- `DivanDetectorSolver.couldBeTreasure` checks a nearby chest block against
+  the newest reading.
+- `runs/FirstCrystal` works out the added time (`RunRecord.firstMs`);
+  `SpeedrunStore.comparable` says which runs share the best times.
+- `hollows/CrystalChat` decides which lines are crystal messages; the found
+  block is told from the loot bundle by its border colour.
+- `divan/ToolSetClock` times each full tool set; `SpeedrunStore` keeps the
+  last five (`toolSetTimes`). `RunRecord.jadeFarmMs` holds the farming in a
+  run's Jade split. `runTimesWithTools` is removed.
+- The `key` split goes by `ChatLines.isKeyHandIn`; `keepEggSplit` keeps
+  "Give egg" on for older saves. `ChatLines.isNoBreakLine` finds the
+  "can't break blocks" line.
+- `HotkeyRowsTest`: every hotkey is registered, named and has a row.
+
 ## 3.1.3 (2026-12-23)
 
 ### For players

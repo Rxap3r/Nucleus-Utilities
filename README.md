@@ -44,10 +44,12 @@ that drop.
   without selecting it, with progress and runs left on the profit HUD, its
   own RNG meter HUD and in `/nut rng`. Coins
   per hour also count the time to farm each run's set of Scavenged tools
-  (measured, or your own time); tools farmed during a run aren't added
+  (the middle one of your last 5 sets, or your own time); tools farmed during a run aren't added
   again, since that time is already in the run. With "Tool farming"
   on "Beforehand", your time per tool set goes on the run timer at the Jade
   Crystal; a run that starts with Jade always starts with that time.
+  The first crystal's usual time is added too, since the timer starts at its
+  pickup.
   A **run goal** HUD ("7 / 10 runs" with a bar) tracks a daily target.
 - **Run checklist and guide** (press `J`, or `/nut checklist` and
   `/nut guide`): a live checklist of what a run needs from your inventory
@@ -121,9 +123,10 @@ heads and always look right).
 | `/nut debug alloy` | Testing: show how the Divan's Alloy wheel pop-up item draws, and play the pop-up |
 | `/nut debug season <name\|auto>` | Testing: preview a seasonal look |
 
-Hotkeys (rebind them in Controls, under "NUT - Nucleus Utilities"): **G**
-places the temple waypoints, **H** sets a custom waypoint. "Remove last custom
-waypoint" and "Quick-spin gambling wheel" are unbound by default. Quick-spin
+Hotkeys (change or clear them in `/nut` or in Controls, under "NUT - Nucleus
+Utilities"): **G** places the temple waypoints, **H** a custom waypoint, **J**
+opens the run checklist and guide. "Remove last custom waypoint", "Quick-spin
+the wheel" and "Start run timer by hand" have no key by default. Quick-spin
 jumps the wheel to its last second, and during the reveal it skips the rest.
 
 ## Development
@@ -213,11 +216,16 @@ mod under **XReap3r** ([Rxap3r](https://github.com/Rxap3r)). The main steps:
 - **3.1.1** (2026-12-22): wheel themes, a choice of bazaar prices, the cost
   of N runs, a folder for your own sounds, sharper text, and fixes for the
   RNG meter, the run timer and the item pop-ups.
-- **3.1.3** (2026-12-23): Quick setup (`/nut setup`), tool farming is two
-  choices instead of three, and settings have the same name in every menu.
 - **3.1.2** (2026-12-22): the wheel lands on the best drop and shows its own
   price, the Bal timer starts on kills you only see, tool farming time can
   go on the run timer, and the timer catches a quick first crystal.
+- **3.1.3** (2026-12-23): Quick setup (`/nut setup`), tool farming is two
+  choices instead of three, and settings have the same name in every menu.
+- **3.1.4** (2026-12-24): the timer adds your first crystal's usual time,
+  tool farming goes by your last full set, a "Give key" split, "Time in
+  runs" in Run History, switches to hide crystal and "can't break blocks"
+  messages, every hotkey in the settings, and the Divan locator no longer
+  marks other chests.
 
 Every change since 3.0.0 is listed in [CHANGELOG.md](CHANGELOG.md), and the
 full dated record is the repository's commit history.

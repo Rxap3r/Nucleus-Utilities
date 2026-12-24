@@ -5,6 +5,7 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.network.chat.Component;
 import com.nucleus.NucleusMod;
+import com.nucleus.client.ModKeybinds;
 import com.nucleus.client.ui.MenuTheme;
 import com.nucleus.client.ModChat;
 import com.nucleus.client.bal.BalPetDrop;
@@ -185,7 +186,7 @@ public abstract class FeaturesTab extends WaypointsTab {
 				NucleusMod.CONFIG.profitCountsToolFarming = val;
 				NucleusMod.CONFIG.save();
 			}).build();
-		tip(farmBox, "Every run uses one set of Scavenged\ntools, and farming it takes time too.\nOn: coins per hour (Run History, profit\nHUD, /nut runs) adds one set's farming\ntime to every run. Measured in the\nMines of Divan outside runs, or type\nyour own time below. Tools you farm\nduring a run aren't added again: that\ntime is in the run already.");
+		tip(farmBox, "Every run uses one set of Scavenged\ntools, and farming it takes time too.\nOn: coins per hour (Run History, profit\nHUD, /nut runs) adds one set's farming\ntime to every run. That's the\nmiddle one of your last 5 sets, or type\nyour own time below. Tools you farm\nduring a run aren't added again: that\ntime is in the run already.");
 		addRenderableWidget(farmBox);
 		y += rowH;
 
@@ -201,12 +202,12 @@ public abstract class FeaturesTab extends WaypointsTab {
 				NucleusMod.CONFIG.save();
 			}
 		});
-		tip(setTimeBox, "Your own time to farm one full set\nof the four Scavenged tools, like\n4:30 or 5m. Leave it empty to use\nyour measured average: farming time\nper 4 tools picked up, saved for good\n(needs 4 tools farmed with this version).\nUsed for coins per hour and, when on,\nrun times with tool farming. Each new\nrun saves the time set right then.");
+		tip(setTimeBox, "Your own time to farm one full set\nof the four Scavenged tools, like\n4:30 or 5m. Leave it empty to use\nyour sets measured in the Mines of Divan:\nthe last one for the run timer, the middle\none of the last 5 for coins per hour.");
 		addRenderableWidget(setTimeBox);
-		Button measuredButton = UiKit.NButton.create(Component.literal("Use measured"), btn -> {
+		Button measuredButton = UiKit.NButton.create(Component.literal("Use last set"), btn -> {
 			setTimeBox.setValue("");
 		}).pos(cx + 22, y).size(128, 20).build();
-		tip(measuredButton, "Clear your own time and use\nthe measured average:\n" + measuredSetHint().replace("Measured: ", "") + ".");
+		tip(measuredButton, "Clear your own time and use your\nlast full set of four tools (coins per\nhour: the middle one of the last 5).\n" + measuredSetHint());
 		addRenderableWidget(measuredButton);
 		y += rowH;
 
@@ -234,9 +235,31 @@ public abstract class FeaturesTab extends WaypointsTab {
 		return y;
 	}
 
-	/** Hollows tab, "Quest NPCs": boxes around the NPCs you hand items to. */
+	/** Crystals page, General tab: chat messages to hide, then the quest NPCs and their boxes. */
 	int buildQuestNpcRows(int cx, int y) {
 		int rowH = 22;
+		subLabel(y, "Chat messages");
+		y += 13;
+		UiKit.NToggle crystalChatBox = UiKit.NToggle.builder(Component.literal("Hide crystal messages in chat"), this.font)
+			.pos(cx - 150, y).selected(NucleusMod.CONFIG.hideCrystalChat)
+			.onValueChange((box, val) -> {
+				NucleusMod.CONFIG.hideCrystalChat = val;
+				NucleusMod.CONFIG.save();
+			}).build();
+		tip(crystalChatBox, "Hides the \"Crystal found\" box, \"You placed\nthe ... Crystal!\" and the line you get when\na crystal isn't found yet or is already\nplaced. Your loot always shows, and the\nmod still reads the lines for the timer.");
+		addRenderableWidget(crystalChatBox);
+		y += rowH;
+
+		UiKit.NToggle noBreakBox = UiKit.NToggle.builder(Component.literal("Hide \"can't break blocks\" messages"), this.font)
+			.pos(cx - 150, y).selected(NucleusMod.CONFIG.hideNoBreakChat)
+			.onValueChange((box, val) -> {
+				NucleusMod.CONFIG.hideNoBreakChat = val;
+				NucleusMod.CONFIG.save();
+			}).build();
+		tip(noBreakBox, "Hides \"A magical force surrounding this area\nprevents you from breaking blocks!\" in chat,\nlike in the Nucleus or at the Jungle Temple.");
+		addRenderableWidget(noBreakBox);
+		y += rowH + 4;
+
 		subLabel(y, "Quest NPCs");
 		y += 13;
 
@@ -395,11 +418,15 @@ public abstract class FeaturesTab extends WaypointsTab {
 		return y + 22;
 	}
 
-	/** Run tab, "Run settings": leaving a lobby, then SAFE MODE. */
+	/** Run tab, "Run settings": the guide's hotkey, leaving a lobby, then SAFE MODE. */
 	int buildAlertsSection(int cx, int y) {
 		int rowH = 22;
 		catAlertsY = y;
 		y += 14;
+
+		subLabel(y, "Run guide");
+		y += 13;
+		y = keyRow(cx, y, ModKeybinds.OPEN_GUIDE, "Key that opens and closes the checklist and guide.");
 
 		subLabel(y, "When you leave a lobby");
 		y += 13;
@@ -443,13 +470,16 @@ public abstract class FeaturesTab extends WaypointsTab {
 		return (sec / 60) + ":" + String.format("%02d", sec % 60);
 	}
 
-	/** The measured tool-set time, as the box's grey hint. */
+	/** The measured tool-set time, as the box's grey hint: your last set, or the average until one is timed. */
 	static String measuredSetHint() {
+		if (NucleusMod.SPEEDRUN.lastToolSetMs() > 0L) {
+			return "Last set: " + com.nucleus.client.runs.RunProfit.minSec(NucleusMod.SPEEDRUN.lastToolSetMs());
+		}
 		int tools = NucleusMod.SPEEDRUN.toolFarmTools;
 		if (tools < com.nucleus.client.runs.RunProfit.TOOLS_PER_SET) {
-			return "Measured: needs 4 tools";
+			return "Last set: none yet";
 		}
-		return "Measured: " + com.nucleus.client.runs.RunProfit.minSec(
+		return "Average: " + com.nucleus.client.runs.RunProfit.minSec(
 			NucleusMod.SPEEDRUN.toolFarmToolMs * com.nucleus.client.runs.RunProfit.TOOLS_PER_SET / tools)
 			+ " (" + tools + " tools)";
 	}
@@ -690,7 +720,7 @@ public abstract class FeaturesTab extends WaypointsTab {
 				Component.literal(tabName(idx)).withColor(tabColor(idx)), btn -> setCrystal(idx))
 				.pos(x, y).size(w, 20).accent(tabColor(idx)).build();
 			b.selected(idx == crystalTab);
-			tip(b, idx == GENERAL ? "Settings for all crystals: the quest NPCs."
+			tip(b, idx == GENERAL ? "Settings for all crystals: chat messages\nand the quest NPCs."
 				: CRYSTAL_NAMES[idx] + " Crystal: " + CRYSTAL_AREAS[idx] + ".");
 			addRenderableWidget(b);
 			x += w + gap;

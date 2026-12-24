@@ -18,8 +18,6 @@ public final class SettingNames {
 
 	/** {@code toolSetSeconds}. */
 	public static final String TOOL_SET_TIME = "Time per tool set";
-	/** {@code runTimesWithTools}. */
-	public static final String TIMES_WITH_TOOLS = "Times with tools";
 
 	/** What Professor Robot gets ({@code nucleusUsesApparatus}). */
 	public static final String ROBOT = "Robot hand-in";

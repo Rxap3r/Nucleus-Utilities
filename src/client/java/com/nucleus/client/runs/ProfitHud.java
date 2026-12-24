@@ -114,7 +114,7 @@ public final class ProfitHud implements HudElement {
 
 	/** The HUD's lines and colours (also used by the move-HUD preview). */
 	public static String[] lines(Session s) {
-		long setMs = NucleusMod.CONFIG.profitCountsToolFarming ? RunProfit.toolSetMs() : 0L;
+		long setMs = NucleusMod.CONFIG.profitCountsToolFarming ? RunProfit.hourSetMs() : 0L;
 		Long perHour = s.perHour(System.currentTimeMillis(), RunProfit.preparedMs(setMs, s.runs(), s.toolsInRuns()),
 			s.firstStart() > 0L ? com.nucleus.client.divan.Scavenger.farmMsSince(s.firstStart()) : 0L);
 		boolean none = s.priced == 0;

@@ -1,6 +1,6 @@
 # Handoff: where the project stands
 
-Last updated 2026-12-23. Read CLAUDE.md first (rules, build, workflow);
+Last updated 2026-12-24. Read CLAUDE.md first (rules, build, workflow);
 this file is the current state on top of it. Update or trim it when the
 state changes, so it never misleads.
 
@@ -11,14 +11,12 @@ state changes, so it never misleads.
   (2026-12-22) both held the same commit, with the unreleased 3.1.1 work.
 - 3.0.0 and 3.1.0 came out before this repository, so they have no tag,
   release page or PR here.
-- **3.1.2 is released** (2026-12-22, PR 2); the release page and its notes
+- **3.1.3 is released** (2026-12-23, PR 3); the release page, jar and notes
   were checked.
-- **3.1.3 is prepared** (version raised, CHANGELOG dated 2026-12-23): Quick
-  setup window (`/nut setup`, `settings/QuickSetupScreen`), two tool
-  farming choices, shared setting names, clearer "RNG meter synced" line.
-  Checked on screenshots and with made-up chat lines, untested in game. It
-  is out once its PR is merged and the release workflow has run on `main`.
-  After that, new work goes in a new CHANGELOG section.
+- **3.1.4 is prepared on `dev`** (2026-12-24): version raised, CHANGELOG
+  dated, PR to `main` opened. After the merge: Actions → release on `main`,
+  then fast-forward `dev` to main's merge commit. The last test build is
+  commit e2e1dd4 (run 51630879062); its jar is still named 3.1.3.
 - Test builds for the owner are the CI artifact links:
   `https://github.com/Rxap3r/Nucleus-Utilities/actions/runs/<run>/artifacts/<id>`
   (get the id with
@@ -86,6 +84,61 @@ packs on the Jackpot wheel page, lucky roll volume with the mini-game,
 - Amber and Sapphire tabs are short; new features for those crystals go
   there.
 
+## In 3.1.4, what to check in game
+
+Tests pass, and each was tried in a test world with made-up chat lines.
+
+1. **Hotkeys**: all six are in `/nut` and in Minecraft's Controls under one
+   name, each with a Clear button (`SettingsTabs.keyRow`,
+   `HotkeyRowsTest`).
+2. **Hide crystal messages in chat** (`hollows/CrystalChat`, off by
+   default). Hypixel's wording for clicking a spot whose crystal is missing
+   or already placed isn't confirmed: `NOT_YET` is a broad guess. When the
+   real line is known, add it to `CrystalChatTest`.
+   **Hide "can't break blocks" messages** (`ChatLines.isNoBreakLine`, off
+   by default). The wording is confirmed
+   from a real chat line; its settings row has no screenshot yet.
+   **"Give key" split** (id `key`, off by default) goes by the Door
+   Guardian's chat line (`ChatLines.isKeyHandIn`); check that it ticks off
+   in game. "Give egg" is off for new installs only
+   (`SpeedrunStore.keepEggSplit`).
+   **Time per tool set = the last full set** on the run timer, the middle
+   one of the last 5 for coins per hour (`divan/ToolSetClock`,
+   `SpeedrunStore.toolSetTimes`), the old average only until one is timed.
+   Farming in the Jade split is saved with the run (`jadeFarmMs`) and taken
+   off Jade's usual time. "Times with tools" is removed; check Run History's
+   bottom buttons and its seven stat tiles ("TIME IN RUNS" is new) on a
+   screenshot. Check it in
+   game with tools farmed before and during a run, and the settings row
+   ("Use last set") on a screenshot.
+3. **First crystal's time** (`runs/FirstCrystal`, `RunRecord.firstMs`, on by
+   default): the usual time from the newest 10 runs, after 3 of them.
+   Only Amethyst's starting value (0:25) comes from the owner; the others
+   are estimates the owner agreed to. A run that starts with Jade shows one
+   chat line for the tool farming and Jade's own time
+   (`FirstCrystal.addedLine`). Check that the best time starts
+   fresh and comes back when the setting is off.
+4. **Divan locator** (`DivanDetectorSolver.couldBeTreasure`): a Great
+   Explorer chest nearby must not take the marker, and the real chest must
+   still be marked when close.
+
+Decided: the three temple waypoints stay as they are. Moving Waypoint 1
+and adding a fourth was discussed; Waypoint 1 turned out to be reachable
+from the entrance.
+
+No Modrinth release: releases stay on GitHub (ROADMAP "Decided: no
+Modrinth release").
+
+## In 3.1.3, not yet checked in game
+
+Checked on screenshots and with made-up chat lines only.
+
+1. **Tool farming**: "Beforehand" adds the time per tool set at the Jade
+   pickup; a run that starts with Jade starts with it (details below).
+2. **Quick setup** (`/nut setup`, `settings/QuickSetupScreen`): the choices,
+   and the cost of a run with live prices.
+3. **"RNG meter synced" chat line** (`RngMeter.syncLine`).
+
 ## In 3.1.2, not yet checked in game
 
 It was released with the tests passing but without a try in game, so start
@@ -116,9 +169,7 @@ here when something is reported. No screenshots were taken either.
    MAX LOSE; the owner is fine with that. Older spins in the wheel stats
    keep the bundle's value.
 7. **Missing Pet widget message** only in the Crystal Hollows (`PetAlert`).
-8. **Screenshots to take**: the Run timer page with the "Tool farming on
-   the timer" drop-down open, a "with farming" run in Run History, and
-   the wheel reveal ("2x Precious Pearl").
+8. **Screenshot to take**: the wheel reveal ("2x Precious Pearl").
 
 ## In 3.1.1, not yet checked in game
 
@@ -193,7 +244,7 @@ Other open points:
 longer starts itself after a run (Hoppity egg lines and pickups right
 after a finish are ignored; 3.1.2 loosened that, see above); own run cost prices in Run settings with the
 Goblin Egg switch and "+ egg" labels; first crystal and tool farming time
-in Run History (`runTimesWithTools`).
+in Run History (removed in 3.1.4).
 
 2026-12-20, build 23fc00b: the 3D item pop-ups draw again (Divan's
 Alloy shows on the wheel; real cause was 26.2's reversed depth in

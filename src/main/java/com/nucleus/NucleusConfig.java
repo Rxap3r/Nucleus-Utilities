@@ -87,7 +87,7 @@ public class NucleusConfig {
 	 * tools per run (every run uses a set for the Jade Crystal).
 	 */
 	public boolean profitCountsToolFarming = true;
-	/** Your own time per tool set in seconds; 0 = use the measured average. */
+	/** Your own time per tool set in seconds; 0 = use your last full set's. */
 	public int toolSetSeconds = 0;
 	/**
 	 * Random rolls per loot bundle for the drops page's luck view, in
@@ -116,19 +116,23 @@ public class NucleusConfig {
 	public boolean hideDetectorFinds = false;
 	/** Hide [NPC] chat lines in the Crystal Hollows (the mod still reads them). */
 	public boolean hideNpcDialogue = false;
+	/** Hide the crystal found, placed and "not found yet" chat lines (the mod still reads them). */
+	public boolean hideCrystalChat = false;
+	/** Hide "A magical force surrounding this area prevents you from breaking blocks!". */
+	public boolean hideNoBreakChat = false;
 	/** Take King Yolkar's Goblin Egg off each run's profit (off: you get it yourself). */
 	public boolean costGoblinEgg = false;
 	/**
 	 * When you farm the Scavenged tools. "before": the time per tool set
-	 * (your own, else the measured average) goes on the run timer at the
+	 * (your own, else your last full set's) goes on the run timer at the
 	 * Jade pickup. "during": it's on the timer already, so nothing is added.
 	 * Either way a run that starts with Jade starts with that time.
 	 */
 	public String runToolTime = "during";
 	/** The on/off switch runToolTime replaced (test builds only); read from old files, never written. */
 	public Boolean runTimerAddsFarming;
-	/** Run History and the finish line show run times with the tool farming before the run added. */
-	public boolean runTimesWithTools = false;
+	/** Add the first crystal's usual time to the run timer, which only starts at its pickup. */
+	public boolean firstCrystalTime = true;
 	/** Which Minecraft sound that is (its id). */
 	public String divanFoundSoundId = "minecraft:block.note_block.pling";
 	/** Volume of the chest found sound, 0-200 % (0 silences it). */

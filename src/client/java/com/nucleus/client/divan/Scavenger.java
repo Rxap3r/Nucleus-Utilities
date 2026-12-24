@@ -50,6 +50,7 @@ public final class Scavenger {
 	private static final java.util.ArrayDeque<long[]> farmLog = new java.util.ArrayDeque<>();
 	private static boolean farmDirty = false;
 	private static final ToolPool POOL = new ToolPool();
+	private static final ToolSetClock SET = new ToolSetClock();
 
 	public static void onLeave() {
 		saveFarm();
@@ -62,6 +63,7 @@ public final class Scavenger {
 		toolEvents = 0;
 		setsCompleted = 0;
 		AFK.reset();
+		SET.dropIdle();
 	}
 
 	public static void tick(Minecraft client) {
@@ -82,7 +84,7 @@ public final class Scavenger {
 		// Counting also runs for coins per hour (Run History, profit HUD),
 		// even with the tracker HUD off.
 		boolean counting = NucleusMod.CONFIG.scavengerEnabled || NucleusMod.CONFIG.profitCountsToolFarming
-			|| NucleusMod.CONFIG.runTimesWithTools || NucleusMod.CONFIG.speedrunEnabled;
+			|| NucleusMod.CONFIG.speedrunEnabled;
 		wantScan = wantScan || counting;
 		boolean engaged = wantScan && counting && inMines;
 		// A run passes through the Mines to hand the tools in: that time is
@@ -92,6 +94,7 @@ public final class Scavenger {
 		AfkWatch.Event afkEvent = AFK.poll(client, engaged);
 		if (afkEvent.deducted) {
 			activeMs = Math.max(0L, activeMs - AFK.deductMs());
+			SET.time(-AFK.deductMs());
 			if (farming) {
 				addFarm(now, -AFK.deductMs());
 			}
@@ -102,12 +105,16 @@ public final class Scavenger {
 			if (lastStampMs != 0L) {
 				long d = Math.max(0L, Math.min(5_000L, now - lastStampMs));
 				activeMs += d;
+				SET.time(d);
 				if (farming) {
 					addFarm(now, d);
 				}
 			}
 		}
 		lastStampMs = now;
+		if (!engaged) {
+			SET.away(now);
+		}
 		if (!wantScan) {
 			lastEngaged = false;
 			return;
@@ -150,6 +157,14 @@ public final class Scavenger {
 		int afterTotal = totalCount(current);
 		if (afterTotal > beforeTotal) {
 			toolEvents += afterTotal - beforeTotal;
+			if (!farming) {
+				SpeedrunManager.farmedOnTimer(SET.sincePickup());
+			}
+			long setMs = SET.picked(afterTotal - beforeTotal);
+			if (setMs > 0L) {
+				NucleusMod.SPEEDRUN.addToolSet(setMs);
+				NucleusMod.SPEEDRUN.save();
+			}
 			if (farming) {
 				NucleusMod.SPEEDRUN.toolFarmTools += afterTotal - beforeTotal;
 				farmDirty = true;
@@ -157,6 +172,8 @@ public final class Scavenger {
 			if (!farming) {
 				POOL.pickedDuringRun(afterTotal - beforeTotal);
 			}
+		} else if (afterTotal < beforeTotal) {
+			SET.dropIdle(); // handed in
 		}
 		boolean fullNow = distinctCount(current) >= 4;
 		if (fullNow && !hadFullSet) {

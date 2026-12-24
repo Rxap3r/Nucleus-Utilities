@@ -20,9 +20,6 @@ import com.nucleus.client.ui.UiKit;
  * &lt;- Gambling &lt;- Sounds &lt;- SettingsScreen (navigation, input, saving).
  */
 public abstract class GamblingTab extends FeaturesTab {
-	boolean listeningForQuickSpinKey = false;
-	Button quickSpinKeyButton;
-
 	protected GamblingTab(Component title) {
 		super(title);
 	}
@@ -45,16 +42,8 @@ public abstract class GamblingTab extends FeaturesTab {
 		addRenderableWidget(gamblingBox);
 		y += rowH;
 
-		quickSpinKeyButton = UiKit.NButton.create(quickSpinKeyLabel(), btn -> {
-			listeningForKey = false;
-			listeningForCustomKey = false;
-			listeningForRemoveLastKey = false;
-			listeningForQuickSpinKey = true;
-			btn.setMessage(quickSpinKeyLabel());
-		}).pos(cx - 150, y).size(300, 20).build();
-		tip(quickSpinKeyButton, "Press while the wheel is spinning to jump it\nto its last second. Esc cancels rebinding.");
-		addRenderableWidget(quickSpinKeyButton);
-		y += rowH;
+		y = keyRow(cx, y, ModKeybinds.QUICK_SPIN,
+			"Press while the wheel is spinning to jump it\nto its last second.");
 
 		IntSlider speedEarlySlider = new IntSlider(cx - 150, y, 300, "Intro speed",
 			50, 200, NucleusMod.CONFIG.jackpotSpeedEarlyPct, "%", v -> NucleusMod.CONFIG.jackpotSpeedEarlyPct = v);
@@ -207,14 +196,6 @@ public abstract class GamblingTab extends FeaturesTab {
 		addRenderableWidget(box);
 		return box;
 	}
-
-	Component quickSpinKeyLabel() {
-		if (listeningForQuickSpinKey) {
-			return Component.literal("> press a key <");
-		}
-		return Component.literal("Quick-spin hotkey: ").append(ModKeybinds.quickSpinBoundKeyLabel());
-	}
-
 
 	/**
 	 * The wheel's own theme (rim, pegs and glow): the menu theme by

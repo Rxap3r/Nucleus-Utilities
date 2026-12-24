@@ -21,6 +21,7 @@ public final class ChatLines {
 	/** "Guild > ...", "Party > ...", "Co-op > ...". */
 	private static final Pattern CHANNEL_CHAT = Pattern.compile(
 		"^(guild|party|officer|co-op)\\s*>.*", Pattern.CASE_INSENSITIVE);
+	private static final Pattern NO_BREAK = Pattern.compile("^\\W*a magical force\\b.*\\bprevents you from\\b");
 	/** "From [MVP+] X: hi" / "To X: hi". */
 	private static final Pattern DM_CHAT = Pattern.compile(
 		"^(from|to)\\b.*", Pattern.CASE_INSENSITIVE);
@@ -73,6 +74,20 @@ public final class ChatLines {
 	/** True for Hypixel NPC dialogue ("[NPC] Name: ..."). */
 	public static boolean isNpc(String strippedLower) {
 		return strippedLower != null && strippedLower.trim().startsWith("[npc]");
+	}
+
+	/** The Door Guardian took the Jungle Key: "A Jungle Key! I will open the door for you." */
+	public static boolean isKeyHandIn(String strippedLower) {
+		return strippedLower != null && strippedLower.contains("kalhuiki door guardian")
+			&& strippedLower.contains("jungle key") && strippedLower.contains("i will open the door");
+	}
+
+	/**
+	 * "Hide "can't break blocks" messages": what a protected area (the
+	 * Nucleus, the Jungle Temple) answers when you try to break a block.
+	 */
+	public static boolean isNoBreakLine(String stripped) {
+		return stripped != null && NO_BREAK.matcher(stripped.trim().toLowerCase(java.util.Locale.ROOT)).find();
 	}
 
 	/**

@@ -21,6 +21,7 @@ public class NucleusMod implements ModInitializer {
 		CONFIG.save();
 
 		SPEEDRUN.load();
+		SPEEDRUN.useFirstTimes(CONFIG.firstCrystalTime);
 		SPEEDRUN.save();
 
 		LOGGER.info("Nucleus initialized ({}).", getClass().getPackage().getImplementationVersion() == null ? "dev" : getClass().getPackage().getImplementationVersion());

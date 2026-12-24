@@ -28,7 +28,7 @@
 # Sapphire
 - Always bring a Precursor Apparatus. Farming parts during a run is the slowest thing you can do.
 - If you farm parts anyway, do it in bulk beforehand: level 71 Automatons inside the city drop them twice as often as level 67 ones, with a Mole.
-- Turn on "Use Apparatus instead of robot parts" in Run History so the profit is right.
+- Set "Robot hand-in" to Apparatus in Quick setup or Run History so the profit is right.
 
 # Jade
 - This is the slowest crystal. Use the Divan chest locator (settings: Crystals, Jade tab) and dig straight down to each chest.

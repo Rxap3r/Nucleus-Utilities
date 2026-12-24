@@ -51,8 +51,11 @@ public class SpeedrunStore {
 		.resolve("speedrun.json");
 
 	public static final List<String> DEFAULT_ORDER = List.of(
-		"yolkar", "amber", "sapphire", "jade", "amethyst", "topaz"
+		"yolkar", "amber", "sapphire", "jade", "key", "amethyst", "topaz"
 	);
+
+	/** Steps on the way to a crystal: splits you switch on yourself. */
+	private static final Set<String> OFF_BY_DEFAULT = Set.of("yolkar", "key");
 
 	/** Split names. "tool" is no split any more, but older runs in Run History still list it. */
 	public static final Map<String, String> NAMES = Map.of(
@@ -61,6 +64,7 @@ public class SpeedrunStore {
 		"sapphire", "Sapphire Crystal",
 		"tool", "Give tool",
 		"jade", "Jade Crystal",
+		"key", "Give key",
 		"amethyst", "Amethyst Crystal",
 		"topaz", "Topaz Crystal",
 		"place", "Place all crystals"
@@ -73,6 +77,7 @@ public class SpeedrunStore {
 		"sapphire", 0x5555FF,
 		"tool", 0x2ECC71,
 		"jade", 0x55FF55,
+		"key", 0xCC77FF,
 		"amethyst", 0x9933FF,
 		"topaz", 0xFFFF55,
 		"place", 0x55FFFF
@@ -167,6 +172,32 @@ public class SpeedrunStore {
 	 */
 	public int toolFarmTools = 0;
 	public long toolFarmToolMs = 0;
+	/** How long your last full sets of four tools took, newest last (at most {@link #TOOL_SETS_KEPT}). */
+	public List<Long> toolSetTimes = new ArrayList<>();
+	private static final int TOOL_SETS_KEPT = 5;
+
+	public void addToolSet(long ms) {
+		toolSetTimes.add(ms);
+		while (toolSetTimes.size() > TOOL_SETS_KEPT) {
+			toolSetTimes.remove(0);
+		}
+	}
+
+	/** The last full set's time (the run timer), 0 = none timed yet. */
+	public long lastToolSetMs() {
+		return toolSetTimes.isEmpty() ? 0L : toolSetTimes.get(toolSetTimes.size() - 1);
+	}
+
+	/** The middle one of the last sets (coins per hour): one odd set doesn't move it. 0 = none timed yet. */
+	public long middleToolSetMs() {
+		if (toolSetTimes.isEmpty()) {
+			return 0L;
+		}
+		List<Long> sorted = new ArrayList<>(toolSetTimes);
+		sorted.sort(null);
+		return sorted.get((sorted.size() - 1) / 2);
+	}
+
 	/**
 	 * Crystal Nucleus RNG meter, read from Hypixel's RNG Meter menu and
 	 * counted on from there (+1,000 per finished run). {@code rngXp} -1 =
@@ -228,20 +259,21 @@ public class SpeedrunStore {
 		 */
 		public String startCrystal = null;
 		/**
-		 * Time to farm one set of Scavenged tools when this run was saved
-		 * (your "Time per tool set", else the measured average), -1 = none
-		 * known. Players farm many sets ahead, so it's the set time, not
-		 * what happened before the run. Kept per run: a later, slower set
-		 * time doesn't change older runs. Never part of {@link #totalMs};
-		 * Run History can add it on.
+		 * One tool set's farming time when this run was saved. Not used any
+		 * more ("Times with tools" is gone); kept so old runs stay as saved.
 		 */
 		public long toolSetMs = -1;
 		/**
 		 * How many of this run's four tools were farmed on the run timer (this
 		 * run, or left over from an earlier one). Their time is already in a
-		 * run time, so {@link #toolSetMs} leaves them out.
+		 * run time, so coins per hour leaves them out.
 		 */
 		public int toolsInRun = 0;
+		/**
+		 * How long you farmed tools in this run's Jade split (0 = not at
+		 * all); -1 = not known, for runs saved before 3.1.4.
+		 */
+		public long jadeFarmMs = -1;
 
 		/**
 		 * Tool farming time put on the timer, at the start or at the Jade
@@ -250,23 +282,10 @@ public class SpeedrunStore {
 		public long farmedMs = 0;
 		/** {@link #farmedMs} was added at the Jade pickup during the run, not at the start. */
 		public boolean farmedAtJade = false;
+		/** The first crystal's usual time put on the timer at the start. Part of {@link #totalMs}; 0 = none. */
+		public long firstMs = 0;
 		/** {@link #farmedMs} is one set's usual time, not time measured right before this run (3.1.2 could do that). */
 		public boolean farmedIsSetTime = false;
-
-		/** The part of one set's farming time that was spent before the run; -1 = none. */
-		public long preparedMs(long setMs) {
-			if (farmedIsSetTime && farmedMs > 0L) {
-				return -1L; // the whole set is on the timer already
-			}
-			int prepared = TOOLS_PER_SET - Math.max(0, Math.min(TOOLS_PER_SET, toolsInRun));
-			long ms = setMs * prepared / TOOLS_PER_SET;
-			return ms > 0L ? ms : -1L;
-		}
-
-		/** The run's time, with its tool set time added when asked. */
-		public long shownMs(boolean withToolFarming) {
-			return withToolFarming && totalMs >= 0 && toolSetMs > 0 ? totalMs + toolSetMs : totalMs;
-		}
 	}
 
 	/** True when a run can set best times: started by the current rules, complete, with details. */
@@ -277,7 +296,7 @@ public class SpeedrunStore {
 	public RunRecord bestWithFarming() {
 		RunRecord best = null;
 		for (RunRecord r : runHistory) {
-			if (countsForRecords(r) && r.farmedMs > 0L && (best == null || r.totalMs < best.totalMs)) {
+			if (comparable(r) && r.farmedMs > 0L && (best == null || r.totalMs < best.totalMs)) {
 				best = r;
 			}
 		}
@@ -314,6 +333,38 @@ public class SpeedrunStore {
 	public static final int TIMER_RULE = 1;
 	/** The start rule the saved bests were set under (0 = before the first-crystal start). */
 	public int timerRule = 0;
+	/** The bests are from runs that include their first crystal's time (else from runs without it). */
+	public boolean bestsWithFirst = false;
+
+	/**
+	 * Can this run hold the best times? Runs with their first crystal's time
+	 * on the timer are longer, so they are only compared with each other. A
+	 * run started by hand has that crystal in its time anyway.
+	 */
+	public boolean comparable(RunRecord r) {
+		return countsForRecords(r) && (bestsWithFirst ? r.firstMs > 0L || r.startRule == 2 : r.firstMs <= 0L);
+	}
+
+	/** Follows the "first crystal" setting: rebuilds the bests when it changed. */
+	public boolean useFirstTimes(boolean on) {
+		if (bestsWithFirst == on) {
+			return false;
+		}
+		bestsWithFirst = on;
+		recomputeBests();
+		return true;
+	}
+
+	/** The fastest run without any first-crystal time added (what achievements go by), or -1. */
+	public long bestAloneMs() {
+		long best = -1L;
+		for (RunRecord r : runHistory) {
+			if (countsForRecords(r) && (best < 0L || r.totalMs - r.firstMs < best)) {
+				best = r.totalMs - r.firstMs;
+			}
+		}
+		return best;
+	}
 
 	public void load() {
 		if (!Files.exists(PATH)) {
@@ -373,6 +424,7 @@ public class SpeedrunStore {
 			}
 			if (loaded.enabled != null) {
 				enabled = new HashMap<>(loaded.enabled);
+				keepEggSplit(loaded.order, enabled);
 			}
 			if (loaded.splitNames != null) {
 				splitNames = new HashMap<>(loaded.splitNames);
@@ -485,6 +537,7 @@ public class SpeedrunStore {
 			}
 			copyCounters(loaded);
 			timerRule = loaded.timerRule;
+			bestsWithFirst = loaded.bestsWithFirst;
 			if (applyTimerRule()) {
 				NucleusMod.LOGGER.info("Run timer now starts at the first crystal: old best times no longer count as records");
 				save();
@@ -504,6 +557,14 @@ public class SpeedrunStore {
 		toolFarmSets = Math.max(0, loaded.toolFarmSets);
 		toolFarmTools = Math.max(0, loaded.toolFarmTools);
 		toolFarmToolMs = Math.max(0L, loaded.toolFarmToolMs);
+		toolSetTimes = new ArrayList<>();
+		if (loaded.toolSetTimes != null) {
+			for (Long ms : loaded.toolSetTimes) {
+				if (ms != null && ms > 0L) {
+					addToolSet(ms);
+				}
+			}
+		}
 		rngXp = Math.max(-1L, loaded.rngXp);
 		rngTarget = loaded.rngTarget;
 		rngXpAtSync = Math.max(-1L, loaded.rngXpAtSync);
@@ -607,28 +668,6 @@ public class SpeedrunStore {
 		}
 	}
 
-	/**
-	 * Gives every run without a tool set time this one (runs saved before
-	 * it was stored). Runs that have one keep theirs. True when any changed.
-	 */
-	public boolean fillToolSetTimes(long setMs) {
-		if (setMs <= 0L || runHistory == null) {
-			return false;
-		}
-		boolean changed = false;
-		for (RunRecord r : runHistory) {
-			// A run that farmed all its tools on the timer has none on purpose.
-			if (r != null && r.toolSetMs <= 0L && r.preparedMs(setMs) > 0L) {
-				r.toolSetMs = r.preparedMs(setMs);
-				changed = true;
-			}
-		}
-		if (changed) {
-			markRunsDirty();
-		}
-		return changed;
-	}
-
 	/** Run data changed: written to runs.json shortly (see {@link #flushRuns}). */
 	public void markRunsDirty() {
 		runsDirtyAt = System.currentTimeMillis();
@@ -704,7 +743,17 @@ public class SpeedrunStore {
 
 	public boolean isEnabled(String id) {
 		Boolean v = enabled.get(id);
-		return v == null || v;
+		return v == null ? !OFF_BY_DEFAULT.contains(id) : v;
+	}
+
+	/**
+	 * "Give egg" was on by default until 3.1.3: a save from then (its split
+	 * list has no "key" yet) keeps it on unless it was switched off.
+	 */
+	static void keepEggSplit(List<String> savedOrder, Map<String, Boolean> enabled) {
+		if (savedOrder != null && !savedOrder.isEmpty() && !savedOrder.contains("key")) {
+			enabled.putIfAbsent("yolkar", true);
+		}
 	}
 
 	public void setEnabled(String id, boolean value) {
@@ -805,7 +854,8 @@ public class SpeedrunStore {
 			flushRuns(true);
 			return false;
 		}
-		boolean newBest = bestTotalMs < 0 || totalMs < bestTotalMs;
+		boolean compares = record == null ? !bestsWithFirst : comparable(record);
+		boolean newBest = compares && (bestTotalMs < 0 || totalMs < bestTotalMs);
 		if (newBest) {
 			bestTotalMs = totalMs;
 			bestRunSplits.clear();
@@ -813,7 +863,7 @@ public class SpeedrunStore {
 				bestRunSplits.put(ids.get(i), timesMs.get(i));
 			}
 		}
-		for (int i = 0; i < ids.size() && i < timesMs.size(); i++) {
+		for (int i = 0; compares && i < ids.size() && i < timesMs.size(); i++) {
 			long t = timesMs.get(i);
 			Long prev = bestSplits.get(ids.get(i));
 			if (prev == null || t < prev) {
@@ -861,7 +911,7 @@ public class SpeedrunStore {
 	/**
 	 * Rebuilds the best total, the best run's splits and the best split and
 	 * segment times from Run History, using only runs that count for
-	 * records ({@link #countsForRecords}).
+	 * records ({@link #countsForRecords}); a split's own time counts from all of them.
 	 */
 	public void recomputeBests() {
 		bestTotalMs = -1;
@@ -873,10 +923,11 @@ public class SpeedrunStore {
 			if (!countsForRecords(r)) {
 				continue;
 			}
-			if (best == null || r.totalMs < best.totalMs) {
+			boolean compares = comparable(r);
+			if (compares && (best == null || r.totalMs < best.totalMs)) {
 				best = r;
 			}
-			for (int i = 0; i < r.ids.size() && i < r.splits.size(); i++) {
+			for (int i = 0; compares && i < r.ids.size() && i < r.splits.size(); i++) {
 				Long t = r.splits.get(i);
 				Long prev = bestSplits.get(r.ids.get(i));
 				if (t != null && (prev == null || t < prev)) {
@@ -977,6 +1028,21 @@ public class SpeedrunStore {
 			sum += t;
 		}
 		return sum / trimmed.size();
+	}
+
+	/** Every saved run's time added up. */
+	public long totalRunMs() {
+		long sum = 0L;
+		for (Long t : runTotals) {
+			sum += t == null ? 0L : Math.max(0L, t);
+		}
+		return sum;
+	}
+
+	/** A long time as "50h 12m", or "42m" under an hour. */
+	public static String hours(long ms) {
+		long min = Math.max(0L, ms) / 60_000L;
+		return min < 60 ? min + "m" : String.format(java.util.Locale.ROOT, "%,dh %02dm", min / 60, min % 60);
 	}
 
 	public static String fmt(long ms) {

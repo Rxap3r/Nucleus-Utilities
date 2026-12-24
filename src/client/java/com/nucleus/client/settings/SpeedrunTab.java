@@ -4,6 +4,7 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.network.chat.Component;
 import com.nucleus.NucleusMod;
+import com.nucleus.client.ModKeybinds;
 import com.nucleus.client.runs.SpeedrunManager;
 import com.nucleus.client.ui.UiKit;
 import com.nucleus.client.runs.RunHistoryScreen;
@@ -34,9 +35,10 @@ public abstract class SpeedrunTab extends SettingsTabs {
 				}
 				NucleusMod.CONFIG.save();
 			}).build();
-		tip(timerBox, "Times every Nucleus run from your first crystal\npickup to the 5th placement, with a split per step\n(egg and crystals). Switch splits on or off\nbelow; the final \"Place\" split always stays on.");
+		tip(timerBox, "Times every Nucleus run from your first crystal\npickup to the 5th placement, with a split per step\n(egg, key and crystals). Switch splits on or off\nbelow; the final \"Place\" split always stays on.");
 		addRenderableWidget(timerBox);
 		y += rowH;
+		y = keyRow(cx, y, ModKeybinds.START_TIMER, "Key that starts (or restarts) the run timer.");
 
 		UiKit.NToggle autoSplitsBox = UiKit.NToggle.builder(Component.literal("Automatic splits"), this.font)
 			.pos(cx - 150, y).selected(NucleusMod.CONFIG.autoSplits)
@@ -58,20 +60,23 @@ public abstract class SpeedrunTab extends SettingsTabs {
 		addRenderableWidget(splitsHudBox);
 		y += rowH;
 
-		UiKit.NToggle withToolsBox = UiKit.NToggle.builder(Component.literal(SettingNames.TIMES_WITH_TOOLS), this.font)
-			.pos(cx - 150, y).selected(NucleusMod.CONFIG.runTimesWithTools)
+		UiKit.NToggle firstBox = UiKit.NToggle.builder(Component.literal("Add time for the first crystal"), this.font)
+			.pos(cx - 150, y).selected(NucleusMod.CONFIG.firstCrystalTime)
 			.onValueChange((box, val) -> {
-				NucleusMod.CONFIG.runTimesWithTools = val;
+				NucleusMod.CONFIG.firstCrystalTime = val;
 				NucleusMod.CONFIG.save();
+				if (NucleusMod.SPEEDRUN.useFirstTimes(val)) {
+					NucleusMod.SPEEDRUN.save();
+				}
 			}).build();
-		tip(withToolsBox, "Run History and the finish line show each run\nwith one tool set's farming time added (Time\nper tool set in the Mines of Divan settings,\nor your measured average). Each run keeps the\nset time it was saved with, so a slower set\nlater doesn't change older runs. Tools farmed\nduring a run aren't added again. The timer and\nbest times stay the run alone. Also a button\nin Run History.");
-		addRenderableWidget(withToolsBox);
+		tip(firstBox, "The timer starts when you pick up your first\ncrystal. This adds what that crystal usually\ntakes you, once 3 runs had it later on.\nUntil then: Amethyst and Sapphire 0:25, Amber\nand Topaz 0:30, Jade 0:20 plus your tools.\nRuns with and without it have their own bests.");
+		addRenderableWidget(firstBox);
 		y += rowH;
 
 		boolean before = "before".equals(NucleusMod.CONFIG.runToolTime);
 		dropdownButton(cx - 150, y, 300, "runToolTime", Component.literal(SettingNames.with(SettingNames.TOOL_FARMING,
 			before ? SettingNames.BEFOREHAND : SettingNames.DURING_RUN)),
-			"When you farm the Scavenged tools for a run.\nBeforehand: your Time per tool set (Mines of\nDivan settings, or your measured average) is\nadded to the timer at the Jade Crystal.\nRuns with that time are marked in Run History\nand have their own best time.");
+			"When you farm the Scavenged tools for a run.\nBeforehand: your Time per tool set (Mines of\nDivan settings, or your last full set) is\nadded to the timer at the Jade Crystal.\nRuns with that time are marked in Run History\nand have their own best time.");
 		y += rowH;
 		y = dropdownList(cx, y, "runToolTime", java.util.List.of(
 			new Choice("before", Component.literal(SettingNames.BEFOREHAND), SettingNames.BEFOREHAND_TIP),

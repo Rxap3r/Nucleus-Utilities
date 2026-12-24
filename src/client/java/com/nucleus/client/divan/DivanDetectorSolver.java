@@ -43,7 +43,8 @@ import com.nucleus.client.hollows.HollowsDetector;
  * <li>crouching: both the feet and the feet 0.08 lower are allowed, so the
  * crouch rule can't break a match either way;</li>
  * <li>a real chest block within 5m of you (the treasure only shows up once
- * you're near) takes over the waypoint immediately, readings or not;</li>
+ * you're near) takes over the waypoint immediately, as long as the newest
+ * reading fits it: other chests (Great Explorer, powder) don't;</li>
  * <li>waypoints render only once at most {@link #MAX_SHOWN} spots remain
  * possible, so a vague moving reading never paints a field of guesses;</li>
  * <li>positions are adjusted for sneaking: the server (1.8 rules) lowers the
@@ -145,7 +146,7 @@ public final class DivanDetectorSolver {
 	private static BlockPos ignorePos = null;
 	/** Nearest spot last shown: the dim ghost marker once nothing else shows. */
 	private static BlockPos lastRealSpot = null;
-	/** Chest block seen within 5m: overrides the readings until looted or gone. */
+	/** Chest block seen within 5m: shown alone until looted, gone, or a reading doesn't fit it. */
 	private static BlockPos snapped = null;
 	/** Path of the last raw label (a repeat may be that old). */
 	private static Vec3[] lastRawPath = null;
@@ -316,6 +317,9 @@ public final class DivanDetectorSolver {
 			READINGS.removeFirst();
 		}
 		solve(distance);
+		if (snapped != null && !couldBeTreasure(snapped, CANDIDATES.contains(snapped), !PREDICTED.isEmpty(), path, distance)) {
+			snapped = null;
+		}
 		if (snapped != null) {
 			PREDICTED.clear();
 			PREDICTED.add(snapped);
@@ -558,10 +562,23 @@ public final class DivanDetectorSolver {
 	}
 
 	/**
-	 * A chest block within 5m is the treasure (it only appears once you're
-	 * close), whether or not the readings agree: point there now. The
-	 * opened one is skipped; if the chest goes away without a loot line the
-	 * snap is dropped and the readings take over again.
+	 * Can this chest block be the treasure? Mining also uncovers other
+	 * chests (locked ones from Great Explorer), so the newest label has to
+	 * fit it. A chest off the known spots only counts while no known spot
+	 * fits the readings, and never before the first label.
+	 */
+	static boolean couldBeTreasure(BlockPos chest, boolean knownSpot, boolean otherSpotFits, Vec3[] path, double distance) {
+		if (path == null || Double.isNaN(distance)) {
+			return knownSpot;
+		}
+		return (knownSpot || !otherSpotFits) && fitsPath(chest, path, distance);
+	}
+
+	/**
+	 * A chest block within 5m that fits the readings is the treasure (it only
+	 * appears once you're close): point there now. The opened one is
+	 * skipped; if the chest goes away without a loot line the snap is
+	 * dropped and the readings take over again.
 	 */
 	private static void nearChestSnap(Minecraft client, Vec3 feet) {
 		if (base == null) {
@@ -585,7 +602,8 @@ public final class DivanDetectorSolver {
 					p.set(center.getX() + ox, center.getY() + oy, center.getZ() + oz);
 					double sq = distSq(p, feet);
 					if (sq > bestSq || p.equals(ignorePos) || !client.level.isLoaded(p)
-						|| !isChest(client.level.getBlockState(p))) {
+						|| !isChest(client.level.getBlockState(p))
+						|| !couldBeTreasure(p, CANDIDATES.contains(p), !PREDICTED.isEmpty(), lastRawPath, lastRawDist)) {
 						continue;
 					}
 					bestSq = sq;

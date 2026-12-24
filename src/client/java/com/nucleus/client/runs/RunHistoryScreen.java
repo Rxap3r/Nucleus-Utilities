@@ -59,6 +59,8 @@ public class RunHistoryScreen extends Screen {
 	private int selected = -1;
 	/** Average run time, worked out when the page opens (it sorts every run). */
 	private long avgMs = -1L;
+	/** Every run's time added up. */
+	private long allRunsMs = 0L;
 	private double scroll = 0;
 	/** {average, best, total, count} for the stat tiles, worked out once per open (not every frame). */
 	private long[] stats = new long[4];
@@ -102,14 +104,11 @@ public class RunHistoryScreen extends Screen {
 
 	@Override
 	protected void init() {
-		// Runs saved before tool set times were stored get today's once.
-		if (NucleusMod.SPEEDRUN.fillToolSetTimes(RunProfit.toolSetMs())) {
-			NucleusMod.SPEEDRUN.flushRuns(true);
-		}
 		List<SpeedrunStore.RunRecord> all = NucleusMod.SPEEDRUN.runHistory;
 		runCount = all.size();
 		stats = profitStats(all);
 		avgMs = NucleusMod.SPEEDRUN.trimmedAverageMs();
+		allRunsMs = NucleusMod.SPEEDRUN.totalRunMs();
 		totals = RunProfit.totals(all);
 		java.time.ZoneId zone = java.time.ZoneId.systemDefault();
 		java.time.LocalDate today = java.time.LocalDate.now(zone);
@@ -130,11 +129,11 @@ public class RunHistoryScreen extends Screen {
 		} else {
 			List<SpeedrunStore.RunRecord> sorted = new ArrayList<>(all);
 			if (mode == Mode.FASTEST) {
-				// Runs that count for records first; old-timer, incomplete
-				// and time-only runs after them.
+				// Runs that can hold the best time first; old-timer, incomplete,
+				// time-only and differently timed runs after them.
 				sorted.sort((a, b) -> {
-					boolean ca = SpeedrunStore.countsForRecords(a);
-					boolean cb = SpeedrunStore.countsForRecords(b);
+					boolean ca = NucleusMod.SPEEDRUN.comparable(a);
+					boolean cb = NucleusMod.SPEEDRUN.comparable(b);
 					return ca != cb ? (ca ? -1 : 1) : Long.compare(a.totalMs, b.totalMs);
 				});
 			} else {
@@ -229,22 +228,7 @@ public class RunHistoryScreen extends Screen {
 			removeButton = remove;
 			addRenderableWidget(remove);
 		}
-		if (mode != Mode.SUMMARY || selected >= 0) {
-			// List: left of Back. A run: after Remove run (and the hand-in button);
-			// Back is narrower there so all four fit in the 400-wide panel.
-			int toolsX = selected < 0 ? panelX2() - 216
-				: panelX1() + 8 + (!view.get(selected).loot.isEmpty() ? 116 : 0) + 104;
-			UiKit.NButton tools = UiKit.NButton.create(toolTimesLabel(), btn -> {
-				NucleusMod.CONFIG.runTimesWithTools = !NucleusMod.CONFIG.runTimesWithTools;
-				NucleusMod.CONFIG.save();
-				rebuildWidgets();
-			}).pos(toolsX, this.height - 28).size(104, 20).accent(0xC2A94E).build();
-			tools.selected(NucleusMod.CONFIG.runTimesWithTools);
-			tools.setTooltip(net.minecraft.client.gui.components.Tooltip.create(Component.literal(
-				"Show run times with one tool set's farming\ntime added (Time per tool set, Mines of\nDivan settings). Each run keeps the set time\nit was saved with; tools farmed during a run\naren't added again. Best times stay the run alone.")));
-			addRenderableWidget(tools);
-		}
-		int backW = selected >= 0 ? 56 : 100;
+		int backW = 100;
 		addRenderableWidget(UiKit.NButton.create(
 			Component.literal("Back"),
 			btn -> {
@@ -295,6 +279,9 @@ public class RunHistoryScreen extends Screen {
 		if (SpeedrunStore.isTimeOnly(r) || r.startRule == 0) {
 			return "old timer";
 		}
+		if (NucleusMod.CONFIG.firstCrystalTime && r.firstMs <= 0L && r.startRule == 1) {
+			return "first not timed";
+		}
 		if (r.farmedMs > 0L) {
 			return "with farming";
 		}
@@ -306,6 +293,7 @@ public class RunHistoryScreen extends Screen {
 		return switch (runNote(r)) {
 			case "incomplete" -> "Incomplete: no splits were seen or the time is impossible. Not a record.";
 			case "old timer" -> "Old timer: it started at the warp spot, so it isn't a record now.";
+			case "first not timed" -> "Without its first crystal's time, so not compared with newer runs.";
 			case "with farming" -> "The time includes " + SpeedrunStore.fmt(r.farmedMs) + (r.farmedIsSetTime ? " for one tool set"
 				+ (r.farmedAtJade ? ", added at the Jade Crystal." : " (your set time).")
 				: " of tool farming before the first crystal.");
@@ -449,8 +437,7 @@ public class RunHistoryScreen extends Screen {
 		if (SpeedrunStore.isTimeOnly(r)) {
 			return 0;
 		}
-		return 16 + (r.ids.size() + (r.startCrystal != null ? 1 : 0) + (r.farmedMs > 0L ? 1 : 0)
-			+ (NucleusMod.CONFIG.runTimesWithTools && r.toolSetMs > 0 ? 1 : 0)) * 11 + 18 + (r.loot.isEmpty() ? 12 : r.loot.size() * 11) + 50;
+		return 16 + (r.ids.size() + (r.startCrystal != null ? 1 : 0) + (r.farmedMs > 0L ? 1 : 0)) * 11 + 18 + (r.loot.isEmpty() ? 12 : r.loot.size() * 11) + 50;
 	}
 
 	// ------------------------------------------------------------ drawing
@@ -514,7 +501,7 @@ public class RunHistoryScreen extends Screen {
 	/** The RNG meter tile's purple. */
 	private static final int RNG_PURPLE = 0xD58CFF;
 
-	/** Stat tiles: average profit per run, coins per hour, best, total, average time, RNG meter. */
+	/** Stat tiles: average profit per run, coins per hour, best, total, average time, time in all runs, RNG meter. */
 	private void drawStats(GuiGraphicsExtractor gfx, int cx) {
 		long[] st = stats;
 		int n = (int) st[3];
@@ -526,10 +513,11 @@ public class RunHistoryScreen extends Screen {
 			{ "BEST RUN", n == 0 ? "--" : coins(st[1], true) },
 			{ "TOTAL", n == 0 ? "--" : coins(st[2], true) },
 			{ "AVG TIME", SpeedrunStore.fmt(avgMs) },
+			{ "TIME IN RUNS", runCount == 0 ? "--" : SpeedrunStore.hours(allRunsMs) },
 			null,
 		};
 		int rngTile = tiles.length - 1;
-		int timeTile = rngTile - 1;
+		int timeTile = rngTile - 2; // and the one after it
 		String[] rng = RngMeter.tile(RngMeter.status());
 		tiles[rngTile] = new String[] { "RNG METER", rng[0] };
 		int x1 = panelX1() + 8;
@@ -538,7 +526,7 @@ public class RunHistoryScreen extends Screen {
 		int tw = (x2 - x1 - gap * (tiles.length - 1)) / tiles.length;
 		for (int i = 0; i < tiles.length; i++) {
 			int tx = x1 + i * (tw + gap);
-			int accent = i == rngTile ? RNG_PURPLE : i == timeTile ? 0x5AA9FF : 0xFFD34A;
+			int accent = i == rngTile ? RNG_PURPLE : i >= timeTile ? 0x5AA9FF : 0xFFD34A;
 			gfx.fillGradient(tx, 38, tx + tw, 74, 0xC0202034, 0xC0101020);
 			gfx.fill(tx, 38, tx + tw, 39, 0xFF000000 | accent);
 			float ls = com.nucleus.client.ui.PixelScale.fit(this.font, tiles[i][0], 1f, tw - 4);
@@ -552,7 +540,7 @@ public class RunHistoryScreen extends Screen {
 				lp.popMatrix();
 			}
 			int vc = 0xFF000000 | (i == rngTile ? (tiles[i][1].equals("--") ? 0x888888 : RNG_PURPLE)
-				: tiles[i][1].startsWith("-") ? RED : i == timeTile ? 0xFFFFFF : GREEN);
+				: tiles[i][1].startsWith("-") ? RED : i >= timeTile ? 0xFFFFFF : GREEN);
 			var pose = gfx.pose();
 			pose.pushMatrix();
 			try {
@@ -630,7 +618,7 @@ public class RunHistoryScreen extends Screen {
 		String tag = "#" + num;
 		gfx.text(this.font, tag, x1 + 6, ty, 0xFF8888AA, false);
 		int tx = Math.max(x1 + 34, x1 + 10 + this.font.width(tag));
-		gfx.text(this.font, SpeedrunStore.fmt(r.shownMs(NucleusMod.CONFIG.runTimesWithTools)), tx, ty, 0xFFFFFFFF, true);
+		gfx.text(this.font, SpeedrunStore.fmt(r.totalMs), tx, ty, 0xFFFFFFFF, true);
 		String when = r.finishedAt > 0 ? ago(r.finishedAt) : "older run";
 		gfx.text(this.font, "§8" + when, tx + 52, ty, 0xFFFFFFFF, false);
 		String note = runNote(r);
@@ -648,10 +636,6 @@ public class RunHistoryScreen extends Screen {
 			String loot = "§8" + r.loot.size() + " loot";
 			gfx.text(this.font, loot, x2 - 12 - rw - this.font.width(loot), ty, 0xFFFFFFFF, false);
 		}
-	}
-
-	static Component toolTimesLabel() {
-		return Component.literal(SettingNames.TIMES_WITH_TOOLS + (NucleusMod.CONFIG.runTimesWithTools ? " \u2714" : ""));
 	}
 
 	static String ago(long at) {
@@ -673,9 +657,7 @@ public class RunHistoryScreen extends Screen {
 		long value = lootValue(r);
 		long cost = RunProfit.cost(r);
 		boolean timeOnly = SpeedrunStore.isTimeOnly(r);
-		boolean withTools = NucleusMod.CONFIG.runTimesWithTools && r.toolSetMs > 0;
-		gfx.centeredText(this.font, "§f" + SpeedrunStore.fmt(r.shownMs(withTools))
-			+ (withTools ? " §8(run " + SpeedrunStore.fmt(r.totalMs) + " + tools " + SpeedrunStore.fmt(r.toolSetMs) + ")" : "")
+		gfx.centeredText(this.font, "§f" + SpeedrunStore.fmt(r.totalMs)
 			+ " §8• §7"
 			+ (timeOnly ? "older run" : r.ids.size() + " splits")
 			+ (r.finishedAt > 0 ? " §8• §7" + ago(r.finishedAt) : ""), cx, 38, 0xFFFFFFFF);
@@ -715,14 +697,6 @@ public class RunHistoryScreen extends Screen {
 		try {
 			UiKit.header(gfx, this.font, "SPLITS", cx, y, (x2 - x1) / 2, 0x5AA9FF);
 			y += 14;
-			if (NucleusMod.CONFIG.runTimesWithTools && r.toolSetMs > 0) {
-				// Before the timer: farming the tools in the Mines.
-				gfx.fill(x1, y + 2, x1 + 3, y + 7, 0xFF8888AA);
-				gfx.text(this.font, r.toolsInRun > 0 ? "Tool farming (before the run)" : "Tool farming (one set)", x1 + 8, y, 0xFFB8B8C8, false);
-				String t = "§8+" + SpeedrunStore.fmt(r.toolSetMs);
-				gfx.text(this.font, t, x2 - this.font.width(t), y, 0xFFFFFF55, false);
-				y += 11;
-			}
 			// On the timer from the start, or listed at the Jade split it was added to.
 			boolean farmingAtSplit = r.farmedAtJade && r.ids.contains("jade");
 			if (r.farmedMs > 0L && !farmingAtSplit) {
@@ -733,7 +707,8 @@ public class RunHistoryScreen extends Screen {
 				// The pickup that started the timer: 0:00, or after the farming put on it.
 				gfx.fill(x1, y + 2, x1 + 3, y + 7, 0xFF000000 | SpeedrunStore.colorOf(r.startCrystal));
 				gfx.text(this.font, NucleusMod.SPEEDRUN.displayName(r.startCrystal), x1 + 8, y, 0xFFE8E8F0, false);
-				String t = SpeedrunStore.fmt(r.farmedAtJade ? 0L : r.farmedMs) + " §8(start)";
+				String t = SpeedrunStore.fmt(r.firstMs + (r.farmedAtJade ? 0L : r.farmedMs))
+					+ (r.firstMs > 0L ? " §8(+" + SpeedrunStore.fmt(r.firstMs) + " added)" : " §8(start)");
 				gfx.text(this.font, t, x2 - this.font.width(t), y, 0xFFFFFF55, false);
 				y += 11;
 			}
