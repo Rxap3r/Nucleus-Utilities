@@ -6,6 +6,16 @@
 - **Every hotkey is in the settings and in Minecraft's Controls**, with the
   same name in both. New in the settings: "Start run timer by hand" (Run →
   Run timer) and "Run checklist and guide" (Run → Run settings).
+- **Time for the first crystal** (new, on by default; Run → Run timer, "Add
+  time for the first crystal"). The timer starts when you pick up your first
+  crystal, so the time that crystal took was missing. Now it's added: your
+  usual time for it, from your newest 10 runs where it wasn't first. Until
+  you have 3 of those it's 0:25 for Amethyst and Sapphire, 0:30 for Amber
+  and Topaz, and 0:20 for Jade on top of the tool farming.
+- **Best times start fresh with it**, because these runs are longer: runs
+  with and without the added time are only compared with their own kind.
+  Older runs stay in Run History, and switching the setting off brings the
+  old bests back. Achievements still go by the run without the added time.
 - **Hide crystal messages in chat** (new, off by default; Hollows →
   Crystals → General): hides the "CRYSTAL FOUND (x/5)" box, "You placed
   the ... Crystal!", "Keep exploring the Crystal Hollows...", the line for a
@@ -23,6 +33,8 @@
 ### Code
 - `SettingsTabs.keyRow` builds every hotkey row; `listeningFor` replaces
   the four separate flags and key handlers. Names come from the lang file.
+- `runs/FirstCrystal` works out the added time (`RunRecord.firstMs`);
+  `SpeedrunStore.comparable` says which runs share the best times.
 - `hollows/CrystalChat` decides which lines are crystal messages; the found
   block is told from the loot bundle by its border colour.
 - `HotkeyRowsTest`: every hotkey is registered, named and has a row.

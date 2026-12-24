@@ -156,6 +156,27 @@ class SpeedrunStoreTest {
 	}
 
 	@Test
+	void runsWithTheirFirstCrystalHaveTheirOwnBest() {
+		SpeedrunStore s = new SpeedrunStore();
+		SpeedrunStore.RunRecord old = run(200_000L, 1, false);
+		SpeedrunStore.RunRecord timed = run(215_000L, 1, false);
+		timed.firstMs = 25_000L;
+		SpeedrunStore.RunRecord byHand = run(230_000L, 2, false);
+		s.runHistory.addAll(java.util.List.of(old, timed, byHand));
+		s.recomputeBests();
+		assertEquals(200_000L, s.bestTotalMs);
+		assertTrue(s.useFirstTimes(true));
+		assertFalse(s.useFirstTimes(true));
+		assertEquals(215_000L, s.bestTotalMs);
+		assertFalse(s.comparable(old));
+		assertTrue(s.comparable(byHand));
+		// Achievements go by the run alone.
+		assertEquals(190_000L, s.bestAloneMs());
+		assertTrue(s.useFirstTimes(false));
+		assertEquals(200_000L, s.bestTotalMs);
+	}
+
+	@Test
 	void oldRunsGetTodaysSetTimeOnceAndKeepIt() {
 		SpeedrunStore s = new SpeedrunStore();
 		SpeedrunStore.RunRecord old = run(300_000L, 1, false);

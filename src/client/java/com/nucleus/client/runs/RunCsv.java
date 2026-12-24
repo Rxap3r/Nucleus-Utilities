@@ -29,7 +29,7 @@ public final class RunCsv {
 			StringBuilder splits = new StringBuilder();
 			if (r.startCrystal != null) {
 				splits.append(NucleusMod.SPEEDRUN.displayName(r.startCrystal)).append(' ')
-					.append(SpeedrunStore.fmt(0L)).append(" (start)");
+					.append(SpeedrunStore.fmt(r.firstMs)).append(r.firstMs > 0L ? " (start, added)" : " (start)");
 			}
 			for (int k = 0; k < r.ids.size(); k++) {
 				if (splits.length() > 0) {

@@ -250,6 +250,8 @@ public class SpeedrunStore {
 		public long farmedMs = 0;
 		/** {@link #farmedMs} was added at the Jade pickup during the run, not at the start. */
 		public boolean farmedAtJade = false;
+		/** The first crystal's usual time put on the timer at the start. Part of {@link #totalMs}; 0 = none. */
+		public long firstMs = 0;
 		/** {@link #farmedMs} is one set's usual time, not time measured right before this run (3.1.2 could do that). */
 		public boolean farmedIsSetTime = false;
 
@@ -277,7 +279,7 @@ public class SpeedrunStore {
 	public RunRecord bestWithFarming() {
 		RunRecord best = null;
 		for (RunRecord r : runHistory) {
-			if (countsForRecords(r) && r.farmedMs > 0L && (best == null || r.totalMs < best.totalMs)) {
+			if (comparable(r) && r.farmedMs > 0L && (best == null || r.totalMs < best.totalMs)) {
 				best = r;
 			}
 		}
@@ -314,6 +316,38 @@ public class SpeedrunStore {
 	public static final int TIMER_RULE = 1;
 	/** The start rule the saved bests were set under (0 = before the first-crystal start). */
 	public int timerRule = 0;
+	/** The bests are from runs that include their first crystal's time (else from runs without it). */
+	public boolean bestsWithFirst = false;
+
+	/**
+	 * Can this run hold the best times? Runs with their first crystal's time
+	 * on the timer are longer, so they are only compared with each other. A
+	 * run started by hand has that crystal in its time anyway.
+	 */
+	public boolean comparable(RunRecord r) {
+		return countsForRecords(r) && (bestsWithFirst ? r.firstMs > 0L || r.startRule == 2 : r.firstMs <= 0L);
+	}
+
+	/** Follows the "first crystal" setting: rebuilds the bests when it changed. */
+	public boolean useFirstTimes(boolean on) {
+		if (bestsWithFirst == on) {
+			return false;
+		}
+		bestsWithFirst = on;
+		recomputeBests();
+		return true;
+	}
+
+	/** The fastest run without any first-crystal time added (what achievements go by), or -1. */
+	public long bestAloneMs() {
+		long best = -1L;
+		for (RunRecord r : runHistory) {
+			if (countsForRecords(r) && (best < 0L || r.totalMs - r.firstMs < best)) {
+				best = r.totalMs - r.firstMs;
+			}
+		}
+		return best;
+	}
 
 	public void load() {
 		if (!Files.exists(PATH)) {
@@ -485,6 +519,7 @@ public class SpeedrunStore {
 			}
 			copyCounters(loaded);
 			timerRule = loaded.timerRule;
+			bestsWithFirst = loaded.bestsWithFirst;
 			if (applyTimerRule()) {
 				NucleusMod.LOGGER.info("Run timer now starts at the first crystal: old best times no longer count as records");
 				save();
@@ -805,7 +840,8 @@ public class SpeedrunStore {
 			flushRuns(true);
 			return false;
 		}
-		boolean newBest = bestTotalMs < 0 || totalMs < bestTotalMs;
+		boolean compares = record == null ? !bestsWithFirst : comparable(record);
+		boolean newBest = compares && (bestTotalMs < 0 || totalMs < bestTotalMs);
 		if (newBest) {
 			bestTotalMs = totalMs;
 			bestRunSplits.clear();
@@ -813,7 +849,7 @@ public class SpeedrunStore {
 				bestRunSplits.put(ids.get(i), timesMs.get(i));
 			}
 		}
-		for (int i = 0; i < ids.size() && i < timesMs.size(); i++) {
+		for (int i = 0; compares && i < ids.size() && i < timesMs.size(); i++) {
 			long t = timesMs.get(i);
 			Long prev = bestSplits.get(ids.get(i));
 			if (prev == null || t < prev) {
@@ -861,7 +897,7 @@ public class SpeedrunStore {
 	/**
 	 * Rebuilds the best total, the best run's splits and the best split and
 	 * segment times from Run History, using only runs that count for
-	 * records ({@link #countsForRecords}).
+	 * records ({@link #countsForRecords}); a split's own time counts from all of them.
 	 */
 	public void recomputeBests() {
 		bestTotalMs = -1;
@@ -873,10 +909,11 @@ public class SpeedrunStore {
 			if (!countsForRecords(r)) {
 				continue;
 			}
-			if (best == null || r.totalMs < best.totalMs) {
+			boolean compares = comparable(r);
+			if (compares && (best == null || r.totalMs < best.totalMs)) {
 				best = r;
 			}
-			for (int i = 0; i < r.ids.size() && i < r.splits.size(); i++) {
+			for (int i = 0; compares && i < r.ids.size() && i < r.splits.size(); i++) {
 				Long t = r.splits.get(i);
 				Long prev = bestSplits.get(r.ids.get(i));
 				if (t != null && (prev == null || t < prev)) {

@@ -1,0 +1,78 @@
+package com.nucleus.client.runs;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import org.junit.jupiter.api.Test;
+
+import com.nucleus.SpeedrunStore.RunRecord;
+
+/** The time added for a run's first crystal. */
+class FirstCrystalTest {
+	private static RunRecord run(String start, String id, long segment) {
+		RunRecord r = new RunRecord();
+		r.finishedAt = 1L;
+		r.totalMs = 200_000L;
+		r.startRule = 1;
+		r.startCrystal = start;
+		r.ids = new ArrayList<>(List.of(id));
+		r.segments = new ArrayList<>(List.of(segment));
+		return r;
+	}
+
+	@Test
+	void startingValuesUntilThreeRuns() {
+		List<RunRecord> h = new ArrayList<>();
+		assertEquals(new FirstCrystal.Time(25_000L, false), FirstCrystal.of("amethyst", h));
+		h.add(run("amber", "amethyst", 15_000L));
+		h.add(run("amber", "amethyst", 40_000L));
+		assertEquals(25_000L, FirstCrystal.of("amethyst", h).ms());
+		h.add(run("amber", "amethyst", 18_000L));
+		assertEquals(new FirstCrystal.Time(18_000L, true), FirstCrystal.of("amethyst", h));
+		assertEquals(30_000L, FirstCrystal.of("topaz", h).ms());
+	}
+
+	@Test
+	void runsThatCantTellAreLeftOut() {
+		List<RunRecord> h = new ArrayList<>();
+		for (int i = 0; i < 3; i++) {
+			h.add(run("amethyst", "amethyst", 15_000L)); // was first itself
+			h.add(run("amber", "amethyst", 100L)); // closed by the finish
+			RunRecord broken = run("amber", "amethyst", 15_000L);
+			broken.incomplete = true;
+			h.add(broken);
+		}
+		assertEquals(new FirstCrystal.Time(25_000L, false), FirstCrystal.of("amethyst", h));
+	}
+
+	@Test
+	void onlyTheNewestCount() {
+		List<RunRecord> h = new ArrayList<>();
+		for (int i = 0; i < 20; i++) {
+			h.add(run("amber", "topaz", i < 10 ? 60_000L : 20_000L));
+		}
+		assertEquals(20_000L, FirstCrystal.of("topaz", h).ms());
+	}
+
+	@Test
+	void jadeLeavesOutToolFarmingAndAmberHasTheEgg() {
+		List<RunRecord> h = new ArrayList<>();
+		for (int i = 0; i < 3; i++) {
+			RunRecord jade = run("amber", "jade", 270_000L);
+			jade.farmedMs = 240_000L;
+			jade.farmedAtJade = true;
+			h.add(jade);
+			RunRecord farmedInRun = run("amber", "jade", 200_000L);
+			farmedInRun.toolsInRun = 4;
+			h.add(farmedInRun);
+			RunRecord amber = run("jade", "yolkar", 10_000L);
+			amber.ids.add("amber");
+			amber.segments.add(12_000L);
+			h.add(amber);
+		}
+		assertEquals(30_000L, FirstCrystal.of("jade", h).ms());
+		assertEquals(22_000L, FirstCrystal.of("amber", h).ms());
+	}
+}

@@ -313,7 +313,7 @@ public abstract class AchievementsTab extends Screen {
 			return Math.min(1f, NucleusMod.SPEEDRUN.completedRuns / (float) Math.max(1L, e.threshold()));
 		}
 		if (e.kind() == AchievementList.Kind.TIME) {
-			long best = NucleusMod.SPEEDRUN.bestTotalMs;
+			long best = NucleusMod.SPEEDRUN.bestAloneMs();
 			if (best <= 0L) {
 				return 0f;
 			}

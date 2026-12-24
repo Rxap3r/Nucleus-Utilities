@@ -111,6 +111,8 @@ public final class SpeedrunManager {
 	private static long farmedMs = 0L;
 	/** It was added at the Jade pickup during the run, not at the start. */
 	private static boolean farmedAtJade = false;
+	/** The first crystal's usual time, on the timer since the start (0 = none). */
+	private static long firstMs = 0L;
 	/** This run had its Jade pickup, or had Jade from the start: no farming time comes any more. */
 	private static boolean jadeDone = false;
 	/**
@@ -758,6 +760,7 @@ public final class SpeedrunManager {
 				if (k >= splitIdx) {
 					runOrder.remove(k);
 					startCrystal = c;
+					addFirstCrystal(client);
 					return;
 				}
 			} else if (System.currentTimeMillis() >= unnamedStartUntil) {
@@ -873,6 +876,8 @@ public final class SpeedrunManager {
 		jadeDone = jadeFirst || already.contains("jade");
 		farmedAtJade = false;
 		farmedMs = jadeFirst ? RunProfit.toolSetMs() : 0L;
+		firstMs = 0L;
+		NucleusMod.SPEEDRUN.useFirstTimes(NucleusMod.CONFIG.firstCrystalTime);
 		boolean getsFarming = farmedMs > 0L || (!jadeDone && farmedBeforehand() && RunProfit.toolSetMs() > 0L);
 		compareSplits = new java.util.HashMap<>(NucleusMod.SPEEDRUN.bestRunSplits);
 		SpeedrunStore.RunRecord farmBest = getsFarming ? NucleusMod.SPEEDRUN.bestWithFarming() : null;
@@ -903,6 +908,7 @@ public final class SpeedrunManager {
 			ModChat.chat(client, Component.literal("§b[NUT] §fSpeedrun started! §7"
 				+ (crystal == null ? "First crystal found" : "First crystal: §f" + NucleusMod.SPEEDRUN.displayName(crystal))
 				+ " §8(" + runOrder.size() + " splits to go)"));
+			addFirstCrystal(client);
 			if (jadeFirst) {
 				sayFarming(client);
 			}
@@ -919,6 +925,20 @@ public final class SpeedrunManager {
 			if (unknownEarlier) {
 				ModChat.chat(client, Component.literal("§8You found crystals the mod didn't see; their splits tick off when you place them."));
 			}
+		}
+	}
+
+	/** The timer starts at the first pickup: adds what that crystal usually takes. */
+	private static void addFirstCrystal(Minecraft client) {
+		if (!NucleusMod.CONFIG.firstCrystalTime || startCrystal == null || firstMs > 0L) {
+			return;
+		}
+		FirstCrystal.Time time = FirstCrystal.of(startCrystal, NucleusMod.SPEEDRUN.runHistory);
+		firstMs = time.ms();
+		runStartMs -= firstMs;
+		if (firstMs > 0L) {
+			ModChat.chat(client, Component.literal("§8First crystal added to the timer: §7+" + SpeedrunStore.fmt(firstMs)
+				+ (time.measured() ? " §8(your usual time)" : " §8(an estimate; your own time after 3 runs where it isn't first)")));
 		}
 	}
 
@@ -976,7 +996,7 @@ public final class SpeedrunManager {
 
 	/** Segment duration = time since the previous split completed (the first: since the first crystal). */
 	private static void recordSegment(long elapsed) {
-		long prev = splitTimes.size() > 1 ? splitTimes.get(splitTimes.size() - 2) : farmedAtJade ? 0L : farmedMs;
+		long prev = splitTimes.size() > 1 ? splitTimes.get(splitTimes.size() - 2) : firstMs + (farmedAtJade ? 0L : farmedMs);
 		segmentTimes.add(elapsed - prev);
 	}
 
@@ -1003,7 +1023,7 @@ public final class SpeedrunManager {
 		long total = elapsedMs();
 		finishedTotalMs = total;
 		state = State.FINISHED;
-		String why = RunStart.incompleteReason(doneOrder, total - farmedMs);
+		String why = RunStart.incompleteReason(doneOrder, total - farmedMs - firstMs);
 		finishedIncomplete = why;
 		SpeedrunStore.RunRecord record = new SpeedrunStore.RunRecord();
 		record.startRule = startRule;
@@ -1014,6 +1034,7 @@ public final class SpeedrunManager {
 		record.farmedMs = farmedMs;
 		record.farmedIsSetTime = farmedMs > 0L;
 		record.farmedAtJade = farmedAtJade;
+		record.firstMs = firstMs;
 		record.toolsInRun = com.nucleus.client.divan.Scavenger.takeRunTools();
 		record.toolSetMs = record.preparedMs(RunProfit.toolSetMs());
 		record.ids = new ArrayList<>(runOrder);
@@ -1028,6 +1049,7 @@ public final class SpeedrunManager {
 		long egg = record.goblinEgg ? DropPrices.goblinEggPrice() : 0L;
 		record.eggCost = egg > 0L ? egg : -1L;
 		runLoot.clear();
+		NucleusMod.SPEEDRUN.useFirstTimes(NucleusMod.CONFIG.firstCrystalTime);
 		// Runs with tool farming on the timer are compared with each other.
 		SpeedrunStore.RunRecord farmBest = farmedMs > 0L ? NucleusMod.SPEEDRUN.bestWithFarming() : null;
 		boolean newBest = NucleusMod.SPEEDRUN.submitRun(total, new ArrayList<>(runOrder), new ArrayList<>(splitTimes), new ArrayList<>(segmentTimes), record);
@@ -1044,7 +1066,7 @@ public final class SpeedrunManager {
 			ModChat.chat(client, Component.literal("§b[NUT] §eRun saved as incomplete: §f" + SpeedrunStore.fmt(total)
 				+ " §7(" + why + "). §8It doesn't count for best times or achievements."));
 			ModChat.chat(client, Component.literal("§8The timer starts again at your next first crystal."));
-			Achievements.onIncompleteRun(total);
+			Achievements.onIncompleteRun(total - firstMs);
 			return;
 		}
 		// The route starts with the crystal that started the timer.
@@ -1056,7 +1078,7 @@ public final class SpeedrunManager {
 			ModChat.chat(client, Component.literal(
 				"§b[NUT] §7Split order updated to this run's route for next time."));
 		}
-		Achievements.onRunFinished(total);
+		Achievements.onRunFinished(total - firstMs);
 		NucleusMod.LOGGER.info("Speedrun finished: {} (best {})", SpeedrunStore.fmt(total), SpeedrunStore.fmt(NucleusMod.SPEEDRUN.bestTotalMs));
 		String bestNote = newBest ? " §6§lNEW BEST!" : " §7(Best: " + SpeedrunStore.fmt(NucleusMod.SPEEDRUN.bestTotalMs) + ")";
 		if (farmedMs > 0L && !newBest) {

@@ -164,7 +164,7 @@ public final class Achievements {
 				yield done ? have + " runs" : have + "/" + e.threshold() + " runs";
 			}
 			case TIME -> {
-				long best = NucleusMod.SPEEDRUN.bestTotalMs;
+				long best = NucleusMod.SPEEDRUN.bestAloneMs();
 				yield done ? "best " + SpeedrunStore.fmt(best)
 					: "best " + SpeedrunStore.fmt(best) + " / " + SpeedrunStore.fmt(e.threshold());
 			}
@@ -336,7 +336,7 @@ public final class Achievements {
 	public static void recheck(boolean announceUpgrades) {
 		migrateOldAchievements();
 		long runs = NucleusMod.SPEEDRUN.completedRuns;
-		long best = NucleusMod.SPEEDRUN.bestTotalMs;
+		long best = NucleusMod.SPEEDRUN.bestAloneMs();
 		boolean changed = false;
 		for (Entry e : ENTRIES) {
 			boolean met = switch (e.kind()) {

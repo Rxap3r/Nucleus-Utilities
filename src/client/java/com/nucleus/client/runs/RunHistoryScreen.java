@@ -130,11 +130,11 @@ public class RunHistoryScreen extends Screen {
 		} else {
 			List<SpeedrunStore.RunRecord> sorted = new ArrayList<>(all);
 			if (mode == Mode.FASTEST) {
-				// Runs that count for records first; old-timer, incomplete
-				// and time-only runs after them.
+				// Runs that can hold the best time first; old-timer, incomplete,
+				// time-only and differently timed runs after them.
 				sorted.sort((a, b) -> {
-					boolean ca = SpeedrunStore.countsForRecords(a);
-					boolean cb = SpeedrunStore.countsForRecords(b);
+					boolean ca = NucleusMod.SPEEDRUN.comparable(a);
+					boolean cb = NucleusMod.SPEEDRUN.comparable(b);
 					return ca != cb ? (ca ? -1 : 1) : Long.compare(a.totalMs, b.totalMs);
 				});
 			} else {
@@ -295,6 +295,9 @@ public class RunHistoryScreen extends Screen {
 		if (SpeedrunStore.isTimeOnly(r) || r.startRule == 0) {
 			return "old timer";
 		}
+		if (NucleusMod.CONFIG.firstCrystalTime && r.firstMs <= 0L && r.startRule == 1) {
+			return "first not timed";
+		}
 		if (r.farmedMs > 0L) {
 			return "with farming";
 		}
@@ -306,6 +309,7 @@ public class RunHistoryScreen extends Screen {
 		return switch (runNote(r)) {
 			case "incomplete" -> "Incomplete: no splits were seen or the time is impossible. Not a record.";
 			case "old timer" -> "Old timer: it started at the warp spot, so it isn't a record now.";
+			case "first not timed" -> "Without its first crystal's time, so not compared with newer runs.";
 			case "with farming" -> "The time includes " + SpeedrunStore.fmt(r.farmedMs) + (r.farmedIsSetTime ? " for one tool set"
 				+ (r.farmedAtJade ? ", added at the Jade Crystal." : " (your set time).")
 				: " of tool farming before the first crystal.");
@@ -733,7 +737,8 @@ public class RunHistoryScreen extends Screen {
 				// The pickup that started the timer: 0:00, or after the farming put on it.
 				gfx.fill(x1, y + 2, x1 + 3, y + 7, 0xFF000000 | SpeedrunStore.colorOf(r.startCrystal));
 				gfx.text(this.font, NucleusMod.SPEEDRUN.displayName(r.startCrystal), x1 + 8, y, 0xFFE8E8F0, false);
-				String t = SpeedrunStore.fmt(r.farmedAtJade ? 0L : r.farmedMs) + " §8(start)";
+				String t = SpeedrunStore.fmt(r.firstMs + (r.farmedAtJade ? 0L : r.farmedMs))
+					+ (r.firstMs > 0L ? " §8(+" + SpeedrunStore.fmt(r.firstMs) + " added)" : " §8(start)");
 				gfx.text(this.font, t, x2 - this.font.width(t), y, 0xFFFFFF55, false);
 				y += 11;
 			}

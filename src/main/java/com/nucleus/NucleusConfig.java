@@ -129,6 +129,8 @@ public class NucleusConfig {
 	public String runToolTime = "during";
 	/** The on/off switch runToolTime replaced (test builds only); read from old files, never written. */
 	public Boolean runTimerAddsFarming;
+	/** Add the first crystal's usual time to the run timer, which only starts at its pickup. */
+	public boolean firstCrystalTime = true;
 	/** Run History and the finish line show run times with the tool farming before the run added. */
 	public boolean runTimesWithTools = false;
 	/** Which Minecraft sound that is (its id). */

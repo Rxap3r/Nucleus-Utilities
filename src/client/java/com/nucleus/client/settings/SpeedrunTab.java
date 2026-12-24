@@ -60,6 +60,19 @@ public abstract class SpeedrunTab extends SettingsTabs {
 		addRenderableWidget(splitsHudBox);
 		y += rowH;
 
+		UiKit.NToggle firstBox = UiKit.NToggle.builder(Component.literal("Add time for the first crystal"), this.font)
+			.pos(cx - 150, y).selected(NucleusMod.CONFIG.firstCrystalTime)
+			.onValueChange((box, val) -> {
+				NucleusMod.CONFIG.firstCrystalTime = val;
+				NucleusMod.CONFIG.save();
+				if (NucleusMod.SPEEDRUN.useFirstTimes(val)) {
+					NucleusMod.SPEEDRUN.save();
+				}
+			}).build();
+		tip(firstBox, "The timer starts when you pick up your first\ncrystal. This adds what that crystal usually\ntakes you, once 3 runs had it later on.\nUntil then: Amethyst and Sapphire 0:25, Amber\nand Topaz 0:30, Jade 0:20 plus your tools.\nRuns with and without it have their own bests.");
+		addRenderableWidget(firstBox);
+		y += rowH;
+
 		UiKit.NToggle withToolsBox = UiKit.NToggle.builder(Component.literal(SettingNames.TIMES_WITH_TOOLS), this.font)
 			.pos(cx - 150, y).selected(NucleusMod.CONFIG.runTimesWithTools)
 			.onValueChange((box, val) -> {

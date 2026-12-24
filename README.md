@@ -48,6 +48,8 @@ that drop.
   again, since that time is already in the run. With "Tool farming"
   on "Beforehand", your time per tool set goes on the run timer at the Jade
   Crystal; a run that starts with Jade always starts with that time.
+  The first crystal's usual time is added too, since the timer starts at its
+  pickup.
   A **run goal** HUD ("7 / 10 runs" with a bar) tracks a daily target.
 - **Run checklist and guide** (press `J`, or `/nut checklist` and
   `/nut guide`): a live checklist of what a run needs from your inventory
