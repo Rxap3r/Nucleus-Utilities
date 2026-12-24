@@ -108,4 +108,16 @@ class FirstCrystalTest {
 		}
 		assertEquals(new FirstCrystal.Time(20_000L, false), FirstCrystal.of("jade", h));
 	}
+
+	@Test
+	void farmingDuringTheRunIsTakenOffJade() {
+		List<RunRecord> h = new ArrayList<>();
+		for (int i = 0; i < 3; i++) {
+			RunRecord r = run("amber", "jade", 48_000L);
+			r.toolsInRun = 4;
+			r.jadeFarmMs = 30_000L;
+			h.add(r);
+		}
+		assertEquals(new FirstCrystal.Time(18_000L, true), FirstCrystal.of("jade", h));
+	}
 }

@@ -137,8 +137,8 @@ public final class RunProfit {
 
 	/**
 	 * Time to farm one set of Scavenged tools, counted once per run in
-	 * coins per hour: your own time when set, else your last full set's,
-	 * else nothing (no set measured yet). 0 when the setting is off. Tools
+	 * coins per hour: your own time when set, else the middle one of
+	 * your last sets, else nothing (no set measured yet). 0 when the setting is off. Tools
 	 * farmed on the run timer are left out: that time is in the run already.
 	 */
 	public static long toolMsPerRun() {
@@ -154,7 +154,7 @@ public final class RunProfit {
 		for (SpeedrunStore.RunRecord r : runs) {
 			inRuns += r.farmedIsSetTime ? TOOLS_PER_SET : r.toolsInRun;
 		}
-		return preparedMs(toolSetMs(), runs.size(), inRuns);
+		return preparedMs(hourSetMs(), runs.size(), inRuns);
 	}
 
 	/** One set's time, less the share of tools that {@code runs} runs farmed on the timer. */
@@ -168,10 +168,16 @@ public final class RunProfit {
 
 	/**
 	 * One tool set's farming time, whatever the coins per hour setting:
-	 * your own time, else your last full set's, else 0. Saved with each run.
+	 * your own time, else your last full set's, else 0. For the run timer.
 	 */
 	public static long toolSetMs() {
-		return toolMsPerRun(com.nucleus.NucleusMod.CONFIG.toolSetSeconds, com.nucleus.NucleusMod.SPEEDRUN.lastToolSetMs,
+		return toolMsPerRun(com.nucleus.NucleusMod.CONFIG.toolSetSeconds, com.nucleus.NucleusMod.SPEEDRUN.lastToolSetMs(),
+			com.nucleus.NucleusMod.SPEEDRUN.toolFarmToolMs, com.nucleus.NucleusMod.SPEEDRUN.toolFarmTools);
+	}
+
+	/** Same for coins per hour: the middle one of your last sets, so one odd set doesn't move it. */
+	static long hourSetMs() {
+		return toolMsPerRun(com.nucleus.NucleusMod.CONFIG.toolSetSeconds, com.nucleus.NucleusMod.SPEEDRUN.middleToolSetMs(),
 			com.nucleus.NucleusMod.SPEEDRUN.toolFarmToolMs, com.nucleus.NucleusMod.SPEEDRUN.toolFarmTools);
 	}
 
@@ -179,15 +185,15 @@ public final class RunProfit {
 	public static final int TOOLS_PER_SET = SpeedrunStore.TOOLS_PER_SET;
 
 	/**
-	 * Your own time, else the last full set's, else (none timed yet) the
+	 * Your own time, else {@code setMs} from your last sets, else (none timed yet) the
 	 * all-time farming time per four tools picked up, else 0.
 	 */
-	static long toolMsPerRun(int ownSeconds, long lastSetMs, long farmedMs, int farmedTools) {
+	static long toolMsPerRun(int ownSeconds, long setMs, long farmedMs, int farmedTools) {
 		if (ownSeconds > 0) {
 			return ownSeconds * 1000L;
 		}
-		if (lastSetMs > 0L) {
-			return lastSetMs;
+		if (setMs > 0L) {
+			return setMs;
 		}
 		if (farmedTools < TOOLS_PER_SET || farmedMs <= 0L) {
 			return 0L;

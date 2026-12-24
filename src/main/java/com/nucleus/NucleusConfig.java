@@ -133,8 +133,6 @@ public class NucleusConfig {
 	public Boolean runTimerAddsFarming;
 	/** Add the first crystal's usual time to the run timer, which only starts at its pickup. */
 	public boolean firstCrystalTime = true;
-	/** Run History and the finish line show run times with the tool farming before the run added. */
-	public boolean runTimesWithTools = false;
 	/** Which Minecraft sound that is (its id). */
 	public String divanFoundSoundId = "minecraft:block.note_block.pling";
 	/** Volume of the chest found sound, 0-200 % (0 silences it). */

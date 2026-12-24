@@ -26,6 +26,11 @@ final class ToolSetClock {
 		ms = Math.max(msAtPickup, ms + d);
 	}
 
+	/** Farming time since the last pickup; ask before {@link #picked}. */
+	long sincePickup() {
+		return ms - msAtPickup;
+	}
+
 	/** Tools picked up. Returns the set's time when this completes one, else 0. */
 	long picked(int count) {
 		tools += count;

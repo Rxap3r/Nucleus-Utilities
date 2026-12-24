@@ -40,7 +40,16 @@
 - **The time per tool set is your last full set now**, not an all-time
   average, so it follows you as you get faster. It counts your time in the
   Mines of Divan up to the fourth tool, during a run too. A time you typed
-  in yourself still comes first; "Use last set" clears it.
+  in yourself still comes first; "Use last set" clears it. Coins per hour
+  uses the middle one of your last 5 sets, so one odd set doesn't move it.
+- **"Times with tools" is gone** (Run timer and Run History). "Tool
+  farming" does its job: "Beforehand" puts that time on the timer, and
+  tools farmed during a run are in the time already.
+- **Jade's usual time also learns from runs where you farm tools.** The
+  farming is timed and taken off, so it no longer stays at the estimate.
+- **One best time when you farm during the run.** A run that starts with
+  Jade no longer shows a separate "Best with farming" then; "Beforehand"
+  still has it.
 - **The run guide uses the new name "Robot hand-in"** for that setting.
 - **Clear button next to every hotkey in the settings**: one click and no
   key does it anymore. An empty hotkey says "not set".

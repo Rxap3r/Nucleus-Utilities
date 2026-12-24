@@ -111,6 +111,9 @@ public final class SpeedrunManager {
 	private static String startCrystal = null;
 	/** Tool farming time put on this run's timer: one set's time (0 = none). */
 	private static long farmedMs = 0L;
+	/** Tools farmed on the timer since the last split, and in the Jade split. */
+	private static long legFarmMs = 0L;
+	private static long jadeFarmMs = 0L;
 	/** {@link #firstMs} is from your own runs, not the starting value. */
 	private static boolean firstMeasured = false;
 	/** It was added at the Jade pickup during the run, not at the start. */
@@ -893,7 +896,11 @@ public final class SpeedrunManager {
 		farmedMs = jadeFirst ? RunProfit.toolSetMs() : 0L;
 		firstMs = 0L;
 		NucleusMod.SPEEDRUN.useFirstTimes(NucleusMod.CONFIG.firstCrystalTime);
-		boolean getsFarming = farmedMs > 0L || (!jadeDone && farmedBeforehand() && RunProfit.toolSetMs() > 0L);
+		// Farmed beforehand: runs with that time have their own best. During
+		// the run it's part of every run, so there's one best.
+		boolean getsFarming = farmedBeforehand() && (farmedMs > 0L || (!jadeDone && RunProfit.toolSetMs() > 0L));
+		legFarmMs = 0L;
+		jadeFarmMs = 0L;
 		compareSplits = new java.util.HashMap<>(NucleusMod.SPEEDRUN.bestRunSplits);
 		SpeedrunStore.RunRecord farmBest = getsFarming ? NucleusMod.SPEEDRUN.bestWithFarming() : null;
 		if (farmBest != null) {
@@ -963,6 +970,11 @@ public final class SpeedrunManager {
 		}
 	}
 
+	/** Tool farming while the timer runs: kept, so Jade's own time can be told from it. */
+	public static void farmedOnTimer(long ms) {
+		legFarmMs += Math.max(0L, ms);
+	}
+
 	private static boolean farmedBeforehand() {
 		return "before".equals(NucleusMod.CONFIG.runToolTime);
 	}
@@ -1001,6 +1013,9 @@ public final class SpeedrunManager {
 		if (!skipped) {
 			doneOrder.add(id);
 		}
+		if (id.equals("jade")) {
+			jadeFarmMs = legFarmMs;
+		}
 		long elapsed = elapsedMs();
 		splitTimes.add(elapsed);
 		recordSegment(elapsed);
@@ -1021,6 +1036,7 @@ public final class SpeedrunManager {
 	private static void recordSegment(long elapsed) {
 		long prev = splitTimes.size() > 1 ? splitTimes.get(splitTimes.size() - 2) : firstMs + (farmedAtJade ? 0L : farmedMs);
 		segmentTimes.add(elapsed - prev);
+		legFarmMs = 0L;
 	}
 
 	/**
@@ -1059,7 +1075,7 @@ public final class SpeedrunManager {
 		record.farmedAtJade = farmedAtJade;
 		record.firstMs = firstMs;
 		record.toolsInRun = com.nucleus.client.divan.Scavenger.takeRunTools();
-		record.toolSetMs = record.preparedMs(RunProfit.toolSetMs());
+		record.jadeFarmMs = jadeFarmMs;
 		record.ids = new ArrayList<>(runOrder);
 		record.splits = new ArrayList<>(splitTimes);
 		record.segments = new ArrayList<>(segmentTimes);
@@ -1073,8 +1089,9 @@ public final class SpeedrunManager {
 		record.eggCost = egg > 0L ? egg : -1L;
 		runLoot.clear();
 		NucleusMod.SPEEDRUN.useFirstTimes(NucleusMod.CONFIG.firstCrystalTime);
-		// Runs with tool farming on the timer are compared with each other.
-		SpeedrunStore.RunRecord farmBest = farmedMs > 0L ? NucleusMod.SPEEDRUN.bestWithFarming() : null;
+		// Runs with tools farmed beforehand on the timer are compared with each other.
+		boolean ownBest = farmedMs > 0L && farmedBeforehand();
+		SpeedrunStore.RunRecord farmBest = ownBest ? NucleusMod.SPEEDRUN.bestWithFarming() : null;
 		boolean newBest = NucleusMod.SPEEDRUN.submitRun(total, new ArrayList<>(runOrder), new ArrayList<>(splitTimes), new ArrayList<>(segmentTimes), record);
 		lastFinished = record;
 		lastFinishedAt = System.currentTimeMillis();
@@ -1104,7 +1121,7 @@ public final class SpeedrunManager {
 		Achievements.onRunFinished(total - firstMs);
 		NucleusMod.LOGGER.info("Speedrun finished: {} (best {})", SpeedrunStore.fmt(total), SpeedrunStore.fmt(NucleusMod.SPEEDRUN.bestTotalMs));
 		String bestNote = newBest ? " §6§lNEW BEST!" : " §7(Best: " + SpeedrunStore.fmt(NucleusMod.SPEEDRUN.bestTotalMs) + ")";
-		if (farmedMs > 0L && !newBest) {
+		if (ownBest && !newBest) {
 			bestNote = farmBest == null || total < farmBest.totalMs ? " §6§lNEW BEST WITH FARMING!"
 				: " §7(Best with farming: " + SpeedrunStore.fmt(farmBest.totalMs) + ")";
 		}
@@ -1112,14 +1129,9 @@ public final class SpeedrunManager {
 			"§b[NUT] §fRun finished: §e" + SpeedrunStore.fmt(total)
 				+ bestNote
 				+ " §8Next run starts at the first crystal."));
-		if (NucleusMod.CONFIG.runTimesWithTools && record.toolSetMs > 0) {
-			ModChat.chat(client, Component.literal("§8With tool farming: §7" + SpeedrunStore.fmt(record.shownMs(true))
-				+ " §8(+" + SpeedrunStore.fmt(record.toolSetMs)
-				+ (record.toolsInRun > 0 ? " for tools farmed before)" : " for one tool set)")));
-		}
-		if (record.toolsInRun > 0 && !record.farmedIsSetTime && (NucleusMod.CONFIG.runTimesWithTools || NucleusMod.CONFIG.profitCountsToolFarming)) {
+		if (record.toolsInRun > 0 && !record.farmedIsSetTime && NucleusMod.CONFIG.profitCountsToolFarming) {
 			ModChat.chat(client, Component.literal("§8Tools farmed during runs: §7" + record.toolsInRun + " of "
-				+ SpeedrunStore.TOOLS_PER_SET + " §8(already in the run time, not added again)"));
+				+ SpeedrunStore.TOOLS_PER_SET + " §8(already in the run time, so coins per hour doesn't add them)"));
 		}
 		lobbyTotals.add(total);
 		if (NucleusMod.CONFIG.autoSafeMode && !NucleusMod.CONFIG.safeMode) {

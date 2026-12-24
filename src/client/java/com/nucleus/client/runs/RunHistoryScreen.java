@@ -102,10 +102,6 @@ public class RunHistoryScreen extends Screen {
 
 	@Override
 	protected void init() {
-		// Runs saved before tool set times were stored get today's once.
-		if (NucleusMod.SPEEDRUN.fillToolSetTimes(RunProfit.toolSetMs())) {
-			NucleusMod.SPEEDRUN.flushRuns(true);
-		}
 		List<SpeedrunStore.RunRecord> all = NucleusMod.SPEEDRUN.runHistory;
 		runCount = all.size();
 		stats = profitStats(all);
@@ -229,22 +225,7 @@ public class RunHistoryScreen extends Screen {
 			removeButton = remove;
 			addRenderableWidget(remove);
 		}
-		if (mode != Mode.SUMMARY || selected >= 0) {
-			// List: left of Back. A run: after Remove run (and the hand-in button);
-			// Back is narrower there so all four fit in the 400-wide panel.
-			int toolsX = selected < 0 ? panelX2() - 216
-				: panelX1() + 8 + (!view.get(selected).loot.isEmpty() ? 116 : 0) + 104;
-			UiKit.NButton tools = UiKit.NButton.create(toolTimesLabel(), btn -> {
-				NucleusMod.CONFIG.runTimesWithTools = !NucleusMod.CONFIG.runTimesWithTools;
-				NucleusMod.CONFIG.save();
-				rebuildWidgets();
-			}).pos(toolsX, this.height - 28).size(104, 20).accent(0xC2A94E).build();
-			tools.selected(NucleusMod.CONFIG.runTimesWithTools);
-			tools.setTooltip(net.minecraft.client.gui.components.Tooltip.create(Component.literal(
-				"Show run times with one tool set's farming\ntime added (Time per tool set, Mines of\nDivan settings). Each run keeps the set time\nit was saved with; tools farmed during a run\naren't added again. Best times stay the run alone.")));
-			addRenderableWidget(tools);
-		}
-		int backW = selected >= 0 ? 56 : 100;
+		int backW = 100;
 		addRenderableWidget(UiKit.NButton.create(
 			Component.literal("Back"),
 			btn -> {
@@ -453,8 +434,7 @@ public class RunHistoryScreen extends Screen {
 		if (SpeedrunStore.isTimeOnly(r)) {
 			return 0;
 		}
-		return 16 + (r.ids.size() + (r.startCrystal != null ? 1 : 0) + (r.farmedMs > 0L ? 1 : 0)
-			+ (NucleusMod.CONFIG.runTimesWithTools && r.toolSetMs > 0 ? 1 : 0)) * 11 + 18 + (r.loot.isEmpty() ? 12 : r.loot.size() * 11) + 50;
+		return 16 + (r.ids.size() + (r.startCrystal != null ? 1 : 0) + (r.farmedMs > 0L ? 1 : 0)) * 11 + 18 + (r.loot.isEmpty() ? 12 : r.loot.size() * 11) + 50;
 	}
 
 	// ------------------------------------------------------------ drawing
@@ -634,7 +614,7 @@ public class RunHistoryScreen extends Screen {
 		String tag = "#" + num;
 		gfx.text(this.font, tag, x1 + 6, ty, 0xFF8888AA, false);
 		int tx = Math.max(x1 + 34, x1 + 10 + this.font.width(tag));
-		gfx.text(this.font, SpeedrunStore.fmt(r.shownMs(NucleusMod.CONFIG.runTimesWithTools)), tx, ty, 0xFFFFFFFF, true);
+		gfx.text(this.font, SpeedrunStore.fmt(r.totalMs), tx, ty, 0xFFFFFFFF, true);
 		String when = r.finishedAt > 0 ? ago(r.finishedAt) : "older run";
 		gfx.text(this.font, "§8" + when, tx + 52, ty, 0xFFFFFFFF, false);
 		String note = runNote(r);
@@ -652,10 +632,6 @@ public class RunHistoryScreen extends Screen {
 			String loot = "§8" + r.loot.size() + " loot";
 			gfx.text(this.font, loot, x2 - 12 - rw - this.font.width(loot), ty, 0xFFFFFFFF, false);
 		}
-	}
-
-	static Component toolTimesLabel() {
-		return Component.literal(SettingNames.TIMES_WITH_TOOLS + (NucleusMod.CONFIG.runTimesWithTools ? " \u2714" : ""));
 	}
 
 	static String ago(long at) {
@@ -677,9 +653,7 @@ public class RunHistoryScreen extends Screen {
 		long value = lootValue(r);
 		long cost = RunProfit.cost(r);
 		boolean timeOnly = SpeedrunStore.isTimeOnly(r);
-		boolean withTools = NucleusMod.CONFIG.runTimesWithTools && r.toolSetMs > 0;
-		gfx.centeredText(this.font, "§f" + SpeedrunStore.fmt(r.shownMs(withTools))
-			+ (withTools ? " §8(run " + SpeedrunStore.fmt(r.totalMs) + " + tools " + SpeedrunStore.fmt(r.toolSetMs) + ")" : "")
+		gfx.centeredText(this.font, "§f" + SpeedrunStore.fmt(r.totalMs)
 			+ " §8• §7"
 			+ (timeOnly ? "older run" : r.ids.size() + " splits")
 			+ (r.finishedAt > 0 ? " §8• §7" + ago(r.finishedAt) : ""), cx, 38, 0xFFFFFFFF);
@@ -719,14 +693,6 @@ public class RunHistoryScreen extends Screen {
 		try {
 			UiKit.header(gfx, this.font, "SPLITS", cx, y, (x2 - x1) / 2, 0x5AA9FF);
 			y += 14;
-			if (NucleusMod.CONFIG.runTimesWithTools && r.toolSetMs > 0) {
-				// Before the timer: farming the tools in the Mines.
-				gfx.fill(x1, y + 2, x1 + 3, y + 7, 0xFF8888AA);
-				gfx.text(this.font, r.toolsInRun > 0 ? "Tool farming (before the run)" : "Tool farming (one set)", x1 + 8, y, 0xFFB8B8C8, false);
-				String t = "§8+" + SpeedrunStore.fmt(r.toolSetMs);
-				gfx.text(this.font, t, x2 - this.font.width(t), y, 0xFFFFFF55, false);
-				y += 11;
-			}
 			// On the timer from the start, or listed at the Jade split it was added to.
 			boolean farmingAtSplit = r.farmedAtJade && r.ids.contains("jade");
 			if (r.farmedMs > 0L && !farmingAtSplit) {

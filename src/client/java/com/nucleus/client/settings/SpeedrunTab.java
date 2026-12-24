@@ -73,16 +73,6 @@ public abstract class SpeedrunTab extends SettingsTabs {
 		addRenderableWidget(firstBox);
 		y += rowH;
 
-		UiKit.NToggle withToolsBox = UiKit.NToggle.builder(Component.literal(SettingNames.TIMES_WITH_TOOLS), this.font)
-			.pos(cx - 150, y).selected(NucleusMod.CONFIG.runTimesWithTools)
-			.onValueChange((box, val) -> {
-				NucleusMod.CONFIG.runTimesWithTools = val;
-				NucleusMod.CONFIG.save();
-			}).build();
-		tip(withToolsBox, "Run History and the finish line show each run\nwith one tool set's farming time added (Time\nper tool set in the Mines of Divan settings,\nor your last full set). Each run keeps the\nset time it was saved with, so a slower set\nlater doesn't change older runs. Tools farmed\nduring a run aren't added again. The timer and\nbest times stay the run alone. Also a button\nin Run History.");
-		addRenderableWidget(withToolsBox);
-		y += rowH;
-
 		boolean before = "before".equals(NucleusMod.CONFIG.runToolTime);
 		dropdownButton(cx - 150, y, 300, "runToolTime", Component.literal(SettingNames.with(SettingNames.TOOL_FARMING,
 			before ? SettingNames.BEFOREHAND : SettingNames.DURING_RUN)),

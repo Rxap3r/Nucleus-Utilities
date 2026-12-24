@@ -84,7 +84,7 @@ public final class Scavenger {
 		// Counting also runs for coins per hour (Run History, profit HUD),
 		// even with the tracker HUD off.
 		boolean counting = NucleusMod.CONFIG.scavengerEnabled || NucleusMod.CONFIG.profitCountsToolFarming
-			|| NucleusMod.CONFIG.runTimesWithTools || NucleusMod.CONFIG.speedrunEnabled;
+			|| NucleusMod.CONFIG.speedrunEnabled;
 		wantScan = wantScan || counting;
 		boolean engaged = wantScan && counting && inMines;
 		// A run passes through the Mines to hand the tools in: that time is
@@ -157,9 +157,12 @@ public final class Scavenger {
 		int afterTotal = totalCount(current);
 		if (afterTotal > beforeTotal) {
 			toolEvents += afterTotal - beforeTotal;
+			if (!farming) {
+				SpeedrunManager.farmedOnTimer(SET.sincePickup());
+			}
 			long setMs = SET.picked(afterTotal - beforeTotal);
 			if (setMs > 0L) {
-				NucleusMod.SPEEDRUN.lastToolSetMs = setMs;
+				NucleusMod.SPEEDRUN.addToolSet(setMs);
 				NucleusMod.SPEEDRUN.save();
 			}
 			if (farming) {

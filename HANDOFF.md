@@ -101,8 +101,12 @@ Tests pass, and each was tried in a test world with made-up chat lines.
    Guardian's chat line (`ChatLines.isKeyHandIn`); check that it ticks off
    in game. "Give egg" is off for new installs only
    (`SpeedrunStore.keepEggSplit`). Also newer than the last test build.
-   **Time per tool set = the last full set** (`divan/ToolSetClock`,
-   `lastToolSetMs`), the old average only until one is timed. Check it in
+   **Time per tool set = the last full set** on the run timer, the middle
+   one of the last 5 for coins per hour (`divan/ToolSetClock`,
+   `SpeedrunStore.toolSetTimes`), the old average only until one is timed.
+   Farming in the Jade split is saved with the run (`jadeFarmMs`) and taken
+   off Jade's usual time. "Times with tools" is removed; check Run History's
+   bottom buttons on a screenshot. Check it in
    game with tools farmed before and during a run, and the settings row
    ("Use last set") on a screenshot. Also newer than the last test build.
 3. **First crystal's time** (`runs/FirstCrystal`, `RunRecord.firstMs`, on by
@@ -115,11 +119,6 @@ Tests pass, and each was tried in a test world with made-up chat lines.
 4. **Divan locator** (`DivanDetectorSolver.couldBeTreasure`): a Great
    Explorer chest nearby must not take the marker, and the real chest must
    still be marked when close.
-
-Open: "Times with tools" does nearly the same as tool farming "Beforehand"
-now. Ask the owner whether to remove it. Also open: a player who always
-farms during the run never gets a measured Jade time, because runs with
-`toolsInRun` don't count for it (`FirstCrystal.took`), so 0:20 stays.
 
 Decided: the three temple waypoints stay as they are. Moving Waypoint 1
 and adding a fourth was discussed; Waypoint 1 turned out to be reachable
@@ -243,7 +242,7 @@ Other open points:
 longer starts itself after a run (Hoppity egg lines and pickups right
 after a finish are ignored; 3.1.2 loosened that, see above); own run cost prices in Run settings with the
 Goblin Egg switch and "+ egg" labels; first crystal and tool farming time
-in Run History (`runTimesWithTools`).
+in Run History (removed in 3.1.4).
 
 2026-12-20, build 23fc00b: the 3D item pop-ups draw again (Divan's
 Alloy shows on the wheel; real cause was 26.2's reversed depth in

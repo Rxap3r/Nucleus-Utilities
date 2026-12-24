@@ -14,6 +14,7 @@ class ToolSetClockTest {
 			assertEquals(0L, c.picked(1));
 		}
 		c.time(6_000L);
+		assertEquals(6_000L, c.sincePickup());
 		assertEquals(30_000L, c.picked(1));
 		// The next set starts at zero.
 		c.time(20_000L);

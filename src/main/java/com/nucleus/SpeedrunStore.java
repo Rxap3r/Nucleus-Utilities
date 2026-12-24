@@ -172,8 +172,32 @@ public class SpeedrunStore {
 	 */
 	public int toolFarmTools = 0;
 	public long toolFarmToolMs = 0;
-	/** How long the last full set of four tools took (0 = none timed yet). */
-	public long lastToolSetMs = 0;
+	/** How long your last full sets of four tools took, newest last (at most {@link #TOOL_SETS_KEPT}). */
+	public List<Long> toolSetTimes = new ArrayList<>();
+	private static final int TOOL_SETS_KEPT = 5;
+
+	public void addToolSet(long ms) {
+		toolSetTimes.add(ms);
+		while (toolSetTimes.size() > TOOL_SETS_KEPT) {
+			toolSetTimes.remove(0);
+		}
+	}
+
+	/** The last full set's time (the run timer), 0 = none timed yet. */
+	public long lastToolSetMs() {
+		return toolSetTimes.isEmpty() ? 0L : toolSetTimes.get(toolSetTimes.size() - 1);
+	}
+
+	/** The middle one of the last sets (coins per hour): one odd set doesn't move it. 0 = none timed yet. */
+	public long middleToolSetMs() {
+		if (toolSetTimes.isEmpty()) {
+			return 0L;
+		}
+		List<Long> sorted = new ArrayList<>(toolSetTimes);
+		sorted.sort(null);
+		return sorted.get((sorted.size() - 1) / 2);
+	}
+
 	/**
 	 * Crystal Nucleus RNG meter, read from Hypixel's RNG Meter menu and
 	 * counted on from there (+1,000 per finished run). {@code rngXp} -1 =
@@ -235,20 +259,21 @@ public class SpeedrunStore {
 		 */
 		public String startCrystal = null;
 		/**
-		 * Time to farm one set of Scavenged tools when this run was saved
-		 * (your "Time per tool set", else your last full set's), -1 = none
-		 * known. Players farm many sets ahead, so it's the set time, not
-		 * what happened before the run. Kept per run: a later, slower set
-		 * time doesn't change older runs. Never part of {@link #totalMs};
-		 * Run History can add it on.
+		 * One tool set's farming time when this run was saved. Not used any
+		 * more ("Times with tools" is gone); kept so old runs stay as saved.
 		 */
 		public long toolSetMs = -1;
 		/**
 		 * How many of this run's four tools were farmed on the run timer (this
 		 * run, or left over from an earlier one). Their time is already in a
-		 * run time, so {@link #toolSetMs} leaves them out.
+		 * run time, so coins per hour leaves them out.
 		 */
 		public int toolsInRun = 0;
+		/**
+		 * How long you farmed tools in this run's Jade split (0 = not at
+		 * all); -1 = not known, for runs saved before 3.1.4.
+		 */
+		public long jadeFarmMs = -1;
 
 		/**
 		 * Tool farming time put on the timer, at the start or at the Jade
@@ -261,21 +286,6 @@ public class SpeedrunStore {
 		public long firstMs = 0;
 		/** {@link #farmedMs} is one set's usual time, not time measured right before this run (3.1.2 could do that). */
 		public boolean farmedIsSetTime = false;
-
-		/** The part of one set's farming time that was spent before the run; -1 = none. */
-		public long preparedMs(long setMs) {
-			if (farmedIsSetTime && farmedMs > 0L) {
-				return -1L; // the whole set is on the timer already
-			}
-			int prepared = TOOLS_PER_SET - Math.max(0, Math.min(TOOLS_PER_SET, toolsInRun));
-			long ms = setMs * prepared / TOOLS_PER_SET;
-			return ms > 0L ? ms : -1L;
-		}
-
-		/** The run's time, with its tool set time added when asked. */
-		public long shownMs(boolean withToolFarming) {
-			return withToolFarming && totalMs >= 0 && toolSetMs > 0 ? totalMs + toolSetMs : totalMs;
-		}
 	}
 
 	/** True when a run can set best times: started by the current rules, complete, with details. */
@@ -547,7 +557,14 @@ public class SpeedrunStore {
 		toolFarmSets = Math.max(0, loaded.toolFarmSets);
 		toolFarmTools = Math.max(0, loaded.toolFarmTools);
 		toolFarmToolMs = Math.max(0L, loaded.toolFarmToolMs);
-		lastToolSetMs = Math.max(0L, loaded.lastToolSetMs);
+		toolSetTimes = new ArrayList<>();
+		if (loaded.toolSetTimes != null) {
+			for (Long ms : loaded.toolSetTimes) {
+				if (ms != null && ms > 0L) {
+					addToolSet(ms);
+				}
+			}
+		}
 		rngXp = Math.max(-1L, loaded.rngXp);
 		rngTarget = loaded.rngTarget;
 		rngXpAtSync = Math.max(-1L, loaded.rngXpAtSync);
@@ -649,28 +666,6 @@ public class SpeedrunStore {
 			flushRuns(true);
 			save();
 		}
-	}
-
-	/**
-	 * Gives every run without a tool set time this one (runs saved before
-	 * it was stored). Runs that have one keep theirs. True when any changed.
-	 */
-	public boolean fillToolSetTimes(long setMs) {
-		if (setMs <= 0L || runHistory == null) {
-			return false;
-		}
-		boolean changed = false;
-		for (RunRecord r : runHistory) {
-			// A run that farmed all its tools on the timer has none on purpose.
-			if (r != null && r.toolSetMs <= 0L && r.preparedMs(setMs) > 0L) {
-				r.toolSetMs = r.preparedMs(setMs);
-				changed = true;
-			}
-		}
-		if (changed) {
-			markRunsDirty();
-		}
-		return changed;
 	}
 
 	/** Run data changed: written to runs.json shortly (see {@link #flushRuns}). */
