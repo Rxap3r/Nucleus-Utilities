@@ -95,8 +95,8 @@ Tests pass, and each was tried in a test world with made-up chat lines.
    or already placed isn't confirmed: `NOT_YET` is a broad guess. When the
    real line is known, add it to `CrystalChatTest`.
    **Hide "can't break blocks" messages** (`ChatLines.isNoBreakLine`, off
-   by default) is newer than the last test build: the wording isn't
-   confirmed from a real chat line, and its settings row has no screenshot.
+   by default) is newer than the last test build. The wording is confirmed
+   from a real chat line; its settings row has no screenshot yet.
 3. **First crystal's time** (`runs/FirstCrystal`, `RunRecord.firstMs`, on by
    default): the usual time from the newest 10 runs, after 3 of them.
    Only Amethyst's starting value (0:25) comes from the owner; the others
