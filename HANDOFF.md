@@ -14,7 +14,7 @@ state changes, so it never misleads.
 - **3.1.3 is released** (2026-12-23, PR 3); the release page, jar and notes
   were checked.
 - **3.1.4 is in the works on `dev`**: see the next section. The last test
-  build is commit 8d06d15 (run 51476959836). Its jar is still named 3.1.3:
+  build is commit e2e1dd4 (run 51630879062). Its jar is still named 3.1.3:
   raise `version=` and date the CHANGELOG section at the release.
 - Test builds for the owner are the CI artifact links:
   `https://github.com/Rxap3r/Nucleus-Utilities/actions/runs/<run>/artifacts/<id>`
@@ -95,12 +95,12 @@ Tests pass, and each was tried in a test world with made-up chat lines.
    or already placed isn't confirmed: `NOT_YET` is a broad guess. When the
    real line is known, add it to `CrystalChatTest`.
    **Hide "can't break blocks" messages** (`ChatLines.isNoBreakLine`, off
-   by default) is newer than the last test build. The wording is confirmed
+   by default). The wording is confirmed
    from a real chat line; its settings row has no screenshot yet.
    **"Give key" split** (id `key`, off by default) goes by the Door
    Guardian's chat line (`ChatLines.isKeyHandIn`); check that it ticks off
    in game. "Give egg" is off for new installs only
-   (`SpeedrunStore.keepEggSplit`). Also newer than the last test build.
+   (`SpeedrunStore.keepEggSplit`).
    **Time per tool set = the last full set** on the run timer, the middle
    one of the last 5 for coins per hour (`divan/ToolSetClock`,
    `SpeedrunStore.toolSetTimes`), the old average only until one is timed.
@@ -109,13 +109,13 @@ Tests pass, and each was tried in a test world with made-up chat lines.
    bottom buttons and its seven stat tiles ("TIME IN RUNS" is new) on a
    screenshot. Check it in
    game with tools farmed before and during a run, and the settings row
-   ("Use last set") on a screenshot. Also newer than the last test build.
+   ("Use last set") on a screenshot.
 3. **First crystal's time** (`runs/FirstCrystal`, `RunRecord.firstMs`, on by
    default): the usual time from the newest 10 runs, after 3 of them.
    Only Amethyst's starting value (0:25) comes from the owner; the others
    are estimates the owner agreed to. A run that starts with Jade shows one
    chat line for the tool farming and Jade's own time
-   (`FirstCrystal.addedLine`); newer than the last test build. Check that the best time starts
+   (`FirstCrystal.addedLine`). Check that the best time starts
    fresh and comes back when the setting is off.
 4. **Divan locator** (`DivanDetectorSolver.couldBeTreasure`): a Great
    Explorer chest nearby must not take the marker, and the real chest must
