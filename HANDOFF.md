@@ -1,6 +1,6 @@
 # Handoff: where the project stands
 
-Last updated 2026-12-23. Read CLAUDE.md first (rules, build, workflow);
+Last updated 2026-12-24. Read CLAUDE.md first (rules, build, workflow);
 this file is the current state on top of it. Update or trim it when the
 state changes, so it never misleads.
 
@@ -12,17 +12,10 @@ state changes, so it never misleads.
 - 3.0.0 and 3.1.0 came out before this repository, so they have no tag,
   release page or PR here.
 - **3.1.3 is released** (2026-12-23, PR 3); the release page, jar and notes
-  were checked. On `dev` since: all six hotkeys in
-  the settings, each with a Clear button (`SettingsTabs.keyRow`; clicked through in a
-  test world). The Divan locator checks nearby chests against the readings
-  (`couldBeTreasure`). Also the first
-  crystal's time on the timer (`runs/FirstCrystal`, `firstMs`, own best
-  times; starting values are estimates) and "Hide crystal messages
-  in chat" (`hollows/CrystalChat`): Hypixel's wording for clicking a spot
-  whose crystal is missing isn't confirmed, so that pattern is a broad guess.
-  New work goes in the CHANGELOG section
-  `## 3.1.4 (not released yet)`;
-  raise `version=` with it at the next release.
+  were checked.
+- **3.1.4 is in the works on `dev`**: see the next section. The last test
+  build is commit 8d06d15 (run 51476959836). Its jar is still named 3.1.3:
+  raise `version=` and date the CHANGELOG section at the release.
 - Test builds for the owner are the CI artifact links:
   `https://github.com/Rxap3r/Nucleus-Utilities/actions/runs/<run>/artifacts/<id>`
   (get the id with
@@ -90,6 +83,36 @@ packs on the Jackpot wheel page, lucky roll volume with the mini-game,
 - Amber and Sapphire tabs are short; new features for those crystals go
   there.
 
+## In 3.1.4 (on `dev`), not yet checked in game
+
+Tests pass, and each was tried in a test world with made-up chat lines.
+
+1. **Hotkeys**: all six are in `/nut` and in Minecraft's Controls under one
+   name, each with a Clear button (`SettingsTabs.keyRow`,
+   `HotkeyRowsTest`).
+2. **Hide crystal messages in chat** (`hollows/CrystalChat`, off by
+   default). Hypixel's wording for clicking a spot whose crystal is missing
+   or already placed isn't confirmed: `NOT_YET` is a broad guess. When the
+   real line is known, add it to `CrystalChatTest`.
+3. **First crystal's time** (`runs/FirstCrystal`, `RunRecord.firstMs`, on by
+   default): the usual time from the newest 10 runs, after 3 of them.
+   Only Amethyst's starting value (0:25) comes from the owner; the others
+   are estimates the owner agreed to. Check that the best time starts
+   fresh and comes back when the setting is off.
+4. **Divan locator** (`DivanDetectorSolver.couldBeTreasure`): a Great
+   Explorer chest nearby must not take the marker, and the real chest must
+   still be marked when close.
+
+Open: "Times with tools" does nearly the same as tool farming "Beforehand"
+now. Ask the owner whether to remove it.
+
+Decided: the three temple waypoints stay as they are. Moving Waypoint 1
+and adding a fourth was discussed; Waypoint 1 turned out to be reachable
+from the entrance.
+
+Next, when the owner asks: the Modrinth research (ROADMAP "Later: release
+on Modrinth").
+
 ## In 3.1.3, not yet checked in game
 
 Checked on screenshots and with made-up chat lines only.
@@ -130,9 +153,7 @@ here when something is reported. No screenshots were taken either.
    MAX LOSE; the owner is fine with that. Older spins in the wheel stats
    keep the bundle's value.
 7. **Missing Pet widget message** only in the Crystal Hollows (`PetAlert`).
-8. **Screenshots to take**: the Run timer page with the "Tool farming on
-   the timer" drop-down open, a "with farming" run in Run History, and
-   the wheel reveal ("2x Precious Pearl").
+8. **Screenshot to take**: the wheel reveal ("2x Precious Pearl").
 
 ## In 3.1.1, not yet checked in game
 
