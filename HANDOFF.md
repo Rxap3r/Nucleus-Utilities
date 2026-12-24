@@ -110,8 +110,8 @@ Decided: the three temple waypoints stay as they are. Moving Waypoint 1
 and adding a fourth was discussed; Waypoint 1 turned out to be reachable
 from the entrance.
 
-Next, when the owner asks: the Modrinth research (ROADMAP "Later: release
-on Modrinth").
+No Modrinth release: releases stay on GitHub (ROADMAP "Decided: no
+Modrinth release").
 
 ## In 3.1.3, not yet checked in game
 

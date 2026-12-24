@@ -242,19 +242,17 @@ the lobby. Options to look at:
   spawned, despawned), which reads what's really there.
 - [x] Kill lines only reach players near Bal (owner checked).
 
-## Later: release on Modrinth (owner's idea, research first)
+## Decided: no Modrinth release, stay on GitHub (2026-12-24)
 
-- [ ] **Find out how much work it is to publish the mod on Modrinth**, next
-  to the GitHub releases. Questions to answer:
-  - What the project page needs (description, icon, pictures, license) and
-    what Modrinth's rules say about a mod like this one.
-  - How the review works and how long it takes.
-  - Which sounds, pictures and code from others are in the jar, and whether
-    their licenses allow it there.
-  - Whether the release workflow can upload each version by itself.
-  - What becomes public with the page, and what upkeep it brings.
-- It would also give the mod the full page in the Modrinth app (see "mod
-  icon and description" above).
+- [x] **Find out how much work it is to publish the mod on Modrinth.**
+  The upload itself is easy, but Modrinth's content rules (section 6,
+  version of 2026-08-13) don't allow projects whose contents are primarily
+  AI output, nor AI-made icons or page pictures. The mod would very likely
+  be refused, so releases stay on GitHub.
+- Only look at it again if that rule changes. Then still open: where
+  `dye.mp3` and the wheel pictures come from (not written down in the
+  repo), and whether the NPC boxes through walls pass the cheat rules.
+  The code licenses (CC0, LGPL) are fine with credit.
 
 ## Later: structure waypoints (owner's idea, explore first)
 
