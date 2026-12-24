@@ -75,4 +75,12 @@ class FirstCrystalTest {
 		assertEquals(30_000L, FirstCrystal.of("jade", h).ms());
 		assertEquals(22_000L, FirstCrystal.of("amber", h).ms());
 	}
+
+	@Test
+	void jadeFirstIsOneLineWithTheToolFarmingInIt() {
+		assertEquals("§8First crystal added to the timer: §7+1:02.5 §8(tool farming 0:55.0 + your usual time 0:07.5)",
+			FirstCrystal.addedLine(new FirstCrystal.Time(7_500L, true), 55_000L));
+		assertEquals("§8First crystal added to the timer: §7+0:25.0 §8(your usual time)",
+			FirstCrystal.addedLine(new FirstCrystal.Time(25_000L, true), 0L));
+	}
 }

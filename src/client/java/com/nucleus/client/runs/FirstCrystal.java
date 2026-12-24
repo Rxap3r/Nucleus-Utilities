@@ -32,6 +32,18 @@ public final class FirstCrystal {
 	public record Time(long ms, boolean measured) {
 	}
 
+	/** The chat line for the time added at the start; {@code farmedMs}: Jade's tool farming in it, or 0. */
+	static String addedLine(Time first, long farmedMs) {
+		String why;
+		if (farmedMs > 0L) {
+			why = "tool farming " + SpeedrunStore.fmt(farmedMs) + " + "
+				+ (first.measured() ? "your usual time " : "estimated time ") + SpeedrunStore.fmt(first.ms());
+		} else {
+			why = first.measured() ? "your usual time" : "an estimate; your own time after 3 runs where it isn't first";
+		}
+		return "§8First crystal added to the timer: §7+" + SpeedrunStore.fmt(first.ms() + farmedMs) + " §8(" + why + ")";
+	}
+
 	public static Time of(String crystal, List<SpeedrunStore.RunRecord> history) {
 		List<Long> own = new ArrayList<>();
 		for (int i = history.size() - 1; i >= 0 && own.size() < NEWEST; i--) {

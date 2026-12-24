@@ -109,6 +109,8 @@ public final class SpeedrunManager {
 	private static String startCrystal = null;
 	/** Tool farming time put on this run's timer: one set's time (0 = none). */
 	private static long farmedMs = 0L;
+	/** {@link #firstMs} is from your own runs, not the starting value. */
+	private static boolean firstMeasured = false;
 	/** It was added at the Jade pickup during the run, not at the start. */
 	private static boolean farmedAtJade = false;
 	/** The first crystal's usual time, on the timer since the start (0 = none). */
@@ -760,8 +762,12 @@ public final class SpeedrunManager {
 				if (k >= splitIdx) {
 					runOrder.remove(k);
 					startCrystal = c;
-					addFirstCrystal(client);
+					addFirstCrystal();
+					sayAdded(client, c.equals("jade"));
 					return;
+				}
+				if (c.equals("jade") && farmedMs > 0L) {
+					sayFarming(client); // Jade isn't one of the run's splits
 				}
 			} else if (System.currentTimeMillis() >= unnamedStartUntil) {
 				unnamedStartUntil = 0L;
@@ -908,10 +914,8 @@ public final class SpeedrunManager {
 			ModChat.chat(client, Component.literal("§b[NUT] §fSpeedrun started! §7"
 				+ (crystal == null ? "First crystal found" : "First crystal: §f" + NucleusMod.SPEEDRUN.displayName(crystal))
 				+ " §8(" + runOrder.size() + " splits to go)"));
-			addFirstCrystal(client);
-			if (jadeFirst) {
-				sayFarming(client);
-			}
+			addFirstCrystal();
+			sayAdded(client, jadeFirst);
 			java.util.List<String> skipped = new ArrayList<>(already);
 			skipped.retainAll(NucleusMod.SPEEDRUN.runSnapshot());
 			skipped.remove(crystal);
@@ -929,16 +933,24 @@ public final class SpeedrunManager {
 	}
 
 	/** The timer starts at the first pickup: adds what that crystal usually takes. */
-	private static void addFirstCrystal(Minecraft client) {
+	private static void addFirstCrystal() {
 		if (!NucleusMod.CONFIG.firstCrystalTime || startCrystal == null || firstMs > 0L) {
 			return;
 		}
 		FirstCrystal.Time time = FirstCrystal.of(startCrystal, NucleusMod.SPEEDRUN.runHistory);
 		firstMs = time.ms();
+		firstMeasured = time.measured();
 		runStartMs -= firstMs;
+	}
+
+	/** Says what the start put on the timer: one line, also when Jade adds its tool farming. */
+	private static void sayAdded(Minecraft client, boolean jade) {
 		if (firstMs > 0L) {
-			ModChat.chat(client, Component.literal("§8First crystal added to the timer: §7+" + SpeedrunStore.fmt(firstMs)
-				+ (time.measured() ? " §8(your usual time)" : " §8(an estimate; your own time after 3 runs where it isn't first)")));
+			ModChat.chat(client, Component.literal(
+				FirstCrystal.addedLine(new FirstCrystal.Time(firstMs, firstMeasured), farmedMs)));
+		}
+		if (jade && (firstMs <= 0L || farmedMs <= 0L)) {
+			sayFarming(client);
 		}
 	}
 
@@ -964,7 +976,9 @@ public final class SpeedrunManager {
 		farmedMs = RunProfit.toolSetMs();
 		farmedAtJade = !started && farmedMs > 0L;
 		runStartMs -= farmedMs;
-		sayFarming(client);
+		if (!started) {
+			sayFarming(client); // at the start, sayAdded covers it
+		}
 	}
 
 	private static void sayFarming(Minecraft client) {

@@ -15,7 +15,8 @@
   crystal, so the time that crystal took was missing. Now it's added: your
   usual time for it, from your newest 10 runs where it wasn't first. Until
   you have 3 of those it's 0:25 for Amethyst and Sapphire, 0:30 for Amber
-  and Topaz, and 0:20 for Jade on top of the tool farming.
+  and Topaz, and 0:20 for Jade on top of the tool farming. A run that
+  starts with Jade says both in one chat line, with the total.
 - **Best times start fresh with it**, because these runs are longer: runs
   with and without the added time are only compared with their own kind.
   Older runs stay in Run History, and switching the setting off brings the

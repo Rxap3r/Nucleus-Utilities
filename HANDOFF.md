@@ -97,7 +97,9 @@ Tests pass, and each was tried in a test world with made-up chat lines.
 3. **First crystal's time** (`runs/FirstCrystal`, `RunRecord.firstMs`, on by
    default): the usual time from the newest 10 runs, after 3 of them.
    Only Amethyst's starting value (0:25) comes from the owner; the others
-   are estimates the owner agreed to. Check that the best time starts
+   are estimates the owner agreed to. A run that starts with Jade shows one
+   chat line for the tool farming and Jade's own time
+   (`FirstCrystal.addedLine`); newer than the last test build. Check that the best time starts
    fresh and comes back when the setting is off.
 4. **Divan locator** (`DivanDetectorSolver.couldBeTreasure`): a Great
    Explorer chest nearby must not take the marker, and the real chest must
