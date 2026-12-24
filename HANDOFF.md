@@ -14,7 +14,8 @@ state changes, so it never misleads.
 - **3.1.3 is released** (2026-12-23, PR 3); the release page, jar and notes
   were checked. On `dev` since: all six hotkeys in
   the settings, each with a Clear button (`SettingsTabs.keyRow`; clicked through in a
-  test world). Also the first
+  test world). The Divan locator checks nearby chests against the readings
+  (`couldBeTreasure`). Also the first
   crystal's time on the timer (`runs/FirstCrystal`, `firstMs`, own best
   times; starting values are estimates) and "Hide crystal messages
   in chat" (`hollows/CrystalChat`): Hypixel's wording for clicking a spot

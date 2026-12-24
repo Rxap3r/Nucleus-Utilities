@@ -3,6 +3,10 @@
 ## 3.1.4 (not released yet)
 
 ### For players
+- **The Divan chest locator no longer locks onto other chests.** Any chest
+  within 5 blocks counted as the treasure, like a Great Explorer chest you
+  mined free, and it stayed marked. Now the detector's distance has to fit
+  the chest, and a wrong one is dropped at the next reading.
 - **Every hotkey is in the settings and in Minecraft's Controls**, with the
   same name in both. New in the settings: "Start run timer by hand" (Run →
   Run timer) and "Run checklist and guide" (Run → Run settings).
@@ -33,6 +37,8 @@
 ### Code
 - `SettingsTabs.keyRow` builds every hotkey row; `listeningFor` replaces
   the four separate flags and key handlers. Names come from the lang file.
+- `DivanDetectorSolver.couldBeTreasure` checks a nearby chest block against
+  the newest reading.
 - `runs/FirstCrystal` works out the added time (`RunRecord.firstMs`);
   `SpeedrunStore.comparable` says which runs share the best times.
 - `hollows/CrystalChat` decides which lines are crystal messages; the found
