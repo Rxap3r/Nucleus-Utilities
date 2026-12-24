@@ -1,5 +1,21 @@
 # Changelog
 
+## 3.1.4 (not released yet)
+
+### For players
+- **Clear button next to every hotkey in the settings** (temple waypoints,
+  placing and removing your own waypoints, wheel quick-spin): one click and
+  no key does it anymore. An empty hotkey says "not set".
+- **Hotkey buttons show "> press a key <" while they wait for a key.** The
+  waypoint ones didn't.
+- **"Remove waypoints" on the Amethyst tab only removes the temple
+  waypoints.** It was called "Clear" and also deleted your own waypoints.
+  "Set now" next to it is now "Place now".
+
+### Code
+- `SettingsTabs.keyRow` builds every hotkey row; `listeningFor` replaces
+  the four separate flags and key handlers.
+
 ## 3.1.3 (2026-12-23)
 
 ### For players

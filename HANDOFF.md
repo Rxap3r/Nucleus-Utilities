@@ -12,8 +12,10 @@ state changes, so it never misleads.
 - 3.0.0 and 3.1.0 came out before this repository, so they have no tag,
   release page or PR here.
 - **3.1.3 is released** (2026-12-23, PR 3); the release page, jar and notes
-  were checked. On `dev` since: only a README order fix and this note. New
-  work goes in a new CHANGELOG section, `## 3.1.4 (not released yet)`;
+  were checked. On `dev` since: a Clear button for
+  the hotkeys in the settings (`SettingsTabs.keyRow`; clicked through in a
+  test world). New work goes in the CHANGELOG section
+  `## 3.1.4 (not released yet)`;
   raise `version=` with it at the next release.
 - Test builds for the owner are the CI artifact links:
   `https://github.com/Rxap3r/Nucleus-Utilities/actions/runs/<run>/artifacts/<id>`

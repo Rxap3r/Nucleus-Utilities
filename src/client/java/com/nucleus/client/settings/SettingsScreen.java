@@ -189,9 +189,7 @@ public class SettingsScreen extends SoundsTab {
 		currentSection = sec.index();
 		lastTab = currentTab;
 		lastSection = currentSection;
-		listeningForKey = false;
-		listeningForCustomKey = false;
-		listeningForRemoveLastKey = false;
+		listeningFor = null;
 		rebuildWidgets();
 	}
 
@@ -328,15 +326,10 @@ public class SettingsScreen extends SoundsTab {
 	@Override
 	protected void init() {
 		// Clear per-tab references so stale widgets can't be touched after a tab switch.
-		keybindButton = null;
 		outlineBox = null;
 		color1Button = null;
 		color2Button = null;
 		color3Button = null;
-		customKeybindButton = null;
-		removeLastKeybindButton = null;
-		quickSpinKeyButton = null;
-		listeningForQuickSpinKey = false;
 		customColorButton = null;
 		divanChestColorButton = null;
 		oddsJaderaldBox = null;
@@ -473,78 +466,12 @@ public class SettingsScreen extends SoundsTab {
 
 	@Override
 	public boolean keyPressed(KeyEvent event) {
-		if (listeningForQuickSpinKey) {
-			if (event.key() != InputConstants.KEY_ESCAPE) {
-				var key = InputConstants.getKey(event);
-				if (key != null && ModKeybinds.QUICK_SPIN != null) {
-					ModKeybinds.QUICK_SPIN.setKey(key);
-					net.minecraft.client.KeyMapping.resetMapping();
-					Minecraft.getInstance().options.save();
-				}
-			}
-			listeningForQuickSpinKey = false;
-			if (quickSpinKeyButton != null) {
-				quickSpinKeyButton.setMessage(quickSpinKeyLabel());
-			}
-			return true;
-		}
-		if (listeningForKey) {
+		if (listeningFor != null) {
 			if (event.key() == InputConstants.KEY_ESCAPE) {
-				listeningForKey = false;
-				if (keybindButton != null) {
-					keybindButton.setMessage(keybindLabel());
-				}
-				return true;
-			}
-			var key = InputConstants.getKey(event);
-			if (key != null && ModKeybinds.SET_WAYPOINTS != null) {
-				ModKeybinds.SET_WAYPOINTS.setKey(key);
-				net.minecraft.client.KeyMapping.resetMapping();
-				Minecraft.getInstance().options.save();
-			}
-			listeningForKey = false;
-			if (keybindButton != null) {
-				keybindButton.setMessage(keybindLabel());
-			}
-			return true;
-		}
-		if (listeningForCustomKey) {
-			if (event.key() == InputConstants.KEY_ESCAPE) {
-				listeningForCustomKey = false;
-				if (customKeybindButton != null) {
-					customKeybindButton.setMessage(customKeybindLabel());
-				}
-				return true;
-			}
-			var key = InputConstants.getKey(event);
-			if (key != null && ModKeybinds.SET_CUSTOM != null) {
-				ModKeybinds.SET_CUSTOM.setKey(key);
-				net.minecraft.client.KeyMapping.resetMapping();
-				Minecraft.getInstance().options.save();
-			}
-			listeningForCustomKey = false;
-			if (customKeybindButton != null) {
-				customKeybindButton.setMessage(customKeybindLabel());
-			}
-			return true;
-		}
-		if (listeningForRemoveLastKey) {
-			if (event.key() == InputConstants.KEY_ESCAPE) {
-				listeningForRemoveLastKey = false;
-				if (removeLastKeybindButton != null) {
-					removeLastKeybindButton.setMessage(removeLastKeybindLabel());
-				}
-				return true;
-			}
-			var key = InputConstants.getKey(event);
-			if (key != null && ModKeybinds.REMOVE_LAST_CUSTOM != null) {
-				ModKeybinds.REMOVE_LAST_CUSTOM.setKey(key);
-				net.minecraft.client.KeyMapping.resetMapping();
-				Minecraft.getInstance().options.save();
-			}
-			listeningForRemoveLastKey = false;
-			if (removeLastKeybindButton != null) {
-				removeLastKeybindButton.setMessage(removeLastKeybindLabel());
+				listeningFor = null;
+				rebuildKeepingScroll();
+			} else {
+				setHotkey(listeningFor, InputConstants.getKey(event));
 			}
 			return true;
 		}

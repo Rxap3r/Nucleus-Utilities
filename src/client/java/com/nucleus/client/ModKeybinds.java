@@ -195,32 +195,4 @@ public final class ModKeybinds {
 			"§b[NUT] §fRemoved " + removed.label() + " at §e"
 				+ removed.pos().getX() + ", " + removed.pos().getY() + ", " + removed.pos().getZ()));
 	}
-
-	public static Component boundKeyLabel() {
-		if (SET_WAYPOINTS == null) {
-			return Component.literal("unbound");
-		}
-		return SET_WAYPOINTS.getTranslatedKeyMessage();
-	}
-
-	public static Component customBoundKeyLabel() {
-		if (SET_CUSTOM == null) {
-			return Component.literal("unbound");
-		}
-		return SET_CUSTOM.getTranslatedKeyMessage();
-	}
-
-	public static Component quickSpinBoundKeyLabel() {
-		if (QUICK_SPIN == null) {
-			return Component.literal("unbound");
-		}
-		return QUICK_SPIN.getTranslatedKeyMessage();
-	}
-
-	public static Component removeLastBoundKeyLabel() {
-		if (REMOVE_LAST_CUSTOM == null) {
-			return Component.literal("unbound");
-		}
-		return REMOVE_LAST_CUSTOM.getTranslatedKeyMessage();
-	}
 }

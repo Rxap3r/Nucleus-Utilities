@@ -1,6 +1,8 @@
 package com.nucleus.client.settings;
 
 
+import com.mojang.blaze3d.platform.InputConstants;
+import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
@@ -20,9 +22,8 @@ import com.nucleus.client.ui.UiKit;
  * input). The Achievements tab sits below, in {@link AchievementsTab}.
  */
 public abstract class SettingsTabs extends AchievementsTab {
-	boolean listeningForCustomKey = false;
-	boolean listeningForKey = false;
-	boolean listeningForRemoveLastKey = false;
+	/** The hotkey waiting for a key press, or null. */
+	KeyMapping listeningFor = null;
 	int catWaypointsCustomY = -1;
 	int catThemesY = -1;
 	int catMiscY = -1;
@@ -188,6 +189,43 @@ public abstract class SettingsTabs extends AchievementsTab {
 		if (w != null && text != null) {
 			tips.put(w, text);
 		}
+	}
+
+	/** A hotkey button with a Clear button next to it; returns the next row's y. */
+	int keyRow(int cx, int y, String name, KeyMapping mapping, String tipText) {
+		boolean listening = mapping != null && listeningFor == mapping;
+		Component label = listening ? Component.literal("> press a key <")
+			: Component.literal(name + ": ").append(mapping == null || mapping.isUnbound()
+				? Component.literal("not set") : mapping.getTranslatedKeyMessage());
+		UiKit.NButton keyButton = UiKit.NButton.create(label, btn -> {
+			listeningFor = listening ? null : mapping;
+			rebuildKeepingScroll();
+		}).pos(cx - 150, y).size(245, 20).build();
+		keyButton.selected(listening);
+		tip(keyButton, tipText + "\nClick, then press a key. Esc cancels.");
+		addRenderableWidget(keyButton);
+		UiKit.NButton clearButton = UiKit.NButton.create(Component.literal("Clear"), btn -> setHotkey(mapping, InputConstants.UNKNOWN))
+			.pos(cx + 100, y).size(50, 20).build();
+		clearButton.active = mapping != null && !mapping.isUnbound();
+		tip(clearButton, "Remove this hotkey, so no key does this.");
+		addRenderableWidget(clearButton);
+		return y + 22;
+	}
+
+	/** Saves a hotkey (UNKNOWN: none) and stops waiting for one. */
+	void setHotkey(KeyMapping mapping, InputConstants.Key key) {
+		listeningFor = null;
+		if (mapping != null) {
+			mapping.setKey(key);
+			KeyMapping.resetMapping();
+			Minecraft.getInstance().options.save();
+		}
+		rebuildKeepingScroll();
+	}
+
+	void rebuildKeepingScroll() {
+		scrollMemory.put(sectionKey(), moreScroll);
+		rebuildWidgets();
 	}
 
 	/** Parses a 1-in-N odds field, falling back on bad input. */

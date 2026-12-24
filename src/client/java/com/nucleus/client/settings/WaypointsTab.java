@@ -16,12 +16,6 @@ import com.nucleus.client.waypoints.Waypoints;
  * &lt;- Gambling &lt;- Sounds &lt;- SettingsScreen (navigation, input, saving).
  */
 public abstract class WaypointsTab extends SpeedrunTab {
-	Button removeLastKeybindButton;
-	// Temple tab widgets
-	Button keybindButton;
-	// More tab widgets
-	Button customKeybindButton;
-
 	protected WaypointsTab(Component title) {
 		super(title);
 	}
@@ -44,27 +38,20 @@ public abstract class WaypointsTab extends SpeedrunTab {
 		y += rowH;
 
 		if (!auto) {
-			// Hotkey row: rebind button + set-now + clear (Manual only)
-			keybindButton = UiKit.NButton.create(keybindLabel(), btn -> {
-				listeningForCustomKey = false;
-				listeningForRemoveLastKey = false;
-				listeningForKey = true;
-			}).pos(cx - 150, y).size(150, 20).build();
-			tip(keybindButton, "Key that captures the temple waypoints.");
-			addRenderableWidget(keybindButton);
-			Button setNowButton = UiKit.NButton.create(Component.literal("Set now"), btn -> {
+			y = keyRow(cx, y, "Place hotkey", ModKeybinds.SET_WAYPOINTS, "Key that places the temple waypoints.");
+			Button setNowButton = UiKit.NButton.create(Component.literal("Place now"), btn -> {
 				Minecraft client = Minecraft.getInstance();
 				if (client.player != null) {
 					ModKeybinds.captureFromPlayer(client);
 				}
-			}).pos(cx + 5, y).size(70, 20).build();
-			tip(setNowButton, "Capture the waypoints right now.");
+			}).pos(cx - 150, y).size(145, 20).build();
+			tip(setNowButton, "Place the temple waypoints right now.");
 			addRenderableWidget(setNowButton);
-			Button clearButton = UiKit.NButton.create(Component.literal("Clear"), btn -> {
-				Waypoints.clear();
-				ModChat.chat(Minecraft.getInstance(), Component.literal("§b[NUT] §fWaypoints cleared."));
-			}).pos(cx + 80, y).size(70, 20).build();
-			tip(clearButton, "Remove all temple waypoints.");
+			Button clearButton = UiKit.NButton.create(Component.literal("Remove waypoints"), btn -> {
+				Waypoints.clearTemple();
+				ModChat.chat(Minecraft.getInstance(), Component.literal("§b[NUT] §fTemple waypoints cleared."));
+			}).pos(cx + 5, y).size(145, 20).build();
+			tip(clearButton, "Remove the temple waypoints. Your own stay.");
 			addRenderableWidget(clearButton);
 			y += rowH;
 		}
@@ -141,23 +128,10 @@ public abstract class WaypointsTab extends SpeedrunTab {
 
 		subLabel(y, "Place and remove (marks where you stand)");
 		y += 13;
-		// Full-width rebind so long key names never clip.
-		customKeybindButton = UiKit.NButton.create(customKeybindLabel(), btn -> {
-			listeningForKey = false;
-			listeningForRemoveLastKey = false;
-			listeningForCustomKey = true;
-		}).pos(cx - 150, y).size(300, 20).build();
-		tip(customKeybindButton, "Click, then press a key: that key places a\nwaypoint where you stand, while you play.");
-		addRenderableWidget(customKeybindButton);
-		y += rowH;
-		removeLastKeybindButton = UiKit.NButton.create(removeLastKeybindLabel(), btn -> {
-			listeningForKey = false;
-			listeningForCustomKey = false;
-			listeningForRemoveLastKey = true;
-		}).pos(cx - 150, y).size(300, 20).build();
-		tip(removeLastKeybindButton, "Click, then press a key: that key removes\nthe waypoint you placed last.");
-		addRenderableWidget(removeLastKeybindButton);
-		y += rowH;
+		y = keyRow(cx, y, "Place hotkey", ModKeybinds.SET_CUSTOM,
+			"Key that places a waypoint where you stand.");
+		y = keyRow(cx, y, "Remove-last hotkey", ModKeybinds.REMOVE_LAST_CUSTOM,
+			"Key that removes your newest waypoint.");
 		Button setCustomButton = UiKit.NButton.create(Component.literal("Place one here"), btn -> {
 			Minecraft client = Minecraft.getInstance();
 			if (client.player != null) {
@@ -289,26 +263,4 @@ public abstract class WaypointsTab extends SpeedrunTab {
 
 		return y;
 	}
-
-	Component customKeybindLabel() {
-		if (listeningForCustomKey) {
-			return Component.literal("> press a key <");
-		}
-		return Component.literal("Place hotkey: ").append(ModKeybinds.customBoundKeyLabel());
-	}
-
-	Component keybindLabel() {
-		if (listeningForKey) {
-			return Component.literal("> press a key <");
-		}
-		return Component.literal("Hotkey: ").append(ModKeybinds.boundKeyLabel());
-	}
-
-	Component removeLastKeybindLabel() {
-		if (listeningForRemoveLastKey) {
-			return Component.literal("> press a key <");
-		}
-		return Component.literal("Remove-last hotkey: ").append(ModKeybinds.removeLastBoundKeyLabel());
-	}
-
 }
