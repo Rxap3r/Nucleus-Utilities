@@ -1,6 +1,6 @@
 # Handoff: where the project stands
 
-Last updated 2026-12-24. Read CLAUDE.md first (rules, build, workflow);
+Last updated 2026-12-25. Read CLAUDE.md first (rules, build, workflow);
 this file is the current state on top of it. Update or trim it when the
 state changes, so it never misleads.
 
@@ -13,10 +13,9 @@ state changes, so it never misleads.
   release page or PR here.
 - **3.1.3 is released** (2026-12-23, PR 3); the release page, jar and notes
   were checked.
-- **3.1.4 is prepared on `dev`** (2026-12-24): version raised, CHANGELOG
-  dated, PR to `main` opened. After the merge: Actions → release on `main`,
-  then fast-forward `dev` to main's merge commit. The last test build is
-  commit e2e1dd4 (run 51630879062); its jar is still named 3.1.3.
+- **3.1.4 is released** (2026-12-24, PR 4); the release page, jar and notes
+  were checked, and `dev` was fast-forwarded to `main`. New work goes under
+  a new version section in CHANGELOG.md.
 - Test builds for the owner are the CI artifact links:
   `https://github.com/Rxap3r/Nucleus-Utilities/actions/runs/<run>/artifacts/<id>`
   (get the id with
